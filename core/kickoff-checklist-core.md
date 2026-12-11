@@ -1,0 +1,222 @@
+# Danh sách kiểm mở và đóng đồ án (kickoff-checklist-core)
+
+Danh sách việc phải xong khi mở một đồ án test từ kit và khi đóng đồ án, mỗi việc một mã `CK-KICKOFF-nn` hoặc `CK-CLOSE-nn`.
+
+- **Dùng khi**: mở đồ án (mục 1–6), đóng đồ án hoặc kết thúc đợt test (mục 7)
+- **Người làm**: AI mở đồ án làm; người dùng duyệt mục ghi "người duyệt"
+- **Mã**: `CK-KICKOFF-01` → `17`, `CK-CLOSE-01` → `08`
+- **Nguồn**: bản gom `AGENTS.md`; L yêu cầu mục 0, 2, 5; P `CLAUDE.md`, `docs/ai-log.md`, kế hoạch kiểm thử; O ISTQB
+
+## Quy ước
+
+- Mỗi việc có cột **Hiệu lực**: Bắt buộc hoặc Khuyến nghị ([doc-standard-core.md](doc-standard-core.md) mục 8). Việc Khuyến nghị bỏ qua thì ghi lý do ở `docs/ai-log.md`.
+- `<topic>` là tên topic đã chọn (vd `web-api-playwright`); `<feature>` là tên chức năng theo quy ước của `pipeline-<topic>.md`.
+- Thứ tự đọc tài liệu sau khi copy ghi ở khung `CLAUDE.md` (mục 4).
+
+## Luồng mở đồ án
+
+Sơ đồ cho thấy các bước mở một đồ án từ lúc chọn topic tới khi chạy feature đầu tiên. Hình khối: chữ nhật = việc của AI, bo tròn = máy kiểm, hình thoi = người duyệt hoặc rẽ nhánh, hình bình hành = file.
+
+```mermaid
+flowchart TD
+    ST{"Có topic cho<br/>kiểu test này?"}
+    NT[/"Báo người dùng:<br/>viết topic mới trước"/]
+    SE[/"setup-env-topic.md<br/>đã điền"/]
+    CP["Copy kit vào đồ án<br/>.claude/, docs/qa-kit/"]
+    MK(["Kiểm bản copy<br/>file, link"])
+    B0["Bước 0: dựng dự án<br/>smoke fail được, CI xanh"]
+    CL[/"CLAUDE.md<br/>docs/ai-log.md mục đầu"/]
+    TP[/"Kế hoạch test<br/>template-test-plan-core.md"/]
+    HP{"Người duyệt<br/>duyệt kế hoạch"}
+    F1["/qa-orchestrator<br/>feature đầu tiên"]
+    ST -- "không" --> NT
+    ST -- "có" --> SE
+    SE --> CP
+    CP --> MK
+    MK --> B0
+    B0 --> CL
+    CL --> TP
+    TP --> HP
+    HP -- "cần sửa" --> TP
+    HP -- "duyệt" --> F1
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class CP,B0,F1 agent
+    class MK review
+    class ST,HP human
+    class NT,SE,CL,TP file
+```
+
+Đọc sơ đồ:
+
+- Không có topic phù hợp thì dừng ngay, không tự chế pipeline.
+- Bước 0 làm một lần cho cả repo, trước mọi feature.
+- Kế hoạch test được người duyệt chốt trước feature đầu tiên; đồ án mẫu viết kế hoạch sau khi đã test (hồi cứu), đó là thiếu sót quy trình đã ghi nhận.
+
+## 1. Trước khi copy
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-01 | Chọn topic theo kiểu test người dùng cần (bảng dưới). Kiểu test chưa có topic: không tự chế pipeline, báo người dùng, đề xuất viết topic mới trước | Topic ghi được vào nhãn đầu `CLAUDE.md` | Bắt buộc |
+| CK-KICKOFF-02 | Người dùng điền phiếu `setup-env-<topic>.md`; ô còn trống thì hỏi, gom một lần (C-19) | Mọi ô Bắt buộc của phiếu có giá trị | Bắt buộc |
+| CK-KICKOFF-03 | Mật khẩu, token chỉ để trong biến môi trường (`.env`), không ghi vào file nào (C-39) | `.env` có trong `.gitignore`; phiếu chỉ ghi tên biến | Bắt buộc |
+| CK-KICKOFF-04 | Hệ thống của công ty: repo đích **private**, không gửi dữ liệu thật ra dịch vụ ngoài (C-41) | Người dùng xác nhận loại repo | Bắt buộc |
+| CK-KICKOFF-05 | Xác định người duyệt ở các cổng HITL và người quyết priority (PO thật hay giả định) | Tên / vai ghi trong phiếu setup-env | Bắt buộc |
+| CK-KICKOFF-06 | Xác định hệ thống test là dùng chung hay riêng; dùng chung thì đặt ngân sách request | Ô tương ứng của phiếu setup-env có giá trị | Bắt buộc |
+
+| Người dùng muốn test | Topic |
+|---|---|
+| Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
+| Bảo mật web và API, hiệu năng, cơ sở dữ liệu, ứng dụng di động, chatbot dùng LLM | dự kiến: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` (chưa có, viết topic trước) |
+
+## 2. Copy xong thì kiểm
+
+Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit.
+
+| Từ kit | Tới đồ án |
+|---|---|
+| `agents/<tên>.md` (chỉ agent có trong bảng "Agent tham gia" của pipeline topic) | `.claude/agents/<tên>.md` |
+| `commands/qa-orchestrator.md` | `.claude/commands/qa-orchestrator.md` |
+| `core/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
+| `topics/<topic>/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
+| `topics/<topic>/starter/` | gốc repo đồ án, chỉnh theo hướng dẫn trong `tooling-<topic>.md` |
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic có trong `docs/qa-kit/` | Bắt buộc |
+| CK-KICKOFF-08 | Không copy agent ngoài danh sách của topic (agent không liên quan có thể bị gọi nhầm) | `.claude/agents/` không có file thừa | Bắt buộc |
+| CK-KICKOFF-09 | Link trong `docs/qa-kit/` mở được: chỉ trỏ tên file cùng thư mục | Máy kiểm tài liệu của topic không báo link hỏng | Bắt buộc |
+| CK-KICKOFF-10 | Đồ án không link tới kit (kit có thể private) | Tìm đường dẫn repo kit trong đồ án ra 0 kết quả | Bắt buộc |
+
+## 3. Bước 0: dựng dự án
+
+Bước 0 làm một lần cho cả repo, theo `pipeline-<topic>.md` (bước 0) và `tooling-<topic>.md`.
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-11 | Dựng dự án từ code mẫu của topic; chỉ cài thứ cần dùng, cài thêm phải hỏi (C-44); chạy thử mọi lệnh đã ghi (C-01) | Test seed / smoke pass; đổi địa chỉ hệ thống sang sai thì test đó fail (C-02); CI xanh; `CLAUDE.md` có đủ quy ước (mục 4) | Bắt buộc |
+
+## 4. Khung `CLAUDE.md` của đồ án
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-12 | Viết `CLAUDE.md` của đồ án theo khung dưới, trỏ tới `docs/qa-kit/` | Đủ các mục của khung; không còn `<…>` | Bắt buộc |
+
+````markdown
+# CLAUDE.md: <tên đồ án>
+
+<Một câu: đồ án test hệ thống gì, bằng công cụ gì, với pipeline AI agent.>
+
+- **Phiên bản kit**: <vX.Y.Z>
+- **Topic**: <topic>
+- **Hệ thống test**: <tên, URL môi trường test; dùng chung hay riêng>
+- **Người duyệt**: <tên / vai ở HITL, người quyết priority>
+
+## Đọc trước
+1. `CLAUDE.md` này.
+2. `docs/qa-kit/rules-core.md`, rồi `docs/qa-kit/rules-<topic>.md`.
+3. `docs/qa-kit/pipeline-principles-core.md`, rồi `docs/qa-kit/pipeline-<topic>.md`.
+4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic>.md`.
+5. `docs/qa-kit/doc-standard-core.md`.
+6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`.
+
+## Cấu trúc
+<thư mục agent, thư mục kết quả của feature, thư mục code test, tài liệu>
+
+## Lệnh
+<lệnh chạy, lần chạy chính thức, chạy thử, máy kiểm tài liệu, kiểm kiểu, lint, RTM>
+
+## Bắt đầu chức năng mới
+- Đặt tên `<feature>` theo `pipeline-<topic>.md`.
+- Số `BUG-xx` trống tiếp theo: <BUG-01>.
+- <quy ước riêng của đồ án>
+
+## Xử lý phát hiện review, báo tiến độ, tài liệu
+Theo `docs/qa-kit/rules-core.md` C-24 đến C-34 (ngôn ngữ tài liệu: <tiếng Việt / khác>).
+
+## Git
+- Hỏi người dùng trước mỗi commit và push (C-35).
+- Tác giả commit: `<Tên> <<email noreply>>`; không thêm dòng `Co-Authored-By` (C-37).
+- <nhánh chính, cách gộp PR (C-38)>
+````
+
+## 5. Mục đầu tiên của `docs/ai-log.md`
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-13 | Tạo `docs/ai-log.md` theo khuôn dưới; mục đầu tiên ghi phiên bản kit đã dùng, topic, ngày | File có mục #1; mỗi mục sau đủ cột "Tổng hợp" và phần "Chi tiết" | Bắt buộc |
+
+````markdown
+# Nhật ký dùng AI (AI usage log)
+
+Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
+
+- **Công cụ**: <AI trợ lý chính, công cụ MCP>
+- **Số mục**: <n> (#1 → #n)
+- **Cách ghi**: mỗi mục một dòng ở "Tổng hợp" (việc, AI đóng góp, sai sót, kiểm soát của người); mục quan trọng có thêm phần "Chi tiết"
+
+## Tổng hợp
+| # | Ngày | Việc | AI đóng góp | Sai sót / rủi ro phát hiện | Kiểm soát của người |
+|---|---|---|---|---|---|
+| 1 | <yyyy-mm-dd> | Mở đồ án từ kit <vX.Y.Z>, topic <topic> | Copy kit, dựng bước 0 | – | Người dùng duyệt phiếu setup-env |
+
+## Chi tiết
+
+### #n: <tên ngắn của sự cố>
+- **Chuyện xảy ra**: …
+- **Phát hiện**: … (ai, bằng cách nào)
+- **Xử lý**: …
+- **Bài học**: …
+- **Phạm vi**: chung / riêng topic (điền lúc đóng đồ án, CK-CLOSE-07)
+
+## Ghi chú
+- Mục đích: AI được dùng có kiểm soát. Mọi kết quả AI đều được kiểm chứng trước khi chấp nhận.
+````
+
+## 6. Kế hoạch test và họp khởi động
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-KICKOFF-14 | Viết kế hoạch test từ [template-test-plan-core.md](template-test-plan-core.md) | Mục 1–12 có nội dung hoặc ghi "không áp dụng" kèm lý do | Bắt buộc |
+| CK-KICKOFF-15 | Họp khởi động (hoặc phiên chat tương đương) theo chương trình dưới, ghi biên bản vào phụ lục của kế hoạch test | Bảng quyết định và bảng việc cần làm có người chốt, hạn | Khuyến nghị |
+| CK-KICKOFF-16 | Viết requirement của feature đầu tiên theo mẫu requirement của topic; AC đúng dạng máy đọc được (topic `web-api-playwright`: `- **AC-n**: …`) | Máy kiểm tài liệu của topic đọc được mọi AC | Bắt buộc |
+| CK-KICKOFF-17 | Người duyệt duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho feature đầu tiên | Kế hoạch ghi trạng thái đã duyệt và ngày; pipeline tới HITL #1 | Bắt buộc |
+
+**Chương trình họp khởi động** (30 phút; chủ trì và quyết định: người duyệt; ghi biên bản: orchestrator; soát kế hoạch: qa-reviewer):
+
+| Thời gian | Nội dung | Đầu ra |
+|---|---|---|
+| 0 → 5 phút | Mục tiêu và bối cảnh | Mục tiêu kiểm thử của đợt (mục 1 của kế hoạch) |
+| 5 → 10 phút | Phạm vi: chọn tính năng / trang, trong / ngoài phạm vi | Danh sách tính năng + mã feature |
+| 10 → 17 phút | Rủi ro và chiến lược theo tính năng | Bảng mục 3 có mức rủi ro và kỹ thuật |
+| 17 → 21 phút | Môi trường và dữ liệu | Dữ liệu mẫu, biến môi trường, ngân sách request |
+| 21 → 25 phút | Tiêu chí bắt đầu / kết thúc | Requirement có AC; tiêu chí chập chờn |
+| 25 → 28 phút | Vai trò và điểm duyệt | Xác nhận RACI, 3 HITL |
+| 28 → 30 phút | Câu hỏi mở, việc cần làm | Bảng quyết định và bảng việc cần làm |
+
+## 7. Đóng đồ án hoặc kết thúc đợt test
+
+Hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1; đầu ra theo mục 1.4.3: báo cáo hoàn tất, việc cần cải tiến, bài học, yêu cầu thay đổi.
+
+| Mã | Việc | Xong khi | Hiệu lực |
+|---|---|---|---|
+| CK-CLOSE-01 | Bug chưa sửa chuyển thành mục backlog hoặc yêu cầu thay đổi, có chủ và trạng thái | Mọi bug Open có chủ, trạng thái, nơi theo dõi | Khuyến nghị |
+| CK-CLOSE-02 | Testware dùng lại được (test case, dữ liệu, Page Object hay tương đương, script tái hiện) được đánh dấu, lưu trữ hoặc bàn giao | Danh sách testware dùng lại ghi trong báo cáo hoàn tất | Khuyến nghị |
+| CK-CLOSE-03 | Môi trường đưa về trạng thái đã thỏa thuận: dữ liệu test đã dọn, cấu hình đã khôi phục và đọc lại (C-45) | Kết quả dọn / khôi phục ghi trong báo cáo | Khuyến nghị |
+| CK-CLOSE-04 | Chọn vài test xanh lâu ngày, cố tình làm hỏng một lần ở thư mục nháp, xem test có đỏ (C-02) | Kết quả ghi vào mục bài học của báo cáo | Khuyến nghị |
+| CK-CLOSE-05 | Viết báo cáo hoàn tất từ [template-test-completion-report-core.md](template-test-completion-report-core.md); số liệu sinh bằng script (C-14); orchestrator điền khung, qa-reviewer soát, người lập khác người soát | Review của qa-reviewer không còn Nghiêm trọng hay Lớn | Khuyến nghị |
+| CK-CLOSE-06 | Người duyệt duyệt báo cáo hoàn tất và danh sách commit cuối (C-35) | Báo cáo ghi người duyệt, ngày | Khuyến nghị |
+| CK-CLOSE-07 | Đánh dấu mỗi mục `docs/ai-log.md` là "chung" hay "riêng topic"; tách quy tắc làm việc, sự cố, sự thật của hệ thống ([lessons-learned-core.md](lessons-learned-core.md) mục 3.2) | Mọi mục ai-log có dòng **Phạm vi** | Bắt buộc |
+| CK-CLOSE-08 | Gửi về repo kit: phiên bản kit đã dùng, danh sách bài học "chung" / "riêng topic", đề xuất quy tắc mới kèm bằng chứng | Người dùng xác nhận đã chuyển; kit làm tiếp theo [lessons-learned-core.md](lessons-learned-core.md) mục 3.3 | Bắt buộc |
+
+## Nguồn
+
+- Mục 1, 2: bản gom `AGENTS.md` mục 2–4, 6 (chọn topic, bảng copy, tự chứa, không link về kit); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt). Topic dự kiến theo quyết định chủ kit (nguồn K).
+- Mục 3: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 "Bước 0", mục 2 (dùng lại khung có sẵn); lời dặn 4.
+- Mục 4: cấu trúc mục của P `CLAUDE.md` (Cấu trúc, Lệnh, Bắt đầu chức năng mới, Xử lý phát hiện, Báo cáo tiến độ, Quy ước tài liệu, Git); thứ tự đọc theo hướng dẫn hợp nhất v0.1 (nguồn K).
+- Mục 5: P `docs/ai-log.md` phần mở đầu, "Tổng hợp", nhãn của "Chi tiết", "Ghi chú"; dòng **Phạm vi** mới (phân loại lúc đóng đồ án).
+- Mục 6: P `docs/ke-hoach-kiem-thu.md` (khung mục 1–12; phụ lục "biên bản họp khởi động mẫu", chương trình giữ nguyên thời lượng, đổi chữ riêng của The Internet thành chung); dạng AC từ P `CLAUDE.md` mục "Bắt đầu chức năng mới".
+- Mục 7: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf); ADD-07, ADD-06 (phần môi trường), ADD-12, AGT-01 theo kết luận soát QA; người duyệt báo cáo và cổng commit cuối do soát QA thêm; CK-CLOSE-07, 08 theo bản gom `AGENTS.md` mục 5.

@@ -1,103 +1,302 @@
 # Nguyên tắc pipeline chung (pipeline-principles-core)
 
-Nguyên tắc vận hành đội agent đúng với mọi pipeline: vai, cổng duyệt, vòng review, trạng thái; gom nguyên văn từ các đồ án đã làm.
+Nguyên tắc vận hành đội agent đúng với mọi pipeline: vai, luật vận hành, cổng duyệt, vòng review, chạy thử, trạng thái, tạm dừng, hoàn tất.
 
-- **Áp dụng cho**: `pipeline-<topic>.md` của mọi topic, `.claude/commands/qa-orchestrator.md`
-- **Nguồn**: playwright-ai-qa-portfolio (`docs/ai-agent-workflow.md`, `qa-orchestrator.md`) → learn-ai-automation-test (`CLAUDE.md`)
-- **Pipeline cụ thể**: mỗi topic một file `pipeline-<topic>.md`
+- **Áp dụng cho**: `pipeline-<topic>.md`, `qa-orchestrator.md`, mọi agent
+- **Nguồn chuẩn**: orchestrator và file agent thực thi; file này giải thích, khi lệch thì luật gốc đúng
+- **Pipeline cụ thể**: `pipeline-<topic>.md`
+- **Mức phát hiện**: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ (mục 4.2)
 
-## Nguồn A1: điểm duyệt của người và luật vận hành (playwright-ai-qa-portfolio)
+## Quy ước
 
-Nguyên văn từ `docs/ai-agent-workflow.md`.
+- Câu không gắn nhãn là nguyên văn nguồn P hoặc L, hiệu lực Bắt buộc. Câu từ nguồn A, O hay đề xuất soát chưa được chủ kit chốt gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
+- Lệnh, tên thư mục của đồ án mẫu (`npm run …`, `qa-runs/<feature>/`) là ví dụ của topic `web-api-playwright`; topic khác thay bằng máy kiểm và thư mục của mình.
+- Sơ đồ theo quy ước ở [doc-standard-core.md](doc-standard-core.md) mục 11.
 
-### 4. Điểm duyệt của người (HITL)
+## 1. Vai trò
 
-| Điểm | Người quyết gì | Kết quả ghi vào |
+Pipeline có bốn loại vai và một loại công cụ: người duyệt quyết định, orchestrator điều phối, agent theo bước làm việc, agent soát kiểm độc lập, máy kiểm bắt lỗi cơ học trước.
+
+Sơ đồ cho thấy ai gọi ai và mọi trao đổi đi qua file. Hình khối: chữ nhật = orchestrator hoặc agent theo bước, bo tròn = agent soát hoặc máy kiểm, hình thoi = người duyệt, hình bình hành = file.
+
+```mermaid
+flowchart LR
+    NG{"Người duyệt<br/>HITL, commit / push"}
+    OR["orchestrator<br/>/qa-orchestrator"]
+    AB["Agent theo bước<br/>[1] … [n] của topic"]
+    QR(["qa-reviewer<br/>soát sau mỗi bước"])
+    MK(["Máy kiểm của topic<br/>tài liệu, kiểu, lint"])
+    FI[/"File của feature<br/>đầu vào, đầu ra, review"/]
+    OR -- "gọi" --> AB
+    OR -- "gọi" --> QR
+    OR -- "chạy" --> MK
+    AB -- "đọc / ghi" --> FI
+    QR -- "đọc, ghi review" --> FI
+    MK -- "đọc" --> FI
+    OR -- "phiếu HITL" --> NG
+    NG -- "quyết định" --> OR
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class OR,AB agent
+    class QR,MK review
+    class NG human
+    class FI file
+```
+
+Đọc sơ đồ:
+
+- Không có mũi tên giữa hai agent: agent không gọi nhau, chỉ đọc / ghi file (luật 1, mục 2).
+- Máy kiểm chạy trước qa-reviewer ở mọi lượt (luật 2).
+- Mọi quyết định đi về người duyệt qua phiếu HITL; orchestrator không quyết định thay.
+
+### 1.1 Vai và trách nhiệm
+
+| Vai | Ai | Trách nhiệm |
 |---|---|---|
-| HITL #1 | Trả lời câu hỏi mở về requirement (kèm review test-design) | cột Trả lời của `q-and-a.md`; câu dùng lại được thêm vào `knowledge-base/q-and-a-archive.md` |
-| HITL #2 | Duyệt viewpoint + test case, hoặc góp ý để test-impl sửa | cột `status` của `test-cases.csv` |
-| HITL #3 | Duyệt bug thật và severity; bug bị từ chối (báo nhầm) chuyển lại thành script-issue cho healer | danh sách bug chuyển cho bug-reporter |
-| Commit / push | Duyệt danh sách commit sau review cuối | lịch sử git |
+| QA lead, người ra quyết định | Người duyệt (ghi tên trong kế hoạch test của đồ án) | Chốt phạm vi và AC; trả lời câu hỏi (HITL #1); duyệt test case (HITL #2); chốt bug và severity (HITL #3); đặt ngân sách request; quyết định commit / push |
+| Điều phối (vai test manager về quy trình, không ra quyết định) | Orchestrator (`/qa-orchestrator`) | Gọi agent theo thứ tự, gom kết quả, chuẩn bị phiếu HITL, báo tiến độ; **không quyết định thay** người dùng |
+| Test analyst | agent phân tích yêu cầu (topic `web-api-playwright`: test-design) | Phân tích yêu cầu, khám phá hệ thống, viết câu hỏi và viewpoint |
+| Test designer | agent thiết kế test case (test-impl) | Viết test case và dữ liệu test |
+| Automation engineer | agent viết code test (script-gen-playwright) | Viết code test, kiểm locator / đầu vào trên hệ thống thật |
+| Test executor | agent chạy test (executor-playwright) | Chạy test, phân loại kết quả (bug thật / lỗi script / môi trường) |
+| Bảo trì script | agent sửa test (healer-playwright) | Sửa test hỏng do script, tối đa 2 vòng; không đụng bug thật hay expected |
+| Người viết bug report | bug-reporter | Tái hiện độc lập, viết bug report |
+| Reviewer độc lập (kiểm thử tĩnh) | qa-reviewer | Soát sản phẩm của mỗi bước trước khi người duyệt |
+| PO / dev | Đội thật, hoặc **giả định** khi không có | Không có đội thật: severity do QA chốt; priority ghi "đề xuất, PO chốt" |
 
-Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, thêm đề xuất) cũng phải qua qa-reviewer đối chiếu với `q-and-a.md` trước khi đưa người duyệt, để không sót câu hay đổi ý.
+R = làm · A = chịu trách nhiệm cuối và quyết định · C = được hỏi ý kiến · I = được thông báo.
 
-### 5. Luật vận hành
+| Hoạt động | R | A | C | I |
+|---|---|---|---|---|
+| Viết requirement, AC | Người duyệt | Người duyệt | agent phân tích (câu hỏi) | Orchestrator |
+| Phân tích yêu cầu, khám phá | agent phân tích | Người duyệt (HITL #1) | qa-reviewer | Orchestrator |
+| Trả lời câu hỏi Q&A | Người duyệt | Người duyệt | agent phân tích, qa-reviewer | Agent các bước sau |
+| Thiết kế test case | agent thiết kế | Người duyệt (HITL #2) | qa-reviewer | Orchestrator |
+| Viết code test | agent viết code | Người duyệt | qa-reviewer | Orchestrator |
+| Chạy và phân loại | agent chạy test | Người duyệt | qa-reviewer | Orchestrator |
+| Sửa test hỏng | agent sửa test | Người duyệt | agent chạy test | Orchestrator |
+| Chốt bug và severity | Người duyệt (HITL #3) | Người duyệt | agent chạy test, qa-reviewer | bug-reporter |
+| Bug report, tái hiện độc lập | bug-reporter | Người duyệt | qa-reviewer | PO / dev |
+| Sinh RTM | Orchestrator (script của topic) | Người duyệt | qa-reviewer | Mọi vai |
+| Ngân sách request, commit / push | Người duyệt | Người duyệt | Orchestrator | Mọi vai |
 
-1. **Chỉ orchestrator gọi agent.** Agent không gọi nhau, chỉ đọc / ghi file, nên mọi bước đều xem lại được.
+### 1.2 Gợi ý model theo loại việc
+
+Dùng bí danh model, không ghi số phiên bản (tên model đổi theo thời gian); không ghi `model:` vào frontmatter agent ở v0.1.
+
+| Loại việc | Model gợi ý | Ví dụ agent (topic `web-api-playwright`) | Nguồn |
+|---|---|---|---|
+| Phân tích văn bản, sinh test case có cấu trúc, chạy lệnh và phân loại | vừa (`sonnet`) | test-design, test-impl, executor-playwright | L `CLAUDE.md` mục "Models được dùng" |
+| Sinh code phức tạp (Page Object), debug và sửa code | mạnh (`opus`) | script-gen-playwright, healer-playwright | L `CLAUDE.md` mục "Models được dùng" |
+| Sửa máy móc theo danh sách phát hiện rõ ràng | vừa (`sonnet`) | agent mới tạo để sửa theo review | P `qa-orchestrator.md` mục "Soát đủ mà không tốn thừa" |
+| Soát độc lập, viết bug report | mạnh (`opus`) (Khuyến nghị; K hướng dẫn hợp nhất v0.1) | qa-reviewer, bug-reporter | K |
+
+## 2. Luật vận hành
+
+1. **Chỉ orchestrator gọi agent.** Agent không gọi nhau, chỉ đọc / ghi file, nên mọi bước đều xem lại được. Giao tiếp qua file (filesystem), không trao đổi trực tiếp.
 2. **Máy kiểm trước, người soát sau.**
-   - `npm run check:docs -- <feature>` (CRLF, link hỏng, CSV lệch cột, ID lệch giữa các file, thông tin cá nhân) chạy trước mỗi lượt review; với code là `npm run typecheck` + `npm run lint` (luật lint: [Bài 11](learning/11-eslint-ci-va-hoan-thien.md)).
-   - Lý do: lỗi cơ học từng lọt (RTM đọc 0/4 trạng thái bug vì CRLF, bài học L20 trong `qa-reviewer.md`), để máy bắt thì reviewer dành thời gian cho oracle, biến thể, severity.
-3. **Chạy thử không ghi vào `qa-runs/`.** Chỉ executor (lần chạy chính thức) dùng `npm run test:run` / `test:evidence`; chạy thử, chạy với server giả, chạy của reviewer dùng `npx playwright test -g` và ghi ra thư mục nháp. Lý do: một lần chạy thử đã đè evidence thật chưa commit (L19). Máy chặn: `test:run`, `test:evidence`, `test:stability` từ chối chạy khi thiếu cờ `--official`.
-4. **Tái hiện bug độc lập.** bug-reporter tái hiện bằng phiên trình duyệt mới và cách thao tác khác code test (`npm run repro`), để chắc lỗi nằm ở sản phẩm chứ không ở code test.
-5. **Healer chỉ sửa test sai.** Không đụng real-bug, không sửa expected, không `test.skip` / `test.fixme`; debug thấy web làm sai thì trả lại `reclassify: real-bug`. Không thêm, dời, xóa `test.fail()` / `gateThenFail()` hay nhãn `CORRECT` (L18).
-6. **Không tự đóng phát hiện review.** Không tái hiện được hay không làm được thì trao đổi lại với qa-reviewer, rồi báo người dùng 3 ý: khác ở đâu, chốt thế nào, phương án đề xuất. Lý do: một kết luận "không tái hiện được" vội vàng từng suýt bỏ sót bug thật (SD-102 B5).
-7. **Vòng bắt buộc trước khi push.** Sửa theo review và điền bảng "Xử lý sau review"; còn phát hiện mức nghiêm trọng / lớn thì qa-reviewer kiểm lại lượt 2 (chỉ phần thay đổi), chỉ còn góp ý nhỏ thì orchestrator tự kiểm; sau đó người dùng duyệt commit / push.
-8. **Mặc định chạy tuần tự từng feature** để không vượt hạn mức sử dụng (Bài 10 từng chạm hạn mức giữa chừng); chỉ chạy song song khi người dùng yêu cầu.
-9. **Mở đầu file theo chuẩn.** Mọi file agent viết ra mở đầu bằng 1 câu mô tả + 3–6 dòng thông tin chính (≤ ~80 từ), chi tiết đặt ở mục riêng bên dưới ([chuẩn phần mở đầu](chuan-mo-dau-tai-lieu.md)); qa-reviewer kiểm điểm này.
+   - Máy kiểm tài liệu của topic (ví dụ (đồ án mẫu): `npm run check:docs -- <feature>`: CRLF, link hỏng, CSV lệch cột, ID lệch giữa các file, thông tin cá nhân) chạy trước mỗi lượt review; với code là kiểm kiểu và lint của topic (ví dụ: `npm run typecheck` + `npm run lint`).
+   - Lý do: lỗi cơ học từng lọt (RTM đọc 0/4 trạng thái bug vì CRLF, LPW-15), để máy bắt thì reviewer dành thời gian cho oracle, biến thể, severity.
+3. **Chạy thử không ghi vào thư mục kết quả chính thức.** Chỉ agent chạy test (lần chạy chính thức) dùng lệnh ghi kết quả; chạy thử, chạy với server giả, chạy của reviewer dùng lệnh chạy riêng và ghi ra thư mục nháp.
+   - Lý do: một lần chạy thử đã đè evidence thật chưa commit (LC-15).
+   - Máy chặn: lệnh ghi kết quả từ chối chạy khi thiếu cờ chính thức.
+   - Ví dụ (đồ án mẫu): thư mục `qa-runs/`, lệnh `npm run test:run` / `test:evidence`, chạy thử bằng `npx playwright test -g`, cờ `--official`.
+4. **Tái hiện bug độc lập.** bug-reporter tái hiện bằng phiên mới và cách thao tác khác code test (ví dụ (đồ án mẫu): `npm run repro`), để chắc lỗi nằm ở sản phẩm chứ không ở code test.
+5. **Agent sửa test chỉ sửa test sai.** Không đụng real-bug, không sửa expected, không bỏ qua test (ví dụ Playwright: `test.skip` / `test.fixme`); debug thấy sản phẩm làm sai thì trả lại `reclassify: real-bug`. Không thêm, dời, xóa dấu bug đã biết (ví dụ Playwright: `test.fail()` / `gateThenFail()` hay nhãn `CORRECT`, LPW-13).
+6. **Không tự đóng phát hiện review.** Không tái hiện được hay không làm được thì trao đổi lại với qa-reviewer, rồi báo người dùng 3 ý: khác ở đâu, chốt thế nào, phương án đề xuất (mục 5). Lý do: một kết luận "không tái hiện được" vội vàng từng suýt bỏ sót bug thật (LC-10).
+7. **Vòng bắt buộc trước khi push.** Sửa theo review và điền bảng "Xử lý sau review"; còn phát hiện Nghiêm trọng hoặc Lớn thì qa-reviewer kiểm lại lượt 2 (chỉ phần thay đổi), chỉ còn Nhỏ hoặc Nghi ngờ thì orchestrator tự kiểm; sau đó người dùng duyệt commit / push (mục 4).
+8. **Mặc định chạy tuần tự từng feature** để không vượt hạn mức sử dụng (đồ án mẫu từng chạm hạn mức giữa chừng, LC-14); chỉ chạy song song khi người dùng yêu cầu.
+9. **Mở đầu file theo chuẩn.** Mọi file agent viết ra mở đầu bằng 1 câu mô tả + 3–6 dòng thông tin chính (≤ ~80 từ), chi tiết đặt ở mục riêng bên dưới ([doc-standard-core.md](doc-standard-core.md)); qa-reviewer kiểm điểm này.
 
-## Nguồn A2: review sau mỗi bước, trạng thái, chạy tiếp (playwright-ai-qa-portfolio)
+## 3. Điểm duyệt của người (HITL)
 
-Nguyên văn từ `.claude/commands/qa-orchestrator.md`.
+Mỗi pipeline có ba cổng HITL và một cổng commit / push; không có chế độ bỏ qua cổng nào. Bảng cổng cụ thể (người duyệt nhận file gì, ghi vào cột nào) ở `pipeline-<topic>.md`.
 
-### 🔍 Review sau mỗi bước
-**Trước khi gọi qa-reviewer**: chạy `npm run check:docs -- <feature>`; còn ❌ thì trả lại agent của bước đó sửa trước (máy kiểm trước, người soát sau; người dùng chốt 2026-11-29: để AI không lặp lỗi cơ học và mỗi lượt review đỡ tốn).
-Sau **mỗi** bước test-design, test-impl, script-gen, executor: gọi agent `qa-reviewer` với tên bước.
-- Kết luận 🔴 "Phải làm lại": gọi lại bước đó kèm `reviews/review-<bước>.md` (tối đa 1 lần), rồi review lại.
-- Kết luận ⚠️ hoặc ✅: đưa `reviews/review-<bước>.md` vào thông báo HITL kế tiếp để người duyệt quyết định sửa gì.
-- **Vòng bắt buộc trước khi push** (người dùng chốt 2026-11-25): qa-reviewer soát → sửa theo review, điền bảng "Xử lý sau review" → qa-reviewer **kiểm lại lượt 2** (thêm mục `## Kiểm lại lượt 2`) tới khi ✅ → trình người dùng danh sách commit → người dùng duyệt mới push. Áp dụng cho mọi thay đổi, kể cả việc nhỏ ngoài bước (script, tài liệu agent).
-- **Mặc định chạy tuần tự từng feature** để đỡ tốn hạn mức (người dùng chốt 2026-11-27, sau khi Bài 10 chạm hạn mức chi tiêu giữa chừng). Chỉ chạy song song khi người dùng yêu cầu.
-- **Agent chạy song song** (vd 2 feature cùng lúc): mỗi agent dùng **thư mục nháp riêng** (`<scratchpad>/<feature>-<bước>/`), số bug tạm riêng (`BUG-A*`, `BUG-B*`), chỉ sửa file của feature mình; orchestrator chốt các quyết định chung cho cả hai (Bài 10: agent RB-102 ghi đè script nháp của RB-101).
-- **Chạy thử không được ghi vào `qa-runs/`** (người dùng chốt 2026-11-27, sau khi lần chạy thử với server giả của reviewer đè evidence thật của RB-101 TC-004). Chỉ **executor** (lần chạy chính thức) được dùng `npm run test:run`, `npm run test:evidence` hoặc `EVIDENCE=1`, vì các lệnh này ghi vào `qa-runs/<feature>/run-results/` và `evidence/`. Chạy thử, chạy bằng server giả (stub), chạy của reviewer: dùng `npx playwright test <spec> -g "<TC>" --reporter=json`, ghi kết quả ra thư mục nháp. Trước mỗi lần chạy có ghi vào `qa-runs/`: nếu `git status` thấy evidence / run-results **chưa commit**, sao lưu ra thư mục nháp trước.
-- **Phiếu HITL do orchestrator tóm tắt** (gộp câu hỏi, rút gọn, thêm đề xuất) **cũng phải qua qa-reviewer** đối chiếu với `q-and-a.md` trước khi đưa người dùng: không sót câu / ý con, đề xuất khớp bản gốc, chỗ orchestrator tự thêm ý phải được nêu rõ (người dùng chốt 2026-11-26).
-- **Soát đủ mà không tốn thừa** (người dùng chốt 2026-11-26):
-  - Đưa sẵn cho qa-reviewer **kết quả chạy** (`run-results/*.json`, số liệu, lỗi đã đọc): reviewer chỉ chạy lại test nào nghi ngờ (`-g`), không chạy lại cả spec.
-  - **Soát sâu theo rủi ro:** kỹ ở test có `test.fail()`, oracle, điểm đổi trang, phân loại bug; lướt ở test giao diện đơn giản đã pass ổn định.
-  - **Lượt 2 chỉ soát phần thay đổi** (`git diff`) so với từng phát hiện, không soát lại từ đầu.
-  - **Lượt 2 chỉ chạy khi lượt 1 còn phát hiện 🔴 (nghiêm trọng) hoặc 🟠 (lớn)** (người dùng chốt 2026-11-27). Chỉ có 🟡 (góp ý nhỏ) / ❓ thì orchestrator **tự kiểm** từng dòng bảng "Xử lý sau review" với code (đọc lại, chạy typecheck / test liên quan) rồi ghi `## Orchestrator tự kiểm` vào file review; vẫn trình người dùng trước khi push.
-  - Sửa theo review: nếu agent đã viết còn ngữ cảnh gọn thì gọi lại nó; nếu ngữ cảnh đã phình (nhiều lượt, file lớn) thì **tạo agent mới, chỉ đưa đúng file + danh sách phát hiện** (rẻ hơn). Sửa máy móc theo danh sách rõ ràng dùng model Sonnet.
-  - Feature rất lớn và cần gấp mới chia nhiều qa-reviewer song song theo màn hình (nhanh 2–3 lần, tốn token 1,5–2 lần).
+| Cổng | Sau bước | Người quyết gì | Vì sao có cổng |
+|---|---|---|---|
+| HITL #1 | Phân tích yêu cầu + review | Trả lời câu hỏi mở về requirement (kèm review của bước); câu dùng lại được thêm vào kho tri thức của đồ án | Hỏi sớm thì rẻ, phát hiện muộn thì đắt (lời dặn 3); agent không tự trả lời thay người (C-18) |
+| HITL #2 | Thiết kế test case + review | Duyệt viewpoint + test case, hoặc góp ý để agent thiết kế sửa | Kiểm tra phạm vi test có đúng trước khi đầu tư automation |
+| HITL #3 | Chạy, phân loại (+ sửa test) + review | Duyệt bug thật và severity; bug bị bác đi theo nguyên nhân (mục 3.1) | Bug report là thứ ghi ra ngoài (ticket, người khác đọc); báo nhầm làm mất niềm tin |
+| Commit / push | Review cuối | Duyệt danh sách commit sau review cuối | Thay đổi trên repo chung không tự rút lại được (C-35) |
 
-#### Khi không tái hiện được / không làm được một phát hiện của qa-reviewer
-**Không tự đóng phát hiện.** Quay lại trao đổi với `qa-reviewer` (gửi đúng cách mình đã thử), hai bên chốt giải pháp (xem `qa-reviewer.md` mục 6b), rồi **báo lại người dùng** trước khi làm tiếp, gồm 3 ý:
+- Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, rút gọn, thêm đề xuất) **cũng phải qua qa-reviewer** đối chiếu với `q-and-a.md` trước khi đưa người dùng: không sót câu / ý con, đề xuất khớp bản gốc, chỗ orchestrator tự thêm ý phải được nêu rõ (người dùng chốt 2026-11-26).
+- HITL #2 bắt buộc ở mọi đồ án: đây là chỗ duy nhất người duyệt phạm vi trước khi đầu tư automation.
+- Câu trả lời ngắn của người duyệt phải được xác nhận trả lời cho câu nào (C-18).
+
+### 3.1 Bug bị bác ở HITL #3
+
+Người duyệt bác một bug thì orchestrator ghi lý do và chuyển theo nguyên nhân:
+
+| Nguyên nhân | Đi về đâu | Hiệu lực |
+|---|---|---|
+| Báo nhầm do code test sai | Chuyển lại thành script-issue để agent sửa test xử lý | Bắt buộc (P) |
+| Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về agent thiết kế test case (test-impl) sửa expected của TC → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → chạy lại. Agent sửa test (healer-playwright) vẫn không được sửa expected | Bắt buộc (K quyết định 11) |
+| Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | Khuyến nghị (K soát QA v0.1, F-06) |
+
+## 4. Vòng của một bước
+
+Sơ đồ cho thấy một bước đi từ lúc giao việc tới lúc người duyệt quyết định, gồm máy kiểm, review, sửa và lượt kiểm lại.
+
+```mermaid
+sequenceDiagram
+    participant O as orchestrator
+    participant A as agent của bước
+    participant M as máy kiểm
+    participant R as qa-reviewer
+    participant N as người duyệt
+    O->>A: giao việc (file đầu vào)
+    A-->>O: file đầu ra
+    O->>M: chạy máy kiểm của topic
+    alt còn lỗi
+        M-->>O: danh sách lỗi
+        O->>A: trả lại sửa trước khi review
+    end
+    O->>R: soát (đầu ra + kết quả chạy đã có)
+    R-->>O: review-bước.md: kết luận, phát hiện theo mức
+    alt kết luận Phải làm lại (tối đa 1 lần)
+        O->>A: làm lại kèm file review
+        O->>R: review lại
+    end
+    O->>N: phiếu HITL kèm file review (đã qua qa-reviewer đối chiếu)
+    N-->>O: quyết định sửa gì
+    O->>A: sửa theo review, điền "Xử lý sau review"
+    alt còn Nghiêm trọng hoặc Lớn
+        O->>R: kiểm lại lượt 2 (chỉ phần thay đổi)
+    else chỉ còn Nhỏ hoặc Nghi ngờ
+        O->>O: tự kiểm, ghi mục "Orchestrator tự kiểm"
+    end
+    O->>N: danh sách commit
+    N-->>O: duyệt commit / push
+```
+
+Đọc sơ đồ:
+
+- Bước không có HITL ngay sau (ví dụ bước viết code test, trước lần chạy chính thức) áp "Luật trước lần chạy chính thức" ở mục 4.3 thay cho phiếu HITL.
+- Lượt 2 chỉ soát phần đã sửa; không soát lại từ đầu.
+- Người duyệt luôn là bước cuối: không có nhánh nào tự commit.
+
+### 4.1 Review sau mỗi bước
+
+- **Trước khi gọi qa-reviewer**: chạy máy kiểm tài liệu của topic; còn lỗi thì trả lại agent của bước đó sửa trước (máy kiểm trước, người soát sau; người dùng chốt 2026-11-29: để AI không lặp lỗi cơ học và mỗi lượt review đỡ tốn).
+- Sau **mỗi** bước có sinh testware (phân tích, thiết kế test case, viết code test, chạy và phân loại, bug report): gọi agent `qa-reviewer` với tên bước.
+- Sau mỗi vòng của agent sửa test (code đã sửa, nhật ký sửa) cũng gọi qa-reviewer, vì đó là thay đổi code. (Khuyến nghị; K soát QA v0.1, F-07)
+- Kết luận **Phải làm lại**: gọi lại bước đó kèm `reviews/review-<bước>.md` (tối đa 1 lần), rồi review lại.
+- Sau lần làm lại mà vẫn **Phải làm lại**: dừng, báo người dùng 3 ý như mục 5 (chỗ còn sai, đã thử gì, phương án), không gọi làm lại lần nữa. (Khuyến nghị; K soát QA v0.1, F-18)
+- Kết luận **Cần sửa** hoặc **Đạt**: đưa `reviews/review-<bước>.md` vào thông báo HITL kế tiếp để người duyệt quyết định sửa gì; riêng bước viết code test áp mục 4.3.
+- **Vòng bắt buộc trước khi push** (người dùng chốt 2026-11-25): qa-reviewer soát → sửa theo review, điền bảng "Xử lý sau review" → qa-reviewer **kiểm lại lượt 2** (thêm mục `## Kiểm lại lượt 2`) theo mục 4.2, hoặc orchestrator tự kiểm → trình người dùng danh sách commit → người dùng duyệt mới push. Áp dụng cho mọi thay đổi, kể cả việc nhỏ ngoài bước (script, tài liệu agent).
+
+### 4.2 Mức phát hiện và luật lượt 2
+
+Mức phát hiện của review viết bằng chữ (quyết định chủ kit 2026-12-11). Severity của bug (Critical, High, Medium, Low) là thang khác, giữ nguyên.
+
+| Mức | Nghĩa | Ví dụ khi soát code test Playwright (đồ án mẫu) |
+|---|---|---|
+| **Nghiêm trọng** | Làm hỏng các bước sau: kết quả chạy hay bug report dựa trên nó sẽ sai | Test bug đã biết có `test.fail()` nhưng fail vì hết giờ, không fail đúng assertion của bug, nên kết quả "fail như mong đợi" là giả (LPW-06) |
+| **Lớn** | Nên sửa trước khi đi tiếp; chưa làm sai kết quả ngay nhưng dễ làm sai | Sau khi bấm sang trang giỏ hàng, test chỉ chờ URL, không chờ phần tử riêng của trang đích, nên chập chờn trên CI và có thể đọc nhầm trang cũ (LPW-05) |
+| **Nhỏ** | Sửa sau được; không đổi kết quả test | Tên test thiếu tag `@AC-x`, hoặc tên biến khó hiểu |
+| **Nghi ngờ** | Chưa kiểm chứng, mức thật chưa biết; phải ghi lý do và cách kiểm. Đây là độ chắc chắn, không phải mức; điểm đã kiểm ghi "Đã kiểm chứng" | Reviewer thấy `getByText('Add')` có thể khớp 2 nút nhưng chưa chạy thử để xem |
+
+- **Luật lượt 2**: Lượt 2 chỉ chạy khi lượt 1 còn phát hiện Nghiêm trọng hoặc Lớn; chỉ còn Nhỏ hoặc Nghi ngờ thì orchestrator tự kiểm từng dòng bảng "Xử lý sau review" với code (đọc lại, chạy kiểm kiểu / test liên quan) rồi ghi `## Orchestrator tự kiểm` vào file review; vẫn trình người dùng trước khi push.
+- Nhãn mở đầu của file review: `- **Số phát hiện**: Nghiêm trọng a, Lớn b, Nhỏ c, Nghi ngờ d` ([doc-standard-core.md](doc-standard-core.md) mục 4).
+
+### 4.3 Luật trước lần chạy chính thức
+
+Áp sau khi soát xong bước viết code test, trước lần chạy chính thức:
+
+> Còn Nghiêm trọng hoặc Lớn: sửa xong, qa-reviewer kiểm lại phần đã sửa, rồi mới chạy chính thức. Còn Nghi ngờ: kiểm trước bằng lần chạy thử không ghi vào `qa-runs/` (`npx playwright test -g`), rồi xếp lại thành mức thật và áp luật theo mức đó. Chỉ còn Nhỏ: được chạy chính thức, ghi vào bảng "Xử lý sau review" để sửa sau.
+
+- Nghi ngờ không kiểm nhanh được mà liên quan oracle, `test.fail()` hay số test đã chạy thì coi như Lớn (chặn). Các trường hợp khác được chạy tiếp, nhưng ghi rõ "chưa kiểm" trong bảng "Xử lý sau review" và báo người dùng.
+- **Vì sao Lớn cũng phải chặn**: lần chạy chính thức ghi kết quả và evidence vào thư mục kết quả. Chạy khi code còn lỗi Lớn thì phải chạy lại và chụp lại evidence (LC-15, LPW-06).
+- Luật này không thay luật lượt 2 ở mục 4.2.
+- Topic khác thay `qa-runs/` và lệnh chạy thử bằng thư mục kết quả và lệnh chạy thử của mình.
+
+### 4.4 Soát đủ mà không tốn thừa
+
+Người dùng chốt 2026-11-26:
+
+- Đưa sẵn cho qa-reviewer **kết quả chạy** (file kết quả, số liệu, lỗi đã đọc): reviewer chỉ chạy lại test nào nghi ngờ, không chạy lại cả bộ.
+- **Soát sâu theo rủi ro:** kỹ ở test bug đã biết, oracle, điểm đổi trang, phân loại bug; lướt ở test giao diện đơn giản đã pass ổn định.
+- **Lượt 2 chỉ soát phần thay đổi** (`git diff`) so với từng phát hiện, không soát lại từ đầu.
+- Sửa theo review: nếu agent đã viết còn ngữ cảnh gọn thì gọi lại nó; nếu ngữ cảnh đã phình (nhiều lượt, file lớn) thì **tạo agent mới, chỉ đưa đúng file + danh sách phát hiện** (rẻ hơn). Sửa máy móc theo danh sách rõ ràng dùng model vừa (`sonnet`, mục 1.2).
+- Feature rất lớn và cần gấp mới chia nhiều qa-reviewer song song theo màn hình (nhanh 2–3 lần, tốn token 1,5–2 lần).
+
+## 5. Khi không tái hiện được một phát hiện của qa-reviewer
+
+**Không tự đóng phát hiện.** Quay lại trao đổi với `qa-reviewer` (gửi đúng cách mình đã thử), hai bên chốt giải pháp (agent qa-reviewer, mục trao đổi lại với bên sửa), rồi **báo lại người dùng** trước khi làm tiếp, gồm 3 ý:
+
 1. **Không tái hiện được / không làm được ở điểm nào**: mình đã thử thế nào, khác phát hiện của reviewer ở đâu.
 2. **Sau khi trao đổi, chốt thế nào**: kết luận của hai bên (phát hiện đúng / đúng một phần / sai) kèm bằng chứng, và sẽ làm gì.
 3. **Phương án đề xuất**: 1–2 phương án, nêu phương án tối ưu (lợi / hại ngắn gọn) để người dùng dễ quyết.
-Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái hiện được" vội vàng có thể bỏ sót bug thật (SD-102 B5: chỉ nghe `console`, thực tế là `pageerror`).
 
-Đặt `hitl_pending = "HITL #1"`.
+Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái hiện được" vội vàng có thể bỏ sót bug thật (LC-10: chỉ nghe `console`, thực tế là `pageerror`). Quy tắc tương ứng: C-26.
 
-### State: `qa-runs/<feature>/.qa-state.json`
-Chỉ lưu những thứ **không suy ra được từ file kết quả** (file này không commit):
-```json
-{ "feature": "saucedemo-login-screen", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
-```
-- `hitl_pending`: `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `null`
-- `heal_counters`: `{ "TC-003": 1 }`
+## 6. Chạy thử, chạy song song
 
-Trạng thái từng bước suy ra từ việc file kết quả đã tồn tại hay chưa (xem mục **Resume**).
+- **Chạy thử không được ghi vào thư mục kết quả chính thức** (người dùng chốt 2026-11-27, sau khi lần chạy thử với server giả của reviewer đè evidence thật, LC-15).
+  - Chỉ agent chạy test (lần chạy chính thức) được dùng lệnh ghi kết quả và evidence.
+  - Chạy thử, chạy bằng server giả (stub), chạy của reviewer: dùng lệnh chạy riêng, ghi kết quả ra thư mục nháp. Ví dụ (đồ án mẫu): `npx playwright test <spec> -g "<TC>" --reporter=json`.
+  - Trước mỗi lần chạy có ghi vào thư mục kết quả: nếu `git status` thấy evidence / kết quả chạy **chưa commit**, sao lưu ra thư mục nháp trước.
+  - Trước khi chạy một lệnh, biết rõ nó **ghi vào đâu** (LC-15).
+- **Mặc định chạy tuần tự từng feature** để đỡ tốn hạn mức (người dùng chốt 2026-11-27, sau khi đồ án mẫu chạm hạn mức chi tiêu giữa chừng). Chỉ chạy song song khi người dùng yêu cầu.
+- **Agent chạy song song** (vd 2 feature cùng lúc): mỗi agent dùng **thư mục nháp riêng** (`<scratchpad>/<feature>-<bước>/`), số bug tạm riêng (`BUG-A*`, `BUG-B*`), chỉ sửa file của feature mình; orchestrator chốt các quyết định chung cho cả hai (LC-14: agent của feature sau ghi đè script nháp của feature trước).
+- **Trong lúc chờ người duyệt HITL**: chỉ chuẩn bị phần không phụ thuộc câu trả lời (ví dụ khung Page Object, dữ liệu dùng chung), ở thư mục nháp; không ghi vào thư mục code hay kết quả chính thức trước khi cổng đóng.
+- **Chi phí token**: làm theo từng chức năng nhỏ, không chạy lại cả pipeline khi không cần.
 
----
+## 7. Trạng thái và chạy tiếp
 
-### Resume
-- `hitl_pending != null` → đang chờ người duyệt HITL đó
-- Có `spec-review.md` + `viewpoint.csv` → bước 1 xong
-- `q-and-a.md` không còn câu blocking `Open` → HITL #1 xong
-- Có `test-cases.csv` và các TC ở trạng thái `approved` → HITL #2 xong
-- Có `tests/specs/<feature>.spec.ts` → bước 3 xong
-- Có `triage.md` → bước 4 xong
-- Có `defects.md` → bước 6 xong
-- Có `rtm-report.html` → hoàn tất
+- **File trạng thái** (ví dụ (đồ án mẫu): `qa-runs/<feature>/.qa-state.json`): chỉ lưu những thứ **không suy ra được từ file kết quả** (file này không commit):
+  ```json
+  { "feature": "<feature>", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
+  ```
+  - `hitl_pending`: `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `null`
+  - `heal_counters`: `{ "TC-003": 1 }`
+  - Thêm phiên bản kit đồ án đang dùng (vd `"kit_version": "v0.1.0"`) để biết đồ án chạy theo luật nào. (Khuyến nghị; L `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
+- **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục Resume.
+- `hitl_pending != null` → đang chờ người duyệt HITL đó.
+- **Mốc hoàn tất** của một feature là sau review cuối và cổng commit / push, không phải lúc có file RTM: còn review defects, review cuối và người duyệt commit sau RTM. (Khuyến nghị; K soát QA v0.1, F-08)
+- **Trước khi nén ngữ cảnh hay chuyển phiên**, orchestrator ghi lại 5 nhóm (Khuyến nghị; A `anhdang28/AI-testing/03-ai-for-qa-playbook/05-workspace-compact-and-knowledge-base.md` mục 1.2, ý viết lại; ADD-11):
+  - AC và quyết định đã chốt (trỏ tới `q-and-a.md`); câu hỏi còn mở;
+  - bước hiện tại và việc kế tiếp;
+  - đường dẫn evidence và kết quả lỗi đang xử lý, kèm commit SHA;
+  - file, tài khoản, dữ liệu đang giữ hoặc không được đụng;
+  - bỏ log dài và các lần thử sai: chi tiết đã nằm trong file kết quả.
+- **Kho tri thức của đồ án** (ví dụ (đồ án mẫu): `knowledge-base/q-and-a-archive.md`): tách hai loại mục (Khuyến nghị; A `anhdang28/testing-with-ai/workspace-template/KNOWLEDGE.md`, ý viết lại; ADD-10 bản QA sửa):
+  - quyết định đã chốt ở HITL: không có hạn, chỉ đổi khi người duyệt đổi;
+  - hành vi quan sát được của sản phẩm hay môi trường (giới hạn request, thời gian phiên, lịch đặt lại dữ liệu): có ngày kiểm và cách kiểm lại; hạn dùng do đồ án đặt.
 
-## Nguồn B1: nguyên tắc cốt lõi (learn-ai-automation-test)
+## 8. Tạm dừng và chạy lại
 
-Nguyên văn từ `CLAUDE.md`.
+Mỗi đồ án ghi tiêu chí cụ thể ở kế hoạch test ([template-test-plan-core.md](template-test-plan-core.md) mục 7); các tiêu chí chung:
 
-### Nguyên tắc cốt lõi
-- **Chỉ orchestrator gọi subagent** — subagent không gọi nhau trực tiếp
-- **Giao tiếp qua filesystem** — agents đọc/ghi artifact, không trao đổi trực tiếp
-- **3 HITL checkpoint bắt buộc** (trừ HITL #2 có thể skip với approve-all mode)
-- **Phase status** suy từ sự tồn tại của artifact, không từ `.qa-state.json`
+**Tiêu chí tạm dừng (suspension)**
 
-## Nguồn bổ sung
+- Môi trường không sống (máy chủ trả 503, đang ngủ hoặc không trả lời bước kiểm sức khỏe): lỗi môi trường, dừng chạy, không tính là bug (C-08).
+- Hết ngân sách đã đặt (request, lần đăng nhập sai) trong kỳ: dừng nhóm test đó tới kỳ sau; chỉ mở lại khi người dùng đồng ý.
+- Dữ liệu của hệ thống dùng chung bị đặt lại giữa lần chạy: test fail kèm ghi chú; nhiều test cùng bị thì dừng cả lần chạy.
+- Giao diện đổi lớn (nhiều locator gãy cùng lúc): dừng, quay lại bước khám phá thay vì sửa từng test.
+- Chạm hạn mức token AI: dừng ở điểm có file trung gian, không để agent làm dở.
 
-Phần bổ sung từ repo tham khảo và nguồn uy tín khác: xem mục cùng tên sau khi PM và QA duyệt.
+**Tiêu chí chạy lại (resumption)**: điều kiện gây tạm dừng đã hết (môi trường sống, sang kỳ ngân sách mới, hạn mức được cấp lại) và người dùng xác nhận chạy tiếp.
+
+## 9. Hoàn tất đợt test
+
+Mỗi đợt test (một feature hay một nhóm feature) kết thúc bằng hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1, đầu ra theo mục 1.4.3: báo cáo hoàn tất, việc cần làm để cải tiến, bài học đã ghi, yêu cầu thay đổi. (Khuyến nghị; O ISTQB CTFL v4.0.1; ADD-07)
+
+- Danh sách việc khi hoàn tất và đóng đồ án: [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 7.
+- Khung báo cáo hoàn tất: [template-test-completion-report-core.md](template-test-completion-report-core.md).
+- Đưa bài học về kit: [lessons-learned-core.md](lessons-learned-core.md) mục 3.
+
+## Nguồn
+
+- Mục 1: vai và RACI từ P `docs/ke-hoach-kiem-thu.md` mục 9 (tên người thay bằng "người duyệt", tên agent theo kho v0.1); sơ đồ mới theo quy ước sơ đồ của P `docs/ai-agent-workflow.md` mục 2; gợi ý model từ L `CLAUDE.md` mục "Models được dùng" (đổi số phiên bản thành bí danh) và P `.claude/commands/qa-orchestrator.md`.
+- Mục 2: P `docs/ai-agent-workflow.md` mục 5 (9 luật, commit `867d71c`), nguyên văn trừ lệnh của đồ án mẫu đổi thành ví dụ và link bài học đổi thành mã `LC-` / `LPW-`; L `CLAUDE.md` mục "Nguyên tắc cốt lõi" (giao tiếp qua file) gộp vào luật 1.
+- Mục 3: P `docs/ai-agent-workflow.md` mục 4 (bảng cụ thể chuyển sang `pipeline-<topic>.md`); lý do HITL #2, #3 từ L `.claude/commands/qa-orchestrator.md` mục "HITL #2", "HITL #3"; mục 3.1 theo quyết định chủ kit 11 và soát QA F-06.
+- Mục 4: P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", nguyên văn trừ ký hiệu mức đổi thành chữ (quyết định chủ kit 8, 9, 10); bảng mức theo P `.claude/agents/qa-reviewer.md` mục 7, ví dụ theo hướng dẫn hợp nhất của PM.
+- Mục 5: P `.claude/commands/qa-orchestrator.md` mục "Khi không tái hiện được / không làm được một phát hiện của qa-reviewer", nguyên văn.
+- Mục 6, 7: P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", "State", "Resume"; L `CLAUDE.md` ("Phase status suy từ sự tồn tại của artifact"); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 7 (chuẩn bị trong lúc chờ HITL, giới hạn ở thư mục nháp theo soát QA); P `docs/ke-hoach-kiem-thu.md` mục 11 (chi phí token).
+- Mục 8: P `docs/ke-hoach-kiem-thu.md` mục 7 "Tiêu chí tạm dừng", "Tiêu chí chạy lại", viết chung (giá trị của đồ án mẫu ở `template-test-plan-core.md`).
+- Mục 9: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), đã đọc trong đợt soát QA.
+- Bỏ so với bản gom: chế độ bỏ qua HITL #2 ("approve-all", L `CLAUDE.md`), xem sổ xung đột ở [sources-core.md](sources-core.md) mục 3.

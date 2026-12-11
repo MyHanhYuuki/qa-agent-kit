@@ -1,11 +1,11 @@
-# Chuẩn phần mở đầu tài liệu
+# Chuẩn tài liệu (doc-standard-core)
 
-Quy ước trình bày file Markdown trong dự án: phần mở đầu (mục 1 – 6: một câu mô tả, rồi vài dòng thông tin chính) và thân bài (mục 7: xuống dòng, danh sách, lùi lề, tô đậm).
+Quy ước trình bày file Markdown của đồ án và của kit: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, ký hiệu.
 
-- **Áp dụng cho**: `qa-runs/<feature>/`, `docs/`, `docs/learning/`, `reviews/`
-- **File sinh tự động**: `rtm.md` (`scripts/build-rtm.mjs`) và `evidence/README.md` (`scripts/run-evidence.mjs`) in theo chuẩn này
-- **Mẫu đã áp dụng**: [`qa-runs/restful-booker-booking-api/`](../qa-runs/restful-booker-booking-api/known-issues.md)
-- **Cập nhật**: 2026-12-01
+- **Áp dụng cho**: mọi file md của đồ án và của kit
+- **Máy kiểm**: máy kiểm tài liệu của topic; ở repo kit: `tools/check-kit.mjs`
+- **Quy tắc liên quan**: C-29 đến C-34 ([rules-core.md](rules-core.md))
+- **Nguồn**: P `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–13)
 
 ## 1. Khung chung
 
@@ -29,7 +29,7 @@ Quy tắc:
 4. **Không** dùng `>` blockquote, emoji, chữ in đậm cả câu trong phần mở đầu. `>` chỉ dùng trong thân tài liệu cho ghi chú dưới bảng.
 5. **Không đổi tên heading có sẵn** (link `file.md#anchor` từ file khác, RTM trỏ tới `### BUG-xx: …`). Heading mới không được trùng tên heading có sẵn trong file.
 6. **Không mất thông tin**: mọi thứ bỏ khỏi phần mở đầu được chuyển (viết gọn lại, giữ nguyên số liệu, mã, link) vào một mục `##` ở mục 3, hoặc vào mục có sẵn đúng chủ đề. Khi chuyển, sửa luôn câu dẫn chiếu kiểu "xem phần đầu `x.md`" ở file khác (trừ file review: biên bản giữ nguyên).
-7. **Parser phải đọc như cũ**: không thêm dòng bắt đầu bằng `- **AC-n**:` ngoài mục AC, không thêm dòng bảng bắt đầu bằng `| BUG-xx` / `| [BUG-xx]`, không thêm heading `### BUG-xx:` ngoài bug report. Chạy `npm run check:docs -- <feature>` và `npm run rtm -- <feature>` (số liệu `rtm.md` không đổi).
+7. **Parser phải đọc như cũ**: không thêm dòng bắt đầu bằng `- **AC-n**:` ngoài mục AC, không thêm dòng bảng bắt đầu bằng `| BUG-xx` / `| [BUG-xx]`, không thêm heading `### BUG-xx:` ngoài bug report. Chạy máy kiểm tài liệu và script RTM của topic (đồ án mẫu: `npm run check:docs -- <feature>` và `npm run rtm -- <feature>`): số liệu `rtm.md` không đổi.
 8. Giọng văn: tài liệu nghiệp vụ, trung tính. Không nhắc tới đối tượng đọc hay mục đích trình bày dự án.
 
 ## 2. Bộ nhãn dùng chung
@@ -54,7 +54,9 @@ Quy tắc:
 
 Tên mục cụ thể hơn được phép khi chủ đề rõ (vd `## Quy tắc biến thể và cấp số`, `## Thông tin lần chạy`, `## Môi trường và chuẩn bị chung`).
 
-## 4. Mẫu theo loại file trong `qa-runs/<feature>/`
+## 4. Mẫu theo loại file trong thư mục kết quả của feature
+
+Thư mục kết quả của feature ở đồ án mẫu là `qa-runs/<feature>/`; topic khác đổi tên file theo pipeline của mình.
 
 | File | Câu mô tả | Khối số liệu chính | Chuyển xuống |
 |---|---|---|---|
@@ -66,25 +68,29 @@ Tên mục cụ thể hơn được phép khi chủ đề rõ (vd `## Quy tắc 
 | `test-data.md` | Danh mục dữ liệu test: mỗi TD-xx mô tả dữ liệu, giá trị và TC dùng nó | Mã dữ liệu (TD-01 → n, MSG-01 → n); Thông tin đăng nhập (chỉ tên biến môi trường); Expected theo HITL nào; Kiểm trên hệ thống thật (số lượt, ngày); Liên quan | Ký hiệu + quy tắc mật khẩu → `## Quy ước`; bảng chính → `## Danh mục dữ liệu`; nhật ký kiểm trên hệ thống thật → `## Kiểm lại trên API thật` (web: `## Kiểm lại trên trang thật`) |
 | `triage.md` | Báo cáo phân loại kết quả lần chạy chính thức `<run>` | Phạm vi (feature, loại lần chạy); Kết quả (TC, Passed / Failed, flaky, script-issue, bug mới); Môi trường (env, request, dọn dẹp); Quyết định (HITL #3); Nguồn (file run) | Lệnh, thời gian, tên lần chạy, thống kê teardown → `## Thông tin lần chạy` (sau `## Summary`) |
 | `defects.md` | Bug report của các defect đã duyệt ở HITL #3; mỗi bug có bước tái hiện, mong đợi / thực tế, bằng chứng | Số bug + dải id; Severity; Priority; Trạng thái; Người báo / ngày; Bằng chứng (lần chạy + tái hiện độc lập); Liên quan | Môi trường, điều kiện trước, khối `bash` chuẩn bị, dữ liệu chung, tần suất → `## Môi trường và chuẩn bị chung` (ngay sau `## Tổng hợp`); lần chạy, evidence, tái hiện độc lập, biến thể mới → `## Phương pháp và bằng chứng`; ticket tạm, quan hệ biến thể với feature khác → `## Ghi chú` |
-| `rtm.md` (sinh bởi `scripts/build-rtm.mjs`) | Do script in | Lần chạy; Nguồn | Không sửa tay |
-| `evidence/README.md` (sinh bởi `scripts/run-evidence.mjs`) | Do script in | Tạo bởi; Số liệu; Nội dung; Che dữ liệu; Tái hiện độc lập | Không sửa tay |
-| `reviews/review-*.md` | Biên bản review bước `<bước>` của feature `<mã>` | Ngày · Reviewer; Phạm vi (gọn, tên file); Kết luận + số phát hiện theo mức (Critical / Major / Minor / nghi ngờ, viết bằng chữ); Nguồn (gọn) | Danh sách phạm vi / nguồn đầy đủ, "Cách kiểm", "Tự đếm lại" → `## Phạm vi và cách kiểm`; câu "Tóm tắt" → `## Tóm tắt`; khối "Đã kiểm chứng, đạt" → `## Đã kiểm chứng, đạt (không cần sửa)`. **Không** sửa nội dung phát hiện, bảng xử lý, lượt 2 |
+| `rtm.md` (sinh bởi script RTM của topic) | Do script in | Lần chạy; Nguồn | Không sửa tay |
+| `evidence/README.md` (sinh bởi script evidence của topic) | Do script in | Tạo bởi; Số liệu; Nội dung; Che dữ liệu; Tái hiện độc lập | Không sửa tay |
+| `reviews/review-*.md` | Biên bản review bước `<bước>` của feature `<mã>` | Ngày · Reviewer; Phạm vi (gọn, tên file); Kết luận + số phát hiện theo mức (Nghiêm trọng / Lớn / Nhỏ / Nghi ngờ, viết bằng chữ); Nguồn (gọn) | Danh sách phạm vi / nguồn đầy đủ, "Cách kiểm", "Tự đếm lại" → `## Phạm vi và cách kiểm`; câu "Tóm tắt" → `## Tóm tắt`; khối "Đã kiểm chứng, đạt" → `## Đã kiểm chứng, đạt (không cần sửa)`. **Không** sửa nội dung phát hiện, bảng xử lý, lượt 2 |
 
-Mức của qa-reviewer viết bằng chữ trong phần mở đầu: 🔴 = Critical, 🟠 = Major, 🟡 = Minor, ❓ = điểm nghi ngờ (`.claude/agents/qa-reviewer.md`).
+Nhãn số phát hiện của file review: `- **Số phát hiện**: Nghiêm trọng a, Lớn b, Nhỏ c, Nghi ngờ d`. Nghĩa từng mức: [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.2.
 
 ## 5. Mẫu cho `docs/*.md`
+
+Tên file là của đồ án mẫu; đồ án mới giữ vai của file, đặt tên theo quy ước của mình.
 
 | File | Câu mô tả | Khối số liệu chính | Chuyển xuống |
 |---|---|---|---|
 | `tong-quan-du-an.md` | Hồ sơ dự án: mục đích, công cụ, tiến độ theo bài, số liệu nổi bật | Cập nhật; Phạm vi (hệ thống đã test); Số liệu (TC, bug, feature); Liên quan (kế hoạch kiểm thử, quy trình) | "Đọc file này đầu tiên", phân biệt với kế hoạch → `## Ghi chú` hoặc mục 1 |
-| `ke-hoach-kiem-thu.md` | Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết | Phiên bản · Ngày; Người duyệt · Trạng thái; Phạm vi (hệ thống); Khung (ISO/IEC/IEEE 29119-3, rút gọn); Liên quan (thuật ngữ) | "Thời điểm viết", phân biệt với hồ sơ dự án → `## Ghi chú` |
-| `ai-agent-workflow.md`, `mcp.md` | Giải thích quy trình / cấu hình, nêu nguồn chuẩn | Cập nhật; Nguồn chuẩn (luật gốc, khi lệch thì nguồn đúng); Bản HTML / file đối chiếu; Phạm vi | Câu giải thích dài → mục 1 |
-| `test-summary-report.md` (tiếng Anh) | One sentence: what was tested, which results | Prepared by · Date; Scope (lessons, systems); Results (TC, Passed / Failed, bugs by severity); Source | Method notes → `## Notes` |
+| `ke-hoach-kiem-thu.md` (khung: [template-test-plan-core.md](template-test-plan-core.md)) | Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết | Phiên bản · Ngày; Người duyệt · Trạng thái; Phạm vi (hệ thống); Khung (ISO/IEC/IEEE 29119-3, rút gọn); Liên quan (thuật ngữ) | "Thời điểm viết", phân biệt với hồ sơ dự án → `## Ghi chú` |
+| Tài liệu quy trình, `mcp.md` | Giải thích quy trình / cấu hình, nêu nguồn chuẩn | Cập nhật; Nguồn chuẩn (luật gốc, khi lệch thì nguồn đúng); File đối chiếu; Phạm vi | Câu giải thích dài → mục 1 |
+| `test-summary-report.md` (tiếng Anh ở đồ án mẫu; khung: [template-test-completion-report-core.md](template-test-completion-report-core.md)) | One sentence: what was tested, which results | Prepared by · Date; Scope (lessons, systems); Results (TC, Passed / Failed, bugs by severity); Source | Method notes → `## Notes` |
 | `audit-*.md` | Biên bản rà soát `<chủ đề>` | Ngày; Phạm vi (file); Cách làm (chỉ đọc / có chạy); Kết luận + số | Chi tiết cách làm → `## Phương pháp` |
-| `ai-log.md` | Nhật ký dùng AI: AI làm gì, sai ở đâu, kiểm soát thế nào | Công cụ; Số mục; Cách ghi (mỗi mục: việc, sai sót, kiểm chứng) | Mục đích dài → `## Ghi chú` |
+| `ai-log.md` (khuôn: [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 5) | Nhật ký dùng AI: AI làm gì, sai ở đâu, kiểm soát thế nào | Công cụ; Số mục; Cách ghi (mỗi mục: việc, sai sót, kiểm chứng) | Mục đích dài → `## Ghi chú` |
 | `thuat-ngu.md` | Bảng tra thuật ngữ của dự án, theo nhóm | Số nhóm; Cách đọc (nghĩa ngắn + ví dụ trong dự án) | – |
 
 ## 6. Mẫu cho `docs/learning/NN-*.md`
+
+Chỉ dùng khi đồ án có ghi chú học (C-34).
 
 ```markdown
 # Bài N: <tên>
@@ -97,7 +103,7 @@ Mức của qa-reviewer viết bằng chữ trong phần mở đầu: 🔴 = Cri
 - **Review**: <link review>
 ```
 
-Sau đó vào khung bài học của `CLAUDE.md` (🎯 · 🏭 · 👨‍🏫 · ⚠️ · ✅ · ❓). Danh sách việc dài (vd Bài 11 "làm 6 việc") chuyển thành mục `## Nội dung bài` ngay sau phần mở đầu. Bài 0, Bài 1 (không gắn chức năng): chỉ câu mô tả + 1 – 2 dòng (Áp dụng cho, Cách dùng).
+Sau đó vào khung bài học (C-34): Tại sao học · Ngoài thực tế · Làm mẫu → giải thích → tự làm · Lỗi hay gặp · Checklist · Câu hỏi liên quan. Danh sách việc dài (vd Bài 11 "làm 6 việc") chuyển thành mục `## Nội dung bài` ngay sau phần mở đầu. Bài 0, Bài 1 (không gắn chức năng): chỉ câu mô tả + 1 – 2 dòng (Áp dụng cho, Cách dùng).
 
 ## 7. Trình bày thân bài
 
@@ -116,7 +122,7 @@ Quy tắc:
 6. **Bảng**: ô không quá ~300 ký tự. Chi tiết dài đưa xuống dưới bảng thành danh sách, không dùng `<br>`.
 7. **Lệnh dài** (`curl`…): để trong khối ` ```bash `, hoặc là một ý riêng trong danh sách.
 
-Mẫu (bug report, trích BUG-41 [`defects.md`](../qa-runs/restful-booker-booking-api/defects.md#bug-41)):
+Mẫu (bug report, trích BUG-41 trong `defects.md` của feature booking API ở đồ án mẫu):
 
 | Sai: một dòng, ba ý | Đúng: nhãn + danh sách |
 |---|---|
@@ -124,6 +130,132 @@ Mẫu (bug report, trích BUG-41 [`defects.md`](../qa-runs/restful-booker-bookin
 
 Kiểm:
 
-- **Máy**: `npm run check:docs` kiểm tra 11 "Trình bày thân bài" (chỉ cảnh báo, không chặn CI) báo dòng văn xuôi > 400 ký tự, danh sách viết liền (≥ 3 bước / ý đánh số trong một dòng > 200 ký tự), khối `**Nhãn**` dính dòng trước. Phạm vi: `qa-runs/<feature>/` (trừ `reviews/`, `evidence/`, `rtm.md`), `docs/`, `README.md`, `CLAUDE.md`.
-- **Không đổi chữ**: so bản cũ với bản mới sau khi bỏ khoảng trắng, dấu đầu dòng, `**`, ` · `, dấu câu cuối ý: phải giống hệt. RTM sinh lại (`npm run rtm -- <feature>`) không đổi.
-- **Chưa áp dụng**: `reviews/` (biên bản theo ngày, giữ nguyên), `evidence/bugs/*/manual/README.md` (do `tests/repro/` sinh, đổi ở lần `npm run repro` sau), `.claude/`.
+- **Máy**: máy kiểm tài liệu của topic (đồ án mẫu: `npm run check:docs`, kiểm tra 11 "Trình bày thân bài", chỉ cảnh báo, không chặn CI) báo dòng văn xuôi > 400 ký tự, danh sách viết liền (≥ 3 bước / ý đánh số trong một dòng > 200 ký tự), khối `**Nhãn**` dính dòng trước. Phạm vi ở đồ án mẫu: `qa-runs/<feature>/` (trừ `reviews/`, `evidence/`, `rtm.md`), `docs/`, `README.md`, `CLAUDE.md`.
+- **Không đổi chữ**: so bản cũ với bản mới sau khi bỏ khoảng trắng, dấu đầu dòng, `**`, ` · `, dấu câu cuối ý: phải giống hệt. RTM sinh lại không đổi.
+- **Chưa áp dụng** ở đồ án mẫu: `reviews/` (biên bản theo ngày, giữ nguyên), `evidence/bugs/*/manual/README.md` (do script tái hiện sinh, đổi ở lần chạy lại sau), `.claude/`.
+
+## 8. Nguồn và hiệu lực
+
+- **Mã nguồn**: P, L, A, O, K định nghĩa một lần ở [sources-core.md](sources-core.md) mục 1, kèm commit của từng nguồn lúc hợp nhất.
+- **Hiệu lực**:
+  - **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật), hoặc quyết định của chủ kit (K).
+  - **Khuyến nghị**: chỉ có nguồn A hoặc O, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
+  - Quy tắc bắt buộc chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn Khuyến nghị cho tới khi một đồ án dùng thật.
+- **Cách ghi nguồn theo loại nội dung**:
+  - Quy tắc và bài học (khối có mã): một dòng `- **Nguồn**: P CLAUDE.md "Quy ước viết test"; L R18; lời dặn 6`. Đây cũng là chỗ ghi mã gốc.
+  - Văn xuôi, agent, hướng dẫn: không gắn nhãn từng câu. Cuối file có mục `## Nguồn` liệt kê theo mục, ví dụ "Mục 2–5: P `.claude/agents/executor.md` nguyên văn trừ …; mục 6: L …".
+  - Câu từ nguồn A hoặc O chen vào văn bản nguyên văn của P: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
+- **Bố cục**: bài chia theo chủ đề, không theo nguồn; không dùng tiêu đề kiểu "Nguồn A1", "Nguồn B1", "Nguồn bổ sung".
+- **Nguồn A** (không giấy phép): chỉ lấy ý, viết lại bằng lời mới, ghi `anhdang28/<repo>/<file>`. **Nguồn O**: diễn giải, trích ngắn có ghi mục; ISTQB, ISO chỉ dẫn mục, không chép bảng.
+- **Đường dẫn và link**:
+  - Trong file sẽ copy vào `docs/qa-kit/`: link chỉ trỏ tới file cùng thư mục, bằng tên trần (`[rules-core.md](rules-core.md)`).
+  - Đường dẫn trong đồ án (`qa-runs/<feature>/`, `tests/`, `.claude/agents/`) viết dạng mã trong dấu \`…\`, không làm link.
+  - Trong agent và orchestrator (nằm ở `.claude/`): tài liệu kit ghi dạng `docs/qa-kit/rules-core.md`, không làm link.
+  - Không link tới repo nguồn hay thư mục riêng của đồ án mẫu; nguồn ghi bằng chữ ở dòng **Nguồn**. Ngoại lệ: [sources-core.md](sources-core.md) có URL repo công khai và tài liệu chính thức.
+  - File core không link tới file của một topic cụ thể; ghi dạng chữ `rules-<topic>.md`.
+- **Chi tiết riêng của đồ án mẫu** (SauceDemo, Restful Booker, `RB_*`, `@bad-login`, `BUG-61`, ngày người dùng chốt): là quy tắc thì viết dạng chung, chi tiết cũ giữ làm "Ví dụ (đồ án mẫu)"; là lý do thì giữ (bằng chứng quy tắc đã qua thực tế); không xoá con số thật (231 TC, 57 bug, 1015 request).
+
+## 9. Mã định danh
+
+| Loại | Mã | Ví dụ | Thứ tự số |
+|---|---|---|---|
+| Quy tắc core | `C-nn` | `C-07` | v0.1: theo thứ tự mục trong file; về sau: số trống tiếp theo, không chèn |
+| Quy tắc topic | `PW-nn` (topic `web-api-playwright`) | `PW-03` | như trên |
+| Bài học core | `LC-nn` | `LC-05` | theo ngày xảy ra |
+| Bài học topic | `LPW-nn` | `LPW-02` | theo ngày xảy ra |
+| Mục checklist | `CK-<bước>-nn` | `CK-KICKOFF-03` (mở đồ án), `CK-CLOSE-02` (đóng đồ án) | theo thứ tự trong checklist |
+| Lời dặn | "lời dặn 1–12" | lời dặn 4 | bộ đóng 12 mục, giữ số gốc |
+| Topic sau | mã viết tắt 2–3 chữ ghi trong pipeline của topic | `SEC-nn`, `LSEC-nn` | |
+
+- Không đổi số, không dùng lại số; quy tắc bỏ thì để khối với dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do`.
+- Không tạo bảng đối chiếu riêng trong từng file; dòng **Nguồn** là chỗ ghi mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer). Bảng tổng ở [sources-core.md](sources-core.md) mục 2.
+- Bài học gộp: một sự cố một mã.
+- Mã của sản phẩm trong đồ án (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `O-xx`, `IMP-xx`, `TD-xx`, `BUG-xx`) ghi ở `pipeline-<topic>.md` mục "Bắt đầu feature mới".
+- Tài liệu chỗ khác chỉ trỏ bằng mã hoặc tên file + mục, không chép lại câu; agent được chép lại quy tắc cần ngay lúc làm, dòng chép ghi mã (vd "Không sửa expected để che bug (PW-nn)").
+- **Trích dẫn bằng chứng** trong review, triage, bug report (Khuyến nghị; A `anhdang28/testing-with-ai/RULES.md` §7, ý viết lại; ADD-02 bản QA sửa):
+  - giữ dạng `file:dòng` hoặc ID (nguyên tắc "Không tin, phải kiểm" của qa-reviewer); thêm nhãn `- **Phiên bản soát**: <sha7>` ở đầu file review;
+  - khi trỏ code, ghi thêm mốc bền (TC id, tên test, `file :: tên hàm`) vì sửa file là số dòng lệch;
+  - bên sửa không tìm thấy chỗ được trỏ thì tìm theo mốc bền trước, không kết luận "không có lỗi".
+
+## 10. File định nghĩa agent
+
+```markdown
+---
+name: <tên, trùng tên file>
+description: <nguyên văn nguồn P>
+tools: <nguyên văn nguồn P, quyền tối thiểu>
+---
+
+# Agent <tên>
+
+<1 câu: agent làm gì trong pipeline.>
+
+- **Dùng khi**: …
+- **Không dùng khi**: …
+- **Pipeline**: `pipeline-<topic>.md`, bước n
+- **Kỹ thuật**: …
+- **Quyền ghi**: … (file nào được tạo / sửa; không có Bash thì ghi rõ)
+
+<Đoạn "Bạn là …" nguyên văn P>
+
+## Đầu vào
+… (thân bài nguyên văn P, chỉ đổi theo mục 8 "Đường dẫn và link")
+
+## Phụ lục: … (nếu có ý từ L, A, O)
+
+## Nguồn
+- Thân bài: P `.claude/agents/<tên>.md` (`867d71c`), nguyên văn trừ: …
+- Phụ lục: L … / O …
+```
+
+- Nhãn đầu thay khối "Phạm vi sử dụng" và chú thích HTML của bản gom.
+- Agent gắn với một công cụ mang hậu tố tên công cụ (`script-gen-playwright`, `executor-playwright`, `healer-playwright`); agent không gắn công cụ giữ tên (quyết định chủ kit 7).
+- Không thêm `model:` vào frontmatter ở v0.1; gợi ý model ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
+- Đường dẫn tài liệu kit trong agent viết `docs/qa-kit/<file>`.
+- Ngân sách độ dài: mỗi agent không dài hơn bản P quá 20% số dòng; phần vượt chuyển sang `rules-*` hay `guide-*` và trỏ mã. Lý do: agent được nạp vào ngữ cảnh mỗi lần gọi.
+- Các trường phạm vi khác (hoạt động ISTQB, điều kiện vào, đầu vào → đầu ra, xong khi, người soát) khi cần thì đặt ở mục `## Phạm vi sử dụng` ngay sau phần mở đầu, không vượt 6 nhãn ở phần mở đầu. (Khuyến nghị; K soát QA v0.1)
+
+## 11. Sơ đồ
+
+- **Mermaid trong file md là nguồn chuẩn duy nhất**; GitHub hiển thị trực tiếp. Không giữ bản HTML song song (quyết định chủ kit 12).
+- **Hình khối**: chữ nhật = agent theo bước hoặc orchestrator; bo tròn `([…])` = agent soát / máy kiểm; hình thoi `{…}` = người duyệt hoặc rẽ nhánh; hình bình hành `[/…/]` = file; subgraph = nhóm hoặc tầng (kit, đồ án, đợt).
+- **Màu**: mọi flowchart khai báo đủ 4 dòng `classDef` dưới đây, không dùng theme riêng. Màu chỉ phụ trợ; hình khối mang nghĩa.
+  ```
+  classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+  classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+  classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+  classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+  ```
+- **Cạnh**: mũi tên liền = luồng chính; `-.->` = tuỳ chọn hoặc vòng phản hồi; nhãn cạnh là động từ ngắn trong ngoặc kép.
+- **Mã nút**: 2–4 chữ in hoa, duy nhất trong sơ đồ (`TD`, `TI`, `H1`); nhãn trong ngoặc kép, tối đa 2 dòng (`<br/>`), tên agent đúng tên file, bước đánh số `[n]`.
+- **Một sơ đồ một ý**, tối đa khoảng 20 nút; chiều `TD` cho luồng, `LR` cho bản đồ.
+- Trước sơ đồ: 1 câu nói sơ đồ cho thấy gì + câu chú giải hình khối; sau sơ đồ: 2–4 gạch đầu dòng "Đọc sơ đồ".
+- Chỉ dùng loại GitHub hiển thị chắc: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`. Không emoji, không HTML ngoài `<br/>`.
+- Sơ đồ nằm trong file nói về ý đó, không có thư mục sơ đồ riêng; khi copy sang đồ án, sơ đồ đi theo file.
+- Sơ đồ của core: bản đồ vai và vòng của một bước ([pipeline-principles-core.md](pipeline-principles-core.md) mục 1, 4), mở đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md)), vòng đưa bài học về kit ([lessons-learned-core.md](lessons-learned-core.md) mục 3). Sơ đồ pipeline của topic ở `pipeline-<topic>.md`.
+
+## 12. Ghi file bằng script
+
+- File văn bản lưu **LF**, không CRLF (đồ án mẫu: `.gitattributes` có `* text=auto eol=lf`).
+- Ghi hay sửa file bằng script thì **đọc lại file ngay sau khi ghi**; script in "ok" chưa chắc đã làm đúng.
+- Chữ có ký hiệu thoát (gạch chéo ngược, `\n`, `\r`, `|` trong regex, `:` trong YAML) ghi bằng công cụ sửa chính xác (Edit), không nhét vào template literal hay chuỗi regex của script.
+- Không để ký hiệu `\n` thành xuống dòng thật trong dòng bảng; review tài liệu thì tìm dòng bảng bị cắt và số dấu `` ` `` lẻ.
+- File cấu hình (YAML của workflow) phân tích bằng thư viện trước khi push.
+- Công cụ "im lặng ghi sai" nguy hiểm hơn công cụ báo lỗi: ưu tiên script dừng khi không thấy dòng cần sửa hoặc ô đã có chữ.
+
+## 13. Ký hiệu và nhãn
+
+- Không dùng emoji trang trí trong tài liệu (tiêu đề, khung bài học, báo tiến độ).
+- Mức phát hiện của review viết bằng chữ: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ; điểm đã kiểm ghi "Đã kiểm chứng". Không dùng ký hiệu màu cho mức (quyết định chủ kit 8).
+- Ký hiệu có chức năng được giữ: ✅ ❌ ⚠️ trong checklist và bảng "Xử lý sau review", ký hiệu do script in ra.
+- Báo tiến độ dùng nhãn chữ: Đã xong, Đang làm, Sắp làm, Cần người dùng quyết (C-27).
+- Kết luận của file review viết bằng chữ: Đạt, Cần sửa, Phải làm lại.
+
+## Nguồn
+
+- Mục 1–7: P `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
+- Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ P `docs/ai-agent-workflow.md` mục 2.
+- Mục 10: chuẩn file agent của hướng dẫn hợp nhất v0.1 (nguồn K); quyết định chủ kit 7.
+- Mục 12: P ai-log #15, #22, #19; P qa-reviewer L21 (LC-12, LC-17, LPW-15).
+- Mục 13: quyết định chủ kit 8, 13; P `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
+- Mục 9 ý cuối: A `anhdang28/testing-with-ai/RULES.md` §7 (ý, viết lại); ADD-02 theo kết luận soát QA.
