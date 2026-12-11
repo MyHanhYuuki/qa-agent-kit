@@ -1,63 +1,113 @@
-# Công cụ, cấu trúc và script của topic e2e-api-playwright (tooling-e2e-api-playwright)
+# Công cụ, cấu trúc và script của topic web-api-playwright (tooling-web-api-playwright)
 
-Công nghệ, cấu trúc thư mục, lệnh và hợp đồng script mà pipeline Playwright dựa vào; nguyên văn từ đồ án học; code mẫu ở `starter/`.
+Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn CSV và việc cần chỉnh ở code mẫu mà pipeline Playwright dựa vào.
 
-- **Nguồn**: learn-ai-automation-test `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 4, 6, 7; playwright-ai-qa-portfolio `CLAUDE.md` mục Cấu trúc
-- **Code mẫu**: `starter/` (chỉnh theo `starter/README.md`)
-- **Hướng dẫn chi tiết**: `guide-automation-e2e-api-playwright.md`, `mcp-e2e-api-playwright.md`
+- **Code mẫu**: `starter/` của topic, copy vào gốc repo đồ án rồi chỉnh theo mục 6
+- **Khuôn CSV**: một khuôn duy nhất cho agent, script và máy kiểm (mục 5)
+- **Lệnh chính thức**: cần cờ `--official` (PW-20)
+- **Hướng dẫn chi tiết**: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md), [mcp-web-api-playwright.md](mcp-web-api-playwright.md)
 
-## Nguồn A1: cấu trúc (playwright-ai-qa-portfolio)
+## Quy ước
 
-Nguyên văn từ `CLAUDE.md`.
+- Lệnh, tên thư mục, tag, biến môi trường là của code mẫu (đồ án mẫu); phần chỉ đúng với hệ thống của đồ án mẫu ghi "Ví dụ (đồ án mẫu)".
+- Đổi hợp đồng ở mục 4, 5 (tên file đầu ra, cột CSV mà script đọc) là đổi số phụ của kit: sửa script, agent và máy kiểm cùng lúc.
 
-### Cấu trúc
-- `.claude/agents/`: 6 agent (test-design, test-impl, script-gen, executor, healer, bug-reporter) + `qa-reviewer` (soát sau mỗi bước). `.claude/commands/qa-orchestrator.md`: điều phối.
-- `qa-runs/<feature>/`: tài liệu QA từng chức năng (requirement → spec-review → viewpoint → test case → triage → defects → RTM). Mọi file review của qa-reviewer nằm chung trong `qa-runs/<feature>/reviews/`; review cấp repo (README, báo cáo tổng kết, không thuộc feature nào) nằm ở `reviews/` (gốc repo).
-- `tests/`: `pages/` (Page Object), `specs/`, `data/`, `fixtures/` (`index.ts` web, `api.ts` API: không mở trình duyệt), `api/` (client Restful Booker: đếm request, che token / mật khẩu, sổ lần chạy, kiểm reset 3 dấu hiệu, dọn dẹp, evidence API, teardown), `seed.spec.ts` (seed cho Playwright MCP + smoke check).
-- `docs/learning/NN-*.md`: ghi chú từng bài học. `docs/ai-log.md`: nhật ký dùng AI. `docs/thuat-ngu.md`: thuật ngữ.
+## 1. Công nghệ
 
-## Nguồn B1: công nghệ, script, agent (learn-ai-automation-test)
-
-Nguyên văn từ `MyHanhThem/yeu-cau-build-he-thong-qa.md`.
-
-### 4. Công nghệ và cấu trúc
-- **Playwright Test** (bản ổn định mới nhất) + TypeScript, Node LTS. Chỉ cài trình duyệt cần dùng (`npx playwright install chromium`). Cài gì thêm phải hỏi người trước.
+- **Playwright Test** (bản ổn định mới nhất) + TypeScript, Node LTS. Chỉ cài trình duyệt cần dùng (`npx playwright install chromium`). Cài gì thêm phải hỏi người trước (C-44).
 - Playwright MCP cho agent cần điều khiển trình duyệt (`.mcp.json`).
 - CI: GitHub Actions (hoặc CI của công ty), chạy mọi push, chỉ cài trình duyệt cần dùng, có cache.
+- Bảng công cụ cần cài (Node, Git, VS Code, Docker, GitHub CLI) và thiết lập lần đầu: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 1.
+
+## 2. Cấu trúc thư mục
+
+- `.claude/agents/`: 6 agent (test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter) + `qa-reviewer` (soát sau mỗi bước). `.claude/commands/qa-orchestrator.md`: điều phối.
+- `qa-runs/<feature>/`: tài liệu QA từng chức năng (requirement → spec-review → viewpoint → test case → triage → defects → RTM). Mọi file review của qa-reviewer nằm chung trong `qa-runs/<feature>/reviews/`; review cấp repo (README, báo cáo tổng kết, không thuộc feature nào) nằm ở `reviews/` (gốc repo).
+- `tests/`: `pages/` (Page Object), `specs/`, `data/`, `fixtures/` (`index.ts` web, `api.ts` API: không mở trình duyệt), `api/` (client API: đếm request, che token / mật khẩu, sổ lần chạy, kiểm đặt lại dữ liệu 3 dấu hiệu, dọn dẹp, evidence API, teardown), `seed.spec.ts` (seed cho Playwright MCP + smoke check).
+- `docs/qa-kit/`: tài liệu kit đã copy. `docs/ai-log.md`: nhật ký dùng AI. Đồ án có ghi chú học thì thêm `docs/learning/NN-*.md` (C-34).
 
 ```
-.claude/agents/        test-design, test-impl, script-gen, executor, healer, qa-reviewer
+.claude/agents/        test-design, test-impl, script-gen-playwright, executor-playwright,
+                       healer-playwright, bug-reporter, qa-reviewer
 .claude/commands/      qa-orchestrator.md (điều phối)
-qa-runs/<feature>/     tài liệu QA của từng chức năng (mục 5)
+qa-runs/<feature>/     tài liệu QA của từng chức năng (pipeline mục 4)
 tests/
   pages/               1 Page Object / màn hình
   specs/<feature>.spec.ts   tên file = tên thư mục qa-runs/<feature>/
   data/                users.ts, messages.ts (thông báo nguyên văn), bugs.ts (BUG-xx → ticket)
   fixtures/index.ts    test/expect + fixture evidence (tự bật) + fixture điều kiện trước (vd đã đăng nhập)
+  fixtures/api.ts      fixture API (khi có feature -api)
+  api/                 client API, sổ lần chạy, teardown (khi có feature -api)
   utils/evidence.ts    ảnh khoanh đỏ + ghi chú + video
+  utils/known-bug.ts   CORRECT, gateThenFail() (PW-18)
+  repro/               repro-kit.ts + <feature>.repro.ts (tái hiện độc lập)
   seed.spec.ts         smoke check (mở web, kiểm tra tiêu đề) + seed cho MCP
-scripts/               run-tests.mjs, run-evidence.mjs, build-rtm.mjs
+scripts/               run-tests.mjs, run-evidence.mjs, run-stability.mjs, build-rtm.mjs,
+                       check-docs.mjs, lib/csv.mjs
 knowledge-base/        quy tắc rút ra từ Q&A, dùng lại cho chức năng sau
+docs/qa-kit/           tài liệu kit (core + topic)
 docs/ai-log.md         nhật ký: AI sai ở đâu, người kiểm soát thế nào
-CLAUDE.md              quy ước (mục 3, 6, 8) để mọi phiên AI sau đọc lại
+CLAUDE.md              quy ước của đồ án để mọi phiên AI sau đọc lại
 ```
 
-**Đánh số:** `TC-xxx`, `TVP-xxx`, `Qn`, `O-xx`, `IMP-xx` riêng từng feature. `BUG-xx` **chung cả repo** (nối tiếp số lớn nhất trong mọi `known-issues.md`).
+Đặt tên thư mục như vậy có đúng chuẩn không:
 
----
+| Thư mục | Có chuẩn không | Ghi chú |
+|---|---|---|
+| `tests/` | Có: **mặc định của Playwright**, lệnh `npm init playwright` tự tạo đúng tên này | Một số nơi đặt `e2e/` hoặc `tests/e2e/`, khi repo chứa cả code sản phẩm và unit test, để tách test giao diện ra riêng |
+| `tests/pages/` | Có: tên phổ biến cho Page Object | Có nơi đặt `page-objects/` hoặc `pom/`. Cùng một ý |
+| `tests/specs/` + đuôi `*.spec.ts` | Có: Playwright tự nhận file `.spec.ts` / `.test.ts` | |
+| `tests/fixtures/`, `tests/data/`, `tests/utils/` | Có: hay gặp | Có nơi đặt `test-data/`, `helpers/`, `support/` (kiểu Cypress) |
+| `scripts/` | Có: quy ước chung của dự án Node, chứa script phụ trợ, chạy qua `npm run …` | Trong repo sản phẩm, `scripts/` hay dùng cho build hoặc deploy. Khi đó nên đặt tên rõ hơn, vd `scripts/qa/` hoặc `tools/` |
 
-### 6. Script và lệnh (bắt buộc có, chạy được trên Windows / macOS / Linux)
+**Ngoài thực tế:** không có chuẩn bắt buộc, quan trọng là **cả team thống nhất** và ghi vào README hoặc `CLAUDE.md`. Vào công ty mới, nếu repo đã có quy ước riêng thì theo quy ước của họ, đừng áp cấu trúc của mình vào. Repo riêng cho test thì giữ tên `tests/`, `scripts/` là hợp lý.
+
+Ba cách tổ chức repo automation hay gặp (theo lớp, theo tính năng, theo loại test) và lý do topic chọn theo lớp: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 2.
+
+## 3. Lệnh
+
 ```bash
-npm test                               # toàn bộ test
-npm run test:smoke                     # @smoke
-npm run test:run -- <feature> [-g "TC-001|TC-004"] [--triggered-by healer-round-1]
-npm run test:evidence -- <feature> [-g "..."] [--index-only]
-npm run rtm -- <feature>
-npm run report
+npm test               # chạy toàn bộ test WEB (project chromium; không chạy API)
+npm run test:smoke     # chỉ test @smoke của web
+npm run test:api       # chạy test API (project api; máy chủ dùng chung: chỉ chạy khi cần, BỎ nhóm @full)
+npm run test:api:smoke # chỉ test @smoke của API
+npm run test:ui        # UI mode, chỉ project chromium (web). Lệnh trần `npx playwright test` chạy CẢ 2 project (chromium + api): luôn thêm `--project=`
+npm run test:run -- <feature> --official  # lần chạy CHÍNH THỨC 1 feature (thiếu --official thì script từ chối; chạy thử: npx playwright test <spec> -g …), lưu kết quả vào qa-runs/<feature>/run-results/ (tên file theo giờ UTC)
+                                    # Feature -api: tự ghi luôn evidence API (EVIDENCE=1) và dựng lại mục lục evidence
+npm run test:evidence -- <feature> --official  # chạy kèm evidence: ảnh khoanh đỏ + ghi chú + video → qa-runs/<feature>/evidence/
+                                    # EVIDENCE_KEEP_VIDEOS=1: chỉ làm mới ảnh + README, giữ video cũ (tránh thêm video trùng vào git).
+                                    # CHỈ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó
+npm run test:stability -- <feature> --official [N] [--cpu 4]  # chạy lặp N lần; --cpu 4: giả lập máy chậm 4 lần để tìm lỗi chờ thiếu
+npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature
+npm run report         # mở báo cáo HTML
+npm run typecheck      # kiểm tra kiểu TypeScript (Playwright không tự kiểm)
+npm run lint           # ESLint (eslint.config.mjs): thiếu await, chờ cứng, force, networkidle, test bị skip / only
+npm run check:docs -- <feature>     # máy kiểm tài liệu: 11 kiểm tra (mục 4), chạy trước mỗi lượt review
+npm run repro -- <feature>          # tái hiện độc lập các bug (tests/repro/<feature>.repro.ts) → evidence/bugs/*/manual/
 ```
-Mọi lệnh có `<feature>` truyền **đường dẫn spec + `-g`** cho Playwright (2 bộ lọc áp cùng lúc), nên chỉ đụng tới feature đó.
 
-**`scripts/run-tests.mjs`**: chạy spec của feature với reporter `line,json,html` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt), ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json`:
+Thêm `-g "TC-001|TC-004"` để chạy một nhóm test. Mọi lệnh có `<feature>` chỉ đụng tới feature đó.
+
+**Web và API tách theo tên file**:
+
+- `*-api.spec.ts` chạy ở project `api` (không mở trình duyệt, `retries: 0`, 1 worker, sau đó project `api-teardown` quét sổ lần chạy), mọi spec khác ở project `chromium`.
+- Các lệnh `<feature>` tự chọn project theo tên feature.
+- **Mọi lệnh mặc định bỏ nhóm `@full`** (TC tốn nhiều request): `test:evidence` / `test:stability` gộp các nhóm bỏ thành **một** `--grep-invert` (Playwright chỉ nhận một biểu thức); thêm `--include-full` để chạy cả `@full`.
+- Khi chỉ định TC bằng `-g` thì không tự bỏ `@full`.
+- `test:api` bỏ `@full`; job CI chạy API đầy đủ vẫn chạy đủ (`npx playwright test --project=api`).
+- Ví dụ (đồ án mẫu): nhóm đăng nhập sai `@bad-login` (TD-27) chỉ chạy 1 lần mỗi buổi bằng `test:run` (lần đó cũng làm mới evidence BUG-37 → BUG-40); `test:evidence` / `test:stability` mặc định bỏ, thêm `--include-bad-login` nếu thật sự cần.
+- Ví dụ (đồ án mẫu): ngân sách 30 lần đăng nhập sai đếm theo **ngày UTC** trong file tạm của hệ điều hành (`rb-bad-login-<yyyymmdd>.json`, ngoài `test-results/`); chỉ khi người dùng đồng ý mở lại thì đặt `RB_BAD_LOGIN_RESET=1` (PW-24).
+- Ví dụ (đồ án mẫu): biến môi trường API `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD` (để trống = giá trị công khai của tài liệu). Đồ án mới đặt tên biến ở phiếu setup-env.
+- CI: job web chỉ chạy `chromium` (PR: lint + `@smoke`; push vào nhánh chính / chạy tay: toàn bộ); job API đầy đủ chạy tay + theo lịch; PR chạy API `@smoke` trên bản **cục bộ** (Docker trong runner, ảnh ghim theo digest), là **check bắt buộc** (PW-27). Gộp PR: C-38.
+
+Trên Windows, script gọi Playwright không qua shell nên `-g "A|B"` đi nguyên vẹn (PW-10); gõ tay `npx playwright test -g "A|B"` trong cmd thì vẫn bị cắt, đối chiếu số test đã chạy (C-04).
+
+## 4. Hợp đồng script
+
+Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi lệnh có `<feature>` truyền **đường dẫn spec + `-g`** cho Playwright (2 bộ lọc áp cùng lúc), nên chỉ đụng tới feature đó.
+
+**`scripts/run-tests.mjs`** (`npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1]`): từ chối khi thiếu `--official` (hoặc `QA_OFFICIAL_RUN=1`); chọn project theo đuôi `-api`; chạy spec của feature với reporter `line,json,html` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt), ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json`:
+
 ```json
 { "run_id": "...", "triggered_by": "orchestrator", "scope": "full | subset:TC-001|TC-004", "browser": "chromium",
   "summary": { "total": 0, "passed": 0, "failed": 0, "flaky": 0, "skipped": 0, "expected_fail": 0 },
@@ -66,35 +116,133 @@ Mọi lệnh có `<feature>` truyền **đường dẫn spec + `-g`** cho Playwr
                "expected_status": "passed|failed", "outcome": "expected|unexpected|flaky|skipped",
                "duration_ms": 0, "retry_count": 0, "error": "lỗi đầu tiên", "errors": ["mọi lỗi, kể cả expect.soft"] } ] }
 ```
-`summary.passed` theo Playwright (gồm bug đã biết fail đúng dự kiến). Theo test case: Passed = `passed − expected_fail`, Failed = `failed + expected_fail`. In dòng này ra cuối log.
 
-**`scripts/run-evidence.mjs`**: bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả). Exit code khác 0 thì in cảnh báo "có test Failed hoặc không có test nào chạy".
+- `summary.passed` theo Playwright (gồm bug đã biết fail đúng dự kiến). Theo test case: Passed = `passed − expected_fail`, Failed = `failed + expected_fail`. In dòng này ra cuối log (C-13).
+- Cảnh báo khi lỗi của test bug đã biết giống lỗi code test (`Test timeout`, `ReferenceError`, `TypeError`, `strict mode violation`, lỗi môi trường) và khi phần `CORRECT` bị lỗi (PW-18, PW-19).
+- Exit code khác 0 hoặc không có test nào chạy thì in cảnh báo (C-04).
+- Chỉ giữ trường cần của annotation, thay đường dẫn repo bằng `<repo>` (LPW-07).
+- Kết quả làm tay của executor-playwright ghi `run-results/manual-YYYYMMDD-HHMM.json` cùng schema `tests[]` (thêm `reason`, `steps[]`, `screenshots[]`; `status` là `passed` / `failed` / `blocked`).
 
-**`tests/utils/evidence.ts` + fixture `evidence` (auto)**: chỉ hoạt động khi `EVIDENCE=1`. `shot()` chèn lớp phủ (nhãn `TC-xxx · Bước n: tên`, khung đỏ quanh `highlight`, dòng vàng "🔍 Cần xem: note"), chụp JPEG chất lượng 70, gắn vào report. Video 1280×720 cho mọi test. Lưu `evidence/all-cases/TC-xxx/` (ảnh, `video.webm`, README: kết quả Passed/Failed theo R10, tags, thời điểm, bảng các bước). Test có tag `@BUG-xx` copy thêm vào `evidence/bugs/<ticket>_BUG-xx/TC-xxx/` (ticket lấy từ `tests/data/bugs.ts`, chưa có thì `[id_bug_n]`). Thư mục feature = tên file spec.
+**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
 
-**`scripts/build-rtm.mjs`**: đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, file `run-results` mới nhất, `defects.md` (tiêu đề + trạng thái bug). Xuất:
-- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Flaky / Not run / "bug có vẻ đã sửa" → "⚠️ Cần xem lại"), số Passed / Failed / Skipped / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → ⛔), bug đang mở (link anchor tới `defects.md`).
-- Bảng theo AC, bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, bug), bảng viewpoint ngoài phạm vi.
-- Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed.
+- `--index-only` chỉ dựng lại mục lục, không chạy test, không cần `--official`.
+- Exit code khác 0 thì in cảnh báo "có test Failed hoặc không có test nào chạy".
+
+**`scripts/run-stability.mjs`** (`npm run test:stability -- <feature> --official [N] [--cpu 4]`): chạy lặp N lần không retry, ghi `run-results/stability-*.json` (chỉ số đếm); `--cpu` đặt `CPU_THROTTLE` để fixture `page` làm chậm CPU (chỉ web).
+
+**`tests/utils/evidence.ts` + fixture `evidence` (auto)**: chỉ hoạt động khi `EVIDENCE=1`.
+
+- `shot()` chèn lớp phủ (nhãn `TC-xxx · Bước n: tên`, khung đỏ quanh `highlight`, dòng ghi chú "Cần xem: note"), chụp JPEG chất lượng 70, gắn vào report.
+- Lưu `evidence/all-cases/TC-xxx/` (ảnh, `video.webm`, README: kết quả Passed/Failed theo C-13, tags, thời điểm, bảng các bước).
+- Test có tag `@BUG-xx` copy thêm vào `evidence/bugs/<ticket>_BUG-xx/TC-xxx/` (ticket lấy từ `tests/data/bugs.ts`, chưa có thì `[id_bug_n]`). Thư mục feature = tên file spec.
+- Video chỉ quay cho TC có bug hoặc kết quả bất thường (`EVIDENCE_ALL_VIDEOS=1` để quay hết).
+
+**`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, file `run-results` mới nhất (cả `run-*.json` và `manual-*.json`), `defects.md` (tiêu đề + trạng thái bug). Xuất:
+
+- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Flaky / Not run / "bug có vẻ đã sửa" → "Cần xem lại"), số Passed / Failed / Skipped / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → cảnh báo), bug đang mở (link anchor tới `defects.md`).
+- Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, bug), bảng viewpoint ngoài phạm vi.
+- Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed. TC có cả kết quả tự động và làm tay: lấy kết quả **xấu hơn**.
 - **Cảnh báo** khi lần chạy không phải full, số TC lệch `summary.total`, TC có trong run mà không có trong CSV, TC chưa có kết quả, bug trong notes chưa có trong `defects.md`.
 - Escape `|` trong ô bảng, slug anchor theo quy tắc GitHub (giữ chữ có dấu, `_`, `-`).
+- Đọc BUG id ở **câu đầu** cột `notes`; dòng tổng hợp của `defects.md` dạng `| [BUG-xx](...) | … | <trạng thái> |`.
 
----
+**`scripts/check-docs.mjs`** (`npm run check:docs -- <feature>` hoặc `--repo`): máy kiểm chạy **trước** mỗi lượt review (một lượt review tốn khoảng 150–350 nghìn token); in ✅ / ❌ / ⚠️ kèm `file:dòng`, exit 1 khi có lỗi. 11 kiểm tra:
 
-### 7. Agent và orchestrator
-| Agent | Việc | Không được |
+1. Xuống dòng CRLF.
+2. Link Markdown tương đối.
+3. Số cột CSV khớp dòng tiêu đề.
+4. TC id giữa `test-cases.csv` và spec.
+5. Truy vết AC.
+6. BUG id đồng bộ giữa `known-issues.md`, `bugs.ts`, tag, câu đầu `notes`, `defects.md`.
+7. Trạng thái bug đọc được từ `defects.md` (cùng luật với `build-rtm.mjs`).
+8. Riêng tư (đường dẫn máy, email, token).
+9. Dòng bảng bị cắt.
+10. Từ cấm (tên mục hỏi đáp phải là "Câu hỏi liên quan", C-32).
+11. Trình bày thân bài (chỉ cảnh báo, [doc-standard-core.md](doc-standard-core.md) mục 7).
+
+**`tests/repro/repro-kit.ts`** + `playwright.repro.config.ts` (`npm run repro -- <feature> [-g "BUG-07"]`): khung tái hiện độc lập, không dùng client / spec của bộ test; ghi ảnh + README vào `qa-runs/<feature>/evidence/bugs/<ticket>_<BUG>/manual/`.
+
+## 5. Khuôn CSV
+
+Một khuôn duy nhất. test-design, test-impl, script-gen-playwright, `build-rtm.mjs`, `check-docs.mjs` dùng đúng các dòng tiêu đề dưới; khung trong agent phải trùng từng chữ.
+
+**`viewpoint.csv`** (8 cột; RTM đọc `scope` để báo viewpoint trong phạm vi mà chưa có TC):
+
+```
+viewpoint_id,axis,description,priority,linked_ac,scope,source,screen
+TVP-001,functional,"Happy path: user [action] thành công",high,AC-1,in,O-01,Danh sách
+TVP-002,data,"Invalid: [field] để trống",high,AC-3,in,O-03;Q2,Chi tiết
+TVP-003,non-functional,"[ngoài phạm vi lần này]",low,-,out,Q9,Cả 3
+```
+
+- `axis`: `functional` | `data` | `flow` | `non-functional`.
+- `scope`: `in` | `out` (ngoài phạm vi thì `source` ghi câu hỏi / quyết định). `source`: quan sát O-xx, câu hỏi Qn, review. Viewpoint ngoài phạm vi không gắn AC thì `linked_ac` là `-`.
+- `screen`: màn hình (feature nhiều màn hình ghi `Danh sách + Giỏ`, `Danh sách → Chi tiết`, hoặc `Cả 3`); feature một màn hình hay API để trống.
+
+**`test-cases.csv`** (16 cột; RTM đọc `tc_id`, `viewpoint_id`, `title`, `technique`, `automation_feasibility`, `linked_ac`, `notes`, `screen`):
+
+```
+tc_id,viewpoint_id,title,preconditions,steps,expected_result,test_data_ref,priority,type,technique,automation_feasibility,linked_ac,tags,status,notes,screen
+TC-001,TVP-001,"Happy path: ...","Phiên trình duyệt mới, giỏ trống; đã đăng nhập (TD-01)","1. ...; 2. ...; 3. ...","[kết quả cụ thể, đo được]",TD-01;MSG-01,high,functional,EP,automatable,AC-1,regression;smoke,draft,"",Danh sách
+TC-002,TVP-005,"...","...","...","...",TD-02,high,negative,EP,automatable,AC-3,regression;security,draft,"Bug đã biết BUG-22 (O-05): dự kiến FAIL. …",Chi tiết + Giỏ
+```
+
+- Nhiều giá trị trong một ô ngăn bằng `;` (`TVP-011;TVP-036`, `AC-1;AC-5`, `regression;smoke`).
+- `status`: `draft` khi viết, đổi thành `approved` sau HITL #2.
+- `type`: `functional` | `negative` | `data` | `flow` | `non-functional`.
+- `technique`: EP, BVA, Decision Table, State Transition, Error Guessing.
+- `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`; không phải `automatable` thì ghi lý do vào `notes` theo mã M1–M7 của executor-playwright.
+- `notes`: bug đã biết ghi BUG id ở **câu đầu** (PW-17); bug của trang feature khác ghi ở câu sau để tham khảo (PW-15).
+- `screen`: như `viewpoint.csv`.
+- Cột `linked_req` (bản của nguồn L) không dùng: RTM không đọc; đồ án có nhiều requirement cho một feature thì ghi trong kế hoạch test.
+
+## 6. Code mẫu: việc cần chỉnh
+
+Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web và API). Copy nguyên những gì dùng chung, chỉnh phần gắn với hệ thống cũ, tự viết phần riêng của hệ thống mới.
+
+| File | Chỉnh gì | Vì sao |
 |---|---|---|
-| `test-design` | Bước 1. Có công cụ trình duyệt | Đoán câu trả lời HITL |
-| `test-impl` | Bước 2 | Bỏ viewpoint `in` hay `BUG-xx` không có TC |
-| `script-gen` | Bước 3. Có công cụ trình duyệt | Chạy test (việc của executor), import từ `@playwright/test` trong spec |
-| `executor` | Bước 4: `test:run`, triage, evidence | Sửa code, viết bug report |
-| `healer` | Sửa script-issue, tối đa 2 vòng / TC | Sửa expected, `skip`/`fixme`, "sửa" test bug cho pass |
-| `bug-reporter` | Bước 5 (sau HITL #3): tái hiện độc lập từng bug trên trình duyệt sạch, thử biến thể, viết `defects.md` + ảnh `manual/` theo chuẩn ISTQB / ISO/IEC/IEEE 29119-3. Nội dung đầy đủ: [`bug-reporter.md`](bug-reporter.md) | Đổi severity đã duyệt, sửa code test |
-| `qa-reviewer` | Soát sau mỗi bước theo checklist ISTQB của bước đó, kiểm chứng phát hiện mới trên web, ghi `reviews/review-<bước>.md` (mục A Phát hiện mới · B Thiếu sót · C Không nhất quán · D Sai kỹ thuật · E Quy trình, mỗi mục là bảng `# · Vấn đề · Bằng chứng · Mức 🔴/🟠/🟡 · Đề xuất`) | Sửa file của bước khác |
+| `package.json` | `name` (`<ten-do-an>`); tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile, đổi theo C-43 |
+| `playwright.config.ts` | `baseURL` mặc định (đồ án mẫu: SauceDemo); `testIdAttribute` (đồ án mẫu: `data-test`); `baseURL` và tên biến của project `api` (đồ án mẫu: `RB_BASE_URL`, Restful Booker); biến mã lần chạy `RB_RUN_AT`, `RB_RUN_NONCE`; chú thích nhắc hệ thống cũ | Giá trị của hệ thống cũ; `testIdAttribute` đặt trong `use` (PW-12) |
+| `playwright.repro.config.ts` | `baseURL` (đang là `<BASE_URL>`) | Ô giữ chỗ |
+| `tests/fixtures/index.ts` | Import Page Object và tài khoản của hệ thống cũ (`LoginPage` … `CheckoutCompletePage`, `users`); fixture `loggedInPage`, `loginAs`, `otherSession`, hàm `login()` (chờ 15 giây cho tài khoản chậm của đồ án mẫu) | Chỉ fixture `evidence` và làm chậm CPU là dùng chung |
+| `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh; cần `tests/data/bugs.ts` (export `BUG_TICKETS`) | Dùng chung |
+| `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api` | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
+| `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc | Hợp đồng đọc file của pipeline |
+| `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
-Nội dung đầy đủ của `qa-reviewer` (nguyên tắc, kiến thức ISTQB, checklist từng bước): chép từ [`qa-reviewer.md`](qa-reviewer.md).
+Phải tự tạo (không có trong `starter/`):
 
-`/qa-orchestrator <feature>`: gọi agent theo thứ tự mục 5, gọi `qa-reviewer` sau mỗi bước, dừng ở 3 HITL (lưu trạng thái vào `qa-runs/<feature>/.qa-state.json`, không commit), đếm vòng healer, cuối cùng in tóm tắt (số TC, Passed/Failed, số bug, % AC đạt) và đề xuất commit.
+- `tests/pages/`, `tests/specs/`, `tests/data/` (`users.ts`, `messages.ts`, `bugs.ts`), `tests/seed.spec.ts` (smoke "web còn sống" + seed cho MCP).
+- `tests/fixtures/api.ts`, `tests/api/` khi có feature API (ý tưởng của client: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 4).
+- `.env.example` (chỉ tên biến), `.gitignore` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`).
+- `.gitattributes` (`* text=auto eol=lf`, file nhị phân `binary`).
+- `.mcp.json` (server `playwright-test`; Windows `cmd /c npx playwright run-test-mcp-server`, macOS / Linux `npx`; [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 2).
+- `.github/workflows/playwright.yml` (PW-27, PW-36).
+- `CLAUDE.md` của đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 4), README.
 
----
+Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learning/`, spec và Page Object của hệ thống cũ.
 
+## 7. Agent và orchestrator
+
+- Vai, đầu vào, đầu ra và việc cấm của từng agent: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 3; nội dung đầy đủ trong file agent.
+- `/qa-orchestrator <feature>`: gọi agent theo thứ tự các bước, gọi `qa-reviewer` sau mỗi bước, dừng ở 3 HITL (lưu trạng thái vào `qa-runs/<feature>/.qa-state.json`, không commit), đếm vòng healer, cuối cùng in tóm tắt (số TC, Passed/Failed, số bug, % AC đạt) và đề xuất commit.
+- Mẫu báo cáo review của qa-reviewer theo mục (A Phát hiện mới · B Thiếu sót · C Không nhất quán · D Sai kỹ thuật · E Quy trình), mỗi mục là bảng `# · Vấn đề · Bằng chứng · Mức · Đề xuất`; mức viết bằng chữ ([doc-standard-core.md](doc-standard-core.md) mục 13).
+
+## 8. Khi nâng phiên bản Playwright
+
+- Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp; topic dùng agent tự viết nên không tạo lại được.
+- Mỗi lần nâng `@playwright/test`: đối chiếu dòng `tools:` của 5 agent có công cụ trình duyệt với danh sách công cụ của server MCP mới (gõ `/mcp`), sửa tên công cụ đã đổi, cập nhật bảng ở [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3 trong cùng commit (C-31).
+- Chạy lại `npm run typecheck`, `npm run lint`, `npm run test:smoke` và một lần chạy chính thức của một feature trước khi gộp; gói mới theo C-43.
+- (Khuyến nghị; K soát QA v0.1, F-42; O https://playwright.dev/docs/test-agents)
+
+## Nguồn
+
+- Mục 1: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 4 (commit `bfdb6e8`), nguyên văn.
+- Mục 2: P `CLAUDE.md` mục "Cấu trúc" (commit `867d71c`), nguyên văn trừ tên agent mới và client API viết dạng chung; cây thư mục của L mục 4 cập nhật theo P (thêm `repro/`, `known-bug.ts`, `run-stability.mjs`, `check-docs.mjs`, `docs/qa-kit/`); bảng "Đặt tên thư mục" và "Ngoài thực tế" từ L `MyHanhThem/cau-truc-code-playwright.md`, bỏ biểu tượng.
+- Mục 3: P `CLAUDE.md` mục "Lệnh", nguyên văn trừ: phần riêng của Restful Booker gắn "Ví dụ (đồ án mẫu)"; thêm dòng `check:docs`; dòng gộp PR chuyển sang C-38.
+- Mục 4: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 6, nguyên văn trừ ký hiệu trang trí; bổ sung theo code mẫu (`--official`, `run-stability.mjs`, `check-docs.mjs` 11 kiểm tra, `manual-*.json` của P `.claude/agents/executor.md`).
+- Mục 5: P `.claude/agents/test-design.md` mục "Format viewpoint.csv" và `.claude/agents/test-impl.md` mục "Format test-cases.csv", nguyên văn; chọn khuôn 16 cột của P thay cho 15 cột của L (sổ xung đột ở [sources-core.md](sources-core.md) mục 3, dòng 30; soát QA F-02).
+- Mục 6: `starter/` của kit (đọc từng file); danh sách "Copy nguyên / Chỉnh lại / Không copy" của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 2; `.gitignore`, `.gitattributes`, `.mcp.json` của P (sửa PM-13).
+- Mục 7: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 7, chỉ giữ ý chưa có ở pipeline; bảng agent chuyển sang pipeline mục 3.
+- Mục 8: P `docs/ai-agent-workflow.md` mục 8 câu cuối; P `docs/mcp.md` mục 5; soát QA F-42.

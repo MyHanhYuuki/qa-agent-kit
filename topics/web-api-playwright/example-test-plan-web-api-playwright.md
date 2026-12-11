@@ -1,12 +1,13 @@
-# Kế hoạch kiểm thử và họp khởi động (Test kickoff)
+# Kế hoạch kiểm thử và họp khởi động, ví dụ đã điền (example-test-plan-web-api-playwright)
 
-Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết.
+Kế hoạch kiểm thử của đồ án mẫu: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết.
 
 - **Phiên bản**: 1.0 · 2026-11-30
 - **Người duyệt**: MyHanhYuuki (QA lead) · **Trạng thái**: bản nháp, chờ người duyệt
 - **Phạm vi**: SauceDemo, Restful Booker (đã test); The Internet (dự kiến)
 - **Khung**: ISO/IEC/IEEE 29119-3 (mẫu Test Plan), rút gọn
-- **Liên quan**: [bảng thuật ngữ](thuat-ngu.md) · [tổng quan dự án](tong-quan-du-an.md)
+- **Loại**: ví dụ đã điền; khung trống ở [template-test-plan-core.md](template-test-plan-core.md)
+- **Liên quan**: [glossary-core.md](glossary-core.md) · [glossary-web-api-playwright.md](glossary-web-api-playwright.md)
 
 ## 1. Bối cảnh và mục tiêu kiểm thử
 **Bối cảnh.** Hệ thống được test là web demo và API demo công khai, có bug cố ý. Không có đội phát triển hay Product Owner (PO) thật: requirement do QA lead viết thành ticket (SD-1xx, RB-1xx), câu hỏi làm rõ do QA lead trả lời. Công việc kiểm thử do pipeline AI agent thực hiện, người duyệt ở 3 điểm (HITL: human in the loop, tức người quyết định trước khi đi tiếp).
@@ -29,7 +30,7 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 | [The Internet](https://the-internet.herokuapp.com) (web) | iframe, alert, upload, nội dung động | Đề xuất `the-internet-<trang>-screen`, ticket chưa đặt | Chưa chọn trang cụ thể | Dự kiến, chưa bắt đầu |
 
 ### 2.1 SauceDemo
-- 6 tài khoản demo công khai: `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` ([tests/data/users.ts](../tests/data/users.ts)). Mỗi tài khoản đặc biệt có hành vi lỗi riêng, nên kế hoạch dùng **ma trận tài khoản × trang** cho SD-102 và SD-103.
+- 6 tài khoản demo công khai: `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` (`tests/data/users.ts`). Mỗi tài khoản đặc biệt có hành vi lỗi riêng, nên kế hoạch dùng **ma trận tài khoản × trang** cho SD-102 và SD-103.
 - Giỏ hàng lưu ở `localStorage`, phiên đăng nhập ở cookie `session-username`: hai điểm rủi ro về trạng thái và kiểm soát truy cập.
 
 ### 2.2 Restful Booker
@@ -39,7 +40,7 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 ### 2.3 The Internet (dự kiến)
 - Mục đích: luyện các tình huống khó của UI (khung iframe, hộp thoại của trình duyệt, tải file lên, nội dung thay đổi theo lần tải).
 - Trang này không có ticket: trước khi test phải viết `requirement.md` có AC cho từng trang được chọn (tiêu chí bắt đầu, mục 7).
-- Mã bug bắt đầu từ **BUG-61** (quy ước đánh số chung cả repo, [CLAUDE.md](../CLAUDE.md)).
+- Mã bug bắt đầu từ **BUG-61** (quy ước đánh số chung cả repo, `CLAUDE.md` của đồ án).
 
 ## 3. Phân tích rủi ro và chiến lược theo tính năng
 
@@ -74,13 +75,13 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 | Tính năng | Rủi ro chính | Mức (TC high / tổng, tham khảo) | Loại test | Kỹ thuật thiết kế | Dữ liệu | Môi trường | Tự động / tay |
 |---|---|---|---|---|---|---|---|
 | Đăng nhập (SD-101) | Vượt đăng nhập (cookie tự tạo); tài khoản bị khóa vẫn vào; thông báo lỗi sai hoặc thiếu; đăng xuất không hết phiên | Cao, 6 (14 / 33) | Chức năng, âm tính, kiểm soát truy cập, phiên | Phân vùng tương đương (EP), bảng quyết định, chuyển trạng thái, đoán lỗi | 6 tài khoản; ô trống, khoảng trắng, sai tên / mật khẩu | Chromium, site công khai | Tự động 33 / 33 |
-| Sản phẩm, chi tiết, giỏ (SD-102) | Sai giá, sai sản phẩm ở trang chi tiết; giỏ mất khi tải lại / đổi trang / đổi tài khoản; hành vi khác nhau theo tài khoản; lệch bố cục | Cao, 6 (21 / 46) | Chức năng, âm tính, ma trận tài khoản × trang, giao diện (đo bố cục) | EP, chuyển trạng thái, giá trị biên (BVA), bảng quyết định, đoán lỗi | Ma trận 6 tài khoản × 3 trang; giá chuẩn trong [products.ts](../tests/data/products.ts) | Chromium, site công khai | Tự động 46 / 46 |
+| Sản phẩm, chi tiết, giỏ (SD-102) | Sai giá, sai sản phẩm ở trang chi tiết; giỏ mất khi tải lại / đổi trang / đổi tài khoản; hành vi khác nhau theo tài khoản; lệch bố cục | Cao, 6 (21 / 46) | Chức năng, âm tính, ma trận tài khoản × trang, giao diện (đo bố cục) | EP, chuyển trạng thái, giá trị biên (BVA), bảng quyết định, đoán lỗi | Ma trận 6 tài khoản × 3 trang; giá chuẩn trong `tests/data/products.ts` | Chromium, site công khai | Tự động 46 / 46 |
 | Thanh toán (SD-103) | Sai tiền (Item total, Tax, Total); đặt đơn 2 lần (2 tab, Back, bấm 2 lần); đặt giỏ của người dùng trước; vào thẳng URL bước thanh toán | Cao, 9 (24 / 53) | Chức năng, luồng end-to-end, trạng thái, kiểm soát truy cập | Quét đủ 63 tổ hợp giỏ (bài học L13), chuyển trạng thái (2 tab / Back / bấm 2 lần, bài học L14), bảng quyết định, đoán lỗi | 5 tài khoản đăng nhập được; giỏ 1 và nhiều sản phẩm; múi giờ khác UTC cho biên nhận | Chromium, site công khai | Tự động 52, bán tự động 1 (biên nhận PDF: bước đọc bằng mắt làm tay) |
 | Xác thực API (RB-101) | Sai tài khoản vẫn trả 200; token cấp ra không dùng được; định dạng phản hồi sai; truyền qua HTTP thường | Cao, 6 (11 / 30) | Chức năng, âm tính, header, giao thức | EP, BVA, chuyển trạng thái, đoán lỗi | Tài khoản quản trị công khai qua biến môi trường; nhóm `@bad-login` theo ngân sách | Máy chủ công khai (lần chạy chính thức); Docker cục bộ (smoke của PR) | Tự động 30 / 30 |
 | Đặt phòng API (RB-102) | Ghi dữ liệu sai mà vẫn trả 200; sửa / xóa khi không có quyền; mã HTTP sai; dữ liệu dùng chung bị người khác sửa hoặc bị đặt lại | Cao, 9 (31 / 69) | Chức năng, dữ liệu, âm tính, kiểm soát truy cập (24 kiểu xác thực × 3 method), header / định dạng | EP, BVA (giá, ngày), bảng quyết định, chuyển trạng thái, đoán lỗi; luôn `GET` lại sau khi ghi; mẫu 5 bước cho bug đã biết (bài học L18) | Booking tự tạo mỗi lần chạy, `firstname` theo lần chạy, dọn dẹp + teardown | Máy chủ công khai; Docker cục bộ | Tự động 69 / 69 (2 TC `@full` tốn nhiều request) |
 | The Internet (dự kiến) | Locator không vào được iframe; hộp thoại chặn luồng; file tải lên sai; nội dung động gây test chập chờn | Chưa đánh giá (chốt ở buổi khởi động) | Chức năng, âm tính | EP, đoán lỗi; chạy lặp với CPU giả lập chậm (`--cpu 4`) cho nội dung động | Chưa xác định | Chromium, site công khai | Dự kiến tự động |
 
-Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_feasibility`) và `spec-review.md` mục "Phạm vi test" của từng feature, vd [SD-103](../qa-runs/saucedemo-checkout-screen/spec-review.md), [RB-102](../qa-runs/restful-booker-booking-api/spec-review.md).
+Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_feasibility`) và `spec-review.md` mục "Phạm vi test" của từng feature, vd `spec-review.md` của SD-103, RB-102.
 
 ## 4. Phạm vi trong và ngoài
 - **Trong phạm vi**: kiểm thử chức năng (functional), dữ liệu đúng / sai / biên, luồng end-to-end, kiểm soát truy cập, API.
@@ -88,18 +89,18 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - **Trình duyệt**: chỉ Chromium. Firefox, WebKit chưa làm (khung cấu hình có sẵn trong `playwright.config.ts` nhưng đang tắt).
 - **Tải trên máy chủ công khai**: không test tải (load test); số request được ước lượng trước và giới hạn (mục 6).
 - **Chức năng hệ thống không có**: đăng ký, quên mật khẩu (SauceDemo); thanh toán thật, email xác nhận; giao diện web của Restful Booker.
-- **Theo từng feature**: điểm trong / ngoài phạm vi chi tiết nằm ở `spec-review.md` (mục "Phạm vi test") và `viewpoint.csv` (dòng `scope=out`, kèm số câu hỏi Q&A làm căn cứ), vd [SD-101](../qa-runs/saucedemo-login-screen/spec-review.md), [RB-101](../qa-runs/restful-booker-auth-api/spec-review.md).
+- **Theo từng feature**: điểm trong / ngoài phạm vi chi tiết nằm ở `spec-review.md` (mục "Phạm vi test") và `viewpoint.csv` (dòng `scope=out`, kèm số câu hỏi Q&A làm căn cứ), vd `spec-review.md` của SD-101, RB-101.
 
 ## 5. Cách tiếp cận
-- **Quy trình**: 7 bước (phân tích yêu cầu → thiết kế test case → viết code → chạy và phân loại → sửa test hỏng → bug report → RTM), qa-reviewer soát sau mỗi bước, 3 điểm HITL. Sơ đồ và phân vai: [ai-agent-workflow.md](ai-agent-workflow.md) (không vẽ lại ở đây).
+- **Quy trình**: 7 bước (phân tích yêu cầu → thiết kế test case → viết code → chạy và phân loại → sửa test hỏng → bug report → RTM), qa-reviewer soát sau mỗi bước, 3 điểm HITL. Sơ đồ và phân vai: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) (không vẽ lại ở đây).
 - **Mức test (test level)**: kiểm thử hệ thống qua giao diện cho SauceDemo (site không có API công khai cho người test); kiểm thử ở tầng API cho Restful Booker, nơi quy tắc nghiệp vụ về dữ liệu được kiểm trực tiếp và nhanh hơn qua UI.
 - **Loại test**: chức năng, âm tính (dữ liệu / thao tác sai), dữ liệu (biên, định dạng), luồng; phần phi chức năng chỉ ở mức kiểm được bằng assertion (header, giao thức, bố cục), không đo hiệu năng.
 - **Kỹ thuật thiết kế**: phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái, đoán lỗi. Trước khi viết test case, test-design khám phá hệ thống thật (exploratory) và ghi quan sát `O-xx`.
 - **Oracle (căn cứ để biết đúng / sai)**: lấy từ requirement hoặc câu trả lời đã duyệt trong `q-and-a.md`, **không** lấy từ hành vi hiện tại của hệ thống.
-- **Bug đã biết**: test giữ đỏ có chủ đích bằng `test.fail()` + tag `@BUG-xx`; không dùng `test.skip` / `fixme` để che bug; kiểm cứng phần còn đúng trước assertion của bug (bài học L18, [rà soát](audit-test-fail-l18.md)).
+- **Bug đã biết**: test giữ đỏ có chủ đích bằng `test.fail()` + tag `@BUG-xx`; không dùng `test.skip` / `fixme` để che bug; kiểm cứng phần còn đúng trước assertion của bug (bài học L18, LPW-13; rà soát `docs/audit-test-fail-l18.md` của đồ án mẫu).
 - **Tái hiện độc lập**: từ SD-102, mỗi bug được tái hiện bằng script riêng trong `tests/repro/`, 2 lần (trừ request bị ngân sách chặn); SD-101 (đăng nhập) tái hiện bằng tay.
 - **Tự động hóa**: Page Object Model, locator theo vai trò trước, không chờ cứng, mỗi test độc lập; `npm run typecheck` + `npm run lint` trước khi chạy.
-- **Chiến lược hồi quy theo CI**: PR chạy typecheck + ESLint + `@smoke` (web và API cục bộ); push vào `main` chạy đủ bộ web; API đầy đủ chạy hằng tuần trên máy chủ công khai ([workflow](../.github/workflows/playwright.yml)).
+- **Chiến lược hồi quy theo CI**: PR chạy typecheck + ESLint + `@smoke` (web và API cục bộ); push vào `main` chạy đủ bộ web; API đầy đủ chạy hằng tuần trên máy chủ công khai (`.github/workflows/playwright.yml`).
 
 ### 5.1 Quản lý bug: severity và priority
 Severity và priority chấm riêng, trả lời 2 câu hỏi khác nhau (áp dụng từ 2026-12-03 sau review QC lead, chủ dự án duyệt quyết định B1).
@@ -107,7 +108,7 @@ Severity và priority chấm riêng, trả lời 2 câu hỏi khác nhau (áp d�
 - **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): bug ảnh hưởng nặng tới đâu. Severity đã duyệt ở HITL #3 giữ nguyên; chỉ chấm lại "như hệ thống thật" khi chủ dự án quyết (hoặc uỷ quyền cho QA quyết).
   - **Critical**: sai tiền với mọi người dùng ở luồng chính, hoặc lỗi bảo mật cho vào chức năng / dữ liệu cần bảo vệ mà không cần mật khẩu, công sức gần như bằng 0, không có cách khác.
   - 2026-12-03: BUG-29 (sai tổng tiền) nâng lên **Critical** để cùng mức với BUG-14 (sai giá).
-  - 2026-12-04 (QA quyết theo uỷ quyền của chủ dự án, [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): BUG-02 (cookie tự tạo vượt đăng nhập, đặt được hàng) nâng lên **Critical** ở cả 3 report; BUG-40 (HTTP thường, không HSTS) **giữ Medium** vì HTTPS chạy đúng, khai thác cần nghe lén mạng và client lỡ dùng `http://`.
+  - 2026-12-04 (QA quyết theo uỷ quyền của chủ dự án, backlog của rà soát L18, mục 11): BUG-02 (cookie tự tạo vượt đăng nhập, đặt được hàng) nâng lên **Critical** ở cả 3 report; BUG-40 (HTTP thường, không HSTS) **giữ Medium** vì HTTPS chạy đúng, khai thác cần nghe lén mạng và client lỡ dùng `http://`.
 - **Priority** (mức ưu tiên sửa, QA đề xuất, PO chốt): cần sửa gấp tới đâu. Chọn theo bảng dưới, không suy từ severity.
 
 | Priority | Khi nào | Ví dụ |
@@ -121,7 +122,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 Cách dùng:
 - Chỉ đổi priority khi bảng trên nói rõ; mỗi lần đổi ghi một lý do ngắn ở bug report và ở mục "Lịch sử thay đổi" của `defects.md`.
 - Biến thể bug cũ giữ priority của ticket gốc, trừ khi ghi rõ khác.
-- Chấm lại 2026-12-03: **10/64** bug report đổi priority; **13/64** có priority khác cặp mặc định theo severity (Critical / High → P1, Medium → P2, Low → P3). Chi tiết: [ai-log #24](ai-log.md).
+- Chấm lại 2026-12-03: **10/64** bug report đổi priority; **13/64** có priority khác cặp mặc định theo severity (Critical / High → P1, Medium → P2, Low → P3). Chi tiết: ai-log #24 của đồ án mẫu (LC-19).
 
 ## 6. Môi trường và dữ liệu test
 | Môi trường | Địa chỉ / cách chạy | Dùng cho | Lưu ý |
@@ -130,22 +131,22 @@ Cách dùng:
 | Restful Booker công khai | `https://restful-booker.herokuapp.com` (biến `RB_BASE_URL`) | Lần chạy chính thức RB-101 / RB-102; job `api-full` hằng tuần | Dùng chung; đặt lại dữ liệu khoảng 10 phút một lần, test nhận biết bằng 3 dấu hiệu trong cửa sổ x0:50 → x1:30 UTC (lịch hằng tuần chọn giờ bắt đầu ngoài cửa sổ này); có thể ngủ / 503 |
 | Restful Booker cục bộ (Docker) | `http://localhost:3001`; CI ghim ảnh theo digest, máy cá nhân dùng tag `latest` | Smoke API của PR (check bắt buộc, chặn gộp khi đỏ); `api-full` khi chạy tay chọn `local` | Có thể khác bản công khai (phiên bản, dữ liệu mẫu, bug): **chưa đối chiếu**; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận về bản cục bộ |
 | The Internet công khai | `https://the-internet.herokuapp.com` | Dự kiến | Chốt ở buổi khởi động |
-| CI | GitHub Actions, `ubuntu-latest`, Node LTS | Mọi job | Chi tiết job: [Tổng quan §4.6](tong-quan-du-an.md) |
+| CI | GitHub Actions, `ubuntu-latest`, Node LTS | Mọi job | Chi tiết job: tổng quan dự án mục 4.6 |
 
 **Dữ liệu test**
 - SauceDemo: 6 tài khoản demo công khai; mật khẩu đọc từ `SAUCE_PASSWORD` (để trống = giá trị công khai). Giá chuẩn của sản phẩm nằm trong `tests/data/products.ts` để tính tiền kỳ vọng, không đọc số từ trang để so với chính trang.
 - Restful Booker: tài khoản quản trị công khai của tài liệu API, đọc từ `RB_ADMIN_USERNAME` / `RB_ADMIN_PASSWORD` (để trống = mặc định; CI dùng GitHub Secrets, chạy bản cục bộ thì không truyền secrets).
 - Dữ liệu riêng mỗi lần chạy (`firstname` theo lần chạy), kiểm chủ sở hữu trước mỗi lần ghi, dọn dẹp chấp nhận 403 / 404, project `api-teardown` quét sổ lần chạy ở cuối.
-- **Ngân sách**: 30 lần đăng nhập sai mỗi ngày UTC (nhóm `@bad-login`, chạy một lần mỗi buổi); khoảng 1000 request chấp nhận được cho lần chạy **thỉnh thoảng**, không chạy theo mỗi commit ([Bài 10](learning/10-test-api.md)); nhóm `@full` tốn nhiều request mặc định bị bỏ.
+- **Ngân sách**: 30 lần đăng nhập sai mỗi ngày UTC (nhóm `@bad-login`, chạy một lần mỗi buổi); khoảng 1000 request chấp nhận được cho lần chạy **thỉnh thoảng**, không chạy theo mỗi commit (ghi chú học Bài 10); nhóm `@full` tốn nhiều request mặc định bị bỏ.
 - Không dùng mật khẩu thật; không commit `.env`, token, đường dẫn máy.
 
 ## 7. Tiêu chí bắt đầu, kết thúc, tạm dừng
 **Tiêu chí bắt đầu (entry)**
 - `requirement.md` có AC viết dạng `- **AC-n**: …` (RTM đọc theo dạng này).
-- Môi trường sống: test seed ([tests/seed.spec.ts](../tests/seed.spec.ts)) pass cho web; `GET /ping` trả mã thành công cho API.
+- Môi trường sống: test seed (`tests/seed.spec.ts`) pass cho web; `GET /ping` trả mã thành công cho API.
 - Câu hỏi chặn (blocking) đã được trả lời ở HITL #1; test case đã duyệt ở HITL #2 trước khi viết code.
 
-**Tiêu chí kết thúc (exit)**: 2 nhóm, báo trạng thái riêng từng nhóm trong [báo cáo tổng kết](test-summary-report.md) (mục 6).
+**Tiêu chí kết thúc (exit)**: 2 nhóm, báo trạng thái riêng từng nhóm trong báo cáo tổng kết `docs/test-summary-report.md` (mục 6; khung: [template-test-completion-report-core.md](template-test-completion-report-core.md)).
 
 **Nhóm 1: tiêu chí hoàn tất kiểm thử (quy trình)**
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
@@ -154,8 +155,8 @@ Cách dùng:
 - CI xanh.
   - PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**.
   - Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29).
-  - Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169))
-  - Bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)).
+  - Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây (lần chạy CI 46367364169 của repo đồ án mẫu)
+  - Bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút (lần chạy CI 46436833169 của repo đồ án mẫu).
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
 - Trạng thái nhóm 1: **đạt** (SauceDemo, Restful Booker).
 
@@ -165,7 +166,7 @@ Cách dùng:
 - Báo cáo tổng kết ghi rõ khuyến nghị phát hành (phát hành / không phát hành, điều kiện kèm theo).
 - Trạng thái nhóm 2: **không đạt**, khuyến nghị **chưa sẵn sàng phát hành**.
   - Còn 3 Critical + 16 High (bug riêng; 23 bug report Critical / High) đang Open, chưa có quyết định chấp nhận rủi ro.
-  - Biến thể `PUT` / `PATCH` của 8 bug RB-102 đã tái hiện nhưng chưa có TC ([backlog](audit-test-fail-l18.md#backlog-sau-đồ-án)).
+  - Biến thể `PUT` / `PATCH` của 8 bug RB-102 đã tái hiện nhưng chưa có TC (backlog của rà soát L18).
 
 **Tiêu chí tạm dừng (suspension)**
 - Máy chủ trả 503, đang ngủ hoặc không trả `/ping`: lỗi môi trường, dừng chạy, không tính là bug.
@@ -177,21 +178,21 @@ Cách dùng:
 **Tiêu chí chạy lại (resumption)**: điều kiện gây tạm dừng đã hết (seed / `/ping` sống, sang ngày UTC mới, hạn mức được cấp lại) và người dùng xác nhận chạy tiếp.
 
 ## 8. Lịch (theo bài học) và sản phẩm bàn giao
-Trạng thái thật của từng bài: [Tổng quan §7](tong-quan-du-an.md) (không lặp ở đây).
+Trạng thái thật của từng bài: tổng quan dự án mục 7 (không lặp ở đây).
 
 | Bài | Hoạt động | Sản phẩm bàn giao |
 |---|---|---|
 | 1 | Dựng dự án, CI, pipeline agent | Cấu trúc repo, workflow CI, `.claude/agents/`, `.claude/commands/` |
 | 2 | Phân tích yêu cầu Đăng nhập (test-design) | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` |
 | 3 | Thiết kế test case (test-impl) | `test-cases.csv`, `test-data.md` |
-| 4 | Viết code test (script-gen) | `tests/pages/`, `tests/specs/` |
-| 5 | Chạy và phân loại (executor) | `run-results/*.json`, `triage.md` |
-| 6 | Sửa test hỏng (healer) | `healing-log.md` (chỉ khi có lỗi do script) |
+| 4 | Viết code test (script-gen-playwright) | `tests/pages/`, `tests/specs/` |
+| 5 | Chạy và phân loại (executor-playwright) | `run-results/*.json`, `triage.md` |
+| 6 | Sửa test hỏng (healer-playwright) | `healing-log.md` (chỉ khi có lỗi do script) |
 | 7 | Bug report và RTM (bug-reporter) | `defects.md`, `rtm.md`, `rtm-report.html` |
 | 8 | SD-102 cả pipeline | `qa-runs/saucedemo-products-cart-screen/` |
 | 9 | SD-103 cả pipeline | `qa-runs/saucedemo-checkout-screen/`, script tái hiện độc lập |
 | 10 | RB-101, RB-102 cả pipeline | `qa-runs/restful-booker-*-api/`, `tests/api/`, `npm run check:docs` |
-| 11 | Hoàn thiện CI, README, tổng kết | README, [báo cáo tổng kết](test-summary-report.md), tài liệu này, [MCP trong dự án](mcp.md), [Bài 11](learning/11-eslint-ci-va-hoan-thien.md) |
+| 11 | Hoàn thiện CI, README, tổng kết | README, báo cáo tổng kết, tài liệu này, tài liệu MCP ([mcp-web-api-playwright.md](mcp-web-api-playwright.md)), ghi chú học Bài 11 |
 | Sau Bài 11 | The Internet | Biên bản khởi động (phụ lục), `qa-runs/the-internet-<trang>-screen/` |
 
 ## 9. Vai trò và trách nhiệm (RACI rút gọn)
@@ -201,9 +202,9 @@ Trạng thái thật của từng bài: [Tổng quan §7](tong-quan-du-an.md) (k
 | Điều phối (vai test manager về quy trình, không ra quyết định) | Orchestrator (`/qa-orchestrator`) | Gọi agent theo thứ tự, gom kết quả, chuẩn bị phiếu HITL, báo tiến độ; **không quyết định thay** người dùng |
 | Test analyst | test-design | Phân tích yêu cầu, khám phá hệ thống, viết câu hỏi và viewpoint |
 | Test designer | test-impl | Viết test case và dữ liệu test |
-| Automation engineer | script-gen | Viết code test theo Page Object Model, kiểm locator trên trình duyệt thật |
-| Test executor | executor | Chạy test, phân loại kết quả (bug thật / lỗi script / môi trường) |
-| Bảo trì script | healer | Sửa test hỏng do script, tối đa 2 vòng; không đụng bug thật hay expected (chưa chạy lần nào) |
+| Automation engineer | script-gen-playwright | Viết code test theo Page Object Model, kiểm locator trên trình duyệt thật |
+| Test executor | executor-playwright | Chạy test, phân loại kết quả (bug thật / lỗi script / môi trường) |
+| Bảo trì script | healer-playwright | Sửa test hỏng do script, tối đa 2 vòng; không đụng bug thật hay expected (chưa chạy lần nào) |
 | Người viết bug report | bug-reporter | Tái hiện độc lập, viết bug report |
 | Reviewer độc lập (kiểm thử tĩnh) | qa-reviewer | Soát sản phẩm của mỗi bước trước khi người duyệt |
 | PO / dev | **Giả định** (không có đội thật) | Severity do QA chốt; priority ghi "đề xuất, PO chốt" |
@@ -216,10 +217,10 @@ R = làm · A = chịu trách nhiệm cuối và quyết định · C = được
 | Phân tích yêu cầu, khám phá | test-design | MyHanhYuuki (HITL #1) | qa-reviewer | Orchestrator |
 | Trả lời câu hỏi Q&A | MyHanhYuuki | MyHanhYuuki | test-design, qa-reviewer | Agent các bước sau |
 | Thiết kế test case | test-impl | MyHanhYuuki (HITL #2) | qa-reviewer | Orchestrator |
-| Viết code test | script-gen | MyHanhYuuki | qa-reviewer | Orchestrator |
-| Chạy và phân loại | executor | MyHanhYuuki | qa-reviewer | Orchestrator |
-| Sửa test hỏng | healer | MyHanhYuuki | executor | Orchestrator |
-| Chốt bug và severity | MyHanhYuuki (HITL #3) | MyHanhYuuki | executor, qa-reviewer | bug-reporter |
+| Viết code test | script-gen-playwright | MyHanhYuuki | qa-reviewer | Orchestrator |
+| Chạy và phân loại | executor-playwright | MyHanhYuuki | qa-reviewer | Orchestrator |
+| Sửa test hỏng | healer-playwright | MyHanhYuuki | executor-playwright | Orchestrator |
+| Chốt bug và severity | MyHanhYuuki (HITL #3) | MyHanhYuuki | executor-playwright, qa-reviewer | bug-reporter |
 | Bug report, tái hiện độc lập | bug-reporter | MyHanhYuuki | qa-reviewer | PO / dev (giả định) |
 | Sinh RTM | Orchestrator (`npm run rtm`) | MyHanhYuuki | qa-reviewer | Mọi vai |
 | Ngân sách request, commit / push | MyHanhYuuki | MyHanhYuuki | Orchestrator | Mọi vai |
@@ -229,29 +230,29 @@ R = làm · A = chịu trách nhiệm cuối và quyết định · C = được
 |---|---|---|---|---|
 | HITL #1 | test-design + review | `q-and-a.md`, `spec-review.md`, `viewpoint.csv`, `reviews/review-test-design.md` | MyHanhYuuki | Cột "Trả lời" trong `q-and-a.md` |
 | HITL #2 | test-impl + review | `viewpoint.csv`, `test-cases.csv`, `reviews/review-test-impl.md` | MyHanhYuuki | Test case được duyệt hoặc góp ý |
-| HITL #3 | executor (+ healer) + review | `triage.md`, `reviews/review-executor.md` | MyHanhYuuki | Danh sách bug được duyệt kèm severity |
+| HITL #3 | executor-playwright (+ healer-playwright) + review | `triage.md`, `reviews/review-executor.md` | MyHanhYuuki | Danh sách bug được duyệt kèm severity |
 
-Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-orchestrator.md), [CLAUDE.md](../CLAUDE.md)):
+Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUDE.md` của đồ án):
 - Agent chỉ trao đổi qua file trong `qa-runs/<feature>/`; chỉ orchestrator gọi agent.
 - Phiếu HITL do orchestrator tóm tắt phải qua qa-reviewer đối chiếu với `q-and-a.md` (không sót câu, đề xuất khớp bản gốc).
 - Báo tiến độ 4 phần: Đã xong (kèm kết quả kiểm chứng), Đang làm, Sắp làm, Cần người dùng quyết.
-- Quyết định của feature ghi vào `q-and-a.md`; quyết định cấp dự án và sai sót của AI ghi vào [ai-log.md](ai-log.md).
+- Quyết định của feature ghi vào `q-and-a.md`; quyết định cấp dự án và sai sót của AI ghi vào `docs/ai-log.md`.
 - Không tự đóng phát hiện của review: không tái hiện được thì trao đổi với qa-reviewer (mục "Trao đổi" trong file review) rồi báo người dùng.
 - Mọi commit / push phải được người dùng xác nhận trước.
 
 ## 11. Rủi ro dự án và cách xử lý
 | Rủi ro | Cách xử lý |
 |---|---|
-| Web demo thay đổi giao diện hoặc tạm ngưng | Locator ổn định, healer sửa script, chạy lại sau |
+| Web demo thay đổi giao diện hoặc tạm ngưng | Locator ổn định, healer-playwright sửa script, chạy lại sau |
 | AI sinh kết quả sai nhưng trông hợp lý | 3 điểm người duyệt (HITL). Người thực hiện tự kiểm tra lại mọi kết quả AI |
 | Test chập chờn do mạng | Chờ theo điều kiện, retry chỉ trên CI, phân loại flaky riêng |
 | Chi phí token AI | Làm theo từng chức năng nhỏ, không chạy lại cả pipeline khi không cần |
-| Hạn mức token AI chạm giữa chừng (đã xảy ra ở Bài 10) | Mỗi bước lưu file trung gian để dừng / làm tiếp được; máy kiểm trước (`check:docs`, lint, typecheck) để bớt lượt review ([ai-log](ai-log.md) #21) |
-| Agent chạy song song giẫm chân nhau (ghi đè nháp) | Mặc định chạy tuần tự; song song thì mỗi agent một thư mục nháp và số bug tạm riêng ([ai-log](ai-log.md) #21) |
+| Hạn mức token AI chạm giữa chừng (đã xảy ra ở Bài 10) | Mỗi bước lưu file trung gian để dừng / làm tiếp được; máy kiểm trước (`check:docs`, lint, typecheck) để bớt lượt review (ai-log #21, LC-14) |
+| Agent chạy song song giẫm chân nhau (ghi đè nháp) | Mặc định chạy tuần tự; song song thì mỗi agent một thư mục nháp và số bug tạm riêng (ai-log #21, LC-14) |
 | Máy chủ API công khai không ổn định (đặt lại dữ liệu, ngủ, 503, người khác sửa dữ liệu) | Dữ liệu riêng mỗi lần chạy, kiểm đặt lại bằng 3 dấu hiệu, `retries: 0`, smoke của PR chạy trên Docker cục bộ |
 | Bản Docker cục bộ khác bản công khai | Chưa đối chiếu; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận; `api-full` hằng tuần vẫn chạy trên bản công khai |
-| Phụ thuộc gói (chuỗi cung ứng phần mềm) | Lockfile + `npm ci`; chọn bản đã phát hành ít nhất 2 tuần, ngoại lệ ghi lý do ([ai-log](ai-log.md) #23); GitHub Actions dùng tag chính, chưa ghim SHA |
-| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; [rà soát 41 lời gọi](audit-test-fail-l18.md): 22 rủi ro cao lúc soát, còn 18 sau khi sửa top 3 (2026-11-30, `gateThenFail`); 7 mục còn lại của top 10 ở [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) |
+| Phụ thuộc gói (chuỗi cung ứng phần mềm) | Lockfile + `npm ci`; chọn bản đã phát hành ít nhất 2 tuần, ngoại lệ ghi lý do (ai-log #23, LC-18); GitHub Actions dùng tag chính, chưa ghim SHA |
+| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; rà soát 41 lời gọi (LPW-13): 22 rủi ro cao lúc soát, còn 18 sau khi sửa top 3 (2026-11-30, `gateThenFail`); 7 mục còn lại của top 10 ở backlog của rà soát |
 | PR chỉ chạy smoke: lỗi ở test ngoài smoke chỉ lộ sau khi gộp | Lint + typecheck phủ mọi file test trên PR; bộ web đủ chạy trên `main`; có thể chạy tay `workflow_dispatch` trên nhánh trước khi gộp PR lớn |
 
 ## 12. Câu hỏi mở và giả định
@@ -269,7 +270,7 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn)? | MyHanhYuuki | Đóng: không làm (đồ án kết thúc 2026-11-30) |
 
 ## Ghi chú
-- Tài liệu này là **kế hoạch kiểm thử**: test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết. Nó trả lời câu hỏi "đội test làm việc thế nào với từng hệ thống". Hồ sơ dự án (mục đích học, công cụ, tiến độ theo bài, số liệu) nằm ở [Tổng quan dự án](tong-quan-du-an.md).
+- Tài liệu này là **kế hoạch kiểm thử**: test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết. Nó trả lời câu hỏi "đội test làm việc thế nào với từng hệ thống". Hồ sơ dự án (mục đích học, công cụ, tiến độ theo bài, số liệu) nằm ở tổng quan dự án (`docs/tong-quan-du-an.md` của đồ án mẫu).
 - **Thời điểm viết**: Bài 11, sau khi SauceDemo và Restful Booker đã test xong. Phần SauceDemo và Restful Booker **tổng hợp lại kế hoạch đã áp dụng** trong Bài 2 → 10 (không có buổi họp khởi động thật nào trước các phần này). Phần The Internet là **kế hoạch trước khi test**; phụ lục là biên bản mẫu cho buổi khởi động đầu tiên của nó.
 
 ## Phụ lục: biên bản họp khởi động mẫu (dùng cho The Internet)
@@ -294,7 +295,7 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 **Quyết định**
 | Quyết định | Người chốt | Ngày |
 |---|---|---|
-| Mỗi trang một feature, tên kết thúc bằng `-screen` (theo [CLAUDE.md](../CLAUDE.md)) | MyHanhYuuki | (điền khi họp) |
+| Mỗi trang một feature, tên kết thúc bằng `-screen` (theo `CLAUDE.md` của đồ án) | MyHanhYuuki | (điền khi họp) |
 | Bug mới bắt đầu từ BUG-61 | MyHanhYuuki | (điền khi họp) |
 | Chạy pipeline tuần tự từng feature, không song song | MyHanhYuuki | (điền khi họp) |
 | (Quyết định khác phát sinh trong buổi họp) | | |
@@ -303,6 +304,11 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | Việc | Người làm | Hạn |
 |---|---|---|
 | Viết `requirement.md` có AC dạng `- **AC-n**` cho từng trang được chọn | MyHanhYuuki | (điền khi họp) |
-| Kiểm site sống bằng một test seed cho The Internet | script-gen | Trước bước test-design |
+| Kiểm site sống bằng một test seed cho The Internet | script-gen-playwright | Trước bước test-design |
 | Ước lượng số test và thời gian chạy; xác nhận không làm chậm smoke của PR | Orchestrator | Trước HITL #2 |
 | Chạy `/qa-orchestrator <feature>` cho feature đầu tiên | Orchestrator | Sau khi requirement được duyệt |
+
+## Nguồn
+
+- Toàn bộ: P `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề, câu mô tả, nhãn "Loại" và "Liên quan" viết cho kit; link tới file của đồ án mẫu (`tests/`, `qa-runs/`, `docs/`, lần chạy CI) đổi thành chữ (hướng dẫn hợp nhất PM mục 2.6); tên agent đổi theo quyết định chủ kit 7.
+- Khung trống rút từ file này: [template-test-plan-core.md](template-test-plan-core.md); quy tắc sinh từ mục 5, 5.1, 7, 9, 10: C-09, C-16, [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.1, 8; C-23, C-27.

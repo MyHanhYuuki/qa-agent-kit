@@ -48,7 +48,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Kiểm chứng**: chạy lại, mỗi tình huống một phiên sạch, chờ theo điều kiện (URL đổi hoặc lỗi hiện ra). Cả 5 user đều đăng nhập được. `performance_glitch_user` chỉ chậm (khoảng 5,1 giây).
 - **Phân loại**: `script-issue` (false positive), **không** phải bug của web.
 - **Bài học**: test phải độc lập (lời dặn số 7). Trước khi báo bug, nghi script của mình trước.
-- **Quy tắc liên quan**: lời dặn 7; quy tắc khám phá web ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: lời dặn 7; PW-09
 - **Nguồn**: P ai-log #4
 
 ### LPW-03. Test xanh mà không kiểm tra gì
@@ -65,7 +65,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Nguyên nhân gốc**: script gọi `npx` qua shell (`shell: true`). Ký tự đặc biệt `| & < > ^` bị shell xử lý trước khi tới Playwright.
 - **Xử lý**: gọi thẳng Playwright bằng Node, **không qua shell**, nên tham số đi nguyên vẹn trên mọi hệ điều hành. Thêm cảnh báo khi exit code khác 0 (có test fail hoặc không có test nào chạy).
 - **Bài học**: sau mỗi lần chạy, **đối chiếu số test đã chạy với số dự kiến** (chọn 2 TC thì phải thấy "2 passed"). Không thấy dòng đó thì chưa được kết luận gì.
-- **Quy tắc liên quan**: C-04; quy tắc gọi Playwright không qua shell ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: C-04; PW-10
 - **Nguồn**: P ai-log #7
 
 ### LPW-05. Test chỉ chờ URL, đọc nhầm trang cũ
@@ -77,7 +77,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Bài học**: "pass trên máy mình" chưa đủ. Test có chuyển trang phải chạy lặp nhiều lần, và tự hỏi "nếu web sai thì test này có đỏ không?".
 - **Lỗi đã lọt (L2 của qa-reviewer)**: Test chỉ chờ URL, bấm Back khi trang đăng nhập chưa hiện → chập chờn trên CI (SD-102 TC-043, SD-101 TC-006)
 - **Lỗi đã lọt (L3 của qa-reviewer)**: `inventory-item` có ở cả 3 trang của SauceDemo → test đọc nhầm trang cũ mà vẫn pass (SD-102 TC-022)
-- **Quy tắc liên quan**: quy tắc chờ sau khi đổi trang ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: PW-03
 - **Nguồn**: P ai-log #9; P qa-reviewer L2, L3
 
 ### LPW-06. `test.fail()` che lỗi của chính code test
@@ -88,7 +88,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Bài học**: con số tổng có thể đúng mà lý do sai. Với test bug đã biết, phải đọc **lỗi nằm ở đâu**.
 - **Lỗi đã lọt (L4 của qa-reviewer)**: Test "bug đã biết" hết giờ giữa chừng, bị tính là "fail như mong đợi", 5/12 biến thể không được kiểm (SD-102 TC-024)
 - **Lỗi đã lọt (L5 của qa-reviewer)**: Biến chưa khai báo chỉ lộ khi chạy, bị tính nhầm là bug (SD-102 TC-025)
-- **Quy tắc liên quan**: quy tắc bug đã biết và typecheck ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: PW-19, PW-04
 - **Nguồn**: P ai-log #10; P qa-reviewer L4, L5
 
 ### LPW-07. Dữ liệu mới kéo theo đường dẫn máy
@@ -130,7 +130,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 ### LPW-11. Thử trường định danh trên dữ liệu của người khác ở hệ thống dùng chung
 
 - **Lỗi đã lọt (L17 của qa-reviewer)**: Trên hệ thống **dùng chung** (API công khai), thử trường định danh (`bookingid` trong body…) với booking của người khác: lỗi của web làm hỏng dữ liệu người khác (RB-102 BUG-51: test-design lỡ tạo bản ghi trùng id 1)
-- **Quy tắc liên quan**: quy tắc API trên máy chủ dùng chung ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: PW-23
 - **Nguồn**: P qa-reviewer L17
 
 ### LPW-12. "Body rỗng" mà thư viện tự đổi thành 2 byte
@@ -152,7 +152,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Rà soát sau đó** (đồ án mẫu, `docs/audit-test-fail-l18.md`, 2026-11-29): 41 lời gọi `test.fail()` ở 3 spec web viết trước L18; A (an toàn) 9 · B (rủi ro che lỗi) 10 · C (rủi ro cao) 22; top 3 sửa 2026-11-30 bằng một hàm cổng dùng chung, còn 18 C.
 - **Mẫu 5 bước đã dùng ở spec API**: 1. gửi / chạy mọi biến thể → 2. `expect.soft` phần đang đúng → 3. **cổng cứng** `expect(test.info().errors…).toEqual([])` → 4. **sau đó** mới `test.fail()` → 5. `expect.soft` phần bug.
 - **Đã kiểm trong mã nguồn Playwright 1.65.1**: `test.fail()` gọi giữa test có hiệu lực cho **cả test**; kết quả chấm lúc test kết thúc, nên lỗi `expect.soft` ghi **trước** `test.fail()` cũng thành "expected"; `expect` cứng ném lỗi **trước** `test.fail()` thì đỏ thật, đây là lý do cổng cứng có tác dụng.
-- **Quy tắc liên quan**: quy tắc bug đã biết (`gateThenFail()`, nhãn `CORRECT`) ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: PW-18
 - **Nguồn**: P qa-reviewer L18; P `docs/audit-test-fail-l18.md` mục 1, 2, 4
 
 ### LPW-14. Ước lượng số request thấp hơn thực tế
@@ -161,7 +161,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Phát hiện**: qa-reviewer cộng annotation `requests` theo từng `describe` (`reviews/review-script-gen.md` D1).
 - **Xử lý**: dùng chung 1 token cho cả lượt dọn (`rb-run.ts`); tag `@full` cho TC-013 và TC-067, mặc định bỏ nhóm này; đo lại: lần chính thức `run-20261128-052139` là 962 request + 15 teardown = 977 (cả `@full`), khoảng 889 mặc định, đã ghi vào bảng "Ước lượng số request" của `test-data.md`.
 - **Bài học**: trên server dùng chung, số request là tài nguyên của người khác. Ước lượng phải được đo lại sau lần chạy đầu và có biên sai số; dọn dẹp cũng tốn request.
-- **Quy tắc liên quan**: quy tắc ngân sách request ở `rules-web-api-playwright.md`
+- **Quy tắc liên quan**: PW-24
 - **Nguồn**: P ai-log #20
 
 ### LPW-15. File CRLF làm RTM đọc thiếu mà không báo lỗi

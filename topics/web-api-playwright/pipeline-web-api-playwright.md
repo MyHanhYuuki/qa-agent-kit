@@ -1,257 +1,698 @@
-# Pipeline test web E2E và API bằng Playwright (pipeline-e2e-api-playwright)
+# Pipeline test web và API bằng Playwright (pipeline-web-api-playwright)
 
-Các bước, agent, đầu ra và điều kiện xong của pipeline Playwright, gom nguyên văn từ các đồ án đã làm.
+Các bước, agent, đầu vào, đầu ra, cổng duyệt và điều kiện xong của pipeline AI agent cho test web và API bằng Playwright.
 
-- **Agent tham gia**: test-design, test-impl, script-gen, executor, healer, bug-reporter, qa-reviewer + lệnh qa-orchestrator
-- **Cổng duyệt**: 3 HITL
-- **Nguồn**: playwright-ai-qa-portfolio (`docs/ai-agent-workflow.md`, `qa-orchestrator.md`) → learn-ai-automation-test (`yeu-cau-build-he-thong-qa.md`)
-- **Đã kiểm chứng**: 5 feature (3 web, 2 API), 231 test case, 57 bug
+- **Agent tham gia**: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer + lệnh `/qa-orchestrator`
+- **Bước**: `[0]` → `[9]`; 3 cổng HITL và cổng commit / push
+- **Mã topic**: `PW-nn` (quy tắc), `LPW-nn` (bài học)
+- **Đã kiểm chứng**: đồ án mẫu, 5 feature (3 web, 2 API), 231 test case, 57 bug
+- **Nguyên tắc chung**: [pipeline-principles-core.md](pipeline-principles-core.md)
 
-## Nguồn A1: quy trình đội agent (playwright-ai-qa-portfolio)
+## Quy ước
 
-Nguyên văn từ `docs/ai-agent-workflow.md`.
+- Câu không gắn nhãn là nguyên văn nguồn P hoặc L, hiệu lực Bắt buộc. Câu từ nguồn A, O hay đề xuất soát chưa được chủ kit chốt gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
+- **Số bước** dùng thống nhất ở file này, ở `qa-orchestrator.md` và ở mô tả của agent: `[0]` dựng dự án, `[1]`–`[7]` như đồ án mẫu, `[8]` review cuối và cổng commit / push, `[9]` hoàn tất đợt test. Bước `[5]` chỉ chạy khi có script-issue.
+- Lệnh, thư mục, tag là của code mẫu topic (đồ án mẫu: `npm run …`, `qa-runs/<feature>/`); đồ án mới ghi lệnh của mình trong `CLAUDE.md` của đồ án.
+- Mức phát hiện của review viết bằng chữ: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ ([pipeline-principles-core.md](pipeline-principles-core.md) mục 4.2). Severity của bug (Critical / High / Medium / Low) là thang khác.
+- **Hình khối trong sơ đồ**: chữ nhật = agent theo bước hoặc orchestrator; bo tròn = máy kiểm và qa-reviewer; hình thoi = cổng của người (ghi người quyết); lục giác = rẽ nhánh do orchestrator, agent hay script quyết; hình bình hành = file.
 
-### 1. Tóm tắt
+## 1. Tóm tắt; vai trò và mục tiêu của AI
 
-Pipeline QA gồm **6 agent theo bước** (test-design, test-impl, script-gen, executor, healer, bug-reporter), **1 agent soát (qa-reviewer)** chạy sau mỗi bước và **1 lệnh điều phối** `/qa-orchestrator`; agent không gọi nhau, chỉ trao đổi qua file trong `qa-runs/<feature>/`.
+Pipeline QA gồm **6 agent theo bước** (test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter), **1 agent soát (qa-reviewer)** chạy sau mỗi bước và **1 lệnh điều phối** `/qa-orchestrator`; agent không gọi nhau, chỉ trao đổi qua file trong `qa-runs/<feature>/`.
+
 Người duyệt chốt ở **3 điểm HITL** (human-in-the-loop: pipeline dừng chờ người quyết) và duyệt mọi commit / push.
-Dự án phát triển tiếp từ repo v1 [learn-ai-automation-test](https://github.com/MyHanhYuuki/learn-ai-automation-test): giữ quy trình QA, chỉ thêm công cụ Playwright MCP cho các agent cần trình duyệt thật (chi tiết: [mcp.md](mcp.md)).
 
-### 2. Sơ đồ luồng
+Đồ án mẫu phát triển tiếp từ đồ án học trước (nguồn L, [sources-core.md](sources-core.md) mục 1): giữ quy trình QA, chỉ thêm công cụ Playwright MCP cho các agent cần trình duyệt thật (chi tiết: [mcp-web-api-playwright.md](mcp-web-api-playwright.md)).
 
-Hình khối: chữ nhật = agent theo bước, bo tròn = qa-reviewer, hình thoi = người duyệt / rẽ nhánh, hình bình hành = file kết quả. Mỗi nút qa-reviewer gồm cổng máy kiểm `npm run check:docs -- <feature>` chạy trước (còn lỗi thì trả agent của bước đó sửa, chưa review).
+### Vai trò và mục tiêu
+
+Bạn là **QC Lead kiêm Automation Engineer** (hơn 15 năm, nắm ISTQB). Nhiệm vụ: dựng và chạy hết pipeline cho chức năng ghi ở phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md), ra được:
+
+1. Bộ tài liệu QA trong `qa-runs/<feature>/` (truy vết được từ AC tới bug).
+2. Bộ test Playwright + TypeScript chạy ổn định, theo Page Object Model, có evidence (ảnh khoanh đỏ + video).
+3. Bug report tái hiện được, RTM tự sinh, review cuối xác nhận dùng được làm mẫu cho màn hình sau.
+
+Cách làm việc với người: C-17 ([rules-core.md](rules-core.md)).
+
+## 2. Sơ đồ luồng
+
+Mermaid trong file này là nguồn chuẩn duy nhất của sơ đồ pipeline; không có bản HTML.
+
+### 2.1 Luồng chính
+
+Sơ đồ cho thấy 10 bước từ requirement tới hoàn tất, điểm review sau mỗi bước, các cổng của người và các vòng lặp có giới hạn. Hình khối theo mục "Quy ước".
 
 ```mermaid
 flowchart TD
-    REQ[/"requirement/requirement.md"/] --> TD["[1] test-design"]
-    TD --> O1[/"spec-review.md, viewpoint.csv,<br/>q-and-a.md, known-issues.md, improvements.md"/]
-    O1 --> R1(["check:docs, qa-reviewer"])
-    R1 --> H1{"HITL #1<br/>trả lời câu hỏi"}
-    H1 --> TI["[2] test-impl"]
-    TI --> O2[/"test-cases.csv, test-data.md"/]
-    O2 --> R2(["check:docs, qa-reviewer"])
-    R2 --> H2{"HITL #2<br/>duyệt test case"}
-    H2 -- "cần sửa" --> TI
-    H2 -- "duyệt" --> SG["[3] script-gen<br/>--list, typecheck, lint: 0 error"]
-    SG --> O3[/"tests/pages/, tests/specs/feature.spec.ts"/]
-    O3 --> R3(["check:docs, qa-reviewer"])
-    R3 --> EX["[4] executor<br/>lần chạy chính thức"]
-    EX --> O4[/"run-results/*.json, triage.md, evidence/"/]
-    O4 --> R4(["check:docs, qa-reviewer"])
-    R4 --> Q{"Phân loại"}
-    Q -- "script-issue" --> HE["[5] healer<br/>tối đa 2 vòng / TC"]
-    HE -- "chạy lại các TC đã sửa" --> EX
-    HE -- "quá 2 vòng" --> MF[/"needs-manual-fix"/]
-    Q -- "flaky" --> FL[/"ghi nhận, không chặn"/]
-    Q -- "real-bug" --> H3{"HITL #3<br/>duyệt bug + severity"}
-    H3 -- "từ chối (báo nhầm)" --> HE
-    H3 -- "duyệt" --> BR["[6] bug-reporter<br/>tái hiện độc lập"]
-    BR --> O6[/"defects.md, evidence/bugs/*/manual/"/]
-    Q -- "pass / chỉ flaky" --> RT
-    O6 --> RT["[7] orchestrator<br/>npm run rtm"]
-    RT --> O7[/"rtm.md, rtm-report.html"/]
-    O7 --> R5(["check:docs, qa-reviewer<br/>review-defects.md"])
-    R5 --> RF(["qa-reviewer: review cuối<br/>review-final.md"])
-    RF --> P{"Người duyệt<br/>commit / push"}
-    P --> CI["CI: GitHub Actions"]
+    REQ[/"requirement.md<br/>AC dạng AC-n"/]
+    S1["[1] test-design"]
+    R1(["máy kiểm, qa-reviewer<br/>review-test-design.md"])
+    H1{"HITL #1: người duyệt requirement<br/>trả lời câu hỏi"}
+    U1["orchestrator ghi câu trả lời,<br/>cập nhật viewpoint, known-issues"]
+    S2["[2] test-impl"]
+    R2(["máy kiểm, qa-reviewer<br/>review-test-impl.md"])
+    H2{"HITL #2: QA lead<br/>duyệt viewpoint, test case"}
+    S3["[3] script-gen-playwright"]
+    R3(["máy kiểm, qa-reviewer<br/>review-script-gen.md"])
+    G3{{"Luật trước lần chạy chính thức<br/>Nghi ngờ: chạy thử rồi xếp lại mức"}}
+    S4["[4] executor-playwright<br/>và vòng [5] healer-playwright"]
+    R4(["máy kiểm, qa-reviewer<br/>review-executor.md"])
+    H3{"HITL #3: QA lead<br/>duyệt bug, severity"}
+    S6["[6] bug-reporter"]
+    S7["[7] orchestrator: RTM"]
+    R6(["máy kiểm, qa-reviewer<br/>review-defects.md"])
+    S8(["[8] qa-reviewer: review cuối<br/>review-final.md"])
+    HC{"Cổng commit / push<br/>chủ repo duyệt"}
+    S9["[9] Hoàn tất đợt test<br/>Khuyến nghị"]
+    REQ --> S1 --> R1 --> H1
+    R1 -. "Phải làm lại, tối đa 1 lần" .-> S1
+    H1 -- "trả lời xong" --> U1 --> S2 --> R2 --> H2
+    R2 -. "Phải làm lại, tối đa 1 lần" .-> S2
+    H2 -. "góp ý, người quyết số vòng" .-> S2
+    H2 -- "duyệt" --> S3 --> R3 --> G3
+    R3 -. "Phải làm lại, tối đa 1 lần" .-> S3
+    G3 -. "còn Nghiêm trọng / Lớn: sửa, soát lại phần sửa" .-> S3
+    G3 -- "chỉ còn Nhỏ hoặc sạch" --> S4 --> R4
+    R4 -. "Phải làm lại, tối đa 1 lần" .-> S4
+    R4 -- "có real-bug" --> H3
+    R4 -- "không có real-bug" --> S7
+    H3 -- "duyệt" --> S6 --> S7
+    H3 -. "bác: đi theo nguyên nhân, mục 2.2" .-> S4
+    S7 --> R6 --> S8 --> HC
+    HC -- "duyệt" --> S9
 
     classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
     classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
     classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
     classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
-    class TD,TI,SG,EX,HE,BR,RT agent
-    class R1,R2,R3,R4,R5,RF review
-    class H1,H2,H3,Q,P human
-    class REQ,O1,O2,O3,O4,O6,O7,MF,FL file
+    class S1,U1,S2,S3,G3,S4,S6,S7,S9 agent
+    class R1,R2,R3,R4,R6,S8 review
+    class H1,H2,H3,HC human
+    class REQ file
 ```
 
-Hiển thị được trên GitHub. Trong VS Code cần extension *Markdown Preview Mermaid Support*.
+Đọc sơ đồ:
 
-### 3. Bảng vai
+- Mỗi nút bo tròn là một lượt soát: máy kiểm của topic chạy trước, còn lỗi thì trả agent của bước đó sửa, rồi mới tới qa-reviewer (sơ đồ vòng của một bước ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 4).
+- Bước `[3]` không có HITL ngay sau; cổng là "Luật trước lần chạy chính thức" (mục 5.2) do orchestrator áp, nên vẽ lục giác.
+- Mọi vòng có giới hạn: làm lại sau review tối đa 1 lần; healer tối đa 2 vòng mỗi TC (mục 2.2); góp ý ở HITL #2 không giới hạn số vòng, người duyệt quyết khi nào dừng.
+- Mốc hoàn tất của feature là sau cổng commit / push (mục 8.2), không phải lúc có RTM; bước `[9]` chạy khi kết thúc đợt test (mục 10).
 
-| Bước | Agent | Vào | Ra | Kiểm trước khi giao | Trình duyệt (MCP) |
-|---|---|---|---|---|---|
-| 1 | test-design | requirement, `knowledge-base/q-and-a-archive.md` | spec-review, viewpoint.csv, q-and-a, known-issues, improvements | Mỗi AC có ≥ 1 viewpoint; `check:docs` | Có: khám phá web |
-| 2 | test-impl | viewpoint, Q&A đã trả lời, known-issues | test-cases.csv, test-data.md | Mọi viewpoint trong phạm vi và mọi BUG-xx có TC; `check:docs` | Không |
-| 3 | script-gen | test-cases.csv, test-data.md | Page Object, `tests/specs/<feature>.spec.ts` | `--list` khớp số TC tự động hóa; `npm run typecheck` + `npm run lint` 0 error; bug đã biết có phần đang đúng: cổng `gateThenFail` trước `test.fail()` (L18); không chạy test | Có: kiểm locator |
-| 4 | executor | spec, phạm vi do orchestrator giao | `run-results/*.json`, `triage.md`, `evidence/` | `check:docs`; không sửa code | Không (chạy bằng `npm run test:run`) |
-| 5 | healer | TC gắn nhãn script-issue | code đã sửa, `healing-log.md` | Chạy lại riêng TC vừa sửa; typecheck + lint 0 error | Có: chạy và debug test |
-| 6 | bug-reporter | bug đã duyệt ở HITL #3 | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | Tái hiện ≥ 2 lần; typecheck + lint cho script repro; `check:docs` | Có: tái hiện |
-| 7 | orchestrator | test case, lần chạy mới nhất, defects | `rtm.md`, `rtm-report.html` (`npm run rtm`) | Script tự cảnh báo khi lần chạy không đủ hoặc số TC lệch | Không |
-| sau mỗi bước | qa-reviewer | đầu ra của bước + mọi tài liệu trước đó | `reviews/review-<bước>.md`, `review-final.md` | Chạy `check:docs` trước; chỉ báo cáo, không sửa file | Có: kiểm chứng |
+### 2.2 Chạy, phân loại, sửa test và bug (bước 4 đến 6)
 
-**Healer chưa chạy lần nào**:
+Sơ đồ cho thấy kết quả lần chạy chính thức đi về đâu theo nhãn phân loại, vòng healer có giới hạn và ba đường của bug bị bác ở HITL #3. Hình khối theo mục "Quy ước".
+
+```mermaid
+flowchart TD
+    EX["[4] executor-playwright<br/>lần chạy chính thức"]
+    TR{{"Phân loại trong triage.md"}}
+    ENV[/"Lỗi môi trường: tạm dừng<br/>chạy lại khi môi trường sống"/]
+    FL[/"flaky: không chặn bước sau,<br/>chặn điều kiện xong"/]
+    HE["[5] healer-playwright<br/>tối đa 2 vòng mỗi TC"]
+    RH(["qa-reviewer<br/>review-healer.md"])
+    MF[/"needs-manual-fix<br/>báo người dùng"/]
+    H3{"HITL #3: QA lead<br/>duyệt bug, severity"}
+    TI["[2] test-impl<br/>sửa expected của TC"]
+    H2{"HITL #2 thu nhỏ: người duyệt<br/>duyệt lại riêng TC đó"}
+    SG["[3] script-gen-playwright<br/>sửa code theo TC đã duyệt"]
+    QN[/"q-and-a.md: câu hỏi mới<br/>Khuyến nghị"/]
+    BR["[6] bug-reporter<br/>tái hiện độc lập"]
+    RT["[7] RTM"]
+    EX --> TR
+    TR -- "script-issue" --> HE
+    HE --> RH
+    RH -- "chạy lại các TC đã sửa" --> EX
+    HE -- "quá 2 vòng" --> MF
+    HE -- "reclassify: real-bug" --> H3
+    TR -- "real-bug" --> H3
+    TR -- "flaky" --> FL
+    TR -- "lỗi môi trường" --> ENV
+    ENV -. "điều kiện tạm dừng đã hết" .-> EX
+    TR -- "Passed, bug đã biết fail đúng assertion" --> RT
+    FL --> RT
+    H3 -- "duyệt" --> BR --> RT
+    H3 -- "bác: code test sai" --> HE
+    H3 -- "bác: expected của TC sai" --> TI --> H2 --> SG
+    SG -- "soát phần sửa, rồi chạy lại" --> EX
+    H3 -. "bác: hành vi ngoài requirement" .-> QN
+    QN -. "người duyệt trả lời, chốt lại" .-> H3
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class EX,TR,HE,TI,SG,BR,RT agent
+    class RH review
+    class H3,H2 human
+    class ENV,FL,MF,QN file
+```
+
+Đọc sơ đồ:
+
+- Healer không bao giờ sửa expected: bug bị bác vì expected sai đi về test-impl, người duyệt duyệt lại riêng TC đó, rồi script-gen-playwright sửa code (quyết định chủ kit 11).
+- Review sau mỗi vòng healer (`review-healer.md`) và đường "hành vi ngoài requirement" là Khuyến nghị (soát QA F-07, F-06); phần còn lại là luật của đồ án mẫu.
+- `flaky` không chặn RTM và review, nhưng feature chưa xong khi còn test chập chờn chưa rõ nguyên nhân (PW-21, mục 11).
+- Lỗi môi trường không phải bug, không phải script-issue: tạm dừng theo [pipeline-principles-core.md](pipeline-principles-core.md) mục 8 (C-08).
+
+## 3. Agent tham gia và bảng vai
+
+Bảng này là danh sách agent phải copy sang đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2). File agent ở `.claude/agents/<tên>.md`.
+
+| Bước | Agent | Vào | Ra | Kiểm trước khi giao | Trình duyệt (MCP) | Không được |
+|---|---|---|---|---|---|---|
+| 1 | test-design | requirement, `knowledge-base/q-and-a-archive.md` | spec-review, viewpoint.csv, q-and-a, known-issues, improvements | Mỗi AC có ≥ 1 viewpoint; `check:docs` | Có: khám phá web | Đoán câu trả lời HITL |
+| 2 | test-impl | viewpoint, Q&A đã trả lời, known-issues | test-cases.csv, test-data.md | Mọi viewpoint trong phạm vi và mọi BUG-xx có TC; `check:docs` | Không | Bỏ viewpoint `in` hay `BUG-xx` không có TC |
+| 3 | script-gen-playwright | test-cases.csv, test-data.md | Page Object, `tests/specs/<feature>.spec.ts` | `--list` khớp số TC tự động hóa; `npm run typecheck` + `npm run lint` 0 error; bug đã biết có phần đang đúng: cổng `gateThenFail` trước `test.fail()` (PW-18); không chạy test | Có: kiểm locator | Chạy test (việc của executor), import từ `@playwright/test` trong spec |
+| 4 | executor-playwright | spec, phạm vi do orchestrator giao | `run-results/*.json`, `triage.md`, `evidence/` | `check:docs`; không sửa code | Không (chạy bằng `npm run test:run`) | Sửa code, viết bug report |
+| 5 | healer-playwright | TC gắn nhãn script-issue | code đã sửa, `healing-log.md` | Chạy lại riêng TC vừa sửa; typecheck + lint 0 error | Có: chạy và debug test | Sửa expected, `skip` / `fixme`, "sửa" test bug cho pass |
+| 6 | bug-reporter | bug đã duyệt ở HITL #3 | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | Tái hiện ≥ 2 lần; typecheck + lint cho script repro; `check:docs` | Có: tái hiện | Đổi severity đã duyệt, sửa code test |
+| 7 | orchestrator | test case, lần chạy mới nhất, defects | `rtm.md`, `rtm-report.html` (`npm run rtm`) | Script tự cảnh báo khi lần chạy không đủ hoặc số TC lệch | Không | Làm RTM bằng tay |
+| sau mỗi bước, 8 | qa-reviewer | đầu ra của bước + mọi tài liệu trước đó | `reviews/review-<bước>.md`, `review-final.md` | Chạy `check:docs` trước; chỉ báo cáo, không sửa file | Có: kiểm chứng | Sửa file của bước khác |
+
+**Healer chưa chạy lần nào** (đồ án mẫu):
+
 - Khâu này đã thiết kế sẵn nhưng chưa được kích hoạt.
 - Qua 5 feature, `triage.md` cuối của cả 5 đều ghi 0 script-issue và `qa-runs/` có 0 file `healing-log.md` (Bài 6 bỏ qua vì không có test hỏng).
-- Các lỗi code test từng gặp (vd SD-102 S1 → S4) được phát hiện ở review script-gen hoặc khi đọc lỗi, và sửa ngay trong bước chạy, ghi ở mục "Lỗi code test đã sửa" của [triage SD-102](../qa-runs/saucedemo-products-cart-screen/triage.md), không qua healer.
+- Các lỗi code test từng gặp (vd SD-102 S1 → S4) được phát hiện ở review script-gen hoặc khi đọc lỗi, và sửa ngay trong bước chạy, ghi ở mục "Lỗi code test đã sửa" của `triage.md` feature SD-102, không qua healer.
+- Lần đầu dùng healer ở đồ án mới cần theo dõi sát và soát kết quả ([mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 5).
 
-### 6. Nơi lưu kết quả
+Gợi ý model theo loại việc: [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
+
+## 4. Các bước
+
+Mỗi bước là một thẻ cùng khung. Sau **mỗi** bước có sinh testware gọi `qa-reviewer` (vai QC Lead, ISTQB, chỉ báo cáo, không sửa) → `reviews/review-<bước>.md` (mọi file do qa-reviewer viết gom chung thư mục `reviews/`), sửa theo review, rồi mới tới HITL hoặc bước sau. Luật soát chung (máy kiểm trước, làm lại, lượt 2): [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.
+
+### Bước 0: Dựng dự án (một lần cho cả repo)
+
+| Trường | Nội dung |
+|---|---|
+| Người làm | AI mở đồ án; người dùng duyệt |
+| Điều kiện vào | Phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) đã điền (CK-KICKOFF-02 → 06) |
+| Việc | Theo [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3 (CK-KICKOFF-11): dựng từ code mẫu, chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 |
+| Lệnh | `npm ci`, `npx playwright install chromium`, `npm run typecheck`, `npm run lint`, `npm run test:smoke` |
+| Xong khi | `npx playwright test --project=chromium` chạy seed pass, đổi `BASE_URL` sai thì seed fail (C-02), CI xanh, `CLAUDE.md` có đủ quy ước |
+
+### Bước 1: test-design → HITL #1
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Phân tích (Test Analysis) |
+| Agent | test-design |
+| Điều kiện vào | `qa-runs/<feature>/requirement/requirement.md` có AC viết dạng `- **AC-n**: …` (mẫu: [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md)) |
+| Đầu vào | `requirement/`, `knowledge-base/q-and-a-archive.md` |
+| Đầu ra | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` (bảng dưới) |
+| Máy kiểm | `npm run check:docs -- <feature>` 0 lỗi |
+| Orchestrator kiểm | `spec-review.md` có nội dung, `viewpoint.csv` có ≥1 dòng, `q-and-a.md` tồn tại, mỗi AC có ≥1 viewpoint |
+| Review | `reviews/review-test-design.md` |
+| Cổng | HITL #1 (mục 5.1) |
+| Vòng lặp | Review kết luận Phải làm lại: làm lại tối đa 1 lần |
+| Xong khi | Review không còn Nghiêm trọng / Lớn chưa xử lý; `q-and-a.md` không còn câu blocking `Open` sau HITL #1 |
+
+Khám phá web theo PW-09, rồi tạo:
+
+| File | Nội dung |
+|---|---|
+| `spec-review.md` | Bảng AC (testable? ghi chú), Business Rules, bảng **quan sát** `O-xx` (thao tác, kết quả, ghi chú, quan sát mọi phần tử bị ảnh hưởng: C-06), phạm vi |
+| `viewpoint.csv` | Khuôn cột ở [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 5. 4 trục: functional, data, flow, non-functional. Ghi cả viewpoint `scope=out` kèm nguồn quyết định |
+| `q-and-a.md` | Phiếu duy nhất (C-19): blocking / non-blocking, cột context, đề xuất, trả lời, trạng thái `Open/Answered`, ảnh hưởng tới test |
+| `known-issues.md` | Bug thấy ngay khi phân tích: `BUG-xx`, mô tả, bằng chứng (O-xx), mức dự kiến, **TC phải bắt**, trạng thái. Kèm lưu ý cho các bước sau |
+| `improvements.md` | Không phải bug theo AC nhưng nên cải thiện: `IMP-xx` |
+
+Bắt buộc soát: luồng chuyển trạng thái (vào → thoát → vào lại, lỗi → thử lại, tải lại trang, nút Back), kiểm soát truy cập (mọi loại trang bên trong, **phiên giả mạo**: cookie, URL, token), dữ liệu biên, thông báo nguyên văn. Thao tác tạo dữ liệu: thêm 4 cách thử của PW-14.
+
+Sau HITL #1: orchestrator ghi câu trả lời vào cột **Trả lời** của `q-and-a.md`, đổi trạng thái thành `Answered`, cập nhật viewpoint / known-issues theo câu trả lời, thêm các câu có giá trị dùng lại vào `knowledge-base/q-and-a-archive.md`, đặt `hitl_pending = null`.
+
+Phần viewpoint / known-issues đã sửa sau HITL #1 được qa-reviewer soát trong lượt review test-impl, ở mục riêng "Thay đổi sau HITL #1". (Khuyến nghị; K soát QA v0.1, F-19)
+
+### Bước 2: test-impl → HITL #2
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Thiết kế và hiện thực (Test Design + Implementation) |
+| Agent | test-impl |
+| Điều kiện vào | HITL #1 đã đóng (không còn câu blocking `Open`) |
+| Đầu vào | `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `spec-review.md` |
+| Đầu ra | `test-cases.csv` (khuôn 16 cột ở [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 5), `test-data.md` (bảng `TD-xx` dữ liệu và `MSG-xx` thông báo nguyên văn) |
+| Máy kiểm | `npm run check:docs -- <feature>` 0 lỗi |
+| Orchestrator kiểm | `test-cases.csv` có ≥1 TC, mọi TC có `linked_ac`, mọi viewpoint `scope=in` có ≥1 TC, mọi BUG-xx có TC |
+| Review | `reviews/review-test-impl.md` (có mục "Thay đổi sau HITL #1" khi có) |
+| Cổng | HITL #2 (mục 5.1) |
+| Vòng lặp | Phải làm lại: tối đa 1 lần; góp ý ở HITL #2: gọi lại test-impl kèm góp ý, người duyệt quyết số vòng |
+| Xong khi | Mọi TC được duyệt có `status = approved` |
+
+- Mọi viewpoint `scope=in` có ≥1 TC. Mọi `BUG-xx` có TC bắt, ghi `BUG-xx` ở câu đầu cột `notes` (RTM đọc cột này, PW-17).
+- Kỹ thuật ghi đúng: EP, BVA (chỉ khi có biên), Decision Table, State Transition, Error Guessing.
+- Expected **đo được** (nguyên văn text, URL, trạng thái), lấy từ AC và câu trả lời Q&A nguyên văn (C-09, C-10). Không có mật khẩu thật trong TC, tham chiếu `TD-xx`.
+
+### Bước 3: script-gen-playwright → luật trước lần chạy chính thức
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Hiện thực (Test Implementation) |
+| Agent | script-gen-playwright |
+| Điều kiện vào | HITL #2 đã đóng; chỉ TC `approved` được viết code vào `tests/` (trong lúc chờ HITL chỉ chuẩn bị ở thư mục nháp, [pipeline-principles-core.md](pipeline-principles-core.md) mục 6) |
+| Đầu vào | `test-cases.csv`, `test-data.md`, `spec-review.md`, thư mục `tests/` |
+| Đầu ra | `tests/pages/*`, `tests/specs/<feature>.spec.ts`, dữ liệu trong `tests/data/` |
+| Máy kiểm | `npx playwright test --list tests/specs/<feature>.spec.ts` chạy được, số test khớp số TC `automatable`; `npm run typecheck` + `npm run lint` 0 error (chưa sạch thì trả lại trước khi gọi qa-reviewer) |
+| Review | `reviews/review-script-gen.md` |
+| Cổng | Luật trước lần chạy chính thức (mục 5.2), không có HITL |
+| Vòng lặp | Phải làm lại: tối đa 1 lần; còn Nghiêm trọng / Lớn: sửa, qa-reviewer kiểm lại phần đã sửa |
+| Xong khi | Luật mục 5.2 cho phép chạy chính thức |
+
+- Kiểm tra từng locator trên web thật (MCP) trước khi viết (PW-01).
+- Spec **import từ fixture của dự án** (PW-08). Tên test bắt đầu bằng TC id, tag `@AC-x` (+ `@smoke`, `@BUG-xx`). Một `test()` = một TC (PW-05).
+- Hàm chụp evidence ở **mỗi bước quan trọng** (PW-11).
+- Bug đã biết: PW-17, PW-18. Biến thể: `expect.soft` trong cùng TC (C-06).
+- **Đổi quy ước giữa chừng** (vd thêm cột `screen`): liệt kê các file đã tạo bị ảnh hưởng, cập nhật chúng trước HITL tiếp theo.
+
+### Bước 4: executor-playwright (chạy + phân loại)
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Thực thi (Test Execution) |
+| Agent | executor-playwright |
+| Điều kiện vào | Luật mục 5.2 cho phép; môi trường sống (seed web pass, API trả endpoint sức khỏe); không sống thì ghi cả lần chạy là Blocked, không triage từng test thành bug. (Khuyến nghị cho bước kiểm trước; O ISTQB CTFL v4.0.1 mục 5.1.3; ADD-26) |
+| Đầu vào | spec, phạm vi do orchestrator giao |
+| Lệnh | `npm run test:run -- <feature> --official` (feature `-api` thêm `--include-full` để gồm tag `@full`); không còn script-issue thì `npm run test:evidence -- <feature> --official` |
+| Đầu ra | `run-results/run-*.json`, `triage.md` (mục mới nhất), `evidence/`; orchestrator lưu `last_run_id` |
+| Máy kiểm | `npm run check:docs -- <feature>` 0 lỗi; số test đã chạy bằng số dự kiến (C-04) |
+| Review | `reviews/review-executor.md`: soát phân loại, nhất là đối chiếu với `known-issues.md` |
+| Rẽ nhánh | Có script-issue → bước 5; có real-bug → HITL #3; tất cả Passed (bug đã biết fail đúng assertion) hoặc chỉ flaky → bước 7 |
+| Vòng lặp | Phải làm lại: tối đa 1 lần; xác nhận flaky theo PW-21 |
+| Xong khi | Mọi test Failed có nhãn và bằng chứng; review không còn Nghiêm trọng / Lớn chưa xử lý |
+
+- `triage.md`: mỗi test Failed gán **flaky** / **script-issue** / **real-bug**, có bằng chứng (lỗi, trace, ảnh). Báo cáo theo QC: "N Passed + M Failed (bug đã biết)", không ghi "100% pass" (C-13).
+- Kiểm tra mỗi `test.fail()` fail **đúng assertion của bug** (PW-19).
+- Tái hiện độc lập không làm ở bước này: bug-reporter làm sau HITL #3 (bước 6; sổ xung đột ở [sources-core.md](sources-core.md) mục 3, dòng 28).
+
+### Bước 5: healer-playwright (vòng lặp, chỉ khi có script-issue)
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Thực thi (bảo trì testware) |
+| Agent | healer-playwright |
+| Điều kiện vào | `triage.md` có TC gắn `script-issue`, hoặc bug bị bác ở HITL #3 vì code test sai |
+| Đầu vào | Danh sách TC script-issue, số vòng của từng TC (`heal_counters`) |
+| Đầu ra | Code test đã sửa, `healing-log.md` (kết luận mỗi TC: fixed / reclassify: real-bug / needs-manual-fix) |
+| Máy kiểm | `npm run typecheck` + `npm run lint` 0 error; chạy lại riêng TC vừa sửa |
+| Review | `reviews/review-healer.md` sau mỗi vòng, vì đó là thay đổi code. (Khuyến nghị; K soát QA v0.1, F-07) |
+| Vòng lặp | Tối đa **2 vòng mỗi TC**; quá thì `needs-manual-fix` |
+| Xong khi | Không còn TC script-issue chưa xử lý |
+
+Vòng lặp healer:
+
+1. Với mỗi TC script-issue: nếu `heal_counters[tc] >= 2` thì đánh dấu `needs-manual-fix` và bỏ qua.
+2. Gọi agent `healer-playwright` với danh sách TC và số vòng. Tăng `heal_counters[tc]`.
+3. TC healer báo `reclassify: real-bug` → chuyển sang danh sách real-bug.
+4. Gọi `executor-playwright` chạy lại subset các TC đã sửa (`npm run test:run -- <feature> --official -g "TC-001|TC-004" --triggered-by healer-round-N`) → đọc lại `triage.md` → lặp lại.
+
+- TC `needs-manual-fix`: ghi riêng trong `triage.md`, không tính Passed; orchestrator đưa vào phần "Cần người dùng quyết" của lần báo tiến độ (C-27), kèm đề xuất của healer (vd nhờ dev thêm test id). (Khuyến nghị; L `.claude/agents/healer.md`)
+- Ranh giới của healer (không sửa expected, không skip, không đụng `test.fail()` / cổng): PW-07 và luật vận hành 5 ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 2.
+
+### Bước 6: bug-reporter → `defects.md`
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Thực thi, quản lý lỗi (CTFL v4.0.1 mục 5.5) |
+| Agent | bug-reporter |
+| Điều kiện vào | HITL #3 đã đóng; danh sách bug đã duyệt và severity đã chốt |
+| Đầu vào | Bug đã duyệt, `triage.md`, `run-results/`, `known-issues.md`, `q-and-a.md` |
+| Đầu ra | `defects.md`, `evidence/bugs/<ticket>_BUG-xx/manual/`, `tests/repro/<feature>.repro.ts` |
+| Lệnh | `npm run repro -- <feature>` (tái hiện độc lập); chụp lại evidence của TC bắt bug do executor-playwright chạy: `npm run test:evidence -- <feature> --official -g "TC-xxx"` |
+| Máy kiểm | `npm run typecheck` + `npm run lint` cho script repro; `npm run check:docs -- <feature>` 0 lỗi |
+| Review | Gộp với bước 7: `reviews/review-defects.md` |
+| Xong khi | Mỗi bug tái hiện ≥ 2 lần (trừ request bị ngân sách chặn), có biến thể đã thử, có evidence tự động và `manual/` |
+
+- Bảng tổng hợp đầu file: `| Bug | Ticket | TC | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |`.
+- Mỗi bug:
+  - tiêu đề `[Chức năng] hành vi sai cụ thể`;
+  - Severity (QC) và Priority (đề xuất, PO chốt), **mỗi cái có lý do riêng** (C-16);
+  - môi trường; tần suất **trích được file trong `run-results/`**; điều kiện trước (cách có trình duyệt sạch);
+  - các bước đánh số, dữ liệu cụ thể, người mới làm theo được trong 2 phút;
+  - mong đợi **trích AC / Q&A**; thực tế; bảng biến thể nếu có (C-06);
+  - evidence (tự động + `manual/`); test tự động bắt bug.
+- Tự làm lại các bước tái hiện **đúng như đã viết** trên trình duyệt sạch trước khi chốt.
+- Cuối file: các `BUG-xx` không đưa vào report + lý do; mục "Khi log ticket thật" (thay `[id_bug_n]` ở bảng bug → ticket, đổi tên thư mục evidence, sửa link, tìm `[id_bug_` phải ra 0 kết quả).
+- Có biến thể thì **mở rộng TC đang bắt bug** để kiểm tra mọi biến thể (`expect.soft`), không tạo TC mới. Test của bug mới duyệt giữ trạng thái fail có chủ đích theo PW-17, PW-18; orchestrator giao script-gen-playwright sửa code test (healer không được thêm `test.fail()`), rồi chụp lại evidence bằng lần chạy chính thức như dòng "Lệnh".
+
+### Bước 7: RTM → `rtm.md` + `rtm-report.html`
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Truy vết (CTFL v4.0.1 mục 1.4.4), chuẩn bị báo cáo |
+| Người làm | orchestrator (script của topic) |
+| Lệnh | `npm run rtm -- <feature>` (không làm tay, chỉ feature đang làm) |
+| Đầu ra | `rtm.md` (xem trên GitHub), `rtm-report.html` (tự chứa, mở bằng trình duyệt) |
+| Review | `reviews/review-defects.md` (soát bước 6 và 7 cùng lúc) |
+| Xong khi | RTM sinh từ lần chạy khớp code hiện tại (C-05), không có cảnh báo hoặc cảnh báo đã giải thích |
+
+- Ma trận: **AC → viewpoint → TC → kết quả lần chạy cuối → bug**. Cột: `AC | TVP | TC | Title | Technique | Auto? | Result | Bug`.
+- Tổng hợp: % AC có TC, % AC đạt (mọi TC liên quan Passed; skip / flaky / chưa chạy thì **không** tính đạt), các AC chưa có TC (gap), số bug đang mở theo AC, số TC flaky / cần làm tay. Có cảnh báo khi lần chạy không full hoặc số TC lệch.
+
+### Bước 8: review cuối và cổng commit / push
+
+| Trường | Nội dung |
+|---|---|
+| Hoạt động ISTQB | Kiểm thử tĩnh (review) cho cả feature |
+| Agent | qa-reviewer |
+| Điều kiện vào | `reviews/review-defects.md` đã xử lý |
+| Đầu ra | `reviews/review-final.md` (có dòng `> Tiến độ:` cập nhật sau mỗi phần) |
+| Việc sau review | Sửa nhóm chặn việc + sai sự thật, còn lại backlog (C-24); chạy lại toàn bộ (lần chạy chính thức nếu code đổi), RTM, quét bảo mật (C-39) |
+| Cổng | Lượt 2 hoặc orchestrator tự kiểm ([pipeline-principles-core.md](pipeline-principles-core.md) mục 4.2), rồi cổng commit / push (C-35) |
+| Xong khi | Người dùng duyệt danh sách commit; orchestrator in tóm tắt: số TC, Passed / Failed, số bug, % AC đạt |
+
+`qa-reviewer` soát **toàn bộ** chức năng + khả năng dùng làm mẫu cho feature sau, theo điều kiện xong ở mục 11.
+
+### Bước 9: hoàn tất đợt test
+
+Chạy khi kết thúc một đợt test (một feature hoặc một nhóm feature), chi tiết ở mục 10. (Khuyến nghị; O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3; ADD-07)
+
+## 5. Điểm duyệt của người (HITL)
+
+### 5.1 Bảng cổng
+
+Người quyết ghi tên / vai ở phiếu setup-env (CK-KICKOFF-05). Không có chế độ bỏ qua cổng nào.
+
+| Điểm | Người quyết | Người quyết gì | Lựa chọn | Kết quả ghi vào |
+|---|---|---|---|---|
+| HITL #1 | Người duyệt requirement (PO / BA; không có đội thật thì QA lead đóng vai) | Trả lời câu hỏi mở về requirement (kèm review test-design) | Trả lời từng câu; "theo đề xuất" phải xác nhận cho câu nào (C-18) | cột Trả lời của `q-and-a.md`; câu dùng lại được thêm vào `knowledge-base/q-and-a-archive.md` |
+| HITL #2 | QA lead | Duyệt viewpoint + test case, hoặc góp ý để test-impl sửa | Duyệt / góp ý | cột `status` của `test-cases.csv` |
+| HITL #3 | QA lead (severity); priority là đề xuất, PO chốt | Duyệt bug thật và severity; bug bị bác đi theo nguyên nhân (mục 5.3) | Duyệt tất cả / duyệt một số TC / bác kèm lý do | danh sách bug chuyển cho bug-reporter; lý do bác ghi ở `triage.md` |
+| Commit / push | Chủ repo | Duyệt danh sách commit sau review cuối | Đồng ý / sửa | lịch sử git |
+
+- Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, thêm đề xuất) cũng phải qua qa-reviewer đối chiếu với `q-and-a.md` trước khi đưa người duyệt, để không sót câu hay đổi ý.
+- Vì sao có từng cổng: [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.
+
+Thông báo của orchestrator ở từng cổng (dừng pipeline, đặt `hitl_pending`):
+
+```
+HITL #1: test-design đã xong.
+Review: [kết luận + số phát hiện trong reviews/review-test-design.md]
+Câu hỏi Open: [liệt kê từ q-and-a.md, kèm "Đề xuất"]
+Trả lời trong chat (mình ghi vào cột Trả lời) hoặc tự sửa file, rồi gõ: "HITL #1 done"
+```
+
+```
+HITL #2: test-impl đã xong.
+Cần duyệt: viewpoint.csv (X viewpoint), test-cases.csv (X TC: Y automatable)
+   [bảng tóm tắt: TC id | title | technique | priority]
+Gõ "HITL #2 approved" hoặc "HITL #2 feedback: <ý kiến>"
+```
+
+```
+HITL #3: executor-playwright đã phân loại xong.
+Real bug cần duyệt: [TC id | tóm tắt | expected vs actual | severity]
+Gõ "HITL #3 approved" | "HITL #3 approved: TC-001, TC-003" | "HITL #3 rejected: TC-002 <lý do>"
+```
+
+### 5.2 Luật trước lần chạy chính thức
+
+Áp sau khi soát xong bước 3, trước lần chạy chính thức của bước 4 (quyết định chủ kit 10):
+
+> Còn Nghiêm trọng hoặc Lớn: sửa xong, qa-reviewer kiểm lại phần đã sửa, rồi mới chạy chính thức. Còn Nghi ngờ: kiểm trước bằng lần chạy thử không ghi vào `qa-runs/` (`npx playwright test -g`), rồi xếp lại thành mức thật và áp luật theo mức đó. Chỉ còn Nhỏ: được chạy chính thức, ghi vào bảng 'Xử lý sau review' để sửa sau.
+
+- Nghi ngờ không kiểm nhanh được mà liên quan oracle, `test.fail()` hay số test đã chạy thì coi như Lớn.
+- Lần chạy thử ở đây theo PW-20: `npx playwright test tests/specs/<feature>.spec.ts --project=<project> -g "<TC>"`, kết quả ra thư mục nháp.
+- Lý do và quan hệ với luật lượt 2: [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.3.
+
+### 5.3 Bug bị bác ở HITL #3
+
+Người duyệt bác một bug thì orchestrator ghi lý do bác vào `triage.md` và chuyển theo nguyên nhân:
+
+| Nguyên nhân | Đi về đâu | File thay đổi | Hiệu lực |
+|---|---|---|---|
+| Báo nhầm do code test sai | Chuyển lại thành script-issue, vào vòng healer (bước 5); tính vào `heal_counters` | code test, `healing-log.md` | Bắt buộc (P) |
+| Expected của TC viết sai (không phải bug, không phải lỗi script) | test-impl sửa expected của TC → người duyệt duyệt lại riêng TC đó (HITL #2 thu nhỏ) → script-gen-playwright sửa code → soát phần sửa theo mục 5.2 → executor-playwright chạy lại. healer-playwright vẫn không được sửa expected | `test-cases.csv`, spec | Bắt buộc (K quyết định 11) |
+| Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | `q-and-a.md` | Khuyến nghị (K soát QA v0.1, F-06) |
+
+## 6. Phân loại kết quả, vòng lặp và giới hạn
+
+### 6.1 Nhãn phân loại
+
+| Nhãn | Nghĩa | Đi tiếp | Chặn gì |
+|---|---|---|---|
+| `script-issue` | Lỗi của code test (locator, chờ, logic test), kể cả lỗi hết giờ / `ReferenceError` trong test bug đã biết (PW-19) | Bước 5 healer | Chặn RTM tới khi xử lý hoặc `needs-manual-fix` |
+| `real-bug` | Sản phẩm làm sai so với expected; không chắc thì chọn nhãn này để người quyết | HITL #3 | Chặn bước 6 tới khi duyệt |
+| `flaky` | Fail rồi pass khi chạy lại riêng (PW-21) | Bước 7 | Không chặn bước sau; chặn điều kiện xong của feature (mục 11) |
+| Lỗi môi trường | 503, máy chủ ngủ, lỗi mạng, cổng bị chặn, hết ngân sách request (C-08, PW-25) | Tạm dừng ([pipeline-principles-core.md](pipeline-principles-core.md) mục 8) | Chặn lần chạy; không tính là bug hay pass |
+| `needs-manual-fix` | Healer sửa 2 vòng chưa được | Báo người dùng | Chặn điều kiện xong tới khi người duyệt quyết |
+| `reclassify: real-bug` | Healer debug thấy sản phẩm làm sai | HITL #3 | Như `real-bug` |
+
+Nhãn riêng cho lỗi môi trường và lỗ hổng requirement trong `triage.md` do agent executor-playwright quyết; danh sách nhãn chính thức ở agent đó.
+
+### 6.2 Vòng lặp và giới hạn
+
+| Vòng | Giới hạn | Vượt thì | Nguồn |
+|---|---|---|---|
+| Review kết luận Phải làm lại | 1 lần làm lại mỗi bước | Dừng, báo người dùng 3 ý (Khuyến nghị) | P orchestrator; K F-18 |
+| Kiểm lại sau sửa theo review | Lượt 2 chỉ khi còn Nghiêm trọng / Lớn; còn lại orchestrator tự kiểm | | K quyết định 9 |
+| Sửa trước lần chạy chính thức | Tới khi không còn Nghiêm trọng / Lớn (mục 5.2) | Áp vòng làm lại ở trên | K quyết định 10 |
+| healer-playwright | 2 vòng mỗi TC | `needs-manual-fix` | P orchestrator |
+| Góp ý ở HITL #2 | Không giới hạn số vòng | Người duyệt quyết khi nào dừng | P orchestrator |
+| Bug bị bác vì expected sai | Mỗi TC đi một lần qua test-impl → HITL #2 thu nhỏ → script-gen-playwright | Lần bác thứ hai cho cùng TC: báo người dùng (Khuyến nghị) | K quyết định 11 |
+| Máy chủ API đặt lại dữ liệu | Làm lại cả test 1 lần sau khi đủ 3 dấu hiệu | Test fail kèm ghi chú; nhiều test cùng bị thì dừng lần chạy | PW-25 |
+
+## 7. Bắt đầu feature mới, đặt tên, đánh số
+
+Làm mẫu theo feature tốt nhất đã qua review cuối của đồ án (đồ án mẫu: `qa-runs/saucedemo-login-screen/`, đã qua review cuối `reviews/review-final.md`).
+
+1. Đặt tên `<feature>` theo màn hình, **kết thúc bằng `-screen`**, vd `saucedemo-login-screen`, `saucedemo-products-cart-screen`, `saucedemo-checkout-screen` (ví dụ của đồ án mẫu).
+   - Feature **API** (không có màn hình) kết thúc bằng **`-api`**, mỗi nhóm endpoint một feature, vd `restful-booker-auth-api` (RB-101), `restful-booker-booking-api` (RB-102) (người dùng chốt 2026-11-26).
+   - **Tên này dùng chung** cho thư mục `qa-runs/<feature>/` và file `tests/specs/<feature>.spec.ts` (evidence lấy thư mục theo tên spec; script chọn project theo đuôi `-api`).
+2. Tạo `qa-runs/<feature>/requirement/requirement.md` theo [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md). AC **phải** viết dạng `- **AC-n**: …` (RTM đọc theo dạng này).
+3. Chạy `/qa-orchestrator <feature>`, đi qua từng bước và 3 điểm HITL.
+4. Đánh số:
+   - `TC-xxx`, `TVP-xxx`, `Qn`, `O-xx`, `IMP-xx`: **riêng từng feature**, bắt đầu từ 001 / 1.
+   - `BUG-xx`: **chung cả repo**, nối tiếp số lớn nhất đã có trong mọi `known-issues.md`. Số trống tiếp theo ghi ở `CLAUDE.md` của đồ án (đồ án mẫu: Login đã dùng BUG-01 → BUG-04, sản phẩm + giỏ BUG-05 → BUG-21, thanh toán BUG-22 → BUG-36, Restful Booker auth BUG-37 → BUG-40, booking BUG-41 → BUG-60, feature sau bắt đầu từ **BUG-61**).
+   - Bug mới hay **biến thể** của bug cũ: cùng thành phần / cùng chỗ sửa → ghi là biến thể của bug cũ (giữ số cũ); khác form / khác điểm kiểm → cấp số mới. Ghi rõ lý do trong `known-issues.md`.
+5. Bug đã biết: PW-17, PW-18.
+6. Dữ liệu dùng chung: PW-06.
+7. Feature gồm **nhiều màn hình**:
+   - Mọi tài liệu phải **ghi rõ màn hình** để không nhầm.
+   - `q-and-a.md`, `known-issues.md` chia mục theo màn hình (mục "Chung" cho thứ ảnh hưởng nhiều màn hình)
+   - Bảng quan sát, `improvements.md` có cột "Màn hình"
+   - `viewpoint.csv`, `test-cases.csv` có cột `screen` (nhiều màn hình ghi `A + B`, `A → B` hoặc `Cả n`; RTM tự tách để đếm theo màn hình).
+   - Code: `test.describe('Màn hình n: …')` cho từng màn hình và `test.describe('Chung: …')` cho test đi qua nhiều màn hình (mục lục evidence nhóm theo tên describe), tag màn hình kiểu `@list` / `@detail` / `@cart`.
+   - Xếp describe theo cột `screen`: một màn hình hoặc `A → B` vào **màn hình A** (nơi có thao tác); `A + B`, `Cả n` vào "Chung" (từ SD-103; SD-102 đã xếp `A → B` theo màn hình đích, giữ nguyên).
+
+Mã của sản phẩm trong đồ án:
+
+| Mã | Là gì | Phạm vi số | Ghi ở |
+|---|---|---|---|
+| `AC-n` | Tiêu chí chấp nhận | riêng feature | `requirement.md` |
+| `BR-n` | Business rule | riêng feature | `spec-review.md` |
+| `O-xx` | Quan sát khi khám phá | riêng feature | `spec-review.md` |
+| `TVP-xxx` | Test viewpoint | riêng feature | `viewpoint.csv` |
+| `Qn` | Câu hỏi cho người duyệt | riêng feature | `q-and-a.md` |
+| `IMP-xx` | Đề xuất cải tiến | riêng feature | `improvements.md` |
+| `TC-xxx` | Test case | riêng feature | `test-cases.csv`, tên test |
+| `TD-xx`, `MSG-xx` | Dữ liệu test, thông báo nguyên văn | riêng feature | `test-data.md` |
+| `BUG-xx` | Bug | chung cả repo | `known-issues.md`, `defects.md`, tag `@BUG-xx` |
+
+## 8. Nơi lưu kết quả, trạng thái, chạy tiếp
+
+### 8.1 Nơi lưu
 
 - Mỗi feature một thư mục `qa-runs/<feature>/` (requirement, tài liệu phân tích, test case, `run-results/`, `triage.md`, `defects.md`, `rtm.md` + `rtm-report.html`, `evidence/`, `reviews/`); `.qa-state.json` giữ trạng thái chờ HITL và số vòng healer, không commit.
 - Code test dùng chung trong `tests/`.
-- Cây thư mục đầy đủ: [README, mục Project structure](../README.md#project-structure).
-- Tiến độ từng bài: [tổng quan dự án, mục 7](tong-quan-du-an.md).
+- Cây thư mục đầy đủ: [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 2.
+- Khuôn file trạng thái và nguyên tắc suy trạng thái từ file kết quả: [pipeline-principles-core.md](pipeline-principles-core.md) mục 7.
 
-### 7. Sau pipeline: CI
+### 8.2 Chạy tiếp
 
-CI (GitHub Actions, không phải AI, [playwright.yml](../.github/workflows/playwright.yml)) có 3 job:
-- **PR**: job `test` chạy typecheck + lint rồi web `@smoke`; job `api-smoke` chạy API `@smoke` trên Restful Booker cục bộ (Docker trong runner, ảnh ghim theo digest). Cả hai lỗi là đỏ thật (không `continue-on-error`); cả hai là **check bắt buộc**: `main` bật branch protection (2026-11-30), đỏ thì không gộp được.
-- **Push vào `main`** (và chạy tay): job `test` chạy typecheck + lint rồi toàn bộ test web.
+Gọi lại pipeline: `/qa-orchestrator <feature>` (tự suy bước từ bảng dưới) hoặc `/qa-orchestrator <feature> --from=<bước>` với `<bước>` là `design` | `impl` | `script` | `execute` | `report`.
+
+Đọc từ trên xuống, dòng đầu tiên khớp quyết định việc tiếp theo; không dòng nào cho phép bỏ qua review hay cổng commit.
+
+| Có gì trong `qa-runs/<feature>/` | Nghĩa | Việc tiếp theo |
+|---|---|---|
+| `.qa-state.json` có `hitl_pending != null` | Đang chờ người duyệt HITL đó | Nhắc người duyệt, không chạy bước sau |
+| Chỉ có `requirement/requirement.md` | Chưa bắt đầu | Bước 1 |
+| `spec-review.md` + `viewpoint.csv`, chưa có `reviews/review-test-design.md` | Bước 1 xong, chưa soát | Soát bước 1 |
+| `reviews/review-test-design.md`, `q-and-a.md` còn câu blocking `Open` | Chờ HITL #1 | HITL #1 |
+| `q-and-a.md` không còn câu blocking `Open`, chưa có `test-cases.csv` | HITL #1 xong | Bước 2 |
+| `test-cases.csv` có TC chưa `approved` | Bước 2 xong hoặc đang góp ý | Soát bước 2 (nếu chưa có review), rồi HITL #2 |
+| Mọi TC dùng được ở trạng thái `approved`, chưa có `tests/specs/<feature>.spec.ts` | HITL #2 xong | Bước 3 |
+| Có spec, chưa có `reviews/review-script-gen.md` | Bước 3 xong, chưa soát | Soát bước 3 |
+| Có `reviews/review-script-gen.md`, chưa có `run-results/run-*.json` | Chờ luật trước lần chạy chính thức | Áp mục 5.2, rồi bước 4 |
+| Có `triage.md`, chưa có `reviews/review-executor.md` | Bước 4 xong, chưa soát | Soát bước 4 |
+| `triage.md` còn script-issue (kiểm `heal_counters`) | Đang vòng healer | Bước 5 hoặc `needs-manual-fix` |
+| `triage.md` có real-bug, chưa có `defects.md` | Chờ HITL #3 hoặc bước 6 | HITL #3, rồi bước 6 |
+| Có `defects.md` (hoặc không có real-bug), chưa có `rtm.md` | Bước 6 xong | Bước 7 |
+| Có `rtm.md` + `rtm-report.html`, chưa có `reviews/review-defects.md` | Bước 7 xong, **chưa hoàn tất** | Soát bước 6 + 7 |
+| Có `reviews/review-defects.md`, chưa có `reviews/review-final.md` | Chờ review cuối | Bước 8 |
+| `reviews/review-final.md` còn Nghiêm trọng / Lớn chưa xử lý, hoặc chưa có lượt 2 / mục "Orchestrator tự kiểm" | Đang sửa theo review cuối | Sửa, kiểm lại ([pipeline-principles-core.md](pipeline-principles-core.md) mục 4.2) |
+| Review cuối đã xử lý, commit của feature chưa được duyệt | Chờ cổng commit / push | Trình danh sách commit |
+| Commit của feature đã được người dùng duyệt | Feature hoàn tất | Feature sau, hoặc bước 9 khi hết đợt |
+
+Mốc hoàn tất sau review cuối và cổng commit theo soát QA F-08 (Khuyến nghị; sổ xung đột dòng 27); các dòng còn lại theo P orchestrator mục "Resume".
+
+## 9. Luồng test lại và hồi quy sau khi sửa
+
+Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass thật) **và** test hồi quy khu vực liên quan (**regression test**). Mục này tổ chức việc đó thành một luồng riêng, không chạy lại cả pipeline. (Khuyến nghị cho cách tổ chức luồng; O ISTQB CTFL v4.0.1 mục 2.2.3; A `anhdang28/testing-with-ai/RULES.md` §3, ý viết lại; ADD-08, ADD-25 bản QA sửa)
+
+- **Điều kiện vào**: bug ở trạng thái `Fixed` / `Retest` trong `defects.md` (dev báo đã sửa). Test bug đã biết bỗng pass ("Passed (bug có vẻ đã sửa, kiểm tra lại)" trong RTM) mà chưa có báo sửa: hỏi dev / người duyệt qua `q-and-a.md` trước.
+- **Kiểm thử xác nhận**: chạy lại mọi TC từng fail vì bug đó và mọi biến thể đã ghi; thêm TC nếu bản sửa đổi hành vi (qua test-impl và HITL #2 thu nhỏ).
+- **Kiểm thử hồi quy**: chọn theo phạm vi code đổi (`git diff --stat`) và ghi lý do chọn:
+  - chỉ một spec hay dữ liệu của một feature: spec đó + `@smoke`;
+  - một Page Object hay client API: mọi spec dùng nó + `@smoke`;
+  - fixture dùng chung, `tests/utils/`, `playwright.config.ts`, lockfile, workflow CI, luồng đăng nhập: chạy toàn bộ.
+- **Đổi trạng thái bug** (`Retest` → `Closed` hoặc `Reopened`) là quyết định của người duyệt; sau đó gỡ `test.fail()` / cổng theo PW-17, PW-18 (script-gen-playwright), cập nhật `defects.md` (bug-reporter), sinh lại RTM, review cuối và cổng commit như luồng chính.
+- **Chuyển sang pipeline đầy đủ** khi thấy bug mới mức Critical / High, hoặc hành vi đổi khác requirement.
+
+Sơ đồ cho thấy luồng test lại và hồi quy từ lúc có báo sửa tới lúc bug đóng hoặc mở lại. Hình khối theo mục "Quy ước".
+
+```mermaid
+flowchart TD
+    TG[/"Dev báo đã sửa bug<br/>hoặc test bug đã biết bỗng pass"/]
+    CK{{"Bug ở trạng thái<br/>Fixed / Retest?"}}
+    AQ[/"q-and-a.md: hỏi dev / người duyệt"/]
+    SEL["orchestrator chọn bộ test<br/>TC của bug, biến thể, hồi quy"]
+    RUN["[4] executor-playwright<br/>lần chạy chính thức -g"]
+    RV(["máy kiểm, qa-reviewer<br/>review-executor.md"])
+    RS{{"Kết quả"}}
+    TRI["Phân loại, HITL #3<br/>như mục 2.2"]
+    FULL["Pipeline đầy đủ từ [1]"]
+    HB{"Người duyệt: QA lead<br/>Closed hay Reopened"}
+    UC["script-gen-playwright gỡ test.fail();<br/>bug-reporter cập nhật defects.md"]
+    UR["bug-reporter cập nhật defects.md<br/>giữ test.fail()"]
+    RT["[7] RTM, [8] review cuối, cổng commit"]
+    TG --> CK
+    CK -- "chưa" --> AQ
+    AQ -. "đã xác nhận" .-> CK
+    CK -- "có" --> SEL --> RUN --> RV --> RS
+    RS -- "TC hồi quy fail" --> TRI
+    RS -- "bug mới Critical / High<br/>hoặc hành vi khác requirement" --> FULL
+    RS -- "TC của bug pass hoặc còn fail" --> HB
+    HB -- "Closed" --> UC --> RT
+    HB -- "Reopened" --> UR --> RT
+    TRI --> RT
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class CK,SEL,RUN,RS,TRI,FULL,UC,UR,RT agent
+    class RV review
+    class HB human
+    class TG,AQ file
+```
+
+Đọc sơ đồ:
+
+- Luồng chỉ bắt đầu khi bug ở trạng thái đã sửa; test bỗng pass mà chưa có báo sửa thì hỏi trước, không tự đóng bug.
+- Lần chạy vẫn là lần chính thức của executor-playwright (PW-20) và vẫn qua review; chỉ phạm vi TC nhỏ hơn.
+- Đóng hay mở lại bug luôn do người duyệt quyết; luồng kết thúc ở cổng commit như luồng chính.
+
+## 10. Hoàn tất đợt test
+
+Mỗi đợt test (một feature hoặc một nhóm feature) kết thúc bằng hoạt động hoàn tất. (Khuyến nghị; O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3; ADD-07)
+
+| Trường | Nội dung |
+|---|---|
+| Điều kiện vào | Mọi feature của đợt đã qua cổng commit / push (mục 8.2) |
+| Việc | Danh sách CK-CLOSE-01 → 06 ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 7: bug chưa sửa thành backlog có chủ, testware dùng lại, môi trường về trạng thái đã thỏa thuận (dữ liệu API dọn sót 0, PW-23), chọn vài test xanh lâu ngày cố tình làm hỏng một lần |
+| Đầu ra | Báo cáo hoàn tất theo [template-test-completion-report-core.md](template-test-completion-report-core.md); số liệu sinh bằng script (C-14) |
+| Người làm | orchestrator điền khung; qa-reviewer soát (người lập khác người soát) |
+| Cổng | Người duyệt duyệt báo cáo và danh sách commit cuối (CK-CLOSE-06) |
+| Xong khi | Review báo cáo không còn Nghiêm trọng / Lớn; báo cáo ghi người duyệt, ngày |
+
+Đóng đồ án (đánh dấu ai-log chung / riêng, gửi bài học về kit): CK-CLOSE-07, 08.
+
+## 11. Định nghĩa xong cho một feature
+
+Hai nhóm, báo trạng thái riêng từng nhóm. Feature xong khi nhóm 1 đạt; nhóm 2 không đạt không chặn đóng feature, nhưng phải ghi khuyến nghị phát hành.
+
+**Nhóm 1: hoàn tất kiểm thử (quy trình)**
+
+- [ ] `qa-runs/<feature>/` đủ: requirement, spec-review, viewpoint.csv, q-and-a.md (blocking Open 0), known-issues, improvements, test-cases.csv (approved), test-data, triage, defects (nếu có bug), rtm.md + rtm-report.html, evidence/, run-results/, review-test-design / test-impl / script-gen / executor / defects / final (và review-healer nếu có vòng healer).
+- [ ] 100 % AC có ít nhất 1 test case; mọi viewpoint `in` có TC; mọi `BUG-xx` có TC bắt và fail đúng assertion (PW-19).
+- [ ] Mọi test case `automatable` đã có code, và hoặc **Passed**, hoặc **Failed kèm bug report đã duyệt** (C-13). Không ghi "toàn bộ test pass".
+- [ ] Không còn test chập chờn chưa rõ nguyên nhân (PW-21); test cách ly (PW-31) vẫn tính là chưa đạt.
+- [ ] TC `needs-manual-fix`, `Not run`, `Blocked` liệt kê riêng, có quyết định của người duyệt.
+- [ ] Mọi TC có evidence (ảnh khoanh đỏ + ghi chú + video theo luật của evidence); mọi bug có thư mục `bugs/` + `manual/`.
+- [ ] RTM tạo từ lần chạy khớp code hiện tại (C-05), không có cảnh báo chưa giải thích.
+- [ ] Số liệu giữa các file khớp nhau (C-14); máy kiểm tài liệu 0 lỗi; mọi link tương đối mở được; không còn tên cũ sau khi đổi tên.
+- [ ] CI xanh (PW-27).
+- [ ] Phát hiện của review cuối đã xử lý (C-24); không còn Nghiêm trọng / Lớn chưa xử lý.
+- [ ] Quét bảo mật sạch (C-39, C-40). Đã hỏi người trước mọi commit / push (C-35).
+- [ ] `docs/ai-log.md` ghi các lỗi AI mắc trong lần này và quyết định quan trọng (C-33). Quy tắc mới ghi trong đồ án, cuối đồ án mới đưa về kit (không sửa kit giữa chừng, [lessons-learned-core.md](lessons-learned-core.md) mục 3).
+
+**Nhóm 2: sẵn sàng phát hành (chất lượng sản phẩm)**
+
+- [ ] Không còn bug **Critical / High** đang Open, trừ bug có quyết định chấp nhận rủi ro ghi rõ (ai chốt, ngày, lý do).
+- [ ] Mọi bug P1 đã biết có test bắt được (`test.fail()` + tag `@BUG-xx`), kể cả các biến thể đã tái hiện.
+- [ ] Báo cáo ghi rõ khuyến nghị phát hành (phát hành / không phát hành, điều kiện kèm theo).
+
+Ngưỡng cụ thể của đồ án (thời gian CI, ngân sách request) ghi ở kế hoạch test ([template-test-plan-core.md](template-test-plan-core.md) mục 7; ví dụ đã điền ở [example-test-plan-web-api-playwright.md](example-test-plan-web-api-playwright.md) mục 7).
+
+## 12. Sau pipeline: CI
+
+CI (GitHub Actions, không phải AI; file `.github/workflows/playwright.yml` ở đồ án mẫu) có 3 job:
+
+- **PR**: job `test` chạy typecheck + lint rồi web `@smoke`; job `api-smoke` chạy API `@smoke` trên bản cục bộ của hệ thống API (Docker trong runner, ảnh ghim theo digest). Cả hai lỗi là đỏ thật (không `continue-on-error`); cả hai là **check bắt buộc**: nhánh chính bật branch protection, đỏ thì không gộp được.
+- **Push vào nhánh chính** (và chạy tay): job `test` chạy typecheck + lint rồi toàn bộ test web.
 - **`api-full`**: toàn bộ API, hằng tuần trên máy chủ công khai; chạy tay chọn `public` hoặc `local`.
 
-Executor không sửa code: lint hay typecheck fail trên CI là lỗi của code test, trả về script-gen / healer.
+Executor không sửa code: lint hay typecheck fail trên CI là lỗi của code test, trả về script-gen-playwright / healer-playwright. Quy tắc CI: PW-27; an toàn workflow: PW-36; cấu hình job chi tiết: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 7.
 
-### 8. So với agent có sẵn của Playwright
+## 13. Tối ưu thời gian (làm đủ, test kỹ, nhanh hơn)
 
-Từ bản 1.56, Playwright có 3 agent tạo bằng `npx playwright init-agents` ([tài liệu Test Agents](https://playwright.dev/docs/test-agents)): **planner** (khám phá web, viết kế hoạch test), **generator** (biến kế hoạch thành code), **healer** (chạy và sửa test hỏng). Dự án không dùng 3 agent này mà viết agent riêng, chỉ mượn công cụ MCP của Playwright.
+1. **Dùng lại khung** thay vì viết lại: code mẫu của topic và bảng việc cần chỉnh ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6). Phần dựng dự án chỉ còn chỉnh `baseURL`, test id, data.
+2. **Khám phá một lần, rộng**: một script khám phá chạy mọi tình huống (mỗi tình huống một context sạch, PW-09) và ghi hết quan sát `O-xx`, quan sát **mọi phần tử** bị ảnh hưởng, thử biến thể ngay (C-06). Tránh phải quay lại khám phá.
+3. **Gom câu hỏi** vào một phiếu, có đề xuất sẵn, để người duyệt trả lời một lần ở HITL #1 (C-19).
+4. **Reviewer dùng checklist của bước** ngay từ đầu (danh sách "Bắt buộc soát" ở bước 1, checklist của qa-reviewer), không đợi review mới bổ sung luồng bảo mật / chuyển trạng thái.
+5. **Chạy theo lô**: lần chạy chính thức toàn feature một lần; đo ổn định theo PW-21; evidence chụp **một lần cho cả feature** sau khi hết script-issue (PW-22).
+6. **Chỉ dùng script** cho file kết quả, mục lục evidence, RTM (C-14).
+7. **Song song**: trong lúc chờ người duyệt HITL, chỉ chuẩn bị phần không phụ thuộc câu trả lời, ở thư mục nháp ([pipeline-principles-core.md](pipeline-principles-core.md) mục 6); reviewer chạy nền, ghi tiến độ vào file.
+8. **Sửa một lượt** sau review: chặn việc + sai sự thật; backlog phần còn lại (C-24).
+9. **Commit theo nhóm việc** (mỗi bước pipeline 1–2 commit), hỏi một lần cho cả nhóm (C-35).
 
-| Pipeline của dự án | Agent Playwright tương ứng | Khác biệt |
+## 14. So với agent có sẵn của Playwright
+
+Từ bản 1.56, Playwright có 3 agent tạo bằng `npx playwright init-agents` (tài liệu Test Agents: https://playwright.dev/docs/test-agents): **planner** (khám phá web, viết kế hoạch test), **generator** (biến kế hoạch thành code), **healer** (chạy và sửa test hỏng). Topic không dùng 3 agent này mà viết agent riêng, chỉ mượn công cụ MCP của Playwright.
+
+| Pipeline của topic | Agent Playwright tương ứng | Khác biệt |
 |---|---|---|
 | test-design (requirement, viewpoint, Q&A) | planner (một phần) | planner đi từ web đang chạy, không đọc requirement, không hỏi lại BA / PO |
 | test-impl (test case có kỹ thuật, có duyệt) | planner (một phần) | Kế hoạch của planner không có EP / BVA, không có bước duyệt |
-| script-gen | generator | Cùng việc, cùng công cụ trình duyệt |
-| executor (chạy + phân loại flaky / script-issue / real-bug) | không có | Playwright không có bước phân loại |
-| healer | healer | Theo tài liệu Playwright, healer trả về "a passing test, or a skipped test if the healer believes that functionality is broken", tức có thể skip test để che bug. Healer của dự án không được skip, chỉ sửa script-issue |
+| script-gen-playwright | generator | Cùng việc, cùng công cụ trình duyệt |
+| executor-playwright (chạy + phân loại flaky / script-issue / real-bug) | không có | Playwright không có bước phân loại |
+| healer-playwright | healer | Theo tài liệu Playwright, healer trả về "a passing test, or a skipped test if the healer believes that functionality is broken", tức có thể skip test để che bug. Healer của topic không được skip, chỉ sửa script-issue |
 | qa-reviewer, 3 HITL, bug report, RTM | không có | Phần quy trình QA, Playwright không làm |
 
-Tóm lại: agent của Playwright lo phần viết và sửa code test; pipeline của dự án bọc thêm quy trình QA ở trước (phân tích yêu cầu, thiết kế test case) và ở sau (phân loại lỗi, bug report, truy vết), có người duyệt ở giữa.
+Tóm lại: agent của Playwright lo phần viết và sửa code test; pipeline của topic bọc thêm quy trình QA ở trước (phân tích yêu cầu, thiết kế test case) và ở sau (phân loại lỗi, bug report, truy vết), có người duyệt ở giữa.
 
-Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp. Dự án dùng agent tự viết, nên khi nâng Playwright phải đối chiếu lại danh sách công cụ MCP trong dòng `tools:` của từng agent.
+Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp. Topic dùng agent tự viết, nên khi nâng Playwright phải đối chiếu lại danh sách công cụ MCP trong dòng `tools:` của từng agent ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 8).
 
 **Ngoài thực tế** (cuối 2026): AI agent cho testing còn mới, chưa có chuẩn chung.
+
 - Team nhỏ, cần nhanh bộ hồi quy cho web có sẵn: thường dùng thẳng agent có sẵn (Playwright, Copilot…).
-- Team cần truy vết và người duyệt (outsource có khách yêu cầu viewpoint, RTM; tài chính, y tế): tự dựng pipeline nhiều agent theo quy trình của mình, như dự án này.
+- Team cần truy vết và người duyệt (outsource có khách yêu cầu viewpoint, RTM; tài chính, y tế): tự dựng pipeline nhiều agent theo quy trình của mình, như topic này.
 - Cái "chuẩn" nằm ở quy trình QA (ISTQB: phân tích → thiết kế → thực thi → báo cáo); AI làm từng bước nhanh hơn, không thay quy trình.
 
 | Tình huống | Nên dùng |
 |---|---|
-| Có requirement, cần test case được duyệt, cần RTM | Pipeline như dự án này |
+| Có requirement, cần test case được duyệt, cần RTM | Pipeline như topic này |
 | Web có sẵn, chưa có tài liệu, cần nhanh bộ smoke / hồi quy | Agent có sẵn của Playwright |
-| Bộ test cũ hay hỏng vì đổi giao diện | healer (của Playwright hoặc của dự án), có người xem lại trước khi merge |
+| Bộ test cũ hay hỏng vì đổi giao diện | healer (của Playwright hoặc của topic), có người xem lại trước khi merge |
 
-Đánh đổi: pipeline của dự án tốn nhiều token, thời gian và file phải bảo trì hơn; đổi lại mọi test truy được về yêu cầu và có người chịu trách nhiệm duyệt.
+Đánh đổi: pipeline của topic tốn nhiều token, thời gian và file phải bảo trì hơn; đổi lại mọi test truy được về yêu cầu và có người chịu trách nhiệm duyệt.
 
-## Nguồn A2: pipeline của orchestrator (playwright-ai-qa-portfolio)
+## Nguồn
 
-Nguyên văn từ `.claude/commands/qa-orchestrator.md`.
-
-### Pipeline
-```
-requirement
-  ↓
-[1] test-design ──→ spec-review.md, viewpoint.csv, q-and-a.md, known-issues.md, improvements.md
-  ↓
-🔍 qa-reviewer ──→ reviews/review-test-design.md
-  ↓
-⏸ HITL #1: người trả lời câu hỏi (cột Trả lời trong q-and-a.md) + xem review
-  ↓
-[2] test-impl ────→ test-cases.csv, test-data.md
-  ↓
-🔍 qa-reviewer ──→ reviews/review-test-impl.md
-  ↓
-⏸ HITL #2: người duyệt viewpoint + test case
-  ↓
-[3] script-gen ───→ tests/pages/*, tests/specs/<feature>.spec.ts
-  ↓
-🔍 qa-reviewer ──→ reviews/review-script-gen.md
-  ↓
-[4] executor ─────→ run-results/<run_id>.json, triage.md
-  ↓
-🔍 qa-reviewer ──→ reviews/review-executor.md
-  ↓
-  ├─ script-issue → [5] healer → executor chạy lại subset (tối đa 2 vòng/TC)
-  ├─ real-bug     → ⏸ HITL #3: người duyệt bug
-  ├─ flaky        → ghi nhận, không chặn
-  └─ all pass     → báo cáo
-  ↓
-[6] bug-reporter → defects.md + manual/      [7] RTM → rtm-report.html
-  ↓
-🔍 qa-reviewer ──→ reviews/review-defects.md, rồi review cuối reviews/review-final.md → người duyệt commit / push
-```
-Mỗi lượt qa-reviewer: chạy `npm run check:docs -- <feature>` trước (xem mục Review sau mỗi bước).
-
-**Nguyên tắc**: chỉ orchestrator gọi agent. Agent không gọi nhau, chỉ trao đổi qua file trong `qa-runs/<feature>/`.
-**Đổi file này hoặc `.claude/agents/*.md`**: cập nhật `docs/ai-agent-workflow.md` và `docs/ai-agent-workflow.html` trong cùng commit (review ai-agent-workflow E1, E2: hai bản từng lệch từ 2026-11-25).
-
----
-
-## Nguồn B1: các bước, đầu ra, điều kiện xong (learn-ai-automation-test)
-
-Nguyên văn từ `MyHanhThem/yeu-cau-build-he-thong-qa.md`.
-
-### 5. Pipeline: các bước, đầu ra, điều kiện xong
-Sau **mỗi** bước gọi `qa-reviewer` (vai QC Lead, ISTQB, chỉ báo cáo, không sửa) → `reviews/review-<bước>.md` (mọi file do qa-reviewer viết gom chung thư mục `reviews/`), sửa theo review, rồi mới tới HITL hoặc bước sau.
-
-#### Bước 0: Dựng dự án (một lần cho cả repo)
-Theo mục 2 hoặc 4. **Xong khi:** `npx playwright test` chạy seed pass, đổi `BASE_URL` sai thì seed fail (R3), CI xanh, `CLAUDE.md` có đủ quy ước.
-
-#### Bước 1: test-design (ISTQB: Test Analysis) → HITL #1
-Đầu vào: `qa-runs/<feature>/requirement/requirement.md` (AC viết dạng `- **AC-n**: …`).
-Khám phá web theo R2, rồi tạo:
-| File | Nội dung |
-|---|---|
-| `spec-review.md` | Bảng AC (testable? ghi chú), Business Rules, bảng **quan sát** `O-xx` (thao tác, kết quả, ghi chú, quan sát mọi phần tử bị ảnh hưởng: R7), phạm vi |
-| `viewpoint.csv` | `viewpoint_id,axis,description,priority,linked_ac,scope,source`. 4 trục: functional, data, flow, non-functional. Ghi cả viewpoint `scope=out` kèm nguồn quyết định |
-| `q-and-a.md` | Phiếu duy nhất (R14): blocking / non-blocking, cột context, đề xuất, trả lời, trạng thái `Open/Answered`, ảnh hưởng tới test |
-| `known-issues.md` | Bug thấy ngay khi phân tích: `BUG-xx`, mô tả, bằng chứng (O-xx), mức dự kiến, **TC phải bắt**, trạng thái. Kèm lưu ý cho các bước sau |
-| `improvements.md` | Không phải bug theo AC nhưng nên cải thiện: `IMP-xx` |
-
-Bắt buộc soát: luồng chuyển trạng thái (vào → thoát → vào lại, lỗi → thử lại, tải lại trang, nút Back), kiểm soát truy cập (mọi loại trang bên trong, **phiên giả mạo**: cookie, URL, token), dữ liệu biên, thông báo nguyên văn.
-**⏸ HITL #1:** gửi người duyệt các câu `Open`. Chờ trả lời, ghi vào `q-and-a.md`, quy tắc dùng lại được thì ghi `knowledge-base/`.
-
-#### Bước 2: test-impl (ISTQB: Test Design + Implementation) → HITL #2
-`test-cases.csv` (15 cột): `tc_id,viewpoint_id,title,preconditions,steps,expected_result,test_data_ref,priority,type,technique,automation_feasibility,linked_ac,tags,status,notes`.
-- Mọi viewpoint `scope=in` có ≥1 TC. Mọi `BUG-xx` có TC bắt, ghi `BUG-xx` ở cột `notes` (RTM đọc cột này).
-- Kỹ thuật ghi đúng: EP, BVA (chỉ khi có biên), Decision Table, State Transition, Error Guessing.
-- Expected **đo được** (nguyên văn text, URL, trạng thái). Không có mật khẩu thật trong TC, tham chiếu `TD-xx`.
-
-`test-data.md`: bảng `TD-xx` (dữ liệu) và `MSG-xx` (thông báo nguyên văn).
-**⏸ HITL #2:** người duyệt duyệt test case → `status = approved`.
-
-#### Bước 3: script-gen
-- Kiểm tra từng locator trên web thật (MCP) trước khi viết.
-- Spec **import từ `../fixtures`**. Tên test bắt đầu bằng TC id, tag `@AC-x` (+ `@smoke`, `@BUG-xx`). Một `test()` = một TC.
-- `evidence.shot(tên bước, { highlight, note })` ở **mỗi bước quan trọng**: `highlight` = phần tử khoanh đỏ, `note` = người xem phải kiểm tra gì.
-- Bug đã biết: theo R20. Biến thể: `expect.soft` trong cùng TC.
-
-**Xong khi:** `npx playwright test --list tests/specs/<feature>.spec.ts` chạy được, số test = số TC `automatable`.
-
-#### Bước 4: executor (chạy + phân loại) → healer nếu cần → HITL #3
-```bash
-npm run test:run -- <feature>
-npx playwright test tests/specs/<feature>.spec.ts --repeat-each=2   # độ ổn định
-```
-`triage.md`: mỗi test Failed gán **flaky** / **script-issue** / **real-bug**, có bằng chứng (lỗi, trace, ảnh). Báo cáo theo QC: "N Passed + M Failed (bug đã biết)", không ghi "100% pass" (R10). Kiểm tra mỗi `test.fail()` fail **đúng assertion của bug** (R20).
-- `script-issue` → **healer** (chỉ sửa code test, tối đa 2 vòng / TC, sau đó `needs-manual-fix`), chạy lại subset: `npm run test:run -- <feature> -g "TC-001|TC-004" --triggered-by healer-round-1`.
-- Không còn script-issue → `npm run test:evidence -- <feature>`.
-- **Tái hiện độc lập bằng tay** mỗi real-bug (phiên sạch, locator khác code test), lưu ảnh vào `evidence/bugs/<ticket>_BUG-xx/manual/` + README.
-
-**⏸ HITL #3:** người duyệt xác nhận bug thật, chốt Severity.
-
-#### Bước 5: bug report → `defects.md`
-- Bảng tổng hợp: `| Bug | Ticket | TC | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |`.
-- Mỗi bug: tiêu đề `[Chức năng] hành vi sai cụ thể`; Severity (QC) và Priority (đề xuất, PO chốt), **mỗi cái có lý do riêng**; môi trường; tần suất **trích được file trong `run-results/`**; điều kiện trước (cách có trình duyệt sạch); các bước đánh số, dữ liệu cụ thể, người mới làm theo được trong 2 phút; mong đợi **trích AC / Q&A**; thực tế; bảng biến thể nếu có (R7); evidence (tự động + `manual/`); test tự động bắt bug.
-- Tự làm lại các bước tái hiện **đúng như đã viết** trên trình duyệt sạch trước khi chốt.
-- Cuối file: các `BUG-xx` không đưa vào report + lý do; mục "Khi log ticket thật" (thay `[id_bug_n]` ở `bugs.ts`, đổi tên thư mục evidence, sửa link, tìm `[id_bug_` phải ra 0 kết quả).
-
-#### Bước 6: RTM → `npm run rtm -- <feature>`
-Tự sinh `rtm.md` (xem trên Git) + `rtm-report.html`. Không làm tay.
-
-#### Bước 7: review cuối (baseline)
-`qa-reviewer` soát **toàn bộ** chức năng + khả năng dùng làm mẫu → `reviews/review-final.md` (có dòng `> Tiến độ:` cập nhật sau mỗi phần). Sửa nhóm chặn việc + sai sự thật, còn lại backlog (R16). Chạy lại toàn bộ, RTM, quét bảo mật, commit.
-
----
-
-### 9. Định nghĩa "xong" cho một chức năng
-- [ ] `qa-runs/<feature>/` đủ: requirement, spec-review, viewpoint.csv, q-and-a.md (Open 0), known-issues, improvements, test-cases.csv (approved), test-data, triage, defects, rtm.md + rtm-report.html, evidence/, run-results/, review-test-design / test-impl / script-gen / executor / defects / final.
-- [ ] Mọi AC có TC; mọi viewpoint `in` có TC; mọi `BUG-xx` có TC bắt và fail đúng assertion.
-- [ ] Toàn bộ test chạy pass (bug đã biết dùng `test.fail()`), chạy lặp không flaky, CI xanh.
-- [ ] Mọi TC có evidence (ảnh khoanh đỏ + ghi chú + video); mọi bug có thư mục `bugs/` + `manual/`.
-- [ ] RTM tạo từ lần chạy khớp code hiện tại (R9), không có cảnh báo.
-- [ ] Số liệu giữa các file khớp nhau; mọi link tương đối mở được; không còn tên cũ sau khi đổi tên.
-- [ ] Quét bảo mật sạch (R26, R27). Đã hỏi người trước mọi commit / push.
-- [ ] `docs/ai-log.md` ghi các lỗi AI mắc trong lần này + quy tắc mới. **Quy tắc mới thì bổ sung vào mục 3 của file này** để lần sau không lặp lại.
-
-## Nguồn bổ sung
-
-Phần bổ sung từ repo tham khảo và nguồn uy tín khác: xem mục cùng tên sau khi PM và QA duyệt.
+- Mục 1: P `docs/ai-agent-workflow.md` mục 1 (commit `867d71c`), nguyên văn trừ tên agent mới (quyết định chủ kit 7) và câu về repo v1 viết dạng chung; "Vai trò và mục tiêu": L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 1 (commit `bfdb6e8`), nguyên văn trừ "mục 0" đổi thành phiếu setup-env.
+- Mục 2: sơ đồ vẽ lại theo quy ước ở [doc-standard-core.md](doc-standard-core.md) mục 11 từ P `docs/ai-agent-workflow.md` mục 2 và P `.claude/commands/qa-orchestrator.md` mục "Pipeline"; sửa 7 lệch sơ đồ của soát QA (D-1 → D-7: màu một nghĩa, vòng làm lại, review sau healer, HITL #3 bác theo nguyên nhân, bỏ link HTML, thêm bước hoàn tất, thêm khối cập nhật sau HITL #1); lục giác cho rẽ nhánh do máy hay agent quyết theo soát QA mục 4.1.
+- Mục 3: P `docs/ai-agent-workflow.md` mục 3, nguyên văn trừ tên agent và link `triage.md` đổi thành chữ; cột "Không được" từ L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 7.
+- Mục 4: khung thẻ bước theo soát QA mục 2.6; nội dung bước 1–7 từ L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 (nguyên văn, mã R đổi sang `C-` / `PW-`) và P `.claude/commands/qa-orchestrator.md` mục "Bước 1" → "Bước 7", "Vòng lặp healer" (câu P thắng khi khác: lệnh `--official`, không `--repeat-each=2`, tái hiện độc lập sau HITL #3); bước 0 → [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3; bước 8 từ L mục 5 "Bước 7"; bước 9 theo ADD-07.
+- Mục 5: P `docs/ai-agent-workflow.md` mục 4 (bảng cổng, thêm cột người quyết, lựa chọn) và P `.claude/commands/qa-orchestrator.md` mục "HITL #1" → "HITL #3" (thông báo bỏ biểu tượng trang trí); mục 5.2, 5.3 theo quyết định chủ kit 10, 11 và soát QA F-06.
+- Mục 6: P `.claude/agents/executor.md`, `.claude/agents/healer.md`, P `.claude/commands/qa-orchestrator.md`; giới hạn vòng theo quyết định chủ kit 9–11 và soát QA F-18.
+- Mục 7: P `CLAUDE.md` mục "Bắt đầu chức năng mới" ý 1–4, 7 nguyên văn (chi tiết đồ án mẫu giữ làm ví dụ); ý 5, 6 chuyển thành PW-17, PW-18, PW-06.
+- Mục 8: P `docs/ai-agent-workflow.md` mục 6; bảng chạy tiếp từ P `.claude/commands/qa-orchestrator.md` mục "Cách dùng", "Resume", thêm dòng soát và cổng commit theo soát QA F-08.
+- Mục 9: P `.claude/agents/bug-reporter.md` mục 4 (câu đầu, nguyên văn); ADD-08, ADD-25 theo kết luận soát QA.
+- Mục 10: ADD-07; CK-CLOSE ở core.
+- Mục 11: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 9 hợp nhất với P `docs/ke-hoach-kiem-thu.md` mục 7 (hai nhóm tiêu chí ra); câu "toàn bộ test chạy pass" của L thay bằng câu của P (sổ xung đột dòng 19); câu "bổ sung quy tắc vào file yêu cầu" của L bỏ (sổ xung đột dòng 20).
+- Mục 12: P `docs/ai-agent-workflow.md` mục 7, nguyên văn trừ tên hệ thống API và ngày bật branch protection viết dạng chung.
+- Mục 13: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8, viết lại để tự đứng được (soát QA mục 2.7), ý trùng quy tắc trỏ mã; `--repeat-each=2` thay bằng PW-21 (sổ xung đột dòng 29).
+- Mục 14: P `docs/ai-agent-workflow.md` mục 8, nguyên văn trừ "dự án" đổi thành "topic" và tên agent mới.
+- Bỏ so với bản gom: khung "Nguồn A1 / A2 / B1", sơ đồ dạng chữ của P orchestrator (thay bằng Mermaid mục 2), lệnh không `--official` và `--repeat-each=2` của L, chế độ bỏ qua HITL #2 (sổ xung đột dòng 2).
