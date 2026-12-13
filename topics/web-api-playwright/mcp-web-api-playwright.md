@@ -83,7 +83,7 @@ Số lượt gọi công cụ và token tiêu tốn cho MCP: **không có nguồ
    - Các bước nâng cấp: [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 8 (Khuyến nghị, chưa chạy thật ở đồ án mẫu).
 
 - **Chỉ chạy trên Windows**: `.mcp.json` dùng `"command": "cmd"` với `"/c"`. Trên macOS / Linux phải đổi thành `"command": "npx"`, `"args": ["playwright", "run-test-mcp-server"]`. Đây là giới hạn tính di động của repo.
-- **Healer chưa được kiểm chứng**: thiết kế của healer (công cụ, ranh giới) chưa qua một lần chạy thật. Lần đầu dùng cần theo dõi sát và review kết quả.
+- **Healer chưa được kiểm chứng**: thiết kế của healer-playwright (công cụ, ranh giới) chưa qua một lần chạy thật. Lần đầu dùng cần theo dõi sát và review kết quả.
 
 ## 6. An toàn
 - **Quyền của server**: server chạy trên máy với quyền của người dùng. `browser_evaluate` chạy JavaScript bất kỳ trong trang: chỉ cấp cho agent cần (mục 3), chỉ dùng với site test được phép.

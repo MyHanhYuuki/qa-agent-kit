@@ -95,7 +95,7 @@ flowchart TD
 
 - Mỗi nút bo tròn là một lượt soát: máy kiểm của topic chạy trước, còn lỗi thì trả agent của bước đó sửa, rồi mới tới qa-reviewer (sơ đồ vòng của một bước ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 4).
 - Bước `[3]` không có HITL ngay sau; cổng là "Luật trước lần chạy chính thức" (mục 5.2) do orchestrator áp, nên vẽ lục giác.
-- Mọi vòng có giới hạn: làm lại sau review tối đa 1 lần; healer tối đa 2 vòng mỗi TC (mục 2.2); góp ý ở HITL #2 không giới hạn số vòng, người duyệt quyết khi nào dừng.
+- Mọi vòng có giới hạn: làm lại sau review tối đa 1 lần; healer-playwright tối đa 2 vòng mỗi TC (mục 2.2); góp ý ở HITL #2 không giới hạn số vòng, người duyệt quyết khi nào dừng.
 - Mốc hoàn tất của feature là sau cổng commit / push (mục 8.2), không phải lúc có RTM; bước `[9]` chạy khi kết thúc đợt test (mục 10).
 
 ### 2.2 Chạy, phân loại, sửa test và bug (bước 4 đến 6)
@@ -162,7 +162,7 @@ Bảng này là danh sách agent phải copy sang đồ án ([kickoff-checklist-
 |---|---|---|---|---|---|---|
 | 1 | test-design | requirement, `knowledge-base/q-and-a-archive.md` | spec-review, viewpoint.csv, q-and-a, known-issues, improvements | Mỗi AC có ≥ 1 viewpoint; `check:docs` | Có: khám phá web | Đoán câu trả lời HITL |
 | 2 | test-impl | viewpoint, Q&A đã trả lời, known-issues | test-cases.csv, test-data.md | Mọi viewpoint trong phạm vi và mọi BUG-xx có TC; `check:docs` | Không | Bỏ viewpoint `in` hay `BUG-xx` không có TC |
-| 3 | script-gen-playwright | test-cases.csv, test-data.md | Page Object, `tests/specs/<feature>.spec.ts` | `--list` khớp số TC tự động hóa; `npm run typecheck` + `npm run lint` 0 error; bug đã biết có phần đang đúng: cổng `gateThenFail` trước `test.fail()` (PW-18); không chạy test | Có: kiểm locator | Chạy test (việc của executor), import từ `@playwright/test` trong spec |
+| 3 | script-gen-playwright | test-cases.csv, test-data.md | Page Object, `tests/specs/<feature>.spec.ts` | `--list` khớp số TC tự động hóa; `npm run typecheck` + `npm run lint` 0 error; bug đã biết có phần đang đúng: cổng `gateThenFail` trước `test.fail()` (PW-18); không chạy test | Có: kiểm locator | Chạy test (việc của executor-playwright), import từ `@playwright/test` trong spec |
 | 4 | executor-playwright | spec, phạm vi do orchestrator giao | `run-results/*.json`, `triage.md`, `evidence/` | `check:docs`; không sửa code | Không (chạy bằng `npm run test:run`) | Sửa code, viết bug report |
 | 5 | healer-playwright | TC gắn nhãn script-issue | code đã sửa, `healing-log.md` | Chạy lại riêng TC vừa sửa; typecheck + lint 0 error | Có: chạy và debug test | Sửa expected, `skip` / `fixme`, "sửa" test bug cho pass |
 | 6 | bug-reporter | bug đã duyệt ở HITL #3 | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | Tái hiện ≥ 2 lần; typecheck + lint cho script repro; `check:docs` | Có: tái hiện | Đổi severity đã duyệt, sửa code test |
@@ -174,7 +174,7 @@ Bảng này là danh sách agent phải copy sang đồ án ([kickoff-checklist-
 - Khâu này đã thiết kế sẵn nhưng chưa được kích hoạt.
 - Qua 5 feature, `triage.md` cuối của cả 5 đều ghi 0 script-issue và `qa-runs/` có 0 file `healing-log.md` (Bài 6 bỏ qua vì không có test hỏng).
 - Các lỗi code test từng gặp (vd SD-102 S1 → S4) được phát hiện ở review script-gen hoặc khi đọc lỗi, và sửa ngay trong bước chạy, ghi ở mục "Lỗi code test đã sửa" của `triage.md` feature SD-102, không qua healer.
-- Lần đầu dùng healer ở đồ án mới cần theo dõi sát và soát kết quả ([mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 5).
+- Lần đầu dùng healer-playwright ở đồ án mới cần theo dõi sát và soát kết quả ([mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 5).
 
 Gợi ý model theo loại việc: [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
 
@@ -303,11 +303,11 @@ Vòng lặp healer:
 
 1. Với mỗi TC script-issue: nếu `heal_counters[tc] >= 2` thì đánh dấu `needs-manual-fix` và bỏ qua.
 2. Gọi agent `healer-playwright` với danh sách TC và số vòng. Tăng `heal_counters[tc]`.
-3. TC healer báo `reclassify: real-bug` → chuyển sang danh sách real-bug.
+3. TC healer-playwright báo `reclassify: real-bug` → chuyển sang danh sách real-bug.
 4. Gọi `executor-playwright` chạy lại subset các TC đã sửa (`npm run test:run -- <feature> --official -g "TC-001|TC-004" --triggered-by healer-round-N`) → đọc lại `triage.md` → lặp lại.
 
-- TC `needs-manual-fix`: ghi riêng trong `triage.md`, không tính Passed; orchestrator đưa vào phần "Cần người dùng quyết" của lần báo tiến độ (C-27), kèm đề xuất của healer (vd nhờ dev thêm test id). (Khuyến nghị; L `.claude/agents/healer.md`)
-- Ranh giới của healer (không sửa expected, không skip, không đụng `test.fail()` / cổng): PW-07 và luật vận hành 5 ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 2.
+- TC `needs-manual-fix`: ghi riêng trong `triage.md`, không tính Passed; orchestrator đưa vào phần "Cần người dùng quyết" của lần báo tiến độ (C-27), kèm đề xuất của healer-playwright (vd nhờ dev thêm test id). (Khuyến nghị; L `.claude/agents/healer.md`)
+- Ranh giới của healer-playwright (không sửa expected, không skip, không đụng `test.fail()` / cổng): PW-07 và luật vận hành 5 ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 2.
 
 ### Bước 6: bug-reporter → `defects.md`
 
@@ -333,7 +333,7 @@ Vòng lặp healer:
   - evidence (tự động + `manual/`); test tự động bắt bug.
 - Tự làm lại các bước tái hiện **đúng như đã viết** trên trình duyệt sạch trước khi chốt.
 - Cuối file: các `BUG-xx` không đưa vào report + lý do; mục "Khi log ticket thật" (thay `[id_bug_n]` ở bảng bug → ticket, đổi tên thư mục evidence, sửa link, tìm `[id_bug_` phải ra 0 kết quả).
-- Có biến thể thì **mở rộng TC đang bắt bug** để kiểm tra mọi biến thể (`expect.soft`), không tạo TC mới. Test của bug mới duyệt giữ trạng thái fail có chủ đích theo PW-17, PW-18; orchestrator giao script-gen-playwright sửa code test (healer không được thêm `test.fail()`), rồi chụp lại evidence bằng lần chạy chính thức như dòng "Lệnh".
+- Có biến thể thì **mở rộng TC đang bắt bug** để kiểm tra mọi biến thể (`expect.soft`), không tạo TC mới. Test của bug mới duyệt giữ trạng thái fail có chủ đích theo PW-17, PW-18; orchestrator giao script-gen-playwright sửa code test (healer-playwright không được thêm `test.fail()`), rồi chụp lại evidence bằng lần chạy chính thức như dòng "Lệnh".
 
 ### Bước 7: RTM → `rtm.md` + `rtm-report.html`
 
@@ -431,7 +431,7 @@ Người duyệt bác một bug thì orchestrator ghi lý do bác vào `triage.m
 
 | Nhãn | Nghĩa | Đi tiếp | Chặn gì |
 |---|---|---|---|
-| `script-issue` | Lỗi của code test (locator, chờ, logic test), kể cả lỗi hết giờ / `ReferenceError` trong test bug đã biết (PW-19) | Bước 5 healer | Chặn RTM tới khi xử lý hoặc `needs-manual-fix` |
+| `script-issue` | Lỗi của code test (locator, chờ, logic test), kể cả lỗi hết giờ / `ReferenceError` trong test bug đã biết (PW-19) | Bước 5 healer-playwright | Chặn RTM tới khi xử lý hoặc `needs-manual-fix` |
 | `real-bug` | Sản phẩm làm sai so với expected; không chắc thì chọn nhãn này để người quyết | HITL #3 | Chặn bước 6 tới khi duyệt |
 | `flaky` | Fail rồi pass khi chạy lại riêng (PW-21) | Bước 7 | Không chặn bước sau; chặn điều kiện xong của feature (mục 11) |
 | Lỗi môi trường | 503, máy chủ ngủ, lỗi mạng, cổng bị chặn, hết ngân sách request (C-08, PW-25) | Tạm dừng ([pipeline-principles-core.md](pipeline-principles-core.md) mục 8) | Chặn lần chạy; không tính là bug hay pass |

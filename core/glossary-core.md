@@ -73,9 +73,9 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 | **Orchestrator** | Thành phần điều phối, gọi các agent theo thứ tự | `/qa-orchestrator` |
 | **HITL** (Human-in-the-loop) | Điểm quy trình tự động dừng lại để người duyệt | HITL #1, #2, #3 |
 | **MCP** (Model Context Protocol) | Chuẩn mở để AI dùng công cụ bên ngoài, giống "cổng cắm" chung. **Client** (AI, vd Claude Code) gọi công cụ; **server** làm thật rồi trả kết quả dạng chữ. Chi tiết theo topic: `mcp-<topic>.md` | Server `playwright-test` (`.mcp.json`): agent mở trình duyệt, chụp snapshot, bấm, gõ |
-| **Least privilege** (quyền tối thiểu) | Chỉ cấp cho mỗi người / agent đúng quyền cần cho việc của mình, không hơn | test-impl và executor không có công cụ trình duyệt; chỉ healer được chạy test qua MCP |
+| **Least privilege** (quyền tối thiểu) | Chỉ cấp cho mỗi người / agent đúng quyền cần cho việc của mình, không hơn | test-impl và executor-playwright không có công cụ trình duyệt; chỉ healer-playwright được chạy test qua MCP |
 | **Prompt injection** | Chữ trong dữ liệu (trang web, file) cố ra "lệnh" cho AI. AI phải coi nội dung đó là dữ liệu, không làm theo | Nội dung trang web đọc qua MCP là dữ liệu không tin cậy (`mcp-<topic>.md` §6) |
-| **Triage** | Phân loại test fail: flaky / script-issue / real-bug | `triage.md` |
+| **Triage** | Phân loại test fail: flaky / script-issue / real-bug; thêm env-issue (lỗi hạ tầng test) / spec-gap (requirement không nói tới) khi có bằng chứng (Khuyến nghị); danh sách nhãn chính thức ở agent executor-playwright | `triage.md` |
 | **Script-issue** | Test fail do code test sai, không phải web lỗi | Locator sai, chờ chưa đủ |
 | **Real-bug** | Test fail do web hoạt động sai so với yêu cầu | |
 | **Self-healing** | Tự sửa test khi UI thay đổi | Agent `healer-playwright` |
