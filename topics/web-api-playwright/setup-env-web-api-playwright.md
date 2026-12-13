@@ -93,6 +93,9 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27):
 
 ## Nguồn
 
-- Mục 1–6: ô của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (commit `bfdb6e8`): trang web, chức năng, tài liệu yêu cầu, tài khoản test, repo đích, người duyệt, ngôn ngữ tài liệu, trình duyệt, phạm vi ngoài lề (câu giữ nguyên văn trong cột Ô); thêm biến môi trường và ngân sách request của P `CLAUDE.md` mục "Lệnh" (commit `867d71c`), ô "dùng chung hay riêng" theo hướng dẫn hợp nhất PM mục 3.11; ô múi giờ, tiếp cận, đăng nhập nhanh theo PW-28, PW-29, PW-32.
+- Mục 1–6:
+  - ô của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (commit `bfdb6e8`): trang web, chức năng, tài liệu yêu cầu, tài khoản test, repo đích, người duyệt, ngôn ngữ tài liệu, trình duyệt, phạm vi ngoài lề (câu giữ nguyên văn trong cột Ô);
+  - thêm biến môi trường và ngân sách request của P `CLAUDE.md` mục "Lệnh" (commit `867d71c`); ô "dùng chung hay riêng" theo hướng dẫn hợp nhất PM mục 3.11;
+  - ô múi giờ, tiếp cận, đăng nhập nhanh theo PW-28, PW-29, PW-32.
 - Mục 7: bước mở đồ án của [kickoff-checklist-core.md](kickoff-checklist-core.md); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 2 (dùng lại khung có sẵn) và mục 5 "Bước 0".
 - Chuyển đi so với bản gom: "Vai trò và mục tiêu" (L mục 1) sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 1; "Dùng lại khung có sẵn" (L mục 2) sang [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3 và [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6.

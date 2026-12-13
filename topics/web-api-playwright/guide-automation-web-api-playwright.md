@@ -122,6 +122,8 @@ Page Object là một class đại diện cho một màn hình: khai báo locato
 
 ### Các class
 
+Sơ đồ lớp cho thấy mỗi Page Object giữ locator và thao tác của một màn hình, spec chỉ gọi method và tự kiểm.
+
 ```mermaid
 classDiagram
     class LoginPage {
@@ -281,6 +283,8 @@ Dự án **không dùng Postman hay REST Assured**: test API viết bằng **ch�
 
 ### Web
 
+Sơ đồ tuần tự cho thấy một test web đi từ spec qua fixture, Page Object tới trình duyệt và lúc evidence được lưu.
+
 ```mermaid
 sequenceDiagram
     participant S as Spec (tests/specs)
@@ -301,6 +305,8 @@ sequenceDiagram
 ```
 
 ### API
+
+Sơ đồ tuần tự cho thấy một test API đi từ spec qua fixture và client API tới máy chủ, kèm chỗ đếm request và che token.
 
 ```mermaid
 sequenceDiagram
@@ -1032,7 +1038,16 @@ Nguồn: ý của `anhdang28/api-testing/01-api-testing/README.md` mục 1.2 (vi
 
 ## Nguồn
 
-- Mục 1–8, 10, 11: P `docs/huong-dan-automation.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu viết cho kit, thêm mục "Quy ước"; link tới `CLAUDE.md`, `docs/learning/`, `mcp.md`, `ai-agent-workflow.md`, `audit-test-fail-l18.md`, `ai-log.md` và file cấu hình của đồ án mẫu đổi thành chữ hoặc tên file của kit (hướng dẫn hợp nhất PM mục 2.6); mã bài học L3, L18, L19 đổi thành LPW-05, LPW-13, LC-15; tên agent đổi theo quyết định chủ kit 7; sơ đồ mục 6, 7 thêm câu chú giải, 4 dòng `classDef` và đổi hình khối theo [doc-standard-core.md](doc-standard-core.md) mục 11 (nội dung nút giữ nguyên); mục 7 thêm dòng trỏ PW-36; mục 10 Q3 thêm dòng trỏ PW-21, PW-31; mục 11 thêm dòng trỏ tooling.
-- Mục 9: bảng "Quy ước và lỗi hay gặp" của P `docs/huong-dan-automation.md` mục 9 gộp với mục "Lỗi hay gặp" và "Checklist" của P `docs/learning/02-phan-tich-yeu-cau.md`, `03-thiet-ke-test-case.md`, `04-viet-code-test.md`, `05-chay-test-va-phan-loai.md`, `07-bug-report-va-rtm.md`, `08-tinh-nang-nhieu-man-hinh.md`, `09-luong-thanh-toan.md`, `10-test-api.md`, `11-eslint-ci-va-hoan-thien.md`, xếp theo bước; câu chữ nguyên văn, thêm mã quy tắc; dòng trùng giữa các bài gộp một; cột "Hậu quả" của bảng không có cột này viết thêm ngắn. Mục checklist dạng tự học ("Giải thích được …", "Đã duyệt HITL #2 …") không đưa vào ([sources-core.md](sources-core.md) mục 4).
+- Mục 1–8, 10, 11: P `docs/huong-dan-automation.md` (commit `867d71c`), nguyên văn trừ:
+  - tiêu đề và phần mở đầu viết cho kit, thêm mục "Quy ước";
+  - link tới `CLAUDE.md`, `docs/learning/`, `mcp.md`, `ai-agent-workflow.md`, `audit-test-fail-l18.md`, `ai-log.md` và file cấu hình của đồ án mẫu đổi thành chữ hoặc tên file của kit (hướng dẫn hợp nhất PM mục 2.6);
+  - mã bài học L3, L18, L19 đổi thành LPW-05, LPW-13, LC-15; tên agent đổi theo quyết định chủ kit 7;
+  - sơ đồ mục 6, 7 thêm câu chú giải, 4 dòng `classDef` và đổi hình khối theo [doc-standard-core.md](doc-standard-core.md) mục 11 (nội dung nút giữ nguyên); ba sơ đồ P ở mục 3, 5 (sơ đồ lớp, hai sơ đồ tuần tự) thêm câu dẫn, nội dung giữ nguyên (soát PM v0.1 SP-13);
+  - mục 7 thêm dòng trỏ PW-36; mục 10 Q3 thêm dòng trỏ PW-21, PW-31; mục 11 thêm dòng trỏ tooling.
+- Mục 9:
+  - bảng "Quy ước và lỗi hay gặp" của P `docs/huong-dan-automation.md` mục 9 gộp với mục "Lỗi hay gặp" và "Checklist" của các bài P `docs/learning/`:
+    `02-phan-tich-yeu-cau.md`, `03-thiet-ke-test-case.md`, `04-viet-code-test.md`, `05-chay-test-va-phan-loai.md`, `07-bug-report-va-rtm.md`, `08-tinh-nang-nhieu-man-hinh.md`, `09-luong-thanh-toan.md`, `10-test-api.md`, `11-eslint-ci-va-hoan-thien.md`, xếp theo bước;
+  - câu chữ nguyên văn, thêm mã quy tắc; dòng trùng giữa các bài gộp một; cột "Hậu quả" của bảng không có cột này viết thêm ngắn;
+  - mục checklist dạng tự học ("Giải thích được …", "Đã duyệt HITL #2 …") không đưa vào ([sources-core.md](sources-core.md) mục 4).
 - Mục 12: mục "Ngoài thực tế" của P `docs/learning/02` → `11`, nguyên văn trừ "dự án này" đổi thành "đồ án mẫu" và câu trỏ "mục 3" đổi thành mã quy tắc.
 - Mục 13: O tài liệu Playwright, GitHub Docs (URL ở từng mục); A `anhdang28/playwright-automation-testing`, `anhdang28/api-testing`, `anhdang28/github-workflow-for-qa` (chỉ lấy ý, viết lại); ADD-15, ADD-16, ADD-19, ADD-22, ADD-23, TPL-03 theo kết luận soát QA. Code mẫu ở mục 13 viết mới, chưa chạy ở đồ án thật.

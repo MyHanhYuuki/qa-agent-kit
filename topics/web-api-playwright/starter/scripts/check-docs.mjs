@@ -7,7 +7,8 @@
 //   1 line endings (CRLF)   2 relative markdown links   3 CSV column count   4 TC ids csv <-> spec
 //   5 AC traceability      6 BUG ids across files       7 bug status parse (same rule as build-rtm)   8 privacy
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
-//   11 body layout, WARN only (docs/chuan-mo-dau-tai-lieu.md §7): long prose line, inline list, glued **Label** lines
+//   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines
+//   Check 3 also compares the CSV header with the one template of tooling-web-api-playwright.md section 5.
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,10 @@ const features = repoOnly
   ? []
   : arg
     ? [arg]
-    : fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    : fs.existsSync(root)
+      ? fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+      : []; // new project: no qa-runs/ yet, only repo-level docs are checked
+if (!repoOnly && !arg && !fs.existsSync(root)) console.log('ℹ️  Chưa có thư mục qa-runs/ (đồ án mới): chỉ kiểm tài liệu cấp repo.');
 // Repo-level docs are checked when no feature is given (or with --repo), not when one feature is asked for.
 const withRepo = repoOnly || !arg;
 
@@ -186,13 +190,19 @@ function checkLinks(c) {
   return out;
 }
 
-// ---------- 3. CSV column count ----------
+// ---------- 3. CSV column count + header = the one template (tooling-web-api-playwright.md section 5) ----------
+const CSV_HEADER = {
+  'viewpoint.csv': 'viewpoint_id,axis,description,priority,linked_ac,scope,source,screen',
+  'test-cases.csv': 'tc_id,viewpoint_id,title,preconditions,steps,expected_result,test_data_ref,priority,type,technique,automation_feasibility,linked_ac,tags,status,notes,screen',
+};
 function checkCsvColumns(c) {
   const out = [];
   for (const name of ['test-cases.csv', 'viewpoint.csv']) {
     const f = path.join(c.dir, name);
     if (!fs.existsSync(f)) { out.push(err(c.rel(f), 'thiếu file')); continue; }
     const rows = parseCsv(fs.readFileSync(f, 'utf8'));
+    const head = rows[0].cells.map((x) => x.trim()).join(',');
+    if (head !== CSV_HEADER[name]) out.push(err(`${c.rel(f)}:1`, `dòng tiêu đề khác khuôn: cần "${CSV_HEADER[name]}" (RTM đọc theo tên cột)`));
     const n = rows[0].cells.length;
     for (const r of rows.slice(1)) if (r.cells.length !== n) out.push(err(`${c.rel(f)}:${r.line}`, `${r.cells.length} cột, header có ${n} (${r.cells[0]})`));
   }
@@ -341,7 +351,7 @@ function checkForbidden(c) {
 }
 
 // ---------- 11. body layout (WARN) ----------
-// docs/chuan-mo-dau-tai-lieu.md §7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
+// docs/qa-kit/doc-standard-core.md section 7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
 // Scope: hand-written docs only. Skipped: reviews/ (dated records), evidence/ and rtm.md (generated), .claude/ (agent rules).
 const LAYOUT_MAX = 400; // visible chars of one prose line (outside tables / code; link targets not counted)
 function checkLayout(c) {

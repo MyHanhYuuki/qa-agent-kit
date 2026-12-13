@@ -10,7 +10,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 ## Quy ước
 
 - Cùng quy ước với [lessons-learned-core.md](lessons-learned-core.md) mục "Quy ước".
-- Dòng **Quy tắc liên quan** trích quy tắc bằng mã (`C-nn` ở `rules-core.md`, `PW-nn` ở [rules-web-api-playwright.md](rules-web-api-playwright.md)), không trích bằng tên file; "chưa" là bài học chưa thành quy tắc.
+- Dòng **Quy tắc liên quan** trích quy tắc bằng mã (`C-nn` ở `rules-core.md`, `PW-nn` ở [rules-web-api-playwright.md](rules-web-api-playwright.md)); quy tắc chưa có mã thì trích như lời dặn: "luật vận hành n", "chuẩn tài liệu mục n"; "chưa" là bài học chưa thành quy tắc. (soát PM v0.1 SP-08)
 
 ## 1. Tổng hợp
 
@@ -148,9 +148,15 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 
 ### LPW-13. `test.fail()` che lỗi của phần đang đúng
 
-- **Lỗi đã lọt (L18 của qa-reviewer)**: (Biến thể web hợp lệ: assertion phần đúng mang `CORRECT` "(dự kiến đúng)" + `gateThenFail()` ở cuối test, `tests/utils/known-bug.ts`: cổng chỉ lọc lỗi `CORRECT`, không phải `toHaveLength(0)`) `test.fail()` gọi **ở đâu trong test cũng đánh dấu cả test** là "dự kiến fail": lỗi `expect.soft` của phần **đang đúng** ghi trước đó (vd đăng nhập sai mà được cấp token) cũng thành "fail như dự kiến", test xanh (RB-101 review-test-impl D1)
+- **Lỗi đã lọt (L18 của qa-reviewer)**: `test.fail()` gọi **ở đâu trong test cũng đánh dấu cả test** là "dự kiến fail": lỗi `expect.soft` của phần **đang đúng** ghi trước đó (vd đăng nhập sai mà được cấp token) cũng thành "fail như dự kiến", test xanh (RB-101 review-test-impl D1)
+  - Biến thể web hợp lệ: assertion phần đúng mang `CORRECT` "(dự kiến đúng)" + `gateThenFail()` ở cuối test, `tests/utils/known-bug.ts`: cổng chỉ lọc lỗi `CORRECT`, không phải `toHaveLength(0)`.
 - **Rà soát sau đó** (đồ án mẫu, `docs/audit-test-fail-l18.md`, 2026-11-29): 41 lời gọi `test.fail()` ở 3 spec web viết trước L18; A (an toàn) 9 · B (rủi ro che lỗi) 10 · C (rủi ro cao) 22; top 3 sửa 2026-11-30 bằng một hàm cổng dùng chung, còn 18 C.
-- **Mẫu 5 bước đã dùng ở spec API**: 1. gửi / chạy mọi biến thể → 2. `expect.soft` phần đang đúng → 3. **cổng cứng** `expect(test.info().errors…).toEqual([])` → 4. **sau đó** mới `test.fail()` → 5. `expect.soft` phần bug.
+- **Mẫu 5 bước đã dùng ở spec API**:
+  1. gửi / chạy mọi biến thể;
+  2. `expect.soft` phần đang đúng;
+  3. **cổng cứng** `expect(test.info().errors…).toEqual([])`;
+  4. **sau đó** mới `test.fail()`;
+  5. `expect.soft` phần bug.
 - **Đã kiểm trong mã nguồn Playwright 1.65.1**: `test.fail()` gọi giữa test có hiệu lực cho **cả test**; kết quả chấm lúc test kết thúc, nên lỗi `expect.soft` ghi **trước** `test.fail()` cũng thành "expected"; `expect` cứng ném lỗi **trước** `test.fail()` thì đỏ thật, đây là lý do cổng cứng có tác dụng.
 - **Quy tắc liên quan**: PW-18
 - **Nguồn**: P qa-reviewer L18; P `docs/audit-test-fail-l18.md` mục 1, 2, 4
@@ -171,7 +177,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Xử lý**: đổi sang LF; thêm `scripts/check-docs.mjs` (`npm run check:docs`: CRLF, link, cột CSV, TC id, AC, BUG id, đọc trạng thái bug theo đúng luật của `build-rtm.mjs`, riêng tư) để agent chạy **trước** khi nộp review (một lượt review tốn khoảng 150–350 nghìn token); bài học L20.
 - **Bài học**: công cụ tổng hợp im lặng bỏ qua dữ liệu đọc không được là dạng lỗi nguy hiểm nhất. Máy kiểm trước (thứ đo được), người soát sau (thứ cần phán đoán).
 - **Lỗi đã lọt (L20 (phần 1) của qa-reviewer)**: File mới lưu **CRLF** làm RTM đọc 0/4 trạng thái bug (RB-101 `defects.md`)
-- **Quy tắc liên quan**: máy kiểm trước, người soát sau (`pipeline-principles-core.md` mục 2); file LF (`doc-standard-core.md` mục 12)
+- **Quy tắc liên quan**: chưa có mã; luật vận hành 2 (máy kiểm trước, người soát sau, `pipeline-principles-core.md` mục 2); chuẩn tài liệu mục 12 (file LF)
 - **Nguồn**: P ai-log #19; P qa-reviewer L20 (phần 1)
 
 ## Nguồn

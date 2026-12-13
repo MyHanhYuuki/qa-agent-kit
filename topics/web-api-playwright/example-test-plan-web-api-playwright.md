@@ -3,7 +3,7 @@
 Kế hoạch kiểm thử của đồ án mẫu: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết.
 
 - **Phiên bản**: 1.0 · 2026-11-30
-- **Người duyệt**: MyHanhYuuki (QA lead) · **Trạng thái**: bản nháp, chờ người duyệt
+- **Người duyệt**: QA lead · **Trạng thái**: bản nháp, chờ người duyệt
 - **Phạm vi**: SauceDemo, Restful Booker (đã test); The Internet (dự kiến)
 - **Khung**: ISO/IEC/IEEE 29119-3 (mẫu Test Plan), rút gọn
 - **Loại**: ví dụ đã điền; khung trống ở [template-test-plan-core.md](template-test-plan-core.md)
@@ -198,7 +198,7 @@ Trạng thái thật của từng bài: tổng quan dự án mục 7 (không l�
 ## 9. Vai trò và trách nhiệm (RACI rút gọn)
 | Vai trò | Ai | Trách nhiệm |
 |---|---|---|
-| QA lead, người ra quyết định | MyHanhYuuki | Chốt phạm vi và AC; trả lời câu hỏi (HITL #1); duyệt test case (HITL #2); chốt bug và severity (HITL #3); đặt ngân sách request; quyết định commit / push |
+| QA lead, người ra quyết định | QA lead | Chốt phạm vi và AC; trả lời câu hỏi (HITL #1); duyệt test case (HITL #2); chốt bug và severity (HITL #3); đặt ngân sách request; quyết định commit / push |
 | Điều phối (vai test manager về quy trình, không ra quyết định) | Orchestrator (`/qa-orchestrator`) | Gọi agent theo thứ tự, gom kết quả, chuẩn bị phiếu HITL, báo tiến độ; **không quyết định thay** người dùng |
 | Test analyst | test-design | Phân tích yêu cầu, khám phá hệ thống, viết câu hỏi và viewpoint |
 | Test designer | test-impl | Viết test case và dữ liệu test |
@@ -213,24 +213,24 @@ R = làm · A = chịu trách nhiệm cuối và quyết định · C = được
 
 | Hoạt động | R | A | C | I |
 |---|---|---|---|---|
-| Viết requirement, AC | MyHanhYuuki | MyHanhYuuki | test-design (câu hỏi) | Orchestrator |
-| Phân tích yêu cầu, khám phá | test-design | MyHanhYuuki (HITL #1) | qa-reviewer | Orchestrator |
-| Trả lời câu hỏi Q&A | MyHanhYuuki | MyHanhYuuki | test-design, qa-reviewer | Agent các bước sau |
-| Thiết kế test case | test-impl | MyHanhYuuki (HITL #2) | qa-reviewer | Orchestrator |
-| Viết code test | script-gen-playwright | MyHanhYuuki | qa-reviewer | Orchestrator |
-| Chạy và phân loại | executor-playwright | MyHanhYuuki | qa-reviewer | Orchestrator |
-| Sửa test hỏng | healer-playwright | MyHanhYuuki | executor-playwright | Orchestrator |
-| Chốt bug và severity | MyHanhYuuki (HITL #3) | MyHanhYuuki | executor-playwright, qa-reviewer | bug-reporter |
-| Bug report, tái hiện độc lập | bug-reporter | MyHanhYuuki | qa-reviewer | PO / dev (giả định) |
-| Sinh RTM | Orchestrator (`npm run rtm`) | MyHanhYuuki | qa-reviewer | Mọi vai |
-| Ngân sách request, commit / push | MyHanhYuuki | MyHanhYuuki | Orchestrator | Mọi vai |
+| Viết requirement, AC | QA lead | QA lead | test-design (câu hỏi) | Orchestrator |
+| Phân tích yêu cầu, khám phá | test-design | QA lead (HITL #1) | qa-reviewer | Orchestrator |
+| Trả lời câu hỏi Q&A | QA lead | QA lead | test-design, qa-reviewer | Agent các bước sau |
+| Thiết kế test case | test-impl | QA lead (HITL #2) | qa-reviewer | Orchestrator |
+| Viết code test | script-gen-playwright | QA lead | qa-reviewer | Orchestrator |
+| Chạy và phân loại | executor-playwright | QA lead | qa-reviewer | Orchestrator |
+| Sửa test hỏng | healer-playwright | QA lead | executor-playwright | Orchestrator |
+| Chốt bug và severity | QA lead (HITL #3) | QA lead | executor-playwright, qa-reviewer | bug-reporter |
+| Bug report, tái hiện độc lập | bug-reporter | QA lead | qa-reviewer | PO / dev (giả định) |
+| Sinh RTM | Orchestrator (`npm run rtm`) | QA lead | qa-reviewer | Mọi vai |
+| Ngân sách request, commit / push | QA lead | QA lead | Orchestrator | Mọi vai |
 
 ## 10. Giao tiếp và điểm duyệt (HITL)
 | Điểm duyệt | Sau bước | Người duyệt nhận | Người quyết | Đầu ra |
 |---|---|---|---|---|
-| HITL #1 | test-design + review | `q-and-a.md`, `spec-review.md`, `viewpoint.csv`, `reviews/review-test-design.md` | MyHanhYuuki | Cột "Trả lời" trong `q-and-a.md` |
-| HITL #2 | test-impl + review | `viewpoint.csv`, `test-cases.csv`, `reviews/review-test-impl.md` | MyHanhYuuki | Test case được duyệt hoặc góp ý |
-| HITL #3 | executor-playwright (+ healer-playwright) + review | `triage.md`, `reviews/review-executor.md` | MyHanhYuuki | Danh sách bug được duyệt kèm severity |
+| HITL #1 | test-design + review | `q-and-a.md`, `spec-review.md`, `viewpoint.csv`, `reviews/review-test-design.md` | QA lead | Cột "Trả lời" trong `q-and-a.md` |
+| HITL #2 | test-impl + review | `viewpoint.csv`, `test-cases.csv`, `reviews/review-test-impl.md` | QA lead | Test case được duyệt hoặc góp ý |
+| HITL #3 | executor-playwright (+ healer-playwright) + review | `triage.md`, `reviews/review-executor.md` | QA lead | Danh sách bug được duyệt kèm severity |
 
 Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUDE.md` của đồ án):
 - Agent chỉ trao đổi qua file trong `qa-runs/<feature>/`; chỉ orchestrator gọi agent.
@@ -264,10 +264,10 @@ Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUD
 | # | Câu hỏi | Ai trả lời | Hạn |
 |---|---|---|---|
 | 1 | Bản Restful Booker cục bộ có cùng hành vi và bug với bản công khai không? | QA lead quyết có đối chiếu không | Trước khi dựa vào bản cục bộ để kết luận bug |
-| 2 | The Internet: test những trang nào, AC viết thế nào khi trang không có ticket? | MyHanhYuuki | Buổi khởi động The Internet |
-| 3 | Có thêm Firefox / WebKit không (chi phí thời gian CI)? | MyHanhYuuki | Chưa đặt |
+| 2 | The Internet: test những trang nào, AC viết thế nào khi trang không có ticket? | QA lead | Buổi khởi động The Internet |
+| 3 | Có thêm Firefox / WebKit không (chi phí thời gian CI)? | QA lead | Chưa đặt |
 | 4 | Thời gian PR thực tế sau Bài 11 có dưới 3 phút không? | Đã trả lời: có, 65 giây ở PR #4 | Đóng |
-| 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn)? | MyHanhYuuki | Đóng: không làm (đồ án kết thúc 2026-11-30) |
+| 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn)? | QA lead | Đóng: không làm (đồ án kết thúc 2026-11-30) |
 
 ## Ghi chú
 - Tài liệu này là **kế hoạch kiểm thử**: test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết. Nó trả lời câu hỏi "đội test làm việc thế nào với từng hệ thống". Hồ sơ dự án (mục đích học, công cụ, tiến độ theo bài, số liệu) nằm ở tổng quan dự án (`docs/tong-quan-du-an.md` của đồ án mẫu).
@@ -277,7 +277,7 @@ Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUD
 **Thông tin buổi họp**:
 - Ngày (điền khi họp)
 - 30 phút
-- Chủ trì và quyết định: MyHanhYuuki (QA lead)
+- Chủ trì và quyết định: QA lead
 - Ghi biên bản: orchestrator
 - Soát kế hoạch: qa-reviewer.
 
@@ -295,15 +295,15 @@ Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUD
 **Quyết định**
 | Quyết định | Người chốt | Ngày |
 |---|---|---|
-| Mỗi trang một feature, tên kết thúc bằng `-screen` (theo `CLAUDE.md` của đồ án) | MyHanhYuuki | (điền khi họp) |
-| Bug mới bắt đầu từ BUG-61 | MyHanhYuuki | (điền khi họp) |
-| Chạy pipeline tuần tự từng feature, không song song | MyHanhYuuki | (điền khi họp) |
+| Mỗi trang một feature, tên kết thúc bằng `-screen` (theo `CLAUDE.md` của đồ án) | QA lead | (điền khi họp) |
+| Bug mới bắt đầu từ BUG-61 | QA lead | (điền khi họp) |
+| Chạy pipeline tuần tự từng feature, không song song | QA lead | (điền khi họp) |
 | (Quyết định khác phát sinh trong buổi họp) | | |
 
 **Việc cần làm**
 | Việc | Người làm | Hạn |
 |---|---|---|
-| Viết `requirement.md` có AC dạng `- **AC-n**` cho từng trang được chọn | MyHanhYuuki | (điền khi họp) |
+| Viết `requirement.md` có AC dạng `- **AC-n**` cho từng trang được chọn | QA lead | (điền khi họp) |
 | Kiểm site sống bằng một test seed cho The Internet | script-gen-playwright | Trước bước test-design |
 | Ước lượng số test và thời gian chạy; xác nhận không làm chậm smoke của PR | Orchestrator | Trước HITL #2 |
 | Chạy `/qa-orchestrator <feature>` cho feature đầu tiên | Orchestrator | Sau khi requirement được duyệt |
@@ -311,4 +311,5 @@ Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUD
 ## Nguồn
 
 - Toàn bộ: P `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề, câu mô tả, nhãn "Loại" và "Liên quan" viết cho kit; link tới file của đồ án mẫu (`tests/`, `qa-runs/`, `docs/`, lần chạy CI) đổi thành chữ (hướng dẫn hợp nhất PM mục 2.6); tên agent đổi theo quyết định chủ kit 7.
+- Tên tài khoản của chủ đồ án mẫu thay bằng vai "QA lead" ở mọi chỗ (file này được copy vào mọi đồ án, kể cả repo của công ty; soát PM v0.1 SP-18).
 - Khung trống rút từ file này: [template-test-plan-core.md](template-test-plan-core.md); quy tắc sinh từ mục 5, 5.1, 7, 9, 10: C-09, C-16, [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.1, 8; C-23, C-27.

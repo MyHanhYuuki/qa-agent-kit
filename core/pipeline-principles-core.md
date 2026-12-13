@@ -3,7 +3,7 @@
 Nguyên tắc vận hành đội agent đúng với mọi pipeline: vai, luật vận hành, cổng duyệt, vòng review, chạy thử, trạng thái, tạm dừng, hoàn tất.
 
 - **Áp dụng cho**: `pipeline-<topic>.md`, `qa-orchestrator.md`, mọi agent
-- **Nguồn chuẩn**: orchestrator và file agent thực thi; file này giải thích, khi lệch thì luật gốc đúng
+- **Khi lệch**: `rules-*` thắng file này; file này và `pipeline-<topic>.md` thắng orchestrator và agent (`rules-core.md` mục 1)
 - **Pipeline cụ thể**: `pipeline-<topic>.md`
 - **Mức phát hiện**: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ (mục 4.2)
 
@@ -133,7 +133,7 @@ Người duyệt bác một bug thì orchestrator ghi lý do và chuyển theo n
 | Nguyên nhân | Đi về đâu | Hiệu lực |
 |---|---|---|
 | Báo nhầm do code test sai | Chuyển lại thành script-issue để agent sửa test xử lý | Bắt buộc (P) |
-| Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về agent thiết kế test case (test-impl) sửa expected của TC → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → chạy lại. Agent sửa test (healer-playwright) vẫn không được sửa expected | Bắt buộc (K quyết định 11) |
+| Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về agent thiết kế test case (test-impl) sửa expected của TC → máy kiểm, qa-reviewer soát riêng TC đó (Khuyến nghị; SQ-E03) → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → chạy lại. Agent sửa test (healer-playwright) không sửa expected | Bắt buộc (K quyết định 11) |
 | Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | Khuyến nghị (K soát QA v0.1, F-06) |
 
 ## 4. Vòng của một bước
@@ -199,6 +199,14 @@ Mức phát hiện của review viết bằng chữ (quyết định chủ kit 2
 | **Nhỏ** | Sửa sau được; không đổi kết quả test | Tên test thiếu tag `@AC-x`, hoặc tên biến khó hiểu |
 | **Nghi ngờ** | Chưa kiểm chứng, mức thật chưa biết; phải ghi lý do và cách kiểm. Đây là độ chắc chắn, không phải mức; điểm đã kiểm ghi "Đã kiểm chứng" | Reviewer thấy `getByText('Add')` có thể khớp 2 nút nhưng chưa chạy thử để xem |
 
+**Kết luận của một lượt review** chọn theo bảng dưới, ghi một câu lý do; kết luận quyết vòng làm lại (mục 4.1) nên hai lượt có cùng phát hiện phải ra cùng kết luận. (Khuyến nghị; soát QA v0.1 SQ-E02)
+
+| Kết luận | Khi nào |
+|---|---|
+| **Phải làm lại** | Đầu ra sai phạm vi hoặc sai test basis (requirement, AC, câu trả lời Q&A đã duyệt); hoặc phát hiện Nghiêm trọng lan ra phần lớn đầu ra, sửa từng chỗ không hết |
+| **Cần sửa** | Còn Nghiêm trọng hoặc Lớn, sửa được cục bộ (từng TC, từng test, từng mục) |
+| **Đạt** | Chỉ còn Nhỏ; Nghi ngờ đã có cách kiểm và không liên quan oracle, `test.fail()` hay số test đã chạy |
+
 - **Luật lượt 2**: Lượt 2 chỉ chạy khi lượt 1 còn phát hiện Nghiêm trọng hoặc Lớn; chỉ còn Nhỏ hoặc Nghi ngờ thì orchestrator tự kiểm từng dòng bảng "Xử lý sau review" với code (đọc lại, chạy kiểm kiểu / test liên quan) rồi ghi `## Orchestrator tự kiểm` vào file review; vẫn trình người dùng trước khi push.
 - Nhãn mở đầu của file review: `- **Số phát hiện**: Nghiêm trọng a, Lớn b, Nhỏ c, Nghi ngờ d` ([doc-standard-core.md](doc-standard-core.md) mục 4).
 
@@ -249,15 +257,17 @@ Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái
 
 - **File trạng thái** (ví dụ (đồ án mẫu): `qa-runs/<feature>/.qa-state.json`): chỉ lưu những thứ **không suy ra được từ file kết quả** (file này không commit):
   ```json
-  { "feature": "<feature>", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
+  { "feature": "<feature>", "kit_version": "v0.1.0", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
   ```
   - `hitl_pending`: `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `null`
   - `heal_counters`: `{ "TC-003": 1 }`
-  - Thêm phiên bản kit đồ án đang dùng (vd `"kit_version": "v0.1.0"`) để biết đồ án chạy theo luật nào. (Khuyến nghị; L `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
-- **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục Resume.
+  - `kit_version`: phiên bản kit đồ án đang dùng, để biết đồ án chạy theo luật nào. (Khuyến nghị; L `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
+  - Khuôn này trùng từng chữ với khuôn ở lệnh điều phối của topic (ST-14).
+- **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục "Chạy tiếp" (topic `web-api-playwright`: mục 8.2; lệnh điều phối gọi là "Resume").
+- **Mốc cổng nằm trong file có commit**: mỗi cổng HITL để lại một dấu trong file kết quả (topic `web-api-playwright`: dòng `Chốt HITL #1` ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`). Bảng chạy tiếp đọc các dấu này, nên mất file trạng thái (không commit) thì pipeline vẫn không nhảy qua cổng nào. (Khuyến nghị; soát QA v0.1 SQ-E04)
 - `hitl_pending != null` → đang chờ người duyệt HITL đó.
 - **Mốc hoàn tất** của một feature là sau review cuối và cổng commit / push, không phải lúc có file RTM: còn review defects, review cuối và người duyệt commit sau RTM. (Khuyến nghị; K soát QA v0.1, F-08)
-- **Trước khi nén ngữ cảnh hay chuyển phiên**, orchestrator ghi lại 5 nhóm (Khuyến nghị; A `anhdang28/AI-testing/03-ai-for-qa-playbook/05-workspace-compact-and-knowledge-base.md` mục 1.2, ý viết lại; ADD-11):
+- **Trước khi nén ngữ cảnh hay chuyển phiên**, orchestrator ghi lại 5 nhóm vào một file của feature, ghi đè mỗi lần, commit cùng bước đang làm; phiên mới đọc file này trước bảng chạy tiếp (topic `web-api-playwright`: `qa-runs/<feature>/session-notes.md`) (Khuyến nghị; A `anhdang28/AI-testing/03-ai-for-qa-playbook/05-workspace-compact-and-knowledge-base.md` mục 1.2, ý viết lại; ADD-11; ST-15):
   - AC và quyết định đã chốt (trỏ tới `q-and-a.md`); câu hỏi còn mở;
   - bước hiện tại và việc kế tiếp;
   - đường dẫn evidence và kết quả lỗi đang xử lý, kèm commit SHA;
@@ -287,6 +297,7 @@ Mỗi đợt test (một feature hay một nhóm feature) kết thúc bằng ho�
 
 - Danh sách việc khi hoàn tất và đóng đồ án: [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 7.
 - Khung báo cáo hoàn tất: [template-test-completion-report-core.md](template-test-completion-report-core.md).
+- Nơi lưu: hoàn tất là việc của cả đợt, nên báo cáo và review của nó nằm ở cấp repo đồ án, không trong thư mục một feature (topic `web-api-playwright`: `docs/test-completion-report-<đợt>.md`, `reviews/review-completion-<đợt>.md`; `<đợt>` là ngày `yyyymmdd` hoặc tên đợt). (Khuyến nghị; soát PM v0.1 SP-11)
 - Đưa bài học về kit: [lessons-learned-core.md](lessons-learned-core.md) mục 3.
 
 ## Nguồn
@@ -299,4 +310,5 @@ Mỗi đợt test (một feature hay một nhóm feature) kết thúc bằng ho�
 - Mục 6, 7: P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", "State", "Resume"; L `CLAUDE.md` ("Phase status suy từ sự tồn tại của artifact"); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 7 (chuẩn bị trong lúc chờ HITL, giới hạn ở thư mục nháp theo soát QA); P `docs/ke-hoach-kiem-thu.md` mục 11 (chi phí token).
 - Mục 8: P `docs/ke-hoach-kiem-thu.md` mục 7 "Tiêu chí tạm dừng", "Tiêu chí chạy lại", viết chung (giá trị của đồ án mẫu ở `template-test-plan-core.md`).
 - Mục 9: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), đã đọc trong đợt soát QA.
+- Sửa sau soát v0.1: nhãn "Khi lệch" theo thứ tự hiệu lực ở `rules-core.md` mục 1 (ST-13); soát TC sửa expected (SQ-E03); bảng tiêu chí kết luận review (SQ-E02); khuôn JSON có `kit_version`, mốc cổng có commit, nơi ghi trước khi nén ngữ cảnh (ST-14, SQ-E04, ST-15); nơi lưu hoàn tất (SP-11).
 - Bỏ so với bản gom: chế độ bỏ qua HITL #2 ("approve-all", L `CLAUDE.md`), xem sổ xung đột ở [sources-core.md](sources-core.md) mục 3.

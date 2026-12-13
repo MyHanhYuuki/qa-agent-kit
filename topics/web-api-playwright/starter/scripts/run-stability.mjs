@@ -1,7 +1,8 @@
 // Stability check of ONE feature: run its tests N times (no retries) and save a small summary.
 // Usage: npm run test:stability -- <feature> --official [N=2] [--cpu 4] [-g "TC-022|TC-043"]
 //   --cpu 4: slow the test page's CPU down 4x (Chromium) to reproduce races of a slow CI machine (fixture `page`, CPU_THROTTLE).
-// Output: qa-runs/<feature>/run-results/stability-YYYYMMDD-HHMM.json (only counts per TC: no machine paths).
+// Output: qa-runs/<feature>/run-results/stability-YYYYMMDD-HHMMSS.json (UTC, same clock as run-*.json; only counts per TC:
+//   no machine paths). Traces of failed repeats are kept (--trace=retain-on-failure) to compare fail and pass (PW-21).
 // API features (*-api): `api` project; the @bad-login group is EXCLUDED (--grep-invert @bad-login, RB-101 TD-27 /
 //   HITL #1 Q12: never repeated) unless --include-bad-login is given. --cpu does not apply (no browser).
 //   The @full group is also EXCLUDED unless --include-full is given or -g picks TCs; both go into ONE --grep-invert.
@@ -11,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
+import { runIdOf } from './lib/run-summary.mjs';
 
 const [feature, ...rest] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
@@ -18,7 +20,7 @@ if (!feature || !fs.existsSync(spec)) {
   console.error(`Usage: npm run test:stability -- <feature> --official [N=2] [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
   process.exit(2);
 }
-// L19 / review A2: writes qa-runs/<feature>/run-results/ → official runs only (--official or QA_OFFICIAL_RUN=1)
+// LC-15: writes qa-runs/<feature>/run-results/ → official runs only (--official or QA_OFFICIAL_RUN=1)
 const officialAt = rest.indexOf('--official');
 if (officialAt >= 0) rest.splice(officialAt, 1);
 if (officialAt < 0 && process.env.QA_OFFICIAL_RUN !== '1') {
@@ -31,7 +33,7 @@ const includeBadLogin = rest.includes('--include-bad-login');
 if (includeBadLogin) rest.splice(rest.indexOf('--include-bad-login'), 1);
 const includeFull = rest.includes('--include-full');
 if (includeFull) rest.splice(rest.indexOf('--include-full'), 1);
-const explicitGrep = rest.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too (review C4)
+const explicitGrep = rest.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too
 if (!rest.some((a) => a === '--project' || a.startsWith('--project='))) rest.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
 if (isApi) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
@@ -49,6 +51,7 @@ if (cpuAt >= 0 && !(cpu > 1)) {
 }
 const raw = path.join(os.tmpdir(), `stability-${process.pid}.json`);
 const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');
+if (!rest.some((a) => a === '--trace' || a.startsWith('--trace='))) rest.push('--trace=retain-on-failure');
 const args = [cli, 'test', spec, `--repeat-each=${n}`, '--retries=0', '--reporter=json', ...rest];
 const run = spawnSync(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 30, env: cpu ? { ...process.env, CPU_THROTTLE: String(cpu) } : process.env });
 fs.writeFileSync(raw, run.stdout ?? '');
@@ -67,9 +70,7 @@ const walk = (s) => {
   for (const sp of s.specs ?? []) for (const t of sp.tests) if (t.projectName !== 'api-teardown') (perTest[sp.title.match(/TC-\d+/)?.[0] ?? sp.title] ??= []).push(t.status);
 };
 j.suites.forEach(walk);
-const now = new Date();
-const p2 = (x) => String(x).padStart(2, '0');
-const id = `stability-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}`;
+const id = runIdOf('stability');
 const out = {
   id,
   command: `npm run test:stability -- ${feature} --official ${n}${cpu ? ` --cpu ${cpu}` : ''}${rest.length ? ' ' + rest.join(' ') : ''}`,

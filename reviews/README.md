@@ -1,31 +1,41 @@
 # Biên bản soát kit (reviews)
 
-Nơi lưu biên bản soát chính kit của qa-reviewer và project-manager trước khi người dùng duyệt commit và tag phiên bản.
+Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản lưu tài liệu của đợt hợp nhất.
 
-- **Nội dung**: biên bản soát theo phiên bản kit và theo vai
-- **Chỉ ở kit**: không copy sang đồ án (review của đồ án ở `qa-runs/<feature>/reviews/`)
+- **Nội dung**: soát theo phiên bản và vai; bản lưu của đợt v0.1
+- **Chỉ ở kit**: không copy sang đồ án
 - **Khuôn**: mở đầu và mức phát hiện theo `core/doc-standard-core.md` mục 4 (dòng `reviews/review-*.md`)
-- **Kết luận**: Đạt, Cần sửa, Phải làm lại (qa-reviewer); Đi tiếp, Đi tiếp sau khi sửa (project-manager)
+- **Kết luận**: Đạt, Cần sửa, Phải làm lại (qa-reviewer); Đi tiếp, Đi tiếp sau khi sửa, Dừng để sửa (PM)
 
 ## Mục tiêu
 
 - Giữ bằng chứng mỗi phiên bản kit đã qua soát: ai soát, soát gì, phát hiện nào, xử lý thế nào.
-- Biên bản là lịch sử: không sửa nội dung phát hiện sau khi đã chốt; phần xử lý ghi ở bảng "Xử lý sau review" cuối file (C-24).
+- Review của một đồ án không nằm ở đây: ở `qa-runs/<feature>/reviews/` và `reviews/` cấp repo của đồ án.
+- Biên bản là lịch sử: không sửa nội dung phát hiện sau khi đã chốt; phần xử lý ghi ở bảng "Xử lý sau review" cuối file hoặc ở file `response-kit-<phiên bản>.md` (C-24).
+- Bản lưu tài liệu làm việc (quyết định, hướng dẫn, đề xuất) giữ nguyên nội dung; khi lưu chỉ đổi tên file được nhắc, tên đồ án riêng của chủ kit thành mô tả, ký hiệu mức thành chữ, và thêm phần mở đầu theo chuẩn.
 
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
-| `review-kit-<phiên bản>-<vai>.md` | Biên bản soát một phiên bản kit của một vai (`qa`, `pm`), vd `review-kit-v0.1.0-qa.md` | Trước khi người dùng duyệt commit và tag `kit-vX.Y.Z` | Người dùng, người giữ kit | qa-reviewer (bản P), project-manager |
+| `review-kit-v0.1-qa.md` | Biên bản soát v0.1 của qa-reviewer (quy trình kiểm thử), mã `A-01` → `E-06` (kit trích là `SQ-…`) | Trước khi duyệt commit và tag `kit-v0.1.0` | Người dùng, người giữ kit | qa-reviewer |
+| `review-kit-v0.1-pm.md` | Biên bản soát v0.1 của project-manager, phát hiện 1 → 19 (kit trích là `SP-…`), ý (a) → (c) | Như trên | Người dùng, người giữ kit | project-manager |
+| `trial-kickoff-v0.1.md` | Lần thử copy kit và 10 câu kiểm hiểu (DoD mục 4), mã `ST-01` → `ST-20` | Bằng chứng DoD mục 4; khi sửa điều hướng | Người dùng, người giữ kit | agent mới chưa đọc kit; người giữ kit gán mã |
+| `response-kit-v0.1.md` | Bảng xử lý từng phát hiện của ba nguồn trên, lý do cảnh báo còn lại, trạng thái DoD | Trước khi duyệt commit, khi qa-reviewer kiểm lại lượt 2 | Người dùng, qa-reviewer, project-manager | Người giữ kit (agent sửa) |
+| `decisions-v0.1.md` | Bản lưu 22 quyết định chủ kit của đợt hợp nhất v0.1 | Tra lý do gốc của "quyết định chủ kit n" (tóm tắt ở `core/sources-core.md` mục 6) | Người giữ kit, người soát | Chủ kit (bản gốc) |
+| `guide-merge-v0.1-pm.md` | Bản lưu hướng dẫn hợp nhất v0.1 của project-manager, mã `PM-n` | Tra hướng dẫn gốc của cấu trúc, quản trị, mã, sơ đồ | Người giữ kit, người soát | project-manager (bản gốc) |
+| `guide-merge-v0.1-qa.md` | Bản lưu hướng dẫn hợp nhất v0.1 của qa-reviewer, mã `F-nn`, `D-n` | Tra phát hiện gốc trên bản gom | Người giữ kit, người soát | qa-reviewer (bản gốc) |
+| `additions-v0.1.md` | Bản lưu 41 đề xuất bổ sung `ADD-nn`, `AGT-nn`, `TPL-nn` | Tra nội dung gốc của một mã đề xuất (trạng thái ở `core/sources-core.md` mục 7.2) | Người giữ kit, người soát | Người giữ kit (bản gốc) |
 
-Hiện chưa có biên bản nào; biên bản soát của đợt hợp nhất v0.1 đặt ở đây khi có.
+- Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
 
 ## Liên hệ với thư mục khác
 
-- [tools/check-kit.mjs](../tools/check-kit.mjs) chạy trước; biên bản chỉ soát phần máy không kiểm được.
-- [CHANGELOG.md](../CHANGELOG.md) của phiên bản trỏ tới biên bản soát; [BACKLOG.md](../BACKLOG.md) nhận mục soát đề xuất để sau.
-- Định nghĩa mức phát hiện và luật lượt 2: [pipeline-principles-core.md](../core/pipeline-principles-core.md) mục 4.2.
+- [tools/check-kit.mjs](../tools/check-kit.mjs) chạy trước; biên bản chỉ soát phần máy không kiểm được. Thư mục này là biên bản giữ nguyên, máy bỏ qua khi kiểm mã trỏ tới, số liệu, tên cũ (K6, K8, K10, K18, K19).
+- [CHANGELOG.md](../CHANGELOG.md) của phiên bản trỏ tới biên bản soát và bảng xử lý; [BACKLOG.md](../BACKLOG.md) nhận mục soát đề xuất để sau.
+- Định nghĩa mức phát hiện và luật lượt 2: [pipeline-principles-core.md](../core/pipeline-principles-core.md) mục 4.2; nghĩa và trạng thái các mã soát: [sources-core.md](../core/sources-core.md) mục 7.
 
 ## Nguồn
 
 - Thư mục `reviews/` ở gốc kit: hướng dẫn hợp nhất v0.1 của PM mục 1.2, 6.1; quy ước README: quyết định chủ kit 22.
+- Bản lưu quyết định, hướng dẫn, đề xuất: soát PM v0.1 phát hiện 1 (lưu để không mất khi thư mục làm việc bị xoá).

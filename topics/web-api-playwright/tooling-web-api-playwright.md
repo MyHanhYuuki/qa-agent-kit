@@ -43,7 +43,7 @@ tests/
   repro/               repro-kit.ts + <feature>.repro.ts (tái hiện độc lập)
   seed.spec.ts         smoke check (mở web, kiểm tra tiêu đề) + seed cho MCP
 scripts/               run-tests.mjs, run-evidence.mjs, run-stability.mjs, build-rtm.mjs,
-                       check-docs.mjs, lib/csv.mjs
+                       check-docs.mjs, lib/csv.mjs, lib/run-summary.mjs
 knowledge-base/        quy tắc rút ra từ Q&A, dùng lại cho chức năng sau
 docs/qa-kit/           tài liệu kit (core + topic)
 docs/ai-log.md         nhật ký: AI sai ở đâu, người kiểm soát thế nào
@@ -78,11 +78,11 @@ npm run test:evidence -- <feature> --official  # chạy kèm evidence: ảnh kho
                                     # EVIDENCE_KEEP_VIDEOS=1: chỉ làm mới ảnh + README, giữ video cũ (tránh thêm video trùng vào git).
                                     # CHỈ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó
 npm run test:stability -- <feature> --official [N] [--cpu 4]  # chạy lặp N lần; --cpu 4: giả lập máy chậm 4 lần để tìm lỗi chờ thiếu
-npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature
+npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature; exit 1 khi chưa có lần chạy full hoặc code test đã đổi
 npm run report         # mở báo cáo HTML
 npm run typecheck      # kiểm tra kiểu TypeScript (Playwright không tự kiểm)
 npm run lint           # ESLint (eslint.config.mjs): thiếu await, chờ cứng, force, networkidle, test bị skip / only
-npm run check:docs -- <feature>     # máy kiểm tài liệu: 11 kiểm tra (mục 4), chạy trước mỗi lượt review
+npm run check:docs -- <feature>     # máy kiểm tài liệu: 11 kiểm tra (mục 4), chạy trước mỗi lượt review; đồ án chưa có qa-runs/ thì chỉ kiểm tài liệu cấp repo
 npm run repro -- <feature>          # tái hiện độc lập các bug (tests/repro/<feature>.repro.ts) → evidence/bugs/*/manual/
 ```
 
@@ -106,16 +106,26 @@ Trên Windows, script gọi Playwright không qua shell nên `-g "A|B"` đi nguy
 
 Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi lệnh có `<feature>` truyền **đường dẫn spec + `-g`** cho Playwright (2 bộ lọc áp cùng lúc), nên chỉ đụng tới feature đó.
 
-**`scripts/run-tests.mjs`** (`npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1]`): từ chối khi thiếu `--official` (hoặc `QA_OFFICIAL_RUN=1`); chọn project theo đuôi `-api`; chạy spec của feature với reporter `line,json,html` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt), ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json`:
+**`scripts/run-tests.mjs`** (`npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1]`):
+
+- từ chối khi thiếu `--official` (hoặc `QA_OFFICIAL_RUN=1`); chọn project theo đuôi `-api`;
+- chạy spec của feature với reporter `line,json,html` và `--trace=retain-on-failure` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt);
+- ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (giờ UTC; phần tóm tắt dùng chung ở `scripts/lib/run-summary.mjs`):
 
 ```json
-{ "run_id": "...", "triggered_by": "orchestrator", "scope": "full | subset:TC-001|TC-004", "browser": "chromium",
-  "summary": { "total": 0, "passed": 0, "failed": 0, "flaky": 0, "skipped": 0, "expected_fail": 0 },
+{ "run_id": "...", "triggered_by": "orchestrator", "scope": "full | subset:TC-001|TC-004 | default:không @full", "browser": "chromium",
+  "commit": "<sha7 hoặc null>", "code_hash": "<12 ký tự>",
+  "summary": { "total": 0, "passed": 0, "failed": 0, "flaky": 0, "skipped": 0, "expected_fail": 0, "env_error": 0 },
   "total_duration_ms": 0,
   "tests": [ { "tc_id": "TC-001", "title": "...", "status": "passed|failed|timedOut|skipped",
                "expected_status": "passed|failed", "outcome": "expected|unexpected|flaky|skipped",
-               "duration_ms": 0, "retry_count": 0, "error": "lỗi đầu tiên", "errors": ["mọi lỗi, kể cả expect.soft"] } ] }
+               "duration_ms": 0, "retry_count": 0, "error": "lỗi đầu tiên", "errors": ["mọi lỗi, kể cả expect.soft"],
+               "env_error": false, "trace": "test-results/…/trace.zip hoặc null" } ] }
 ```
+
+- `code_hash`: băm nội dung `tests/`, `playwright.config.ts`, `package.json`, `package-lock.json` (xuống dòng chuẩn LF). Cùng code thì cùng giá trị; RTM so với code hiện tại (C-05). `commit` chỉ để tra cứu (bug API, ADD-35).
+- `env_error`: lỗi của test giống lỗi môi trường (mạng, `503`, máy chủ ngủ, hết ngân sách request); RTM ghi Blocked, không ghi Failed (C-08).
+- `trace`: đường dẫn tương đối của trace khi test fail; trace có thể chứa cookie, token: không commit, che trước khi đưa ra ngoài (C-42).
 
 - `summary.passed` theo Playwright (gồm bug đã biết fail đúng dự kiến). Theo test case: Passed = `passed − expected_fail`, Failed = `failed + expected_fail`. In dòng này ra cuối log (C-13).
 - Cảnh báo khi lỗi của test bug đã biết giống lỗi code test (`Test timeout`, `ReferenceError`, `TypeError`, `strict mode violation`, lỗi môi trường) và khi phần `CORRECT` bị lỗi (PW-18, PW-19).
@@ -123,12 +133,21 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 - Chỉ giữ trường cần của annotation, thay đường dẫn repo bằng `<repo>` (LPW-07).
 - Kết quả làm tay của executor-playwright ghi `run-results/manual-YYYYMMDD-HHMM.json` cùng schema `tests[]` (thêm `reason`, `steps[]`, `screenshots[]`; `status` là `passed` / `failed` / `blocked`).
 
-**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
+**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, ghi kết quả lần chạy evidence vào `run-results/evidence-YYYYMMDD-HHMMSS.json` (cùng schema với `run-*.json`), rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
 
 - `--index-only` chỉ dựng lại mục lục, không chạy test, không cần `--official`.
 - Exit code khác 0 thì in cảnh báo "có test Failed hoặc không có test nào chạy".
 
-**`scripts/run-stability.mjs`** (`npm run test:stability -- <feature> --official [N] [--cpu 4]`): chạy lặp N lần không retry, ghi `run-results/stability-*.json` (chỉ số đếm); `--cpu` đặt `CPU_THROTTLE` để fixture `page` làm chậm CPU (chỉ web).
+**`scripts/run-stability.mjs`** (`npm run test:stability -- <feature> --official [N] [--cpu 4]`): chạy lặp N lần không retry, giữ trace của lần fail (`--trace=retain-on-failure`), ghi `run-results/stability-YYYYMMDD-HHMMSS.json` (giờ UTC, chỉ số đếm); `--cpu` đặt `CPU_THROTTLE` để fixture `page` làm chậm CPU (chỉ web).
+
+**`run-results/labels.json`** (executor-playwright ghi sau mỗi lần phân loại, không phải script): nhãn của từng lần chạy để RTM đọc (PW-21, ADD-27):
+
+```json
+{ "run-20261212-101500": { "run": null, "tcs": { "TC-003": "flaky", "TC-010": "env-issue", "TC-011": "needs-manual-fix" } } }
+```
+
+- `run`: `"env-issue"` khi cả lần chạy bị lỗi môi trường (Phase 0 không đạt, máy chủ chết giữa chừng), ngược lại `null`.
+- `tcs`: nhãn của test Failed trong lần chạy đó: `flaky`, `script-issue`, `real-bug`, `env-issue`, `spec-gap`, `needs-manual-fix` (pipeline mục 6.1). Nhãn chỉ áp cho đúng lần chạy ghi ở khóa ngoài.
 
 **`tests/utils/evidence.ts` + fixture `evidence` (auto)**: chỉ hoạt động khi `EVIDENCE=1`.
 
@@ -137,12 +156,22 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 - Test có tag `@BUG-xx` copy thêm vào `evidence/bugs/<ticket>_BUG-xx/TC-xxx/` (ticket lấy từ `tests/data/bugs.ts`, chưa có thì `[id_bug_n]`). Thư mục feature = tên file spec.
 - Video chỉ quay cho TC có bug hoặc kết quả bất thường (`EVIDENCE_ALL_VIDEOS=1` để quay hết).
 
-**`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, file `run-results` mới nhất (cả `run-*.json` và `manual-*.json`), `defects.md` (tiêu đề + trạng thái bug). Xuất:
+**`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, các lần chạy chính thức trong `run-results/`, `labels.json`, `defects.md` (tiêu đề + trạng thái bug). Chọn kết quả của từng TC:
 
-- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Flaky / Not run / "bug có vẻ đã sửa" → "Cần xem lại"), số Passed / Failed / Skipped / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → cảnh báo), bug đang mở (link anchor tới `defects.md`).
-- Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, bug), bảng viewpoint ngoài phạm vi.
-- Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed. TC có cả kết quả tự động và làm tay: lấy kết quả **xấu hơn**.
-- **Cảnh báo** khi lần chạy không phải full, số TC lệch `summary.total`, TC có trong run mà không có trong CSV, TC chưa có kết quả, bug trong notes chưa có trong `defects.md`.
+- **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g` hay lần chạy API bỏ `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1.
+- **Gộp tập con**: các `run-*.json` mới hơn lần gốc (vòng healer, test lại, bước 6) chỉ thay kết quả của **chính các TC đã chạy**, lần mới nhất thắng cho từng TC; TC khác giữ kết quả lần gốc, không thành "Not run". Cột "Lần chạy" ghi lần chạy cho ra kết quả của từng TC.
+- **Lỗi môi trường**: test có `env_error`, hoặc nhãn `env-issue` trong `labels.json` của cùng lần chạy, hoặc cả lần chạy gắn `env-issue`: ghi "Blocked (môi trường)", không ghi Failed.
+- **Nhãn khác** của cùng lần chạy: `flaky` → Flaky; `script-issue` → "Lỗi code test"; `needs-manual-fix` → "Cần sửa tay"; ba loại này không tính đạt, không tính Failed.
+- **Làm tay**: `manual-*.json`, lần mới nhất thắng cho từng TC; TC có cả kết quả tự động và làm tay: lấy kết quả **xấu hơn**.
+- **Khớp code (C-05)**: lần chạy được dùng có `code_hash` khác code hiện tại thì ghi mục "Lỗi (RTM chưa dùng được)" và exit 1; lần chạy cũ không có `code_hash` thì cảnh báo.
+
+Xuất:
+
+- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Blocked / Flaky / Not run / "bug có vẻ đã sửa" → "Cần xem lại"), số Passed / Failed / Skipped, Blocked / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → cảnh báo), bug đang mở (link anchor tới `defects.md`).
+- **Bug đang mở**: mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`; bug `Fixed` / `Retest` ghi thêm dòng "chờ test xác nhận", bug `Deferred` ghi dòng riêng.
+- Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, lần chạy, bug), bảng viewpoint ngoài phạm vi.
+- Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed.
+- **Cảnh báo** khi số test của lần chạy gốc khác số TC `automatable`, lần chạy gốc bị lỗi môi trường, TC có trong run mà không có trong CSV, TC automatable chưa có kết quả, TC làm tay chưa có kết quả trong `manual-*.json`, bug trong notes chưa có trong `defects.md` (kể cả khi chưa có file này), kết quả của lần chạy evidence mới nhất khác kết quả RTM hoặc evidence chụp trên code cũ.
 - Escape `|` trong ô bảng, slug anchor theo quy tắc GitHub (giữ chữ có dấu, `_`, `-`).
 - Đọc BUG id ở **câu đầu** cột `notes`; dòng tổng hợp của `defects.md` dạng `| [BUG-xx](...) | … | <trạng thái> |`.
 
@@ -150,7 +179,7 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 
 1. Xuống dòng CRLF.
 2. Link Markdown tương đối.
-3. Số cột CSV khớp dòng tiêu đề.
+3. Số cột CSV khớp dòng tiêu đề; dòng tiêu đề trùng khuôn ở mục 5 (RTM đọc theo tên cột).
 4. TC id giữa `test-cases.csv` và spec.
 5. Truy vết AC.
 6. BUG id đồng bộ giữa `known-issues.md`, `bugs.ts`, tag, câu đầu `notes`, `defects.md`.
@@ -208,7 +237,7 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 | `tests/fixtures/index.ts` | Import Page Object và tài khoản của hệ thống cũ (`LoginPage` … `CheckoutCompletePage`, `users`); fixture `loggedInPage`, `loginAs`, `otherSession`, hàm `login()` (chờ 15 giây cho tài khoản chậm của đồ án mẫu) | Chỉ fixture `evidence` và làm chậm CPU là dùng chung |
 | `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh; cần `tests/data/bugs.ts` (export `BUG_TICKETS`) | Dùng chung |
 | `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api` | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
-| `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc | Hợp đồng đọc file của pipeline |
+| `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |
 | `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
 Phải tự tạo (không có trong `starter/`):
@@ -232,7 +261,7 @@ Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learn
 ## 8. Khi nâng phiên bản Playwright
 
 - Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp; topic dùng agent tự viết nên không tạo lại được.
-- Mỗi lần nâng `@playwright/test`: đối chiếu dòng `tools:` của 5 agent có công cụ trình duyệt với danh sách công cụ của server MCP mới (gõ `/mcp`), sửa tên công cụ đã đổi, cập nhật bảng ở [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3 trong cùng commit (C-31).
+- Mỗi lần nâng `@playwright/test`: đối chiếu dòng `tools:` của 6 agent có công cụ trình duyệt với danh sách công cụ của server MCP mới (gõ `/mcp`), sửa tên công cụ đã đổi, cập nhật bảng ở [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3 trong cùng commit (C-31).
 - Chạy lại `npm run typecheck`, `npm run lint`, `npm run test:smoke` và một lần chạy chính thức của một feature trước khi gộp; gói mới theo C-43.
 - (Khuyến nghị; K soát QA v0.1, F-42; O https://playwright.dev/docs/test-agents)
 

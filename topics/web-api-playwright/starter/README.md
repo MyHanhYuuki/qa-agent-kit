@@ -22,12 +22,13 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 | `playwright.repro.config.ts` | Cấu hình riêng cho `npm run repro` | Tái hiện độc lập ở bước 6 | bug-reporter đọc | `baseURL` (đang là `<BASE_URL>`) |
 | `tsconfig.json` | Kiểm kiểu TypeScript | `npm run typecheck` sau mỗi lần sửa code test (PW-04) | script-gen-playwright, healer-playwright | Không |
 | `eslint.config.mjs` | Lint (bắt thiếu `await`, import sai) | `npm run lint` sau mỗi lần sửa code test (PW-04) | script-gen-playwright, healer-playwright | Không |
-| `scripts/run-tests.mjs` | Lần chạy chính thức (`--official`), ghi `run-results/run-*.json`, cảnh báo test bug đã biết lỗi như script | Bước 4, chạy lại sau healer, test lại | executor-playwright chạy | Tên nhóm tag và thông báo nhắc đồ án mẫu |
-| `scripts/run-evidence.mjs` | Chụp evidence (ảnh khoanh đỏ + video) một lần cho cả feature, dựng mục lục | Sau lần chạy chính thức (PW-22) | executor-playwright chạy | Tên nhóm tag |
+| `scripts/run-tests.mjs` | Lần chạy chính thức (`--official`), ghi `run-results/run-*.json` (có `code_hash`, trace của test fail), cảnh báo test bug đã biết lỗi như script, lỗi môi trường | Bước 4, chạy lại sau healer, test lại, bước 6 | executor-playwright chạy | Tên nhóm tag và thông báo nhắc đồ án mẫu |
+| `scripts/run-evidence.mjs` | Chụp evidence (ảnh khoanh đỏ + video) một lần cho cả feature, ghi `run-results/evidence-*.json`, dựng mục lục | Sau lần chạy chính thức (PW-22) | executor-playwright chạy | Tên nhóm tag |
 | `scripts/run-stability.mjs` | Chạy lặp để chốt flaky | Trước điều kiện xong của feature (PW-21) | executor-playwright chạy | Tên nhóm tag |
-| `scripts/build-rtm.mjs` | Sinh `rtm.md` + `rtm-report.html` từ CSV, lần chạy mới nhất, `defects.md` | Bước 7 | orchestrator chạy | Không; khuôn CSV ở `tooling-web-api-playwright.md` mục 5 |
-| `scripts/check-docs.mjs` | Máy kiểm tài liệu của feature (11 kiểm tra) | Trước khi nộp mỗi bước và trước mỗi lượt soát | Mọi agent viết tài liệu, qa-reviewer | Không |
-| `scripts/lib/csv.mjs` | Đọc CSV dùng chung cho RTM và máy kiểm | Gọi từ hai script trên | Script | Không |
+| `scripts/build-rtm.mjs` | Sinh `rtm.md` + `rtm-report.html` từ CSV, lần chạy full mới nhất gộp tập con mới hơn theo từng TC, nhãn `labels.json`, `defects.md`; exit 1 khi code test đã đổi | Bước 7 | orchestrator chạy | Không; khuôn CSV ở `tooling-web-api-playwright.md` mục 5 |
+| `scripts/check-docs.mjs` | Máy kiểm tài liệu của feature (11 kiểm tra, kể cả dòng tiêu đề CSV trùng khuôn); đồ án chưa có `qa-runs/` thì chỉ kiểm tài liệu cấp repo | Trước khi nộp mỗi bước và trước mỗi lượt soát | Mọi agent viết tài liệu, qa-reviewer | Không |
+| `scripts/lib/csv.mjs` | Đọc CSV dùng chung cho RTM và mục lục evidence | Gọi từ `build-rtm.mjs`, `run-evidence.mjs` | Script | Không |
+| `scripts/lib/run-summary.mjs` | Tóm tắt lần chạy, `code_hash` của code test, mã lần chạy theo giờ UTC, nhận lỗi môi trường | Gọi từ `run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs`, `build-rtm.mjs` | Script | Danh sách `TEST_CODE` khi thư mục test khác `tests/` |
 | `tests/fixtures/index.ts` | `test` / `expect` + fixture evidence, làm chậm CPU, điều kiện trước | Mọi spec import từ đây | script-gen-playwright, healer-playwright | Thay import Page Object, tài khoản và fixture đăng nhập của hệ thống cũ |
 | `tests/utils/evidence.ts` | Ảnh khoanh đỏ, ghi chú trung tính, video | Spec gọi ở bước quan trọng (PW-11) | script-gen-playwright | Không; cần `tests/data/bugs.ts` |
 | `tests/utils/known-bug.ts` | `CORRECT` + `gateThenFail()` cho test bug đã biết có phần đang đúng | Test bug đã biết (PW-17, PW-18) | script-gen-playwright, qa-reviewer | Không; cần `tests/data/bugs.ts` |
@@ -35,11 +36,12 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 
 ## Liên hệ với thư mục khác
 
+- Sau khi copy: các file trong bảng trên nằm ở gốc repo đồ án (`package.json`, `scripts/`, `tests/`), README này là `docs/qa-kit/readme-starter-web-api-playwright.md`; tài liệu nhắc dưới đây nằm ở `docs/qa-kit/`.
 - `tooling-web-api-playwright.md`: lệnh (mục 3), hợp đồng script (mục 4), khuôn CSV (mục 5), việc cần chỉnh (mục 6); `guide-automation-web-api-playwright.md`: cách các lớp gọi nhau và luồng chạy.
 - `rules-web-api-playwright.md`: quy tắc mà script thực thi (PW-17 → PW-22). Sau khi copy, các file trên nằm ở `docs/qa-kit/` của đồ án.
 - Agent dùng script: executor-playwright (chạy chính thức, evidence, chạy lặp), bug-reporter (tái hiện), orchestrator (RTM), mọi agent viết tài liệu (máy kiểm).
 
 ## Ghi chú
 
-- Chú thích trong script còn tên agent cũ ở vài chỗ trích review (`review-executor`, `review-script-gen`): đó là tên file review của bước, không phải tên agent.
-- Chú thích và giá trị mặc định còn chi tiết của đồ án mẫu (SauceDemo, Restful Booker, biến `RB_*`, nhóm tag `@bad-login` / `@full`); gỡ thành tùy chọn cấu hình là việc để sau (`BACKLOG.md` của repo kit).
+- Lúc copy giữ nguyên các file; chỉnh theo cột "Chỉnh cho hệ thống mới" ở bước 0 (CK-KICKOFF-11), khi đã biết hệ thống test thật.
+- Chú thích và giá trị mặc định còn chi tiết của đồ án mẫu (SauceDemo, Restful Booker, biến `RB_*`, nhóm tag `@bad-login` / `@full`, mã TC của đồ án mẫu); gỡ thành tùy chọn cấu hình là việc để sau (BL-16 trong BACKLOG của kit, chỉ ở kit). Mã review cũ trong chú thích đã gỡ ở v0.1.0.

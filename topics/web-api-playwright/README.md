@@ -84,6 +84,7 @@ Thứ tự đọc dạng danh sách:
 
 ## Liên hệ với thư mục khác
 
+- Sau khi copy: file md của topic, file core và các `readme-*.md` nằm chung `docs/qa-kit/`; agent ở `.claude/agents/`, lệnh ở `.claude/commands/`; nội dung `starter/` ở gốc repo (`package.json`, `scripts/`, `tests/`). Tên `core/`, `agents/`, `commands/`, `starter/` dưới đây là thư mục của repo kit.
 - `core/`: file cùng loại đọc trước (`rules-core.md`, `pipeline-principles-core.md`, `lessons-learned-core.md`, `glossary-core.md`); khung kế hoạch và báo cáo hoàn tất là `template-*-core.md`.
 - `agents/`: 7 agent trong bảng vai của pipeline mục 3, copy vào `.claude/agents/`; bảng đọc / ghi của từng agent ở `readme-agents.md`.
 - `commands/`: `/qa-orchestrator` thực thi pipeline này (bước, chạy tiếp mục 8.2).

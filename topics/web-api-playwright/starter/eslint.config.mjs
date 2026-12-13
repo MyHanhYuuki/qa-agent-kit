@@ -24,10 +24,12 @@ export default tseslint.config(
       'playwright/no-networkidle': 'error',
       // force: true bỏ qua kiểm tra "người dùng có bấm được không": che bug thật
       'playwright/no-force-option': 'error',
-      // nth() / first() bám thứ tự DOM, gãy khi giao diện đổi: dùng locator theo vai trò / tên
-      'playwright/no-nth-methods': 'warn',
-      // test.skip / .only bị bỏ quên: số test giảm mà CI vẫn xanh
-      'playwright/no-skipped-test': ['error', { allowConditional: true }],
+      // nth() / first() bám thứ tự DOM, gãy khi giao diện đổi: dùng locator theo vai trò / tên (PW-01).
+      // Ngoại lệ có lý do thật: eslint-disable-next-line playwright/no-nth-methods -- <lý do> (PW-04)
+      'playwright/no-nth-methods': 'error',
+      // test.skip / .fixme / .only bị bỏ quên: số test giảm mà CI vẫn xanh (PW-07). disallowFixme: chặn cả test.fixme()
+      // không điều kiện (đã thử với eslint-plugin-playwright 2.12.2: thiếu tùy chọn này thì test.fixme() lọt)
+      'playwright/no-skipped-test': ['error', { allowConditional: true, disallowFixme: true }],
       'playwright/no-focused-test': 'error',
       // expect(await locator.isVisible()).toBe(true) không tự chờ: dùng await expect(locator).toBeVisible()
       'playwright/prefer-web-first-assertions': 'error',

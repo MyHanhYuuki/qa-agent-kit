@@ -5,7 +5,6 @@ Danh sách việc phải xong khi mở một đồ án test từ kit và khi đ�
 - **Dùng khi**: mở đồ án (mục 1–6), đóng đồ án hoặc kết thúc đợt test (mục 7)
 - **Người làm**: AI mở đồ án làm; người dùng duyệt mục ghi "người duyệt"
 - **Mã**: `CK-KICKOFF-01` → `17`, `CK-CLOSE-01` → `08`
-- **Nguồn**: bản gom `AGENTS.md`; L yêu cầu mục 0, 2, 5; P `CLAUDE.md`, `docs/ai-log.md`, kế hoạch kiểm thử; O ISTQB
 
 ## Quy ước
 
@@ -74,28 +73,28 @@ flowchart TD
 
 ## 2. Copy xong thì kiểm
 
-Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit.
+Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit. Bảng dưới là bảng copy duy nhất; `AGENTS.md` của kit chép nguyên bảng này và máy kiểm của kit so hai bảng (K17, chỉ ở kit).
 
 | Từ kit | Tới đồ án |
 |---|---|
-| `agents/<tên>.md` (chỉ agent có trong bảng "Agent tham gia" của pipeline topic) | `.claude/agents/<tên>.md` |
+| `agents/<tên>.md`: chỉ agent của topic, theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md` |
 | `agents/README.md` | `docs/qa-kit/readme-agents.md` |
-| `commands/qa-orchestrator.md` | `.claude/commands/qa-orchestrator.md` |
+| `commands/qa-orchestrator.md` (orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` |
 | `commands/README.md` | `docs/qa-kit/readme-commands.md` |
 | `core/*.md` (trừ `README.md`, `template-qa-kit-map-core.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `core/README.md` | `docs/qa-kit/readme-core.md` |
-| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md` (điền khung thành bản đồ của đồ án, không giữ tên mẫu) |
+| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md`: chỉ lấy phần trong khối khung, thay mọi `<…>`; bỏ phần "Cách dùng", "Nguồn" của file mẫu, không giữ tên mẫu |
 | `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
 | `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
-| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, chỉnh theo hướng dẫn trong `tooling-<topic>.md` |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên; chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
 | `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
 
 - README của thư mục đổi tên khi copy để không trùng nhau và không bị hiểu là agent; không đặt README trong `.claude/agents/` hay `.claude/commands/` (quyết định chủ kit 22; [doc-standard-core.md](doc-standard-core.md) mục 14).
 
 | Mã | Việc | Xong khi | Hiệu lực |
 |---|---|---|---|
-| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên; điền bản đồ `docs/qa-kit/README.md` từ khung `template-qa-kit-map-core.md` | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic, các `readme-*.md` và bản đồ có trong `docs/qa-kit/` | Bắt buộc |
+| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên; điền bản đồ `docs/qa-kit/README.md` từ khung `template-qa-kit-map-core.md`. Khi còn mở được repo kit: chạy `node tools/check-kit.mjs --project=<thư mục đồ án>` ở repo kit (kiểm file thiếu, thừa, link) | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic, các `readme-*.md` và bản đồ có trong `docs/qa-kit/` | Bắt buộc |
 | CK-KICKOFF-08 | Không copy agent ngoài danh sách của topic (agent không liên quan có thể bị gọi nhầm) | `.claude/agents/` không có file thừa | Bắt buộc |
 | CK-KICKOFF-09 | Link trong `docs/qa-kit/` mở được: chỉ trỏ tên file cùng thư mục | Máy kiểm tài liệu của topic không báo link hỏng | Bắt buộc |
 | CK-KICKOFF-10 | Đồ án không link tới kit (kit có thể private) | Tìm đường dẫn repo kit trong đồ án ra 0 kết quả | Bắt buộc |
@@ -106,7 +105,7 @@ Bước 0 làm một lần cho cả repo, theo `pipeline-<topic>.md` (bước 0)
 
 | Mã | Việc | Xong khi | Hiệu lực |
 |---|---|---|---|
-| CK-KICKOFF-11 | Dựng dự án từ code mẫu của topic; chỉ cài thứ cần dùng, cài thêm phải hỏi (C-44); chạy thử mọi lệnh đã ghi (C-01) | Test seed / smoke pass; đổi địa chỉ hệ thống sang sai thì test đó fail (C-02); CI xanh; `CLAUDE.md` có đủ quy ước (mục 4) | Bắt buộc |
+| CK-KICKOFF-11 | Dựng dự án từ code mẫu của topic (đã copy nguyên), chỉnh theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" khi đã biết hệ thống test; chỉ cài thứ cần dùng, cài thêm phải hỏi (C-44); chạy thử mọi lệnh đã ghi (C-01) | Test seed / smoke pass; đổi địa chỉ hệ thống sang sai thì test đó fail (C-02); CI xanh | Bắt buộc |
 
 ## 4. Khung `CLAUDE.md` của đồ án
 
@@ -130,10 +129,13 @@ Bước 0 làm một lần cho cả repo, theo `pipeline-<topic>.md` (bước 0)
 3. `docs/qa-kit/pipeline-principles-core.md`, rồi `docs/qa-kit/pipeline-<topic>.md`.
 4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic>.md`.
 5. `docs/qa-kit/doc-standard-core.md`.
-6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`.
+6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; chưa biết file nào ở đâu: bản đồ `docs/qa-kit/README.md`, rồi `readme-*.md` của nhóm cần tra.
+
+Hai file nói khác nhau: theo thứ tự hiệu lực ở `docs/qa-kit/rules-core.md` mục 1 (rules, rồi pipeline, rồi orchestrator, rồi agent).
 
 ## Cấu trúc
-<thư mục agent, thư mục kết quả của feature, thư mục code test, tài liệu>
+- Tài liệu kit: `docs/qa-kit/` (bản đồ: `docs/qa-kit/README.md`)
+- <thư mục agent, thư mục kết quả của feature, thư mục code test, tài liệu khác>
 
 ## Lệnh
 <lệnh chạy, lần chạy chính thức, chạy thử, máy kiểm tài liệu, kiểm kiểu, lint, RTM>
@@ -216,16 +218,20 @@ Hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1; đầu ra theo m�
 | CK-CLOSE-02 | Testware dùng lại được (test case, dữ liệu, Page Object hay tương đương, script tái hiện) được đánh dấu, lưu trữ hoặc bàn giao | Danh sách testware dùng lại ghi trong báo cáo hoàn tất | Khuyến nghị |
 | CK-CLOSE-03 | Môi trường đưa về trạng thái đã thỏa thuận: dữ liệu test đã dọn, cấu hình đã khôi phục và đọc lại (C-45) | Kết quả dọn / khôi phục ghi trong báo cáo | Khuyến nghị |
 | CK-CLOSE-04 | Chọn vài test xanh lâu ngày, cố tình làm hỏng một lần ở thư mục nháp, xem test có đỏ (C-02) | Kết quả ghi vào mục bài học của báo cáo | Khuyến nghị |
-| CK-CLOSE-05 | Viết báo cáo hoàn tất từ [template-test-completion-report-core.md](template-test-completion-report-core.md); số liệu sinh bằng script (C-14); orchestrator điền khung, qa-reviewer soát, người lập khác người soát | Review của qa-reviewer không còn Nghiêm trọng hay Lớn | Khuyến nghị |
+| CK-CLOSE-05 | Viết báo cáo hoàn tất cấp repo từ [template-test-completion-report-core.md](template-test-completion-report-core.md) (`docs/test-completion-report-<đợt>.md`); số liệu sinh bằng script (C-14); orchestrator lập, qa-reviewer soát (`reviews/review-completion-<đợt>.md`) | Review của qa-reviewer không còn Nghiêm trọng hay Lớn | Khuyến nghị |
 | CK-CLOSE-06 | Người duyệt duyệt báo cáo hoàn tất và danh sách commit cuối (C-35) | Báo cáo ghi người duyệt, ngày | Khuyến nghị |
 | CK-CLOSE-07 | Đánh dấu mỗi mục `docs/ai-log.md` là "chung" hay "riêng topic"; tách quy tắc làm việc, sự cố, sự thật của hệ thống ([lessons-learned-core.md](lessons-learned-core.md) mục 3.2) | Mọi mục ai-log có dòng **Phạm vi** | Bắt buộc |
 | CK-CLOSE-08 | Gửi về repo kit: phiên bản kit đã dùng, danh sách bài học "chung" / "riêng topic", đề xuất quy tắc mới kèm bằng chứng | Người dùng xác nhận đã chuyển; kit làm tiếp theo [lessons-learned-core.md](lessons-learned-core.md) mục 3.3 | Bắt buộc |
 
 ## Nguồn
 
-- Mục 1, 2: bản gom `AGENTS.md` mục 2–4, 6 (chọn topic, bảng copy, tự chứa, không link về kit); README thư mục và bản đồ `docs/qa-kit/README.md` theo quyết định chủ kit 22 (nguồn K); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt). Topic dự kiến theo quyết định chủ kit (nguồn K).
+- Mục 1, 2:
+  - bản gom `AGENTS.md` mục 2–4, 6: chọn topic, bảng copy, tự chứa, không link về kit (bản gom: commit mốc của repo kit, chỉ ở kit, [sources-core.md](sources-core.md) mục 1);
+  - README thư mục và bản đồ `docs/qa-kit/README.md` theo quyết định chủ kit 22 (nguồn K); topic dự kiến theo quyết định chủ kit 18;
+  - L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt).
 - Mục 3: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 "Bước 0", mục 2 (dùng lại khung có sẵn); lời dặn 4.
 - Mục 4: cấu trúc mục của P `CLAUDE.md` (Cấu trúc, Lệnh, Bắt đầu chức năng mới, Xử lý phát hiện, Báo cáo tiến độ, Quy ước tài liệu, Git); thứ tự đọc theo hướng dẫn hợp nhất v0.1 (nguồn K).
 - Mục 5: P `docs/ai-log.md` phần mở đầu, "Tổng hợp", nhãn của "Chi tiết", "Ghi chú"; dòng **Phạm vi** mới (phân loại lúc đóng đồ án).
 - Mục 6: P `docs/ke-hoach-kiem-thu.md` (khung mục 1–12; phụ lục "biên bản họp khởi động mẫu", chương trình giữ nguyên thời lượng, đổi chữ riêng của The Internet thành chung); dạng AC từ P `CLAUDE.md` mục "Bắt đầu chức năng mới".
-- Mục 7: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf); ADD-07, ADD-06 (phần môi trường), ADD-12, AGT-01 theo kết luận soát QA; người duyệt báo cáo và cổng commit cuối do soát QA thêm; CK-CLOSE-07, 08 theo bản gom `AGENTS.md` mục 5.
+- Sửa sau soát v0.1: bảng copy liệt kê agent của topic, nói orchestrator là lệnh, chỉ lấy phần trong khung bản đồ, chỉnh code mẫu ở bước 0 (ST-08, ST-11, ST-12); CK-KICKOFF-11 bỏ vế `CLAUDE.md` (SP-10); khung `CLAUDE.md` nhắc bản đồ và thứ tự hiệu lực (SP-04, ST-13); nơi lưu báo cáo, review hoàn tất (SP-11); mở đầu bỏ nhãn Nguồn (SP-12).
+- Mục 7: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf); ADD-07, ADD-06 (phần môi trường), ADD-12, AGT-01 theo kết luận soát QA; người duyệt báo cáo và cổng commit cuối do soát QA thêm; CK-CLOSE-07, 08 theo bản gom `AGENTS.md` mục 5 (chỉ ở kit).

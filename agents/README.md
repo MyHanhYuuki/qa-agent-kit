@@ -82,13 +82,13 @@ flowchart TD
 
 | Agent | Đọc | Ghi | Quy tắc, checklist chính | Trình duyệt (MCP) |
 |---|---|---|---|---|
-| test-design | `requirement/`, `knowledge-base/q-and-a-archive.md` | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` | C-19, PW-09, PW-14, PW-37; CK-REQ, CK-TD | Có |
-| test-impl | `viewpoint.csv`, `q-and-a.md` (câu `Answered`), `known-issues.md`, `spec-review.md` | `test-cases.csv`, `test-data.md` | C-10, C-46, LC-16, PW-33, PW-37; CK-TI | Không |
+| test-design | `requirement/`, `knowledge-base/q-and-a-archive.md` | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` | C-19, PW-09, PW-14, PW-37; CK-REQ, CK-TD | Có (Bash chỉ cho script khám phá, ra thư mục nháp) |
+| test-impl | `viewpoint.csv`, `q-and-a.md` (câu `Answered`), `known-issues.md`, `spec-review.md` | `test-cases.csv`, `test-data.md`; khi có biến thể mới: `spec-review.md`, `viewpoint.csv`, `known-issues.md` | C-10, C-46, LC-16, PW-33, PW-37; CK-TI | Không |
 | script-gen-playwright | `test-cases.csv`, `test-data.md`, `spec-review.md`, `tests/` | `tests/pages/`, `tests/specs/<feature>.spec.ts`, `tests/data/` | C-02, PW-01, PW-05, PW-17, PW-18, PW-33, PW-34; CK-SG | Có |
-| executor-playwright | spec, phạm vi do orchestrator giao, `triage.md` (lần chạy lại) | `run-results/run-*.json`, `triage.md`, `evidence/` | C-04, C-08, PW-19, PW-21, PW-24, PW-25; CK-EXEC | Không (chạy bằng CLI) |
+| executor-playwright | spec, phạm vi do orchestrator giao, `triage.md` (lần chạy lại) | `run-results/` (`run-*.json`, `evidence-*.json`, `manual-*.json`, `labels.json`), `triage.md`, `evidence/` | C-04, C-08, PW-19, PW-21, PW-24, PW-25; CK-EXEC | Có, chỉ cho test tay (lần chạy chính thức bằng CLI) |
 | healer-playwright | `triage.md` mục script-issue, `run-results/`, `test-cases.csv` | `tests/` (chỉ TC được giao), `healing-log.md` | PW-01, PW-02, PW-03, PW-07, PW-18; CK-HEAL | Có |
 | bug-reporter | bug đã duyệt trong `triage.md`, `known-issues.md`, `test-cases.csv`, `requirement/`, `q-and-a.md`, `run-results/`, `evidence/` | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | C-16, C-26, C-42, PW-26, LC-16, LC-19; CK-DEF | Có |
-| qa-reviewer | đầu ra của bước, mọi tài liệu trước đó, cột "Lần sau soi chỗ nào" của hai file bài học | `reviews/review-<bước>.md` | C-08, C-14, C-15, C-24, PW-18, PW-33, LC-15; 12 họ CK | Có |
+| qa-reviewer | đầu ra của bước, mọi tài liệu trước đó, cột "Lần sau soi chỗ nào" của hai file bài học | `reviews/review-<bước>.md` (review hoàn tất của đợt: `reviews/review-completion-<đợt>.md` cấp repo) | C-08, C-14, C-15, C-24, PW-18, PW-33, LC-15; 14 họ CK | Có |
 
 - Mã `C-` tra ở `rules-core.md`, `PW-` ở `rules-<topic>.md`, `LC-` / `LPW-` ở `lessons-learned-*.md` (cùng thư mục `docs/qa-kit/` sau khi copy); nhãn **Tra mã** của mỗi agent ghi lại điều này.
 - Cột MCP phải khớp dòng `tools:` của agent và bảng ở `mcp-<topic>.md` mục 3 (máy kiểm của kit, K9).
@@ -98,7 +98,8 @@ flowchart TD
 - `commands/qa-orchestrator.md`: gọi agent theo bước, gọi qa-reviewer sau mỗi bước, dừng ở cổng; agent không tự gọi agent khác.
 - `core/`: `pipeline-principles-core.md` (vai, luật vận hành, vòng soát), `rules-core.md`, `lessons-learned-core.md`, `doc-standard-core.md` mục 10 (khuôn file agent).
 - `topics/<topic>/`: `pipeline-<topic>.md` mục 3 (bảng vai, cũng là danh sách agent phải copy), `rules-<topic>.md`, `mcp-<topic>.md` mục 3 (công cụ được cấp), `tooling-<topic>.md` mục 5 (khuôn CSV mà agent đọc, ghi).
-- `tools/check-kit.mjs` (chỉ ở kit): kiểm frontmatter, bảng công cụ MCP (K9), độ dài so với bản nguồn (K11).
+- `tools/check-kit.mjs` (chỉ ở kit, không copy sang đồ án): kiểm frontmatter, bảng công cụ MCP (K9), độ dài thân bài so với bản nguồn (K11).
+- Sau khi copy: agent nằm ở `.claude/agents/`, lệnh điều phối ở `.claude/commands/`, các file `core/`, `topics/<topic>/` nói ở trên nằm chung `docs/qa-kit/`; README này là `docs/qa-kit/readme-agents.md`.
 
 ## Nguồn
 

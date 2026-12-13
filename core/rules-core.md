@@ -5,8 +5,7 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
 - **Áp dụng cho**: orchestrator, mọi agent, người làm cùng
 - **Mã**: `C-01` → `C-46`; lời dặn giữ số gốc 1–12 (mục 2)
 - **Hiệu lực**: Bắt buộc hoặc Khuyến nghị (mục 1)
-- **Khi trái nhau**: nguồn P → L → A → O; quy tắc topic thắng, ghi lý do trong quy tắc topic
-- **Quy tắc riêng topic**: `rules-<topic>.md`
+- **Khi trái nhau**: nguồn P → L → A → O; `rules-<topic>.md` thắng, lý do ghi ở quy tắc topic
 
 ## 1. Cách đọc
 
@@ -18,6 +17,12 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
 - Chi tiết riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-61`, ngày người dùng chốt) chỉ nằm ở dòng **Vì sao** hoặc dòng có chữ "Ví dụ (đồ án mẫu)"; đồ án mới thay bằng giá trị của mình.
 - Mã không đổi số, không dùng lại số. Quy tắc bỏ thì giữ khối, thêm dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do` và liệt kê ở mục 14.
 - Mức phát hiện của review viết bằng chữ: **Nghiêm trọng**, **Lớn**, **Nhỏ**, **Nghi ngờ** (định nghĩa ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 4). Severity của bug (Critical / High / Medium / Low) là thang khác (C-16).
+- **Thứ tự hiệu lực giữa các file**: khi hai file của kit nói khác nhau về cùng một việc, file đứng trước thắng:
+  1. `rules-core.md` và `rules-<topic>.md` (giữa hai file này: quy tắc topic thắng, lý do ghi ở quy tắc topic);
+  2. `pipeline-principles-core.md` và `pipeline-<topic>.md` (giữa hai file này: file topic thắng);
+  3. lệnh điều phối `qa-orchestrator.md`;
+  4. file agent.
+  - File đứng sau phải được sửa cho khớp trong cùng commit (C-31); người thấy chỗ lệch ghi vào `docs/ai-log.md`, cuối đồ án đưa về kit. File khác (`tooling-*`, `guide-*`, `template-*`, README) chỉ trỏ tới bốn nhóm trên, không đặt luật riêng. (Khuyến nghị; soát v0.1 ST-13)
 
 ## 2. Mười hai lời dặn
 
@@ -116,7 +121,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 ### C-05. Kết quả lấy từ lần chạy khớp phiên bản code hiện tại
 - **Quy tắc**: Kết quả trong báo cáo phải lấy từ **lần chạy khớp phiên bản code hiện tại**. Sửa test xong thì chạy lại rồi mới tạo RTM.
 - **Vì sao**: RTM lấy kết quả của phiên bản TC-028 cũ (LC-04).
-- **Kiểm bằng**: reviewer đối chiếu RTM với lần chạy mới nhất; chưa có máy kiểm (đề xuất ghi commit SHA vào mỗi lần chạy đang ở `BACKLOG.md` của kit, ADD-24).
+- **Kiểm bằng**: máy (topic `web-api-playwright`): mỗi lần chạy chính thức ghi `code_hash` của code test, script RTM chỉ dùng lần chạy full mới nhất gộp tập con mới hơn theo từng TC và báo Lỗi khi code test đã đổi sau lần chạy ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4; ADD-24, nhận ở v0.1.0 sau soát QA v0.1 SQ-A01); reviewer đối chiếu RTM với các lần chạy được dùng (CK-EXEC-07, CK-DEF-07).
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: L R9; P qa-reviewer L7
 
@@ -213,11 +218,16 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Vì sao**: 61/64 report chép cặp High → P1, Medium → P2, Low → P3; mỗi feature một quy tắc priority riêng; severity bị hạ vì là web demo (LC-19). Hai cột luôn trùng nhau là dấu hiệu chỉ có một quyết định được chép hai lần.
 - **Kiểm bằng**: reviewer đếm số report khác cặp mặc định ở review defects; người duyệt chốt ở HITL #3.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/ke-hoach-kiem-thu.md` mục 5.1; P ai-log #24; lời dặn 10
+- **Nguồn**: P `docs/ke-hoach-kiem-thu.md` mục 5.1; P ai-log #24; lời dặn 10; bảng severity chuyển từ P `.claude/agents/bug-reporter.md` mục 3 (soát QA v0.1 SQ-C01)
 
-Khung tiêu chí, đồ án mới chỉnh trong kế hoạch test ([template-test-plan-core.md](template-test-plan-core.md) mục 5.1). Ví dụ (đồ án mẫu):
+Đây là **bảng tiêu chí duy nhất** của kit (soát QA v0.1 SQ-C01): agent bug-reporter, khung kế hoạch test và khung báo cáo hoàn tất trỏ về đây, không giữ bảng riêng. Đồ án chép khung vào kế hoạch test ([template-test-plan-core.md](template-test-plan-core.md) mục 5.1), thay ví dụ bằng giá trị của mình; thang priority là P1–P3, bug có thể không sửa thì đề xuất trạng thái `Deferred` để người duyệt quyết.
 
-- **Critical**: sai tiền với mọi người dùng ở luồng chính, hoặc lỗi bảo mật cho vào chức năng / dữ liệu cần bảo vệ mà không cần mật khẩu, công sức gần như bằng 0, không có cách khác.
+| Severity | Khi nào (khung chung) | Ví dụ |
+|---|---|---|
+| **Critical** | Mất / sai dữ liệu quan trọng, sai tiền, lỗ hổng bảo mật, chặn luồng chính không có cách khác | Đồ án mẫu: sai tiền với mọi người dùng ở luồng chính, hoặc lỗi bảo mật cho vào chức năng / dữ liệu cần bảo vệ mà không cần mật khẩu, công sức gần như bằng 0, không có cách khác |
+| **High** | Chức năng chính không dùng được hoặc sai, có thể có cách khác nhưng khó | Không thêm được sản phẩm vào giỏ, mở sai sản phẩm |
+| **Medium** | Chức năng phụ sai, gây hiểu nhầm, có cách khác | Số trên giỏ sai, nút đặt sai chỗ |
+| **Low** | Giao diện, chính tả, chỉ gặp khi thao tác bất thường | Biểu tượng lệch vài độ, sửa URL tay mới gặp |
 
 | Priority | Khi nào | Ví dụ (đồ án mẫu) |
 |---|---|---|

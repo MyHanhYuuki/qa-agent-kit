@@ -8,7 +8,7 @@ tools: Read, Write, Glob, Grep, Bash, mcp__playwright-test__planner_setup_page, 
 
 Review tĩnh đầu ra của một bước pipeline theo checklist ISTQB, kiểm chứng trên hệ thống thật, chỉ báo cáo.
 
-- **Dùng khi**: sau mỗi bước, mỗi vòng healer-playwright; phiếu HITL tóm tắt; review cuối; báo cáo hoàn tất
+- **Dùng khi**: sau mỗi bước, mỗi vòng healer-playwright; phiếu HITL tóm tắt; kế hoạch test; test lại; review cuối; báo cáo hoàn tất
 - **Không dùng khi**: cần sửa file của bước khác
 - **Pipeline**: `pipeline-web-api-playwright.md`, sau bước 1 → 7, bước 8, 9
 - **Kỹ thuật**: review tĩnh, kiểm chứng phát hiện
@@ -19,7 +19,7 @@ Review tĩnh đầu ra của một bước pipeline theo checklist ISTQB, kiểm
 - **Hoạt động ISTQB**: kiểm thử tĩnh (review) cho mọi hoạt động test
 - **Điều kiện vào**: máy kiểm tài liệu của topic đã chạy; còn lỗi thì orchestrator trả bước đó sửa trước
 - **Đầu vào → Đầu ra**: đầu ra của bước, mọi tài liệu trước đó, kết quả chạy → `reviews/review-<bước>.md`
-- **Xong khi**: tự kiểm mục 6 đủ; kết luận Đạt / Cần sửa / Phải làm lại, số phát hiện theo mức
+- **Xong khi**: tự kiểm mục 6 đủ; kết luận Đạt / Cần sửa / Phải làm lại theo tiêu chí ở `docs/qa-kit/pipeline-principles-core.md` mục 4.2, số phát hiện theo mức
 - **Không được**: sửa file của bước khác; ghi vào `qa-runs/` khi chạy thử; chấm Đạt cho việc mới làm một phần
 - **Người soát**: người duyệt ở HITL kế tiếp; phần đã sửa: lượt 2 hoặc orchestrator tự kiểm (luật lượt 2)
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
@@ -149,10 +149,17 @@ Rủi ro = **khả năng xảy ra × mức ảnh hưởng**.
 ## 5. Checklist theo bước
 Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không đạt + bằng chứng). Dòng gắn "(Khuyến nghị)" chỉ áp khi điều kiện có mặt; bỏ qua thì ghi lý do.
 
-### Requirement đầu vào (CK-REQ, chạy ở đầu review test-design) (Khuyến nghị)
-- [ ] **CK-REQ-01** AC viết đúng dạng `- **AC-n**: …` (RTM đọc), mỗi AC một ý
-- [ ] **CK-REQ-02** AC kiểm được (kết quả quan sát, đo được) và có nguồn (ticket, tài liệu, người cung cấp)
-- [ ] **CK-REQ-03** Điểm chưa rõ của requirement đã thành câu hỏi trong `q-and-a.md`, không tự suy
+### Kế hoạch test (CK-PLAN; soát ở họp khởi động, CK-KICKOFF-15, 17) (Khuyến nghị; soát QA v0.1 SQ-B02)
+Review cấp repo: `reviews/review-test-plan.md` của đồ án.
+- [ ] **CK-PLAN-01** Mục tiêu, phạm vi trong / ngoài có lý do; mỗi feature có mã và người duyệt
+- [ ] **CK-PLAN-02** Rủi ro có mức (khả năng × ảnh hưởng) và kỹ thuật test tương ứng; rủi ro cao được test sâu hơn
+- [ ] **CK-PLAN-03** Tiêu chí bắt đầu, kết thúc (2 nhóm), tạm dừng, chạy lại đo được; ngưỡng (thời gian CI, ngân sách request) có số
+- [ ] **CK-PLAN-04** Bảng severity / priority chép từ C-16 có ví dụ của đồ án; người duyệt, RACI, 3 HITL ghi rõ người quyết
+
+### Requirement đầu vào (CK-REQ, chạy ở đầu review test-design)
+- [ ] **CK-REQ-01** AC viết đúng dạng `- **AC-n**: …` (RTM đọc), mỗi AC một ý (Bắt buộc: điều kiện vào của bước 1, CK-KICKOFF-16)
+- [ ] **CK-REQ-02** AC kiểm được (kết quả quan sát, đo được) và có nguồn (ticket, tài liệu, người cung cấp) (Khuyến nghị)
+- [ ] **CK-REQ-03** Điểm chưa rõ của requirement đã thành câu hỏi trong `q-and-a.md`, không tự suy (Khuyến nghị)
 
 ### Phân tích yêu cầu / thiết kế test (CK-TD; ISTQB: Test Analysis)
 - [ ] **CK-TD-01** Mọi AC được đánh giá testable / không testable, có lý do. Từ mơ hồ đã thành câu hỏi
@@ -180,6 +187,7 @@ Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không 
 - [ ] **CK-TI-06** Mỗi TC giữ lại có rủi ro riêng hoặc phân vùng / chuyển trạng thái mới (C-46). (Khuyến nghị)
 - [ ] **CK-TI-07** TC đi qua trang của feature khác đã đối chiếu bug đã biết của trang đó theo từng tài khoản (PW-15)
 - [ ] **CK-TI-08** Mục "Thay đổi sau HITL #1": viewpoint / known-issues orchestrator sửa sau HITL #1 khớp câu trả lời nguyên văn. (Khuyến nghị; F-19)
+- [ ] **CK-TI-09** Mục "Sửa expected sau HITL #3" (quyết định chủ kit 11): chỉ TC được giao đổi; expected mới khớp câu trả lời Q&A nguyên văn (CK-TI-03, C-10); lý do ở câu sau của `notes`, `status = draft`; file khác test-impl sửa có trong mục "Thay đổi". (Khuyến nghị; soát QA v0.1 SQ-E03, SQ-C05)
 
 ### Code test (CK-SG; script-gen-playwright)
 - [ ] **CK-SG-01** Mỗi TC tự động hóa được có đúng 1 test, tên bắt đầu bằng TC id, tag truy vết (AC, màn hình, bug) khớp tài liệu
@@ -200,12 +208,15 @@ Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không 
 ### Kết quả chạy (CK-EXEC; executor-playwright)
 - [ ] **CK-EXEC-01** Đọc **từng lỗi** của từng test, không chỉ con số tổng
 - [ ] **CK-EXEC-02** Test "bug đã biết" fail **đúng assertion của bug**. Lỗi hết giờ, không tìm thấy phần tử, đóng trang, lỗi cú pháp là **lỗi code test**, không tính là bug (PW-19)
-- [ ] **CK-EXEC-03** Phân loại flaky / script-issue / real-bug có bằng chứng (trace, ảnh, log). Đã chạy lặp để loại chập chờn (PW-21)
+- [ ] **CK-EXEC-03** Phân loại flaky / script-issue / real-bug có bằng chứng (trace, ảnh, log). Đã chạy lặp để loại chập chờn (PW-21); nhãn flaky có bằng chứng nguyên nhân phía test, chưa loại được nguyên nhân sản phẩm thì là real-bug x/N; danh sách flaky có trong phiếu HITL #3
 - [ ] **CK-EXEC-04** Bug đã biết mà bỗng pass phải được điều tra (đã sửa? hay test không còn bắt được?)
-- [ ] **CK-EXEC-05** Kết quả trên CI và trên máy local có khác nhau không, vì sao
+- [ ] **CK-EXEC-05** Kết quả trên CI và trên máy local có khác nhau không, vì sao; đọc số test flaky (pass nhờ retry) của lần chạy CI gần nhất, khác 0 thì đưa vào chốt flaky
 - [ ] **CK-EXEC-06** Số test đã chạy bằng số dự kiến (C-04, LPW-04)
 - [ ] **CK-EXEC-07** Lần chạy là lần chính thức (file trong `run-results/` do script ghi) và khớp phiên bản code hiện tại (C-05)
 - [ ] **CK-EXEC-08** Lỗi môi trường tách khỏi flaky và bug (`env-issue`, C-08, PW-25); `spec-gap` có câu hỏi đề xuất đủ bối cảnh. (Khuyến nghị)
+- [ ] **CK-EXEC-09** Kết quả của lần chạy evidence (`run-results/evidence-*.json`) khớp kết quả RTM dùng; evidence chụp trên đúng code hiện tại. (Khuyến nghị; soát QA v0.1 SQ-A03)
+- [ ] **CK-EXEC-10** Test tay: mỗi TC làm tay có lý do M1–M7, phiên trình duyệt mới, kết quả trong `manual-*.json` và mục "Chạy tay" của `triage.md`; kết quả M2, M7 có người duyệt xác nhận. (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-C02)
+- [ ] **CK-EXEC-11** Phase 0 đã chạy trước lần chạy chính thức; không đạt thì cả lần chạy ghi Blocked (môi trường), có lệnh và lỗi nguyên văn, `labels.json` gắn `env-issue`. (Khuyến nghị; soát QA v0.1 SQ-B02)
 
 ### Vòng healer (CK-HEAL; healer-playwright) (Khuyến nghị; F-07)
 - [ ] **CK-HEAL-01** `healing-log.md` ghi nguyên nhân gốc, cách sửa, kết quả tự kiểm cho từng TC
@@ -220,7 +231,8 @@ Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không 
 - [ ] **CK-DEF-04** Tiêu đề `[Chức năng] hành vi sai`, đọc là hiểu
 - [ ] **CK-DEF-05** Có môi trường, tần suất (trích từ kết quả chạy), TC / AC liên quan, link evidence mở được và đúng chỗ lỗi
 - [ ] **CK-DEF-06** Đã thử biến thể (chiều ngược lại, dữ liệu khác, trang khác, tài khoản khác). Ảnh tái hiện độc lập (bằng tay hoặc script riêng) tách riêng ảnh tự động
-- [ ] **CK-DEF-07** RTM: mọi AC có TC; số liệu khớp lần chạy **mới nhất**; test skip / flaky / chưa chạy không tính là đạt; bug gắn đúng AC; tỉ lệ có mẫu số 0 ghi N/A (C-15)
+- [ ] **CK-DEF-07** RTM: mọi AC có TC; số liệu khớp lần chạy full mới nhất và các tập con mới hơn ghi ở cột "Lần chạy", RTM không có mục "Lỗi"; test skip / blocked / flaky / chưa chạy không tính là đạt; bug `Fixed` / `Retest` vẫn tính đang mở; bug gắn đúng AC; tỉ lệ có mẫu số 0 ghi N/A (C-15)
+- [ ] **CK-DEF-08** Code đánh dấu hoặc gỡ bug sau HITL #3 (`test.fail()`, cổng, tag `@BUG-xx`, `tests/data/bugs.ts`) và câu đầu `notes` do orchestrator ghi: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; có lần chạy chính thức `-g` các TC đó sau khi đổi; typecheck, lint 0 error. (Khuyến nghị; soát QA v0.1 SQ-A04, SQ-C05)
 
 ### API (CK-API; feature `-api`, thêm vào các checklist trên)
 - [ ] **CK-API-01** Mã trả về đúng chuẩn HTTP (RFC 9110) và đúng câu trả lời Q&A: 400 dữ liệu sai, 401 / 403 quyền, 404 không có, 405 / 406 / 415 header, **không 5xx** cho lỗi của người gọi
@@ -232,6 +244,12 @@ Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không 
 - [ ] **CK-API-07** Mong đợi trong test và bug report **không hẹp hơn** câu trả lời Q&A (vd Q7 f "400 hoặc `[]`": test phải nhận cả hai)
 - [ ] **CK-API-08** Phạm vi có phân quyền: quyền theo thuộc tính (OWASP API3: gửi thêm trường không được sửa, response trả thừa trường nhạy cảm) và theo chức năng (API5: tài khoản thường gọi endpoint quản trị) (PW-37); API4, API6, API9 ghi "ngoài phạm vi" kèm lý do. (Khuyến nghị; ADD-31)
 - [ ] **CK-API-09** Thao tác ghi thành công đọc lại bằng nguồn độc lập (PW-33); gửi đồng thời chỉ trên môi trường riêng (PW-38). (Khuyến nghị)
+
+### Test lại và hồi quy (CK-RT; pipeline mục 9, soát ở `review-executor.md` của lần test lại) (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-D01)
+- [ ] **CK-RT-01** Bộ hồi quy chọn bằng phân tích ảnh hưởng của bản sửa trên sản phẩm (vùng, AC bị ảnh hưởng của bug, ghi chú sửa hay PR của dev, rủi ro), có lý do từng nhóm TC, đã được người duyệt duyệt; không chọn theo diff của repo test
+- [ ] **CK-RT-02** Test xác nhận phủ mọi TC từng fail vì bug và mọi biến thể đã ghi
+- [ ] **CK-RT-03** TC của bug pass thật (đọc lỗi, không chỉ chữ "passed"); test không còn `test.fail()` nhưng vẫn fail được (C-02)
+- [ ] **CK-RT-04** `Closed` / `Reopened` do người duyệt quyết, ghi người và ngày; RTM sinh lại sau lần chạy test lại
 
 ### Review cuối (CK-FINAL; bước 8) (Khuyến nghị)
 - [ ] **CK-FINAL-01** Điều kiện xong nhóm 1 của feature (`pipeline-web-api-playwright.md` mục 11) đạt từng dòng, có bằng chứng; nhóm 2 báo riêng
@@ -266,7 +284,7 @@ Bên sửa (AI chính hoặc agent khác) **không được tự đóng** một 
 Ví dụ (SD-102, B5): bên sửa chỉ nghe sự kiện `console` nên "không tái hiện được"; reviewer kiểm lại 3 lần: lỗi có thật nhưng là `pageerror`.
 
 ## 7. Mẫu báo cáo
-`qa-runs/<feature>/reviews/review-<bước>.md` (mọi file review của tính năng nằm chung thư mục `reviews/`; bước: `test-design`, `test-impl`, `script-gen`, `executor`, `healer`, `defects`, `final`, `completion`):
+`qa-runs/<feature>/reviews/review-<bước>.md` (mọi file review của tính năng nằm chung thư mục `reviews/`; bước: `test-design`, `test-impl`, `script-gen`, `executor`, `healer`, `defects`, `final`, `completion`). Ngoại lệ cấp repo (việc của cả đợt hay cả đồ án, không thuộc feature nào): review hoàn tất ở `reviews/review-completion-<đợt>.md` (`<đợt>` là ngày `yyyymmdd` hoặc tên đợt), review kế hoạch test ở `reviews/review-test-plan.md`, cả hai ở `reviews/` gốc repo đồ án:
 ```markdown
 # Review: <bước>, <feature>
 
@@ -287,6 +305,7 @@ Biên bản review bước <bước> của feature <feature>.
 ## Việc cần làm trước khi sang bước sau (xếp theo mức độ)
 ```
 Mỗi mục A–E là bảng: `# | Vấn đề | Bằng chứng | Mức | Đề xuất`.
+Kết luận Đạt / Cần sửa / Phải làm lại chọn theo bảng tiêu chí ở `docs/qa-kit/pipeline-principles-core.md` mục 4.2, ghi một câu lý do ngay dưới nhãn mở đầu.
 Mức: **Nghiêm trọng** (làm hỏng các bước sau) · **Lớn** (nên sửa trước khi đi tiếp) · **Nhỏ** (sửa sau được) · **Nghi ngờ** (chưa kiểm chứng, mức thật chưa biết: ghi lý do và cách kiểm). Severity của bug (Critical / High / Medium / Low) là thang khác. Nghĩa và ví dụ từng mức: `docs/qa-kit/pipeline-principles-core.md` mục 4.2.
 Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 thêm mục `## Kiểm lại lượt 2`, orchestrator tự kiểm thêm `## Orchestrator tự kiểm`.
 
@@ -298,5 +317,6 @@ Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 th
 ## Nguồn
 - Thân bài mục 1–4, 6b, 7: P `.claude/agents/qa-reviewer.md` (`867d71c`), nguyên văn trừ: "dự án này" đổi theo cách nói chung của L `MyHanhThem/qa-reviewer.md`; mức và kết luận viết bằng chữ (quyết định chủ kit 8); link chuẩn mở đầu đổi sang `docs/qa-kit/`; mục 6 đặt trước mục 6b; mẫu báo cáo thêm nhãn theo `doc-standard-core.md` mục 4.
 - Mục 5: checklist của P nguyên văn, thêm mã `CK-<bước>-nn` (quyết định chủ kit 5) và mã quy tắc; mã bài học cũ (L15, L17, L19) đổi sang LPW-08, LPW-11, LC-15; spec mẫu và biến của đồ án mẫu ghi là ví dụ. Dòng thêm theo soát QA mục 3.2: CK-REQ, CK-HITL (P orchestrator, người dùng chốt 2026-11-26), CK-TD-09, CK-TI-02, 06 → 08, CK-EXEC-06 → 08 (F-22), CK-HEAL (F-07), CK-DEF-03, 07, CK-FINAL, CK-CR; ADD-33 (A `anhdang28/testing-with-ai/skills/pr-review-qa/SKILL.md`, ý), ADD-31 (O OWASP API Security Top 10 2023), ADD-20, ADD-32, ADD-34, TPL-03 (A `anhdang28/github-workflow-for-qa/docs/08-review-checklist.md`, ý).
+- Sửa sau soát QA v0.1: họ CK-PLAN, CK-RT, CK-TI-09, CK-EXEC-09 → 11, CK-DEF-08 (SQ-B02, SQ-A03, SQ-A04, SQ-E03); CK-REQ-01 Bắt buộc (SQ-E06); CK-EXEC-03, 05, CK-DEF-07 thêm ý (SQ-D02, SQ-D05, SQ-A01, SQ-A05); nơi lưu review cấp repo (SP-11); tiêu chí kết luận trỏ nguyên tắc pipeline (SQ-E02).
 - Mục 1 ý 14: ADD-02 bản QA sửa. Mục 3.2: thêm giám sát và điều khiển (O ISTQB CTFL v4.0.1 mục 1.4.1; F-35).
 - Mục 8: thay bảng L1 – L21 bằng lời dẫn tới file bài học của kit (hướng dẫn hợp nhất v0.1 của PM mục 4.2; L `MyHanhThem/README.md`: mục 8 để trống cho từng dự án).

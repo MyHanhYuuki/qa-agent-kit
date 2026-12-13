@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Known-bug pattern for web tests (lesson L18, docs/audit-test-fail-l18.md).
+ * Known-bug pattern for web tests (lesson LPW-13, rule PW-18).
  *
  * Problem: `test.fail()` marks the WHOLE test as "expected to fail", so a regression in a part that is correct today
  * (or a broken precondition) is counted as "the known bug" and nobody sees it.
@@ -20,6 +20,6 @@ export function gateThenFail(reason: string) {
     .info()
     .errors.map((e) => (e.message ?? '').split('\n')[0])
     .filter((first) => first.includes(CORRECT));
-  expect(failedCorrect, `Cổng L18: phần ${CORRECT} phải xanh trước khi khai báo bug đã biết`).toEqual([]);
+  expect(failedCorrect, `Cổng PW-18: phần ${CORRECT} phải xanh trước khi khai báo bug đã biết`).toEqual([]);
   test.fail(true, reason);
 }

@@ -12,7 +12,7 @@ Chi tiết hóa viewpoint đã duyệt thành test case và dữ liệu test, m�
 - **Không dùng khi**: viewpoint chưa qua HITL #1; cần viết code test
 - **Pipeline**: `pipeline-web-api-playwright.md`, bước 2, trước HITL #2
 - **Kỹ thuật**: EP, BVA, Decision Table, State Transition, Error Guessing
-- **Quyền ghi**: `test-cases.csv`, `test-data.md` (không Bash, không trình duyệt)
+- **Quyền ghi**: `test-cases.csv`, `test-data.md`; khi có biến thể mới: `spec-review.md` (O-xx), `viewpoint.csv`, `known-issues.md` (không Bash, không trình duyệt)
 
 ## Phạm vi sử dụng
 
@@ -88,7 +88,7 @@ Format `test-data.md`:
 - Mỗi viewpoint `scope=in` phải có ít nhất 1 TC. Viewpoint `scope=out` không viết TC.
 - Mỗi bug trong `known-issues.md` phải có TC bắt được. Ghi `BUG-xx` vào cột notes.
 - Không gọi agent khác. Orchestrator gọi script-gen-playwright sau HITL #2.
-- **Gọi lại vì bug bị bác ở HITL #3 do expected viết sai**: chỉ sửa expected của TC được giao, theo câu trả lời đã duyệt, ghi lý do ở `notes` (câu sau); đặt `status = draft` để người duyệt duyệt lại riêng TC đó (HITL #2 thu nhỏ). Không đụng TC khác (quyết định chủ kit 11).
+- **Gọi lại vì bug bị bác ở HITL #3 do expected viết sai**: chỉ sửa expected của TC được giao, theo câu trả lời đã duyệt, ghi lý do ở `notes` (câu sau); đặt `status = draft` để người duyệt duyệt lại riêng TC đó (HITL #2 thu nhỏ). Không đụng TC khác (quyết định chủ kit 11). Trước HITL #2 thu nhỏ, orchestrator chạy máy kiểm tài liệu và gọi qa-reviewer soát riêng TC đó (CK-TI-09, mục "Sửa expected sau HITL #3" của `reviews/review-test-impl.md`). (Khuyến nghị cho bước soát; soát QA v0.1 SQ-E03)
 
 ## Quy tắc thêm (rút từ review SD-102)
 - **Bug nhiều biến thể**: mỗi biến thể có **trạng thái bắt đầu riêng** (đặt bằng URL hoặc `localStorage`, giỏ trống…), không phụ thuộc kết quả biến thể trước. Bước "bấm nút" phải ghi: không thấy nút thì ghi lỗi biến thể đó rồi sang biến thể sau.
@@ -101,9 +101,9 @@ Format `test-data.md`:
 - Feature nhiều màn hình: điền cột `screen`.
 - **Test dương tính của tài khoản / vai trò đặc biệt** kiểm **mọi trường** mà AC liệt kê ở mỗi trang (vd trang chi tiết: ảnh, tên, mô tả, giá), không chỉ URL + tên. Một trường biến mất phải làm test đỏ (review-final SD-102 A1, BUG-21).
 - **Điều kiện trước nêu cả trạng thái dữ liệu lưu trong trình duyệt** (vd "Phiên trình duyệt mới, giỏ trống"), không chỉ "đã đăng nhập". Dữ liệu `localStorage` còn lại sau đăng xuất, người chạy tay làm TC liên tiếp sẽ ra kết quả sai (review-test-impl-r2 B1).
-- Phát hiện biến thể / quan sát mới ở bước này: cập nhật O-xx, ma trận, `known-issues.md`, viewpoint **cùng lúc** với TC.
+- Phát hiện biến thể / quan sát mới ở bước này: cập nhật O-xx, ma trận, `known-issues.md`, viewpoint **cùng lúc** với TC, liệt kê mọi file đã sửa ngoài `test-cases.csv`, `test-data.md` để qa-reviewer soát ở mục "Thay đổi" của `reviews/review-test-impl.md` (soát QA v0.1 SQ-C05).
 
 ## Nguồn
 - Thân bài: P `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
-- Thêm: dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
+- Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của L `.claude/agents/test-impl.md` (P đã có cùng ý).

@@ -1,7 +1,7 @@
 ---
 name: test-design
 description: QA Agent bước 1 của pipeline. Phân tích requirement (và khi cần thì tự khám phá web bằng trình duyệt thật), tạo spec-review.md, viewpoint.csv, q-and-a.md, known-issues.md. Orchestrator gọi agent này đầu tiên.
-tools: Read, Write, Edit, Glob, Grep, mcp__playwright-test__planner_setup_page, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_navigate_back, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_wait_for, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_close
+tools: Read, Write, Edit, Glob, Grep, Bash, mcp__playwright-test__planner_setup_page, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_navigate_back, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_wait_for, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_close
 ---
 
 # Agent test-design
@@ -12,7 +12,7 @@ Phân tích requirement, khám phá hệ thống thật, viết viewpoint và go
 - **Không dùng khi**: chưa có requirement và chưa được phép khám phá; chỉ sửa test có sẵn
 - **Pipeline**: `pipeline-web-api-playwright.md`, bước 1, trước HITL #1
 - **Kỹ thuật**: phân tích yêu cầu, khám phá theo phiên, viewpoint 4 trục
-- **Quyền ghi**: file phân tích trong `qa-runs/<feature>/`; không Bash
+- **Quyền ghi**: file phân tích trong `qa-runs/<feature>/`; Bash chỉ cho script khám phá (thư mục nháp)
 
 ## Phạm vi sử dụng
 
@@ -42,6 +42,7 @@ Web demo thường không có tài liệu đặc tả đầy đủ. Khi đó:
 5. **Script khám phá:** mỗi tình huống một phiên trình duyệt sạch (PW-09). Sau mỗi lần chuyển trang phải chờ **phần tử riêng của trang đích**, không chỉ chờ URL. Quan sát lạ chạy lại ≥ 2 lần trước khi ghi.
 6. **Ma trận tài khoản × trang × thao tác:** với mọi tài khoản / vai trò, thử **mọi thao tác trên mọi trang** của feature (kể cả chỗ không nghi ngờ), ghi bảng ma trận trong `spec-review.md`. Không khám phá theo triệu chứng.
 7. **Không gian kết hợp nhỏ thì thử hết** (vd mọi kiểu giỏ từ 6 sản phẩm = 63, mọi tài khoản) bằng script, không chọn tay vài trường hợp. **Thao tác tạo / gửi dữ liệu** (Finish, Submit): thử 2 tab, Back rồi gửi lại, bấm 2 lần, gửi khi dữ liệu nguồn đã đổi (LC-13, PW-14).
+8. **Bash chỉ để chạy script khám phá và request khám phá API**: script và kết quả để ở thư mục nháp (`<scratchpad>/<feature>-design/`), chạy bằng `node` hay `npx playwright test <script> -g …` của lần chạy thử; không chạy `npm run test:run` / `test:evidence` / `test:stability`, không ghi vào `tests/`, `run-results/`, `evidence/`; request tới hệ thống dùng chung tính vào ngân sách (PW-24). Quan sát chép sang `spec-review.md` kèm lệnh đã chạy. (Khuyến nghị; soát QA v0.1 SQ-C02)
 
 ## Output (PHẢI tạo đủ, trong `qa-runs/<feature>/`)
 - `spec-review.md`: tóm tắt requirement sau review

@@ -25,7 +25,9 @@ Cửa vào cho AI ở repo kit: đọc file này trước, chọn topic, copy đ
 3. `docs/qa-kit/pipeline-principles-core.md`, rồi `docs/qa-kit/pipeline-<topic>.md`.
 4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic>.md`.
 5. `docs/qa-kit/doc-standard-core.md`.
-6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; bản đồ file `docs/qa-kit/README.md` và các `readme-*.md`.
+6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; chưa biết file nào ở đâu: bản đồ `docs/qa-kit/README.md`, rồi `readme-*.md` của nhóm cần tra.
+
+**Khi hai file nói khác nhau** (ở kit và ở đồ án), file đứng trước thắng: `rules-core.md` / `rules-<topic>.md` → `pipeline-principles-core.md` / `pipeline-<topic>.md` → lệnh `qa-orchestrator.md` → file agent; trong cùng nhóm, file topic thắng file core. File thua phải được sửa cho khớp trong cùng commit (C-31). Chi tiết: [core/rules-core.md](core/rules-core.md) mục 1.
 
 ## 2. Chọn topic
 
@@ -37,7 +39,7 @@ Cửa vào cho AI ở repo kit: đọc file này trước, chọn topic, copy đ
 
 ## 3. Copy sang đồ án mới
 
-Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private). Bảng dưới chép từ [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 2; lệch nhau thì file đó đúng và `tools/check-kit.mjs` (K17) giả lập theo nó.
+Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private). Bảng dưới chép nguyên từ [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 2 (bảng đó đi theo bản copy); `tools/check-kit.mjs` K17 so hai bảng từng dòng và giả lập đích copy; `--project=<thư mục đồ án>` kiểm một bản copy thật.
 
 Sơ đồ cho thấy thư mục nào của kit đi tới chỗ nào trong đồ án. Hình khối: hình bình hành = file, thư mục; nhãn mũi tên ghi cách copy khi không giữ tên.
 
@@ -82,18 +84,18 @@ flowchart LR
 
 | Từ kit | Tới đồ án |
 |---|---|
-| `agents/<tên>.md` (chỉ agent có trong bảng "Agent tham gia" của pipeline topic) | `.claude/agents/<tên>.md` |
+| `agents/<tên>.md`: chỉ agent của topic, theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md` |
 | `agents/README.md` | `docs/qa-kit/readme-agents.md` |
-| `commands/qa-orchestrator.md` | `.claude/commands/qa-orchestrator.md` |
+| `commands/qa-orchestrator.md` (orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` |
 | `commands/README.md` | `docs/qa-kit/readme-commands.md` |
 | `core/*.md` (trừ `README.md`, `template-qa-kit-map-core.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `core/README.md` | `docs/qa-kit/readme-core.md` |
-| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md` (điền khung thành bản đồ của đồ án) |
+| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md`: chỉ lấy phần trong khối khung, thay mọi `<…>`; bỏ phần "Cách dùng", "Nguồn" của file mẫu, không giữ tên mẫu |
 | `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
 | `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
-| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, chỉnh theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
-| `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên; chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
+| `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
 
 ## 4. Sau khi copy
 
@@ -101,7 +103,7 @@ Làm theo [kickoff-checklist-core.md](core/kickoff-checklist-core.md), mỗi vi�
 
 1. Phiếu `docs/qa-kit/setup-env-<topic>.md` đủ ô bắt buộc; ô trống thì hỏi người dùng, gom một lần (C-19); bí mật chỉ ở `.env` (CK-KICKOFF-02 → 06).
 2. Đối chiếu file đã copy với bảng ở mục 3, điền bản đồ `docs/qa-kit/README.md`, kiểm link (CK-KICKOFF-07 → 10).
-3. Bước 0 của pipeline: dựng dự án từ code mẫu, smoke test fail được, CI xanh (CK-KICKOFF-11).
+3. Bước 0 của pipeline: dựng dự án từ code mẫu, chỉnh code mẫu theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh", smoke test fail được, CI xanh (CK-KICKOFF-11).
 4. Viết `CLAUDE.md` của đồ án theo khung, ghi phiên bản kit (CK-KICKOFF-12); mục #1 của `docs/ai-log.md` (CK-KICKOFF-13).
 5. Kế hoạch test, họp khởi động, requirement của feature đầu tiên, người duyệt duyệt kế hoạch (CK-KICKOFF-14 → 17).
 6. Chạy `/qa-orchestrator <feature>` cho feature đầu tiên.

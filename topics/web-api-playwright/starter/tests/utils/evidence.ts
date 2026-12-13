@@ -137,7 +137,7 @@ export class Evidence {
       : '';
     // test.fail() turns every error into "expected": flag errors that come from the test code, not from the app.
     // Same pattern as scripts/run-tests.mjs (SCRIPT_ERROR).
-    // Scan the FULL message: with expect.soft(x, 'name') the first line is only the name (review-executor D1).
+    // Scan the FULL message: with expect.soft(x, 'name') the first line is only the name.
     const SCRIPT_ERROR = /Test timeout of|Target page.*closed|ReferenceError|TypeError|SyntaxError|strict mode violation/;
     const scriptError = this.info.errors
       .map((e) => (e.message ?? '').replace(/\x1b\[[0-9;]*m/g, ''))
@@ -145,7 +145,7 @@ export class Evidence {
       .map((m) => `${m.split('\n')[0]} → ${m.match(SCRIPT_ERROR)![0]}`)[0];
     if (scriptError) console.warn(`⚠️  ${this.tcId}: lỗi giống lỗi code test (${scriptError}). Evidence chưa đủ tin cậy, kiểm tra lại.`);
     // Every annotation of the test (timings, BUG references, PDF text, sweep counts…) so a reviewer reading only the
-    // evidence sees them too (review-executor B2). 'fail' is already shown as the result / bug remark.
+    // evidence sees them too. 'fail' is already shown as the result / bug remark.
     const cell = (v: string) => v.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
     const notes = this.info.annotations
       .filter((a) => a.type !== 'fail')

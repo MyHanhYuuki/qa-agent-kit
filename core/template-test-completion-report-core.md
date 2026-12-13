@@ -9,7 +9,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 
 ## Cách dùng
 
-1. Copy khối "Khung" vào file báo cáo của đồ án (đồ án mẫu: `docs/test-summary-report.md`).
+1. Copy khối "Khung" vào file báo cáo của đồ án ở cấp repo, một file mỗi đợt: `docs/test-completion-report-<đợt>.md` (`<đợt>` là ngày `yyyymmdd` hoặc tên đợt; đồ án mẫu: `docs/test-summary-report.md`). Review của qa-reviewer: `reviews/review-completion-<đợt>.md` ở gốc repo (soát PM v0.1 SP-11).
 2. Ngôn ngữ theo quy ước của đồ án (C-30); đồ án mẫu viết tiếng Anh, khung ghi tên mục hai thứ tiếng.
 3. Lấy mọi con số từ file sinh bằng script (RTM, kết quả lần chạy chính thức, `defects.md`, `test-cases.csv`), không đếm tay, không chép từ báo cáo khác (C-14).
 4. Tỉ lệ có mẫu số bằng 0 ghi `N/A`; tỉ lệ đạt luôn đặt cạnh độ phủ (C-15, Khuyến nghị).
@@ -59,7 +59,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 | <…> | | | | | | | | |
 | **Total** | | | | | | | | |
 
-**Severity vs priority**: <cách chấm theo tiêu chí viết sẵn (C-16); các lần chấm lại, ai quyết, ngày; số report khác cặp mặc định>
+**Severity vs priority**: <cách chấm theo bảng tiêu chí duy nhất ở C-16 (bản của đồ án ở kế hoạch test mục 5.1); các lần chấm lại, ai quyết, ngày; số report khác cặp mặc định>
 
 **Notable defects (Bug đáng chú ý)**
 - <BUG-xx (severity): một câu hành vi sai>

@@ -25,7 +25,7 @@ Quy tắc:
 
 1. **Một câu mô tả** (không dùng `>`), tối đa ~30 từ, nói file là gì và dùng vào việc gì.
 2. **Khối số liệu chính**: 3 – 6 dòng `- **Nhãn**: giá trị`, mỗi dòng một ý, giá trị ngắn (số, mã, trạng thái, link). Ưu tiên nhãn trong bộ từ vựng ở mục 2.
-3. **Tổng phần mở đầu ≤ ~80 từ** (đếm `wc -w`, không tính tiêu đề). Không có lịch sử, lý do, chi tiết phương pháp, ghi chú theo lần chạy.
+3. **Tổng phần mở đầu ≤ ~80 từ** (đếm `wc -w`, không tính tiêu đề; máy kiểm của kit cho dung sai tới 85 từ rồi mới cảnh báo). Không có lịch sử, lý do, chi tiết phương pháp, ghi chú theo lần chạy.
 4. **Không** dùng `>` blockquote, emoji, chữ in đậm cả câu trong phần mở đầu. `>` chỉ dùng trong thân tài liệu cho ghi chú dưới bảng.
 5. **Không đổi tên heading có sẵn** (link `file.md#anchor` từ file khác, RTM trỏ tới `### BUG-xx: …`). Heading mới không được trùng tên heading có sẵn trong file.
 6. **Không mất thông tin**: mọi thứ bỏ khỏi phần mở đầu được chuyển (viết gọn lại, giữ nguyên số liệu, mã, link) vào một mục `##` ở mục 3, hoặc vào mục có sẵn đúng chủ đề. Khi chuyển, sửa luôn câu dẫn chiếu kiểu "xem phần đầu `x.md`" ở file khác (trừ file review: biên bản giữ nguyên).
@@ -224,7 +224,11 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Agent gắn với một công cụ mang hậu tố tên công cụ (`script-gen-playwright`, `executor-playwright`, `healer-playwright`); agent không gắn công cụ giữ tên (quyết định chủ kit 7).
 - Không thêm `model:` vào frontmatter ở v0.1; gợi ý model ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
 - Đường dẫn tài liệu kit trong agent viết `docs/qa-kit/<file>`.
-- Ngân sách độ dài: mỗi agent không dài hơn bản P quá 20% số dòng; phần vượt chuyển sang `rules-*` hay `guide-*` và trỏ mã. Lý do: agent được nạp vào ngữ cảnh mỗi lần gọi.
+- Ngân sách độ dài (soát PM v0.1 SP-15):
+  - **thân bài** của agent (từ `## Vai trò` tới trước `## Nguồn`; lệnh điều phối: từ mục `##` đầu tiên tới trước `## Nguồn`) không dài hơn bản P quá 20% số dòng;
+  - khối đầu bắt buộc (frontmatter, mở đầu, `## Phạm vi sử dụng`) đo riêng, tối đa khoảng 30 dòng;
+  - phần thân vượt ngân sách chuyển sang `rules-*` hay `guide-*` và trỏ mã, nhưng không cắt câu nguyên văn P hay nội dung đã nhận (quyết định chủ kit 1).
+  - Lý do: agent được nạp vào ngữ cảnh mỗi lần gọi.
 - Các trường phạm vi (hoạt động ISTQB, điều kiện vào, đầu vào → đầu ra, xong khi, không được, người soát) đặt ở mục `## Phạm vi sử dụng` ngay sau phần mở đầu, không vượt 6 nhãn ở phần mở đầu. (Khuyến nghị; K soát QA v0.1)
 
 ## 11. Sơ đồ
@@ -242,7 +246,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - **Mã nút**: 2–4 chữ in hoa, duy nhất trong sơ đồ (`TD`, `TI`, `H1`); nhãn trong ngoặc kép, tối đa 2 dòng (`<br/>`), tên agent đúng tên file, bước đánh số `[n]`.
 - **Một sơ đồ một ý**, tối đa khoảng 20 nút; chiều `TD` cho luồng, `LR` cho bản đồ.
 - Trước sơ đồ: 1 câu nói sơ đồ cho thấy gì + câu chú giải hình khối; sau sơ đồ: 2–4 gạch đầu dòng "Đọc sơ đồ".
-- Chỉ dùng loại GitHub hiển thị chắc: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`. Không emoji, không HTML ngoài `<br/>`.
+- Chỉ dùng loại GitHub hiển thị chắc: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`; thêm `classDiagram` cho sơ đồ lớp của code (Page Object, fixture). Không emoji, không HTML ngoài `<br/>`. (`classDiagram`: soát PM v0.1 SP-13)
 - Sơ đồ nằm trong file nói về ý đó, không có thư mục sơ đồ riêng; khi copy sang đồ án, sơ đồ đi theo file.
 - Sơ đồ của README thư mục (mục 14) theo cùng quy ước; README chỉ vẽ quan hệ giữa file, không vẽ lại sơ đồ đã có ở file khác mà trỏ tới file đó.
 - Sơ đồ của core: bản đồ vai và vòng của một bước ([pipeline-principles-core.md](pipeline-principles-core.md) mục 1, 4), mở đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md)), vòng đưa bài học về kit ([lessons-learned-core.md](lessons-learned-core.md) mục 3). Sơ đồ pipeline của topic ở `pipeline-<topic>.md`.
@@ -270,7 +274,10 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 
 - **Khung**: mở đầu theo mục 1 → `## Mục tiêu` → `## File` (bảng) → `## Liên hệ với thư mục khác` → sơ đồ khi giúp hiểu (mục 11) → `## Nguồn` khi có.
 - **Bảng file**: cột đầu tên `File`, mỗi dòng một file (hoặc thư mục con `tên/`) viết trong dấu \`…\`, đường dẫn tính từ thư mục của README; các cột sau: là gì, dùng khi nào, ai đọc, ai ghi. Máy kiểm của kit so bảng này với file thật.
-- **Copy sang đồ án**: README của `agents/`, `commands/`, `core/`, `topics/<topic>/`, `topics/<topic>/starter/` đổi tên thành `docs/qa-kit/readme-agents.md`, `readme-commands.md`, `readme-core.md`, `readme-<topic>.md`, `readme-starter-<topic>.md`; README của `topics/`, `tools/`, `reviews/` chỉ ở kit. Không đặt README trong `.claude/agents/` hay `.claude/commands/` của đồ án (bảng copy ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2).
+- **Copy sang đồ án** (bảng copy ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2):
+  - README của `agents/`, `commands/`, `core/`, `topics/<topic>/`, `topics/<topic>/starter/` đổi tên thành `docs/qa-kit/readme-agents.md`, `readme-commands.md`, `readme-core.md`, `readme-<topic>.md`, `readme-starter-<topic>.md`;
+  - README của `topics/`, `tools/`, `reviews/` chỉ ở kit;
+  - không đặt README trong `.claude/agents/` hay `.claude/commands/` của đồ án.
 - **Link đúng ở cả hai chỗ**: README được copy chỉ làm link Markdown tới file **cùng thư mục mà sau khi copy vẫn nằm cùng `docs/qa-kit/`** (README của `core/` link file core, README của topic link file md của topic), bằng tên trần. Mọi file khác (agent, lệnh, code mẫu, file của thư mục khác) ghi tên trong dấu \`…\`, không làm link. README chỉ ở kit được dùng đường dẫn tương đối trong kit.
 - **Bản đồ của đồ án**: `docs/qa-kit/README.md` sinh lúc mở đồ án từ khung `template-qa-kit-map-core.md` (khung không copy giữ tên).
 

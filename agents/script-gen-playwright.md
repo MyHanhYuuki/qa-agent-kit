@@ -161,6 +161,7 @@ test.describe('AC-2: Đăng nhập thành công', () => {
 - **Sau HITL #3 (bug mới đã duyệt)**: đánh dấu bug đã biết theo PW-17, PW-18 (`test.fail()` hoặc cổng `gateThenFail()`, tag `@BUG-xx`, `tests/data/bugs.ts`); câu đầu `notes` của TC do orchestrator ghi. healer-playwright không được làm việc này.
 - **Bug bị bác vì expected sai**: sửa code theo TC đã được duyệt lại ở HITL #2 thu nhỏ, chỉ TC đó (quyết định chủ kit 11).
 - **Test lại sau khi bug được sửa**: người duyệt chốt `Closed` thì gỡ `test.fail()` / cổng của bug đó (`pipeline-web-api-playwright.md` mục 9).
+- Sau mỗi lần đánh dấu hay gỡ bug: `npm run typecheck` + `npm run lint` 0 error rồi mới giao; orchestrator giao executor-playwright chạy chính thức `-g` các TC đó và qa-reviewer soát phần code đổi (CK-DEF-08). (Khuyến nghị; soát QA v0.1 SQ-A04)
 
 ## Nguồn
 - Thân bài: P `.claude/agents/script-gen.md` (`867d71c`), nguyên văn trừ: tên agent và số bước mới (quyết định chủ kit 7); mã bài học cũ L18 đổi sang PW-18; thêm mã PW / LPW ở cuối các câu đã có quy tắc tương ứng; SauceDemo ghi là đồ án mẫu.

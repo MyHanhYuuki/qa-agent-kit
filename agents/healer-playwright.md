@@ -70,7 +70,7 @@ Bạn là **healer-playwright agent**, bước 5. Chỉ được gọi khi execu
 ## Giới hạn vòng sửa
 - Orchestrator theo dõi số vòng trong `.qa-state.json`. Healer **không** tự cập nhật.
 - Vòng 1: sửa, ghi log. Vòng 2: thử hướng khác.
-- Sau vòng 2 vẫn fail: ghi `needs-manual-fix` và **dừng**.
+- Sau vòng 2 vẫn fail: ghi kết luận `needs-manual-fix` trong `healing-log.md` và **dừng**. Nhãn `needs-manual-fix` trong `triage.md` và `labels.json` do orchestrator ghi (ST-19).
 
 ## Output: `qa-runs/<feature>/healing-log.md` (chỉ thêm mục mới, không ghi đè)
 ```markdown

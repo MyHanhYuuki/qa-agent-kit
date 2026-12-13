@@ -90,8 +90,8 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 
 ### 5.1 Quản lý bug: severity và priority
 Severity và priority chấm riêng, trả lời 2 câu hỏi khác nhau (C-16 trong `docs/qa-kit/rules-core.md`).
-- **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): <định nghĩa Critical / High / Medium / Low của đồ án>
-- **Priority** (mức ưu tiên sửa, QA đề xuất, PO chốt): chọn theo bảng dưới, không suy từ severity.
+- **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): chép bảng severity của C-16 (bảng tiêu chí duy nhất của kit), thay cột ví dụ bằng ví dụ của đồ án: <Critical / High / Medium / Low của đồ án>
+- **Priority** (mức ưu tiên sửa, QA đề xuất, PO chốt): chọn theo bảng dưới (thang P1–P3 của C-16), không suy từ severity; bug có thể không sửa thì đề xuất `Deferred`.
 
 | Priority | Khi nào | Ví dụ |
 |---|---|---|
@@ -127,13 +127,15 @@ Cách dùng:
 **Nhóm 1: tiêu chí hoàn tất kiểm thử (quy trình)**
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
 - Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
+- Mọi test case `manual-only` / `semi-auto` có kết quả: Passed, Failed kèm bug đã duyệt, hoặc Blocked có quyết định của người duyệt. (Khuyến nghị; O ISTQB CTFL v4.0.1 mục 5.1.3; soát QA v0.1 SQ-B01)
+- Mọi bug chưa đóng có test bắt; bug đã đóng có test pass sau khi gỡ đánh dấu.
 - Không còn test chập chờn chưa rõ nguyên nhân.
-- CI xanh: <ngưỡng thời gian của PR và của bộ đầy đủ>.
+- CI xanh: <ngưỡng thời gian của PR và của bộ đầy đủ>; 0 test flaky (pass nhờ retry) trong báo cáo CI gần nhất.
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
 - Trạng thái nhóm 1: <đạt / không đạt>.
 
 **Nhóm 2: tiêu chí sẵn sàng phát hành (chất lượng sản phẩm)**
-- Không còn bug **Critical / High** đang Open, trừ bug có quyết định chấp nhận rủi ro ghi rõ (ai chốt, ngày, lý do).
+- Không còn bug **Critical / High** đang mở (mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`; `Fixed` / `Retest` vẫn mở), trừ bug có quyết định chấp nhận rủi ro ghi rõ (ai chốt, ngày, lý do).
 - Mọi bug P1 đã biết có test bắt được, kể cả các biến thể đã tái hiện.
 - Báo cáo hoàn tất ghi rõ khuyến nghị phát hành (phát hành / không phát hành, điều kiện kèm theo).
 - Trạng thái nhóm 2: <đạt / không đạt>.

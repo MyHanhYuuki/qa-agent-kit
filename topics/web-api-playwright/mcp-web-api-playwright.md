@@ -3,7 +3,7 @@
 Giải thích MCP là gì, topic cấu hình MCP server nào, agent nào được dùng công cụ nào, đồ án mẫu đã dùng vào việc gì, kết quả và giới hạn.
 
 - **Nguồn chuẩn**: `.mcp.json` của đồ án · dòng `tools:` của `.claude/agents/*.md` · phiên bản `@playwright/test` trong `package-lock.json`
-- **Phạm vi**: 1 MCP server (`playwright-test`) · 5 agent có công cụ trình duyệt, 2 agent không có
+- **Phạm vi**: 1 MCP server (`playwright-test`) · 6 agent có công cụ trình duyệt, test-impl không có
 - **Số liệu**: đồ án mẫu, 2026-11-30
 - **Liên quan**: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) · [tooling-web-api-playwright.md](tooling-web-api-playwright.md)
 
@@ -46,18 +46,18 @@ Lấy từ dòng `tools:` trong phần đầu của từng file `.claude/agents/
 
 | Agent | Công cụ MCP | Dùng để |
 |---|---|---|
-| test-design | `planner_setup_page`, `browser_navigate`, `browser_navigate_back`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_select_option`, `browser_hover`, `browser_wait_for`, `browser_take_screenshot`, `browser_console_messages`, `browser_close` | Khám phá web, ghi quan sát O-xx vào `spec-review.md` |
+| test-design | `planner_setup_page`, `browser_navigate`, `browser_navigate_back`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_select_option`, `browser_hover`, `browser_wait_for`, `browser_take_screenshot`, `browser_console_messages`, `browser_close` | Khám phá web, ghi quan sát O-xx vào `spec-review.md`; script khám phá và request khám phá API chạy bằng Bash ra thư mục nháp |
 | script-gen-playwright | `generator_setup_page`, `generator_read_log`, `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_select_option`, `browser_hover`, `browser_wait_for`, `browser_verify_element_visible`, `browser_verify_text_visible`, `browser_verify_value`, `browser_verify_list_visible` | Kiểm role / tên / giá trị thật trên trang trước khi viết locator và assertion |
 | healer-playwright | `test_list`, `test_run`, `test_debug`, `browser_snapshot`, `browser_generate_locator`, `browser_console_messages`, `browser_network_requests`, `browser_network_request`, `browser_evaluate` | Debug test hỏng do code test (đã thiết kế, **chưa chạy lần nào**, mục 4) |
 | qa-reviewer | `planner_setup_page`, `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_evaluate`, `browser_close` | Kiểm chứng phát hiện review trên web thật |
 | bug-reporter | `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_evaluate`, `browser_take_screenshot`, `browser_close` | Tái hiện bug trên phiên sạch, thử biến thể |
 | test-impl | Không có | Chỉ viết tài liệu (test case), không cần trình duyệt |
-| executor-playwright | Không có | Chạy test bằng CLI (`npm run test:run`) để kết quả lặp lại được và lưu được |
+| executor-playwright | `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_take_screenshot`, `browser_close` | Chỉ cho test tay M1–M7 trên phiên trình duyệt mới; lần chạy chính thức vẫn bằng CLI (`npm run test:run`) để kết quả lặp lại được và lưu được |
 
 Ý chính:
-- **5 agent** có công cụ trình duyệt; 2 agent không có.
+- **6 agent** có công cụ trình duyệt; test-impl không có. executor-playwright chỉ có bộ tối thiểu cho test tay, không có `browser_evaluate` (soát QA v0.1 SQ-C02).
 - **Quyền tối thiểu** (least privilege): agent nào không cần trình duyệt thì không được cấp công cụ trình duyệt; mỗi agent chỉ có công cụ đúng việc của mình.
-- **healer-playwright** là agent duy nhất được chạy / debug test qua MCP (`test_run`, `test_debug`). executor-playwright chạy test bằng CLI, không qua MCP.
+- **healer-playwright** là agent duy nhất được chạy / debug test qua MCP (`test_run`, `test_debug`). executor-playwright chạy test bằng CLI, không qua MCP; công cụ trình duyệt của nó chỉ dùng cho test tay.
 - `browser_evaluate` (chạy JavaScript bất kỳ trong trang) chỉ cấp cho 3 agent cần đọc trạng thái mà cây accessibility không có: healer-playwright, qa-reviewer, bug-reporter.
 - Bảng này phải khớp dòng `tools:` của 7 agent; đổi `tools:` thì sửa bảng trong cùng commit (C-31).
 
@@ -79,7 +79,7 @@ Số lượt gọi công cụ và token tiêu tốn cho MCP: **không có nguồ
 - **Tốn token**: mỗi snapshot là cả trang dạng chữ. Dùng có mục tiêu (một câu hỏi cụ thể cho mỗi lần mở trang), không duyệt web lan man.
 - **Tên công cụ đổi theo phiên bản Playwright**:
    - Tài liệu Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp Playwright để nhận công cụ và hướng dẫn mới (https://playwright.dev/docs/test-agents).
-   - Dự án dùng agent tự viết nên không tạo lại được; thay vào đó, **mỗi lần nâng `@playwright/test` phải đối chiếu lại dòng `tools:` của 5 agent** với danh sách công cụ của server mới.
+   - Dự án dùng agent tự viết nên không tạo lại được; thay vào đó, **mỗi lần nâng `@playwright/test` phải đối chiếu lại dòng `tools:` của 6 agent có công cụ trình duyệt** với danh sách công cụ của server mới.
    - Các bước nâng cấp: [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 8 (Khuyến nghị, chưa chạy thật ở đồ án mẫu).
 
 - **Chỉ chạy trên Windows**: `.mcp.json` dùng `"command": "cmd"` với `"/c"`. Trên macOS / Linux phải đổi thành `"command": "npx"`, `"args": ["playwright", "run-test-mcp-server"]`. Đây là giới hạn tính di động của repo.
@@ -116,7 +116,11 @@ Xử lý sự cố:
 - Healer mặc định của Playwright có thể kết thúc bằng "a skipped test if the healer believes that functionality is broken" (https://playwright.dev/docs/test-agents, mục Healer): tức có thể **skip** test khi cho rằng chức năng hỏng. Skip test để che bug là điều cấm (PW-07), nên topic tự viết healer với ranh giới cấm `skip` / `fixme` và cấm sửa expected.
 
 ## Nguồn
-- Thân bài: P `docs/mcp.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu viết cho kit; tên agent đổi theo quyết định chủ kit 7; link tới `.mcp.json`, `tests/seed.spec.ts`, ghi chú học, `ai-log.md`, `tong-quan-du-an.md` của đồ án mẫu đổi thành chữ; câu trỏ `CLAUDE.md` đổi thành mã quy tắc (PW-01, PW-07, PW-13, PW-24, C-09, C-39, C-42); câu "repo chưa có checklist nâng cấp" thay bằng trỏ tooling mục 8.
+- Thân bài: P `docs/mcp.md` (commit `867d71c`), nguyên văn trừ:
+  - tiêu đề và phần mở đầu viết cho kit; tên agent đổi theo quyết định chủ kit 7;
+  - link tới `.mcp.json`, `tests/seed.spec.ts`, ghi chú học, `ai-log.md`, `tong-quan-du-an.md` của đồ án mẫu đổi thành chữ;
+  - câu trỏ `CLAUDE.md` đổi thành mã quy tắc (PW-01, PW-07, PW-13, PW-24, C-09, C-39, C-42); câu "repo chưa có checklist nâng cấp" thay bằng trỏ tooling mục 8.
+- Mục 3 sau soát QA v0.1: test-design có Bash cho script khám phá, executor-playwright có công cụ trình duyệt tối thiểu cho test tay (SQ-C02).
 - Model Context Protocol: https://modelcontextprotocol.io
 - Playwright Test Agents: https://playwright.dev/docs/test-agents (đọc ngày 2026-11-30)
 - Lượt tải npm: https://api.npmjs.org/downloads/point/last-week/@playwright/mcp

@@ -15,7 +15,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - Một sự cố một mã: mục ai-log và dòng L của qa-reviewer nói cùng một sự cố thì gộp, dòng **Nguồn** ghi đủ cả hai mã gốc.
 - Cột "AI đóng góp", "Kiểm soát của người" giữ như nhật ký gốc; mục chỉ có ở bảng của qa-reviewer ghi "–" hoặc "(không ghi)".
 - Tên riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-xx`, `TC-xxx`, ngày người dùng chốt) giữ nguyên: đó là bằng chứng bài học đã qua thực tế.
-- Mỗi chi tiết có dòng **Quy tắc liên quan** trỏ mã quy tắc sinh ra từ sự cố; "chưa" là bài học chưa thành quy tắc.
+- Mỗi chi tiết có dòng **Quy tắc liên quan** trỏ mã quy tắc sinh ra từ sự cố; "chưa" là bài học chưa thành quy tắc. Quy tắc chưa có mã (luật vận hành của `pipeline-principles-core.md` mục 2, mục của `doc-standard-core.md`) trích như lời dặn: tên file + mục, vd "luật vận hành 2", "`doc-standard-core.md` mục 12". (soát PM v0.1 SP-08)
 
 ## 1. Tổng hợp
 
@@ -24,7 +24,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 | LC-01 | 2026-11-24 | Thiết kế pipeline AI agent | Đề xuất ghép pipeline v1 với 3 agent của Playwright | Bản ghép đầu tiên **trùng vai và lệch định dạng** | Yêu cầu AI cân nhắc lại hiệu quả, chọn phương án ghép có chọn lọc | Phương án AI đề xuất (ghép agent, công cụ): hỏi lại "phương án này có hiệu quả không?" trước khi chốt |
 | LC-02 | 2026-11-24 | Tối ưu CI | Phân tích thời gian từng bước, đề xuất cache | **Kết luận vội từ một lần đo**: lần sau bước apt mất 5,5 phút | Ghi nhận, để Bài 10 đo nhiều lần rồi mới chốt số liệu | Số liệu thời gian: đã đo mấy lần, đo đúng bước nào (C-07) |
 | LC-03 | 2026-11-24 | Review sau bước test-design | Review lại toàn bộ theo vai QC Lead + ISTQB | AI **tự bỏ sót** ở bước trước: lỗ hổng cookie, 4 viewpoint, 2 file câu hỏi trùng, ghi sai kỹ thuật BVA | Người yêu cầu thêm bước review sau mỗi bước, tạo agent `qa-reviewer` | Luồng chuyển trạng thái và bảo mật của từng bước; review có checklist sau mỗi bước |
-| LC-04 | 2026-11-24 | Bug report SD-101 | Viết BUG-01, tạo RTM | Bug chỉ mô tả **một chiều**; RTM tính test **skip** là đạt | Reviewer thử chiều ngược lại; sửa TC-028 kiểm 2 chiều; thử làm sai dữ liệu để RTM báo | L1: Mọi bug: thử chiều ngược lại, trang khác, tài khoản khác · L7: Đối chiếu RTM với lần chạy mới nhất; bug chỉ lấy từ câu đầu của `notes` |
+| LC-04 | 2026-11-24 | Bug report SD-101 | Viết BUG-01, tạo RTM | Bug chỉ mô tả **một chiều**; RTM tính test **skip** là đạt | Reviewer thử chiều ngược lại; sửa TC-028 kiểm 2 chiều; thử làm sai dữ liệu để RTM báo | Mọi bug: thử chiều ngược lại, trang khác, tài khoản khác (C-06) · Đối chiếu RTM với các lần chạy được dùng; bug chỉ lấy từ câu đầu của `notes` (C-03, C-05) |
 | LC-05 | không ghi (SD-101) | Đo thời gian SD-101 TC-006 | – | Kết luận thời gian dựa trên **cả test** thay vì **một bước** (SD-101 TC-006) | (không ghi) | Đo đúng bước đang nói tới |
 | LC-06 | không ghi | Điền bảng "Xử lý sau review" | – | Bảng "Xử lý sau review" ghi ✅ cho việc mới sửa một phần | (không ghi) | Kiểm từng chỗ liên quan trước khi ghi ✅ |
 | LC-07 | không ghi | Viết file review | – | File review chứa tên máy | (không ghi) | Quét thông tin cá nhân trước khi nộp |
@@ -301,7 +301,7 @@ flowchart LR
 
 1. Bài học: cấp mã `LC-` / `L<topic>-` mới (số trống tiếp theo, không chèn), cột "Ngày" theo ngày xảy ra, dòng **Nguồn** ghi `<tên đồ án> ai-log #n`, giữ nguyên văn.
 2. Quy tắc mới: xuất hiện ở 1 đồ án thì vào với hiệu lực Khuyến nghị; lặp lại ở đồ án thứ hai, hoặc từng gây lỗi mức Nghiêm trọng, thì Bắt buộc.
-3. Khuyến nghị nào đã được một đồ án dùng thật thì nâng thành Bắt buộc, ghi bằng chứng ở `CHANGELOG.md`.
+3. Khuyến nghị nào đã được một đồ án dùng thật thì nâng thành Bắt buộc, ghi bằng chứng ở `CHANGELOG.md` của repo kit.
 4. Agent cần đổi: qua một lượt soát trước khi dùng.
 5. Chạy máy kiểm của kit, qa-reviewer soát phần thay đổi, ghi `CHANGELOG.md`, người dùng duyệt commit, đặt tag.
 
@@ -309,6 +309,7 @@ flowchart LR
 
 - Mục 1, 2: P `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; P `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào". Hai link trỏ ra đồ án mẫu (ai-log #23, #24) đổi thành chữ; ký hiệu mức trong LC-14 (ai-log #21) đổi thành "Nghiêm trọng / Lớn" (quyết định chủ kit 8).
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
+- Cột "Lần sau soi chỗ nào" của LC-04 bỏ nhãn "L1:", "L7:" cũ, trỏ mã quy tắc (soát QA v0.1 SQ-C08).
 - Gộp cặp ai-log và L: #8 với L1, L7; #13 với L12; #16 với L19; #18 với L20 (phần mong đợi); #22 với L21. Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
-- Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức từ A `anhdang28/testing-with-ai/RULES.md` §9 (viết lại).
+- Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức từ A `anhdang28/testing-with-ai/RULES.md` §9 (viết lại).
 - Phân loại core / topic giữ như bản gom (#12, #23 ở core); sổ xung đột ở [sources-core.md](sources-core.md) mục 3.

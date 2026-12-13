@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // Kit checker for qa-agent-kit (no dependencies).
 // Usage:
-//   node tools/check-kit.mjs                 run K1-K18, print a compact summary, exit 1 on any error (Lỗi)
+//   node tools/check-kit.mjs --help          print this usage and exit
+//   node tools/check-kit.mjs                 run K1-K20, print a compact summary, exit 1 on any error (Lỗi)
 //   node tools/check-kit.mjs --stats         also print the counts (rules, lessons, CK items, conflicts, agents, diagrams)
 //   node tools/check-kit.mjs --verbose       print every warning (default: first 10 per rule)
 //   node tools/check-kit.mjs --mermaid=<dir> also parse every Mermaid block with mermaid + jsdom found in <dir>
 //                                            (<dir> is a node_modules folder; or set KIT_MERMAID_MODULES)
 //   node tools/check-kit.mjs --source-p=<dir> K13: compare bullets / table rows of source P with the kit (warnings)
-// Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22.
+//   node tools/check-kit.mjs --project=<dir>  K21 only: check a REAL project made from the kit (files copied per the copy
+//                                            table, links, machine paths, kit-only references); <dir> = project root
+// Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22;
+// K19-K21 come from the v0.1 reviews (codes and decisions defined, project doc layout, real copy check).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,6 +28,15 @@ const STATS = !!opt('stats');
 const MERMAID_DIR = opt('mermaid') === true ? process.env.KIT_MERMAID_MODULES : opt('mermaid') ?? process.env.KIT_MERMAID_MODULES;
 const WANT_MERMAID = opt('mermaid') !== undefined;
 const SOURCE_P = opt('source-p');
+const PROJECT = typeof opt('project') === 'string' ? path.resolve(opt('project')) : null;
+if (opt('help') || args.includes('-h')) {
+  const all = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n');
+  const head = all.slice(0, all.findIndex((l) => l.startsWith('// ---'))).filter((l) => l.startsWith('//'));
+  console.log(head.map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  process.exit(0);
+}
+const KNOWN_OPTS = ['help', 'verbose', 'stats', 'mermaid', 'source-p', 'project'];
+for (const a of args) if (a.startsWith('--') && !KNOWN_OPTS.includes(a.slice(2).split('=')[0])) { console.error(`Cờ lạ: ${a} (xem --help)`); process.exit(2); }
 
 // ---------- rule table ----------
 const RULES = {
@@ -35,9 +48,9 @@ const RULES = {
   K6: 'Mã C / PW / LC / LPW / CK: trùng, khối thiếu nhãn, mã trỏ tới không có',
   K7: 'Tiêu đề khung cũ theo nguồn',
   K8: 'Số liệu ghi trong file khớp số đếm',
-  K9: 'Agent: file, frontmatter, bảng công cụ MCP',
+  K9: 'Agent: file, frontmatter, bảng công cụ MCP, khung CSV',
   K10: 'Bảng: dòng bị cắt, ô > 300 ký tự',
-  K11: 'Agent dài hơn bản P quá 20%',
+  K11: 'Thân bài agent dài hơn thân bài P quá 20%; khối đầu ≤ ~30 dòng',
   K12: 'Phủ nguồn ở sources-core mục 2',
   K13: 'Câu nguyên văn của P có trong kit',
   K14: 'Sơ đồ Mermaid',
@@ -45,6 +58,9 @@ const RULES = {
   K16: 'README thư mục và bảng file',
   K17: 'Đích copy sang đồ án không trùng',
   K18: 'Tên topic, tên agent cũ',
+  K19: 'Quyết định chủ kit, mã soát được trích có định nghĩa',
+  K20: 'Trình bày thân bài như máy kiểm tài liệu của đồ án',
+  K21: 'Bản copy thật của đồ án (--project)',
 };
 const out = Object.fromEntries(Object.keys(RULES).map((k) => [k, { err: [], warn: [], info: [] }]));
 const err = (k, where, msg) => out[k].err.push(`${where}: ${msg}`);
@@ -305,7 +321,10 @@ for (const [k, nums] of Object.entries(fam)) {
   for (let n = 1; n <= max; n++) if (!nums.includes(n)) warn('K6', k, `thiếu số ${k}-${String(n).padStart(2, '0')} (số nhảy)`);
 }
 const REF_RE = /(?<![\w-])((?:C|PW|LC|LPW)-\d{2}|CK-[A-Z]+-\d{2})(?!\d)/g;
-for (const f of MD) {
+// reviews/ are dated records kept as written (archived guides cite codes and names of the gathered version): skipped by
+// the reference checks K6, K8, K10, K18, K19.
+const LIVE_MD = MD.filter((f) => !f.startsWith('reviews/'));
+for (const f of LIVE_MD) {
   linesOf(f).forEach((l, i) => {
     for (const m of l.matchAll(REF_RE)) if (!defs.has(m[1])) err('K6', loc(f, i), `mã ${m[1]} được trỏ tới nhưng không có khối định nghĩa`);
   });
@@ -354,7 +373,7 @@ for (const f of MD) {
 }
 
 // ======================= K8 numbers written in files =======================
-for (const f of MD) {
+for (const f of LIVE_MD) {
   linesOf(f).forEach((l, i) => {
     if (!/^- \*\*/.test(l)) return;
     // "`X-01` → `X-nn`" or "`X-01` → `nn`"
@@ -426,14 +445,26 @@ for (const t of TOPICS) {
   }
   for (const n of names) if (!seen.has(n)) err('K9', mf, `bảng mục 3 thiếu agent ${n}`);
 }
+// One CSV template (tooling-<topic>.md section 5): every CSV header line written in an agent matches it word for word
+// (review QA v0.1: a renamed column makes the RTM read empty values without any warning).
+for (const t of TOPICS) {
+  const tf = `topics/${t}/tooling-${t}.md`;
+  if (!raw.has(tf)) continue;
+  const heads = Object.fromEntries(linesOf(tf).filter((l) => /^(viewpoint_id|tc_id),/.test(l)).map((l) => [l.split(',')[0], l.trim()]));
+  for (const f of AGENT_FILES) linesOf(f).forEach((l, i) => {
+    const k = l.split(',')[0];
+    if (/^(viewpoint_id|tc_id),/.test(l) && heads[k] && l.trim() !== heads[k]) err('K9', loc(f, i), `dòng tiêu đề CSV khác khuôn ở ${tf} mục 5`);
+  });
+}
 
 // ======================= K10 tables =======================
 // Long verbatim cells kept on purpose (source P wording, hand-off of cluster 2): file + row prefix.
 const LONG_CELL_OK = [
   ['topics/web-api-playwright/lessons-learned-web-api-playwright.md', '| LPW-13 '],
   ['topics/web-api-playwright/mcp-web-api-playwright.md', '| script-gen-playwright '],
+  ['agents/healer-playwright.md', '| `TimeoutError` ở `check()`'], // verbatim row of the P healer error table (review PM v0.1)
 ];
-for (const f of MD) {
+for (const f of MD.filter((x) => !x.startsWith('reviews/'))) { // reviews/ are dated records, kept as written
   const lines = linesOf(f);
   for (const t of tables(f)) {
     for (const r of t.rows) {
@@ -445,14 +476,22 @@ for (const f of MD) {
 }
 
 // ======================= K11 agent length =======================
-// Line counts of the source P versions (PM guide 4.1); kit name -> P lines.
+// Line counts of the source P versions (PM guide 4.1); kit name -> P lines (whole P file, frontmatter included).
+// Measured part (PM review v0.1): the BODY, from "## Vai trò" (command: the first "## " heading) to before "## Nguồn".
+// The mandatory head (frontmatter, opening, "## Phạm vi sử dụng") is checked apart: about 30 lines at most.
 const P_LINES = { 'healer-playwright': 58, 'test-impl': 78, 'test-design': 120, 'bug-reporter': 122, 'script-gen-playwright': 132, 'executor-playwright': 148, 'qa-reviewer': 241, 'qa-orchestrator': 188 };
 for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
   const n = path.posix.basename(f, '.md');
   if (!raw.has(f) || !P_LINES[n]) continue;
-  const len = linesOf(f).length - (raw.get(f).endsWith('\n') ? 1 : 0);
-  const pct = Math.round((len / P_LINES[n] - 1) * 100);
-  if (pct > 20) warn('K11', f, `${len} dòng, bản P ${P_LINES[n]} (+${pct}%)`);
+  const lines = linesOf(f);
+  const start = f.startsWith('agents/') ? lines.findIndex((l) => l.startsWith('## Vai trò')) : lines.findIndex((l) => /^## /.test(l));
+  let end = lines.findIndex((l) => /^## Nguồn\b/.test(l));
+  if (end < 0) end = lines.length;
+  if (start < 0) { warn('K11', f, 'không thấy mục bắt đầu thân bài (`## Vai trò`)'); continue; }
+  const body = end - start;
+  const pct = Math.round((body / P_LINES[n] - 1) * 100);
+  if (pct > 20) warn('K11', f, `thân bài ${body} dòng, bản P ${P_LINES[n]} (+${pct}%)`);
+  if (start > 32) warn('K11', f, `khối đầu ${start} dòng (ngưỡng ~30)`);
 }
 
 // ======================= K12 source coverage =======================
@@ -470,16 +509,21 @@ for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
 
 // ======================= K13 verbatim of source P (optional) =======================
 if (SOURCE_P) {
-  const norm = (s) => s.replace(/\*\*|`|\[|\]\([^)]*\)/g, '').replace(/[|\s·:;,.()"“”]+/g, ' ').trim().toLowerCase();
-  const corpus = norm(MD.map((f) => raw.get(f)).join('\n'));
+  // Before comparing: drop a leading "- **Label**:" of a block line and CK codes, map the new agent names to the old ones
+  // (owner decision 7), so verbatim lines that only gained a label or a code are not reported (review PM v0.1).
+  const pre = (s) => s.replace(/^\s*[-*]\s+(?:\[ \]\s+)?\*\*[^*]+\*\*:?\s*/, '- ').replace(/\*\*CK-[A-Z]+-\d{2}\*\*\s*/g, '').replace(/\b(script-gen|executor|healer)-playwright\b/g, '$1');
+  const norm = (s) => pre(s).replace(/\*\*|`|\[|\]\([^)]*\)/g, '').replace(/[|\s·:;,.()"“”]+/g, ' ').trim().toLowerCase();
+  const corpus = MD.map((f) => linesOf(f).map(norm).join('\n')).join('\n');
   const files = ['CLAUDE.md', 'docs/ai-agent-workflow.md', 'docs/ai-log.md', '.claude/commands/qa-orchestrator.md']
     .concat(fs.existsSync(path.join(SOURCE_P, '.claude/agents')) ? fs.readdirSync(path.join(SOURCE_P, '.claude/agents')).map((x) => `.claude/agents/${x}`) : []);
   for (const pf of files) {
     const p = path.join(SOURCE_P, pf);
     if (!fs.existsSync(p)) { warn('K13', pf, 'không đọc được ở nguồn P'); continue; }
-    const items = fs.readFileSync(p, 'utf8').replace(/\r/g, '').split('\n').filter((l) => /^\s*(- |\d+\. |\|)/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(norm).filter((x) => x.length > 25);
-    const missing = items.filter((x) => !corpus.includes(x));
-    if (missing.length) warn('K13', `P ${pf}`, `${missing.length}/${items.length} dòng không thấy nguyên văn (soát tay; đường dẫn, tên agent đã đổi cũng tính)`);
+    const src = fs.readFileSync(p, 'utf8').replace(/\r/g, '').split('\n');
+    const items = src.map((l, i) => ({ i, t: norm(l), ok: /^\s*(- |\d+\. |\|)/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l) })).filter((x) => x.ok && x.t.length > 25);
+    const missing = items.filter((x) => !corpus.includes(x.t));
+    if (missing.length) warn('K13', `P ${pf}`, `${missing.length}/${items.length} dòng không thấy nguyên văn (soát tay; đường dẫn đã đổi cũng tính)`);
+    if (VERBOSE) for (const m of missing.slice(0, 40)) info('K13', `  P ${pf}:${m.i + 1}: ${src[m.i].trim().slice(0, 120)}`);
   }
 } else info('K13', 'bỏ qua: cần --source-p=<thư mục repo P>');
 
@@ -493,7 +537,8 @@ const CLASSDEF = [
 for (const b of mermaidBlocks) {
   const first = b.code.trim().split('\n')[0].trim();
   const type = first.split(/\s+/)[0];
-  if (!['flowchart', 'sequenceDiagram', 'stateDiagram-v2'].includes(type)) warn('K14', loc(b.f, b.i), `loại sơ đồ "${type}" ngoài danh sách GitHub hiển thị chắc`);
+  // classDiagram: class diagrams of code (doc-standard-core.md section 11, review PM v0.1)
+  if (!['flowchart', 'sequenceDiagram', 'stateDiagram-v2', 'classDiagram'].includes(type)) warn('K14', loc(b.f, b.i), `loại sơ đồ "${type}" ngoài danh sách của chuẩn sơ đồ`);
   if (type === 'flowchart') {
     for (const c of CLASSDEF) if (!b.code.includes(c)) warn('K14', loc(b.f, b.i), `thiếu "${c.split(' ').slice(0, 2).join(' ')}" đúng màu chuẩn`);
     const ids = new Set([...b.code.matchAll(/^\s*([A-Z][A-Z0-9]{0,5})\s*(?:\[|\(|\{)/gm)].map((m) => m[1]));
@@ -580,13 +625,24 @@ for (const t of TOPICS) {
   }
   info('K17', `topic ${t}: ${seen.size} file sang đồ án`);
 }
+// One copy table: AGENTS.md copies the table of kickoff-checklist-core.md section 2 word for word (review PM v0.1).
+{
+  const copyTable = (f) => raw.has(f) && tables(f).find((x) => x.header[0] === 'Từ kit' && x.header[1] === 'Tới đồ án');
+  const a = copyTable('AGENTS.md'), k = copyTable('core/kickoff-checklist-core.md');
+  if (!a || !k) err('K17', 'AGENTS.md', 'thiếu bảng copy ("Từ kit" | "Tới đồ án") ở AGENTS.md hoặc kickoff-checklist-core.md');
+  else {
+    const rows = (t, f) => t.rows.map((r) => linesOf(f)[r.i].trim());
+    const ra = rows(a, 'AGENTS.md'), rk = rows(k, 'core/kickoff-checklist-core.md');
+    for (let i = 0; i < Math.max(ra.length, rk.length); i++) if (ra[i] !== rk[i]) err('K17', loc('AGENTS.md', a.rows[i]?.i ?? a.start), `bảng copy khác kickoff-checklist-core.md mục 2 ở dòng ${i + 1} của bảng`);
+  }
+}
 
 // ======================= K18 old names =======================
 {
   const OLD_TOPIC = ['e2e', 'api', 'playwright'].join('-');
   let inSources = 0;
   for (const f of TEXT) {
-    if (f === 'tools/check-kit.mjs') continue;
+    if (f === 'tools/check-kit.mjs' || f.startsWith('reviews/')) continue;
     linesOf(f).forEach((l, i) => {
       if (!l.includes(OLD_TOPIC)) return;
       if (f === 'core/sources-core.md') inSources++;
@@ -598,7 +654,7 @@ for (const t of TOPICS) {
   const OLD = '(script-gen|executor|healer)';
   const pats = [new RegExp(`agents/${OLD}\\.md`), new RegExp(`\\bagent \`?${OLD}\\b(?!-)`, 'i'), new RegExp(`\\b${OLD} agent\\b`, 'i')];
   for (const f of TEXT) {
-    if (f === 'tools/check-kit.mjs' || f === 'core/sources-core.md' || /lessons-learned-/.test(f)) continue;
+    if (f === 'tools/check-kit.mjs' || f === 'core/sources-core.md' || /lessons-learned-/.test(f) || f.startsWith('reviews/')) continue;
     const lines = linesOf(f);
     let inNguon = false;
     lines.forEach((l, i) => {
@@ -608,6 +664,102 @@ for (const t of TOPICS) {
     });
   }
 }
+
+// ======================= K19 decisions and review codes =======================
+// Every "quyết định chủ kit n" and every review / proposal code cited in the kit must be defined in
+// core/sources-core.md section 6 (decisions) or section 7 (codes). reviews/ hold their own codes and are skipped.
+{
+  const sf = 'core/sources-core.md';
+  const s6 = raw.has(sf) && section(sf, '## 6.'), s7 = raw.has(sf) && section(sf, '## 7.');
+  const decisions = new Set(), codes = new Set();
+  if (!s6) err('K19', sf, 'thiếu mục 6 (quyết định chủ kit)');
+  else for (const t of tables(sf).filter((x) => x.start > s6.from && x.start < s6.to)) for (const r of t.rows) if (/^\d+$/.test(r.cells[0])) decisions.add(Number(r.cells[0]));
+  if (!s7) err('K19', sf, 'thiếu mục 7 (mã soát và đề xuất)');
+  else for (const t of tables(sf).filter((x) => x.start > s7.from && x.start < s7.to)) for (const r of t.rows) {
+    const c = r.cells[0].replace(/`/g, '');
+    const range = c.match(/^([A-Z]+)-(\d+) → \1-(\d+)$/);
+    if (range) for (let n = Number(range[2]); n <= Number(range[3]); n++) codes.add(`${range[1]}-${n}`);
+    else codes.add(c);
+  }
+  const CODE_RE = /(?<![\w-])(F-\d{2}|D-[1-9]|PM-\d{1,2}|ADD-\d{2}|TPL-\d{2}|AGT-\d{2}|SQ-[A-E]\d{2}|SP-\d{2}|ST-\d{2})(?![\w-])/g;
+  const DEC_RE = /quyết định(?: chủ kit| của chủ kit)?\s+((?:\d+(?:\s*[–-]\s*\d+)?)(?:(?:\s*,\s*|\s+và\s+)\d+(?:\s*[–-]\s*\d+)?)*)/gi;
+  for (const f of MD.filter((x) => !x.startsWith('reviews/'))) {
+    linesOf(f).forEach((l, i) => {
+      for (const m of l.matchAll(CODE_RE)) if (!codes.has(m[1])) err('K19', loc(f, i), `mã ${m[1]} được trích nhưng không có ở sources-core.md mục 7`);
+      for (const m of l.matchAll(DEC_RE)) {
+        if (/^\d{4}/.test(m[1])) continue; // a date ("quyết định 2026-11-25"), not a decision number
+        for (const part of m[1].split(/\s*,\s*|\s+và\s+/)) {
+          const [x, y] = part.split(/\s*[–-]\s*/).map(Number);
+          for (let n = x; n <= (y || x); n++) if (!decisions.has(n)) err('K19', loc(f, i), `quyết định chủ kit ${n} được trích nhưng không có ở sources-core.md mục 6`);
+        }
+      }
+    });
+  }
+  info('K19', `${decisions.size} quyết định, ${codes.size} mã soát và đề xuất có định nghĩa`);
+}
+
+// ======================= K20 body layout of copied docs =======================
+// Same rule as check 11 of the project doc checker (starter/scripts/check-docs.mjs): files that a project receives in
+// docs/qa-kit/ must not make that checker warn on day one (review PM v0.1). Agents / command go to .claude/ (skipped there).
+{
+  const LAYOUT_MAX = 400;
+  const isLabel = (x) => /^\*\*[^*]+\*\*/.test(x);
+  for (const f of MD.filter((x) => TOPICS.some((t) => (copyDest(x, t) ?? '').startsWith('docs/qa-kit/')))) {
+    const lines = linesOf(f), mask = fenceMask(lines);
+    lines.forEach((ln, i) => {
+      if (mask[i] || /^\s*(\||#|<a )/.test(ln) || !ln.trim()) return;
+      const shown = ln.replace(/\]\(<?[^)>]*>?\)/g, ']').length;
+      const items = Math.max((ln.match(/(?:^|[\s:·(])\d{1,2}\. (?=\S)/g) || []).length, (ln.match(/[Bb]ước \d/g) || []).length);
+      if (shown > LAYOUT_MAX) warn('K20', loc(f, i), `dòng văn xuôi ${shown} ký tự (> ${LAYOUT_MAX}): tách mỗi ý một dòng`);
+      else if (shown > 200 && items >= 3) warn('K20', loc(f, i), `${items} bước / ý đánh số viết liền một dòng`);
+      const prev = lines[i - 1] ?? '';
+      if (i > 0 && isLabel(ln) && prev.trim() && !mask[i - 1] && !/^\s*(\||#|<a )/.test(prev)) warn('K20', loc(f, i), 'khối **Nhãn** dính dòng trước');
+    });
+  }
+}
+
+// ======================= K21 real project copy (--project) =======================
+if (PROJECT) {
+  for (const k of Object.keys(out)) if (k !== 'K21') out[k] = { err: [], warn: [], info: [] };
+  if (!fs.existsSync(PROJECT)) { err('K21', PROJECT, 'không có thư mục đồ án'); }
+  else {
+    const pAll = (() => { const acc = []; const w = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['.git', 'node_modules', 'qa-runs', 'test-results', 'playwright-report'].includes(e.name)) continue; const q = path.join(d, e.name); if (e.isDirectory()) w(q); else acc.push(path.relative(PROJECT, q).split(path.sep).join('/')); } }; w(PROJECT); return acc; })();
+    const has = new Set(pAll);
+    const topics = TOPICS.filter((t) => has.has(`docs/qa-kit/pipeline-${t}.md`));
+    if (!topics.length) err('K21', 'docs/qa-kit/', 'không thấy pipeline-<topic>.md của topic nào');
+    for (const t of topics) {
+      const lab = linesOf(`topics/${t}/pipeline-${t}.md`).find((l) => l.startsWith('- **Agent tham gia**:')) ?? '';
+      const agentsOfTopic = lab.replace(/^- \*\*Agent tham gia\*\*:/, '').split('+')[0].split(',').map((x) => x.trim()).filter(Boolean);
+      const expected = ALL.map((f) => [f, copyDest(f, t)]).filter(([f, d]) => d && (!f.startsWith('agents/') || f === 'agents/README.md' || agentsOfTopic.includes(path.posix.basename(f, '.md'))));
+      for (const [f, d] of expected) {
+        if (!has.has(d)) { err('K21', d, `thiếu (bảng copy: ${f})`); continue; }
+        // Kit docs must stay as copied (decision: do not edit the kit inside a project); starter code is adjusted at step 0.
+        if (d.startsWith('docs/qa-kit/') && d !== 'docs/qa-kit/README.md' && raw.has(f) && fs.readFileSync(path.join(PROJECT, d), 'utf8').replace(/\r/g, '') !== raw.get(f).replace(/\r/g, '')) warn('K21', d, `khác bản ${f} của kit (sửa tài liệu kit trong đồ án?)`);
+      }
+      for (const x of pAll.filter((y) => /^\.claude\/agents\/[^/]+\.md$/.test(y))) if (!agentsOfTopic.includes(path.posix.basename(x, '.md'))) err('K21', x, 'agent ngoài danh sách "Agent tham gia" của topic');
+      for (const x of pAll.filter((y) => /^\.claude\/.*README\.md$/i.test(y))) err('K21', x, 'README không được đặt trong .claude/');
+      if (has.has('docs/qa-kit/README.md') && /<vX\.Y\.Z>|<topic>|<số agent>/.test(fs.readFileSync(path.join(PROJECT, 'docs/qa-kit/README.md'), 'utf8'))) err('K21', 'docs/qa-kit/README.md', 'bản đồ còn ô <…> chưa điền');
+      if (has.has('docs/qa-kit/template-qa-kit-map-core.md')) warn('K21', 'docs/qa-kit/template-qa-kit-map-core.md', 'khung bản đồ không copy giữ tên');
+    }
+    const KIT_ONLY = /`(BACKLOG\.md|CHANGELOG\.md|tools\/check-kit\.mjs)`|bản gom `AGENTS\.md`/;
+    for (const f of pAll.filter((x) => x.endsWith('.md') && (x.startsWith('docs/') || x.startsWith('.claude/') || x === 'CLAUDE.md'))) {
+      const text = fs.readFileSync(path.join(PROJECT, f), 'utf8').replace(/\r/g, '');
+      const lines = text.split('\n'), mask = fenceMask(lines);
+      lines.forEach((l, i) => {
+        for (const [re, what] of PRIV) if (re.test(l)) err('K21', `${f}:${i + 1}`, what);
+        if (KIT_ONLY.test(l) && !/chỉ ở kit|repo kit|của kit/.test(l)) warn('K21', `${f}:${i + 1}`, 'nhắc file chỉ ở kit mà không ghi "chỉ ở kit"');
+        if (mask[i]) return;
+        for (const m of stripInlineCode(l).matchAll(LINK_RE)) {
+          const target = m[2];
+          if (/^(https?:|mailto:|#)/.test(target)) continue;
+          const q = path.posix.normalize(path.posix.join(path.posix.dirname(f), target.split('#')[0]));
+          if (!has.has(q) && !fs.existsSync(path.join(PROJECT, q))) err('K21', `${f}:${i + 1}`, `link "${target}" gãy`);
+        }
+      });
+    }
+    info('K21', `đồ án ${path.basename(PROJECT)}: ${pAll.length} file, topic ${topics.join(', ') || '–'}`);
+  }
+} else info('K21', 'bỏ qua: thêm --project=<thư mục đồ án> để kiểm một bản copy thật');
 
 // ======================= report =======================
 let nErr = 0, nWarn = 0;

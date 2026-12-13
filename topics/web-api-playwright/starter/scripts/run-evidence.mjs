@@ -6,12 +6,15 @@
 //   with test:run); add --include-bad-login to run it here anyway (counts in the session budget).
 //   The @full group (e.g. RB-102 TC-013, TC-067: ~95 requests) is EXCLUDED by default (HITL #2 item 11) unless
 //   --include-full is given or -g picks TCs explicitly. Both exclusions go into ONE --grep-invert (Playwright takes only one).
+// An evidence run is an official run too: its results go to qa-runs/<feature>/run-results/evidence-YYYYMMDD-HHMMSS.json
+// (same schema as run-*.json), so build-rtm.mjs can compare them with the run the RTM uses.
 // Works on Windows, macOS, Linux.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { csv } from './lib/csv.mjs';
+import { runIdOf, summarize } from './lib/run-summary.mjs';
 
 const [feature, ...args] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
@@ -25,10 +28,10 @@ const isApi = feature.endsWith('-api');
 const indexOnly = args.includes('--index-only');
 const includeBadLogin = args.includes('--include-bad-login');
 const includeFull = args.includes('--include-full');
-const explicitGrep = args.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too (review C4)
+const explicitGrep = args.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too
 const official = args.includes('--official') || process.env.QA_OFFICIAL_RUN === '1';
 for (const flag of ['--index-only', '--include-bad-login', '--include-full', '--official']) if (args.includes(flag)) args.splice(args.indexOf(flag), 1);
-// L19 / review A2: running tests here overwrites qa-runs/<feature>/evidence/ → official runs only (--index-only rebuilds the
+// LC-15: running tests here overwrites qa-runs/<feature>/evidence/ → official runs only (--index-only rebuilds the
 // index from existing files and runs no test, so it stays allowed).
 if (!indexOnly && !official) {
   console.error(`⛔ test:evidence ghi đè qa-runs/${feature}/evidence/: chỉ dùng cho lần chạy CHÍNH THỨC, thêm --official.\n   Chạy thử: npx playwright test ${spec} -g "TC-xxx" (không đặt EVIDENCE=1).`);
@@ -46,15 +49,33 @@ if (!indexOnly) {
   // Run the Playwright CLI with Node directly, WITHOUT a shell.
   // (With a shell, Windows cmd treats | & < > as commands: -g "TC-028|TC-033" was cut at "|" and no test ran.)
   // Spec path + -g = only this feature's tests, so other features' evidence is never overwritten.
+  // JSON reporter for the run summary: drop any --reporter the caller passed (it would replace ours).
+  for (let i = args.length - 1; i >= 0; i--) {
+    if (args[i].startsWith('--reporter=')) args.splice(i, 1);
+    else if (args[i] === '--reporter') args.splice(i, 2);
+  }
+  const gAt = args.findIndex((a) => a === '-g' || a === '--grep' || a.startsWith('--grep='));
+  const grepValue = gAt < 0 ? '' : args[gAt].startsWith('--grep=') ? args[gAt].slice('--grep='.length) : args[gAt + 1];
+  const scope = gAt >= 0 ? `subset:${grepValue}` : isApi && !includeFull ? 'default:không @full' : 'full';
+  const runId = runIdOf('evidence');
+  const outDir = path.join('qa-runs', feature, 'run-results');
+  fs.mkdirSync(outDir, { recursive: true });
+  const raw = path.join(outDir, `raw-${runId}.json`);
   const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');
-  const run = spawnSync(process.execPath, [cli, 'test', spec, ...args], {
+  const run = spawnSync(process.execPath, [cli, 'test', spec, '--reporter=line,json', ...args], {
     stdio: 'inherit',
-    env: { ...process.env, EVIDENCE: '1' },
+    env: { ...process.env, EVIDENCE: '1', PLAYWRIGHT_JSON_OUTPUT_NAME: raw },
   });
   status = run.status ?? 1;
   if (status !== 0) {
     console.error(`\n⚠️  Playwright exit code ${status}: có test Failed hoặc KHÔNG có test nào chạy. Đọc kỹ log ở trên trước khi tin evidence.\n`);
   }
+  if (fs.existsSync(raw)) {
+    const summary = summarize(JSON.parse(fs.readFileSync(raw, 'utf8')), { runId, triggeredBy: 'evidence', scope, browser: isApi ? 'none (api)' : 'chromium', project: isApi ? 'api' : 'chromium' });
+    fs.writeFileSync(path.join(outDir, `${runId}.json`), JSON.stringify(summary, null, 2) + '\n');
+    fs.rmSync(raw);
+    console.log(`Kết quả lần chạy evidence: ${outDir.replace(/\\/g, '/')}/${runId}.json (build-rtm.mjs so với lần chạy RTM dùng)`);
+  } else console.warn('⚠️  Không có kết quả JSON của lần chạy evidence: RTM không so được kết quả evidence.');
 }
 
 // Build qa-runs/<feature>/evidence/README.md
@@ -67,7 +88,7 @@ if (fs.existsSync(evDir)) {
   const firstLine = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n')[0].replace(/^# /, '') : '');
   const resultLine = (p) => (fs.existsSync(p) ? (fs.readFileSync(p, 'utf8').match(/\*\*Kết quả\*\*: (.+)/)?.[1] ?? '').trim() : '');
   const field = (p, name) => (fs.existsSync(p) ? (fs.readFileSync(p, 'utf8').match(new RegExp(String.raw`\*\*${name}\*\*: (.+)`))?.[1] ?? '').trim() : '');
-  // Screen of each TC (multi-screen features have a `screen` column in test-cases.csv, CLAUDE.md point 7)
+  // Screen of each TC (multi-screen features have a `screen` column in test-cases.csv, pipeline-web-api-playwright.md section 7)
   const csvPath = path.resolve('qa-runs', feature, 'test-cases.csv');
   const screenOf = Object.fromEntries(
     (fs.existsSync(csvPath) ? csv(fs.readFileSync(csvPath, 'utf8')) : []).filter((r) => r.screen).map((r) => [r.tc_id, r.screen])
@@ -101,7 +122,7 @@ if (fs.existsSync(evDir)) {
     '',
     `Mục lục bằng chứng test của \`${feature}\` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.`,
     '',
-    // --index-only run by hand: the time is the index rebuild, NOT a test run (review-executor lượt 2 N1)
+    // --index-only run by hand: the time is the index rebuild, NOT a test run
     indexOnly && !process.env.EVIDENCE_INDEX_CMD
       ? `- **Tạo bởi**: \`${madeBy}\` · ${new Date().toISOString()} (dựng lại mục lục, không chạy test)`
       : `- **Tạo bởi**: \`${madeBy}\` · ${new Date().toISOString()}`,

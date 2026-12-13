@@ -21,7 +21,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 ### PW-01. Locator theo thứ tự ưu tiên, không XPath, không `.nth()` cố định
 - **Quy tắc**: Locator: `getByRole` → `getByLabel`/`getByPlaceholder` → `getByTestId` (thuộc tính test id của hệ thống) → CSS. Không dùng XPath, không dùng `.nth()` cố định. Phần tử có hiệu ứng (menu trượt) thì chờ đúng trạng thái hoặc dùng test id.
 - **Vì sao**: locator theo vị trí hay CSS dài gãy khi giao diện đổi, bấm nhầm phần tử. Quy tắc này chặt hơn lời dặn 6 ("không dùng XPath dài"); khi viết code thì quy tắc topic thắng (sổ xung đột ở [sources-core.md](sources-core.md) mục 3, dòng 10). Ví dụ (đồ án mẫu): thuộc tính test id là `data-test`.
-- **Kiểm bằng**: máy: lint `playwright/no-nth-methods`; reviewer ở review script-gen (checklist code test của qa-reviewer).
+- **Kiểm bằng**: máy: lint `playwright/no-nth-methods` ở mức `error` (code mẫu; ngoại lệ có lý do theo PW-04); reviewer ở review script-gen (checklist code test của qa-reviewer).
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 1; L R18; lời dặn 6
 
@@ -63,7 +63,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 ### PW-07. Không sửa expected hay skip test để che bug
 - **Quy tắc**: **Không bao giờ sửa expected hay dùng `test.skip`/`fixme` để che bug.** Agent sửa test (healer-playwright) chỉ sửa script-issue.
 - **Vì sao**: test bị sửa cho xanh làm mất dấu bug đã biết; healer mặc định của Playwright được phép trả về test bị skip khi cho rằng chức năng hỏng, đồ án mẫu tự viết healer để cấm việc này ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 14).
-- **Kiểm bằng**: máy: lint `no-skipped-test`; reviewer ở review script-gen và review sau vòng healer.
+- **Kiểm bằng**: máy: lint `playwright/no-skipped-test` với `disallowFixme: true` (thiếu tùy chọn này thì `test.fixme()` lọt; đã thử với eslint-plugin-playwright 2.12.2, soát QA v0.1 SQ-D04); reviewer ở review script-gen và review sau vòng healer.
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 7; L R21
 
@@ -152,7 +152,12 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 ### PW-18. Có phần đang đúng thì đặt cổng trước `test.fail()`
 - **Quy tắc**:
   - Test bug đã biết có phần đang đúng (web): tên assertion phần đúng chứa `CORRECT` = "(dự kiến đúng)", gọi `gateThenFail(lý do)` ở **cuối** test thay cho `test.fail()` ở đầu (đồ án mẫu: `tests/utils/known-bug.ts`, có trong code mẫu của topic).
-  - API (hoặc web cần thu trạng thái trước): mẫu 5 bước có `GATE`: 1. gửi / chạy mọi biến thể → 2. `expect.soft` phần đang đúng → 3. **cổng cứng** `expect(test.info().errors…).toEqual([])` → 4. **sau đó** mới `test.fail()` → 5. `expect.soft` phần bug.
+  - API (hoặc web cần thu trạng thái trước): mẫu 5 bước có `GATE`:
+    1. gửi / chạy mọi biến thể;
+    2. `expect.soft` phần đang đúng;
+    3. **cổng cứng** `expect(test.info().errors…).toEqual([])`;
+    4. **sau đó** mới `test.fail()`;
+    5. `expect.soft` phần bug.
   - Không gọi `test.fail()` trong vòng lặp trước cổng. Kiểm đột biến cổng một lần: cố tình làm sai phần đúng ở lần chạy thử (web: `page.route()` hoặc sửa `localStorage` trong test nháp, không commit), test phải đỏ.
   - Thay thế: tách phần đang đúng thành TC dương tính riêng.
 - **Vì sao**: `test.fail()` gọi ở đâu cũng đánh dấu cả test là "dự kiến fail", lỗi của phần đang đúng ghi trước đó cũng thành "fail như dự kiến" (LPW-13). Rà soát ở đồ án mẫu: 41 lời gọi, 22 rủi ro cao lúc soát.
@@ -181,13 +186,20 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 
 ### PW-21. Flaky: lọc nhanh bằng một lần chạy lại, chốt bằng chạy lặp
 - **Quy tắc**:
-  - Test fail lần đầu: executor-playwright chạy lại riêng test đó ở lần chạy thử (`npx playwright test <spec> -g "TC-xxx" --repeat-each=2`); pass thì gắn tạm nhãn `flaky`.
-  - Nhãn flaky không chặn bước sau nhưng chặn điều kiện xong của feature: trước khi xong, chạy lặp không retry bằng lệnh ổn định (đồ án mẫu: `npm run test:stability -- <feature> --official [N] [--cpu 4]`), so trace lần fail với lần pass, tìm nguyên nhân gốc (lời dặn 5). (Khuyến nghị; K soát QA v0.1 F-12, ADD-28 bản QA sửa; O: playwright.dev/docs/test-retries)
+  - Test fail lần đầu: executor-playwright chạy lại riêng test đó 2 lần ở lần chạy thử (`npx playwright test <spec> -g "TC-xxx" --repeat-each=2`, kết quả ra thư mục nháp). 2/2 pass mới xét nhãn `flaky`; 1/2 hay 0/2 là test fail thật, phân loại như mọi test fail.
+  - Chỉ gắn `flaky` khi có bằng chứng nguyên nhân nằm ở phía test (chờ thiếu, dữ liệu dùng chung, phụ thuộc thứ tự, môi trường chạy). (Khuyến nghị; soát QA v0.1 SQ-D02)
+    - Chưa loại trừ được nguyên nhân phía sản phẩm (race, tranh chấp dữ liệu): gắn `real-bug` kèm tần suất x/N và đưa HITL #3 ("không chắc thì chọn real-bug" của executor-playwright).
+    - Danh sách test `flaky` luôn có trong phiếu HITL #3 để người duyệt thấy.
+  - Nhãn flaky không chặn bước sau nhưng **chặn điều kiện xong** của feature: không còn test chập chờn chưa rõ nguyên nhân (Bắt buộc; P kế hoạch test mục 7, sổ xung đột dòng 21).
+  - Cách chốt, thẻ "Chốt flaky" ở [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 4 (Khuyến nghị; K soát QA v0.1 F-12, SQ-E01, ADD-28 bản QA sửa; O: playwright.dev/docs/test-retries):
+    - orchestrator giao executor-playwright chạy lặp không retry bằng lệnh ổn định (đồ án mẫu: `npm run test:stability -- <feature> --official 10 -g "TC-xxx"`, web thêm `--cpu 4`), giữ trace lần fail;
+    - so trace lần fail với lần pass, ghi ít nhất 2 giả thuyết và phép thử loại trừ, tìm nguyên nhân gốc (lời dặn 5);
+    - kết quả ra đúng một đường: lỗi code test → bước 5; lỗi sản phẩm → `real-bug` x/N, HITL #3; chưa rõ → người duyệt quyết (cách ly theo PW-31 hoặc điều tra tiếp).
   - Test có chuyển trang chạy lặp nhiều lần (đồ án mẫu: 10 lần) trước khi chốt; không tăng `retries`.
 - **Vì sao**: "pass trên máy mình" chưa đủ (LPW-05); một lần pass lại có thể che lỗi chờ thiếu hay bug race của sản phẩm. Ba cách đo ổn định khác nhau ở bản gom thô gộp thành một quy tắc.
-- **Kiểm bằng**: reviewer ở review executor và review cuối; `run-results/stability-*.json`.
-- **Hiệu lực**: Bắt buộc (lọc bằng một lần chạy lại, chạy lặp test chuyển trang); Khuyến nghị (chốt flaky bằng chạy lặp trước điều kiện xong)
-- **Nguồn**: P `.claude/agents/executor.md` mục "flaky"; P `CLAUDE.md` "Lệnh" (`test:stability`); P `docs/learning/08-tinh-nang-nhieu-man-hinh.md` "Checklist"; ADD-28; soát QA F-12, F-26
+- **Kiểm bằng**: máy: lần chạy chính thức và lần chạy lặp giữ trace của test fail (`--trace=retain-on-failure` trong script của code mẫu); RTM hiện Flaky theo `run-results/labels.json`; reviewer ở review executor và review cuối; `run-results/stability-*.json`.
+- **Hiệu lực**: Bắt buộc (lọc bằng một lần chạy lại, chạy lặp test chuyển trang, flaky chặn điều kiện xong); Khuyến nghị (chỉ gắn flaky khi có bằng chứng phía test; cách chốt bằng chạy lặp)
+- **Nguồn**: P `.claude/agents/executor.md` mục "flaky"; P `CLAUDE.md` "Lệnh" (`test:stability`); P `docs/learning/08-tinh-nang-nhieu-man-hinh.md` "Checklist"; P `docs/ke-hoach-kiem-thu.md` mục 7; ADD-28; soát QA F-12, F-26; soát QA v0.1 SQ-C03, SQ-D02, SQ-D03, SQ-E01
 
 ### PW-22. Evidence chụp một lần cho cả feature
 - **Quy tắc**: Chụp evidence **một lần cho cả feature** sau khi hết script-issue; chỉ chụp lại TC đã đổi (`-g`). Chế độ giữ video cũ (đồ án mẫu: `EVIDENCE_KEEP_VIDEOS=1`) chỉ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó.
@@ -359,11 +371,11 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
     - quyền theo đối tượng (OWASP API1): đổi id sang tài nguyên của người khác, chỉ trên dữ liệu mình tạo (PW-23);
     - quyền theo thuộc tính (API3): gửi thêm trường không được sửa (trạng thái, giá, vai trò), xem server có nhận; response có trả thừa trường nhạy cảm không;
     - quyền theo chức năng (API5): tài khoản thường gọi endpoint quản trị (đổi method, đổi đường dẫn).
-  - Dùng tài nguyên không giới hạn (API4), luồng nghiệp vụ nhạy cảm (API6), quản lý phiên bản (API9) cần ngân sách lớn: để cho topic `security-web-api`; mục không test ghi "ngoài phạm vi" kèm lý do.
+  - Dùng tài nguyên không giới hạn (API4), luồng nghiệp vụ nhạy cảm (API6), quản lý danh mục API (API9: host, phiên bản, endpoint cũ hay endpoint debug còn mở) cần ngân sách lớn: để cho topic `security-web-api`; mục không test ghi "ngoài phạm vi" kèm lý do.
 - **Vì sao**: checklist API của đồ án mẫu có quyền theo token, chưa có gửi trường thừa và quyền theo chức năng.
 - **Kiểm bằng**: reviewer ở review test-design và test-impl (checklist API của qa-reviewer).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://api-security.owasp.org/editions/2023/en/0x11-t10; A `anhdang28/testing-with-ai/skills/api-testing/references/api-risk-checklist.md` (ý, viết lại); ADD-31 bản QA sửa
+- **Nguồn**: O https://api-security.owasp.org/editions/2023/en/0x11-t10 (API9:2023 "Improper Inventory Management"); A `anhdang28/testing-with-ai/skills/api-testing/references/api-risk-checklist.md` (ý, viết lại); ADD-31 bản QA sửa; tên API9 theo soát QA v0.1 SQ-C09
 
 ### PW-38. Gửi đồng thời và khóa idempotency chỉ trên môi trường riêng
 - **Quy tắc**:

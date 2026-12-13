@@ -20,9 +20,11 @@ Lệnh slash của Claude Code điều phối pipeline QA: gọi agent theo bư�
 
 ## Liên hệ với thư mục khác
 
+- Sau khi copy: lệnh này nằm ở `.claude/commands/qa-orchestrator.md`, README này là `docs/qa-kit/readme-commands.md`. Orchestrator là lệnh, không phải file agent.
 - Gọi các agent ở `agents/` (sau khi copy: `.claude/agents/`) theo bảng vai ở `pipeline-<topic>.md` mục 3.
 - Đọc `docs/qa-kit/pipeline-<topic>.md` (bước, bảng chạy tiếp mục 8.2, test lại mục 9, hoàn tất mục 10) và `docs/qa-kit/pipeline-principles-core.md` (luật soát, tạm dừng).
-- Ghi `qa-runs/<feature>/.qa-state.json` (không commit), câu trả lời HITL vào `q-and-a.md`, RTM bằng script của topic; trình danh sách commit cho người dùng (C-35).
+- Ghi `qa-runs/<feature>/.qa-state.json` (không commit), câu trả lời HITL và mốc `Chốt HITL #1` vào `q-and-a.md`, mục "Quyết định HITL #3" vào `triage.md`, `session-notes.md` trước khi nén ngữ cảnh, RTM bằng script của topic; trình danh sách commit cho người dùng (C-35).
+- Khi lệch với `pipeline-<topic>.md` hay `rules-*`: file đó thắng, sửa lệnh này cùng commit (thứ tự hiệu lực ở `rules-core.md` mục 1).
 - Sơ đồ bước và agent: `readme-agents.md` (README của `agents/`); sơ đồ đầy đủ: `pipeline-<topic>.md` mục 2.
 
 ## Nguồn
