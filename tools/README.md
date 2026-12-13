@@ -27,7 +27,8 @@ node tools/check-kit.mjs --stats              # in thêm số đếm: quy tắc,
 node tools/check-kit.mjs --verbose            # in mọi cảnh báo (mặc định 10 cảnh báo đầu mỗi mã)
 node tools/check-kit.mjs --mermaid=<node_modules>   # phân tích cú pháp mọi khối Mermaid (cần gói mermaid và jsdom)
 node tools/check-kit.mjs --source-p=<repo P>  # K13: so câu nguyên văn của nguồn P (--verbose in dòng thiếu kèm file:dòng của P)
-node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một bản copy thật của đồ án (chỉ chạy K21)
+node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một bản copy thật của đồ án (chỉ chạy K21, không chạy K1 → K20)
+# --source-p, --project thiếu giá trị (=<thư mục>): báo lỗi, exit 2
 ```
 
 - Cờ lạ thì script dừng và nhắc `--help` (trước v0.1.0 cờ lạ bị bỏ qua).
@@ -49,9 +50,9 @@ node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một b
 | K8 | Số trong nhãn mở đầu (dải mã, "Số mục", "Sổ xung đột", "Agent") và bảng số liệu của `CHANGELOG.md` khớp số đếm | Lỗi |
 | K9 | Agent trong "Agent tham gia" của pipeline có file; frontmatter `name` = tên file, có `description`, `tools`; bảng công cụ `mcp-<topic>.md` mục 3 khớp dòng `tools:`; dòng tiêu đề CSV trong agent trùng khuôn ở `tooling-<topic>.md` mục 5 | Lỗi |
 | K10 | Dòng bảng lệch số ô; ô > 300 ký tự (trừ ô nguyên văn đã cho phép trong script; bỏ qua `reviews/`, là biên bản giữ nguyên) | Cảnh báo |
-| K11 | Thân bài agent (từ `## Vai trò` tới trước `## Nguồn`; lệnh: từ mục `##` đầu tới trước `## Nguồn`) dài hơn bản nguồn P quá 20%; khối đầu quá ~30 dòng | Cảnh báo |
+| K11 | Thân bài agent (từ `## Vai trò` tới trước `## Nguồn`; lệnh: từ mục `##` đầu tới trước `## Nguồn`) dài hơn thân bài bản nguồn P (từ mục `##` đầu tới hết file) quá 20%, trừ khi còn trong trần đã duyệt (hằng `APPROVED` trong script); khối đầu quá ~30 dòng | Cảnh báo |
 | K12 | Phủ nguồn: R1–R31, 12 lời dặn, ai-log #1–#24, L1–L21 có trong `sources-core.md` mục 2 | Lỗi |
-| K13 | Câu nguyên văn của P có trong kit (chỉ khi có `--source-p`); trước khi so bỏ tiền tố `- **Nhãn**:`, mã `CK-`, đổi tên agent mới về tên cũ | Cảnh báo |
+| K13 | Câu nguyên văn của P có trong kit (chỉ khi có `--source-p`); trước khi so bỏ ô `[ ]` ở cả hai phía, tiền tố `- **Nhãn**:`, mã `CK-`, đổi tên agent mới về tên cũ | Cảnh báo |
 | K14 | Mermaid: loại sơ đồ của chuẩn (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`), flowchart đủ 4 `classDef`, không quá ~20 nút; với `--mermaid`: phân tích được | Cảnh báo; Lỗi khi không phân tích được |
 | K15 | Mức phát hiện viết bằng chữ ở `qa-reviewer.md` mục 7; không còn Major / Minor; câu luật lượt 2 có "Nghiêm trọng" và "Lớn"; danh sách bước review có `healer`, `final`, `completion` | Lỗi |
 | K16 | Thư mục `agents/`, `commands/`, `core/`, `topics/`, `topics/<topic>/`, `topics/<topic>/starter/`, `tools/`, `reviews/` có README; bảng "File" khớp file thật | Lỗi |
@@ -59,13 +60,13 @@ node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một b
 | K18 | Không còn tên topic cũ ngoài 2 chỗ lịch sử ở `sources-core.md`; không gọi agent bằng tên cũ thiếu hậu tố `-playwright` (trừ dòng Nguồn, file bài học, sổ nguồn) | Lỗi |
 | K19 | Mọi "quyết định chủ kit n" được trích có dòng ở `sources-core.md` mục 6; mọi mã soát, đề xuất (`F-`, `D-`, `PM-`, `ADD-`, `AGT-`, `TPL-`, `SQ-`, `SP-`, `ST-`) có dòng ở mục 7 (bỏ qua `reviews/`) | Lỗi |
 | K20 | File md được copy vào `docs/qa-kit/` không làm máy kiểm tài liệu của đồ án cảnh báo: dòng văn xuôi > 400 ký tự, bước đánh số viết liền, khối **Nhãn** dính dòng trước (cùng luật kiểm 11 của `check-docs.mjs`) | Cảnh báo |
-| K21 | Chỉ với `--project`: đủ file theo bảng copy, agent ngoài topic, README trong `.claude/`, bản đồ còn `<…>`, file kit bị sửa trong đồ án (Cảnh báo), link gãy, đường dẫn máy, nhắc file chỉ ở kit mà không ghi "chỉ ở kit" (Cảnh báo) | Lỗi / Cảnh báo |
+| K21 | Chỉ với `--project`: đủ file theo bảng copy, agent ngoài topic, README trong `.claude/`, bản đồ còn `<…>`, file kit bị sửa trong đồ án (Cảnh báo), link gãy, link ra ngoài gốc đồ án, đường dẫn máy, nhắc file chỉ ở kit mà không ghi "chỉ ở kit" (Cảnh báo) | Lỗi / Cảnh báo |
 
 ## Liên hệ với thư mục khác
 
 - Đọc mọi thư mục của kit; quy tắc copy giả lập lấy theo bảng copy ở [kickoff-checklist-core.md](../core/kickoff-checklist-core.md) mục 2 và quyết định chủ kit 22.
 - [CLAUDE.md](../CLAUDE.md) của kit: chạy máy kiểm trước mỗi commit; [CHANGELOG.md](../CHANGELOG.md): số liệu lấy từ `--stats`.
-- Mã K1 → K15 theo hướng dẫn hợp nhất v0.1 của PM (mục 6.3, "Quyết định mức phát hiện"); K16 → K18 theo quyết định chủ kit 18, 22; K19 → K21 và đổi K10, K11, K13, K14, K17 theo soát v0.1 (SP-01, SP-05, SP-13 → SP-16, ST-02; `reviews/response-kit-v0.1.md`).
+- Mã K1 → K15 theo hướng dẫn hợp nhất v0.1 của PM (mục 6.3, "Quyết định mức phát hiện"); K16 → K18 theo quyết định chủ kit 18, 22; K19 → K21 và đổi K10, K11, K13, K14, K17 theo soát v0.1 (SP-01, SP-05, SP-13 → SP-16, ST-02; `reviews/response-kit-v0.1.md`); lượt 2: K11 thân với thân và trần đã duyệt, K13 bỏ `[ ]` hai phía, K21 link ra ngoài đồ án, cờ thiếu giá trị, `--project` chỉ in K21, K19 nhận họ mã `R2-nn` (SP-16, SP-21 → SP-23, ST-25).
 
 ## Giới hạn
 

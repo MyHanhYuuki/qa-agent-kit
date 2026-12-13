@@ -118,7 +118,7 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 
 ## Nguồn
 
-- Nhóm Quy trình QA, Kỹ thuật thiết kế test case, Bug, AI agent, Git và CI: P `docs/thuat-ngu.md` (commit `867d71c`), nguyên văn trừ: cột ví dụ đổi tên "Ví dụ (đồ án mẫu)"; link tới kế hoạch kiểm thử, `mcp.md`, bài học của đồ án mẫu đổi thành chữ hoặc tên file của kit; mã ai-log, bài học đổi sang `LC-` / `LPW-`; tên agent gắn công cụ đổi theo quyết định chủ kit 7.
+- Nhóm Quy trình QA, Kỹ thuật thiết kế test case, Bug, AI agent, Git và CI: nguồn P: `docs/thuat-ngu.md` (commit `867d71c`), nguyên văn trừ: cột ví dụ đổi tên "Ví dụ (đồ án mẫu)"; link tới kế hoạch kiểm thử, `mcp.md`, bài học của đồ án mẫu đổi thành chữ hoặc tên file của kit; mã ai-log, bài học đổi sang `LC-` / `LPW-`; tên agent gắn công cụ đổi theo quyết định chủ kit 7.
 - **Bug / Defect**: định nghĩa viết lại theo ISTQB CTFL v4.0.1 mục 1.2.3 (soát QA F-34); câu cũ của P ("hệ thống hoạt động khác với yêu cầu") giữ làm nghĩa của failure trong cùng ô.
 - Thuật ngữ thêm mới:
   - Session-based testing, Confirmation testing, Testware, Entry criteria, Suspension / resumption, Test completion (O ISTQB CTFL v4.0.1 mục 4.4.2, 2.2.3, 1.4.3, 5.1.3, 1.4.1, 5.3.2, đã đọc trong đợt soát QA).

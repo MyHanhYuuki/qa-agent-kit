@@ -30,7 +30,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: chờ cứng chậm mà vẫn chập chờn (lời dặn 5); `isEnabled()` không giới hạn chờ làm test treo tới hết giờ khi nút biến mất, và `test.fail()` che mất các biến thể sau (đồ án mẫu, Bài 9).
 - **Kiểm bằng**: máy: lint (chờ cứng, `networkidle`, `prefer-web-first-assertions`); reviewer ở review script-gen.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 2; L R19; lời dặn 5; P `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp"
+- **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 2; L R19; lời dặn 5; nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp"
 
 ### PW-03. Sau mỗi lần đổi trang, chờ phần tử chỉ trang đích mới có
 - **Quy tắc**: Sau mỗi lần đổi trang: chờ phần tử **chỉ trang đích mới có**, không chỉ chờ URL. Method đổi trang của Page Object tự chờ dấu hiệu này; phần tử có ở nhiều trang không được dùng làm dấu hiệu. Ngưỡng chờ áp cho mọi bước của thao tác, không chỉ bước chờ URL.
@@ -44,7 +44,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: Playwright chạy TypeScript mà không kiểm kiểu; lỗi gõ nhầm chỉ lộ khi chạy và còn bị `test.fail()` che (LPW-06). Tắt luật không lý do che lỗi thật ở cả file.
 - **Kiểm bằng**: máy: kiểm kiểu và lint trên CI ở mọi PR (PW-27); reviewer soát lý do của mọi `eslint-disable`.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 4; P ai-log #10; P qa-reviewer L5; P `docs/learning/11-eslint-ci-va-hoan-thien.md` "Lỗi hay gặp"
+- **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 4; P ai-log #10; P qa-reviewer L5; nguồn P: `docs/learning/11-eslint-ci-va-hoan-thien.md` "Lỗi hay gặp"
 
 ### PW-05. Một test một TC, tên bắt đầu bằng TC id, có tag AC, độc lập
 - **Quy tắc**: Một `test()` = một TC. Tên test bắt đầu bằng TC id (`TC-001 ...`), gắn tag `@AC-x` (thêm `@smoke`, `@BUG-xx`, tag màn hình khi cần). Mỗi test độc lập: tự chuẩn bị dữ liệu và trạng thái, không dựa vào test khác đã chạy trước.
@@ -75,7 +75,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: UI đổi một chỗ thì chỉ sửa một chỗ (lời dặn 8); import thẳng từ `@playwright/test` làm mất fixture evidence và điều kiện trước, import nhầm fixture web vào spec API sẽ mở trình duyệt.
 - **Kiểm bằng**: reviewer ở review script-gen.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 Bước 3, mục 7 (dòng script-gen); L `.claude/agents/script-gen.md` (dùng lại Page Object có sẵn); P `docs/huong-dan-automation.md` mục 3, 4; lời dặn 8
+- **Nguồn**: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 Bước 3, mục 7 (dòng script-gen); nguồn L: `.claude/agents/script-gen.md` (dùng lại Page Object có sẵn); nguồn P: `docs/huong-dan-automation.md` mục 3, 4; lời dặn 8
 
 ### PW-09. Khám phá web: mỗi tình huống một phiên sạch
 - **Quy tắc**: Khám phá web: **mỗi tình huống một phiên trình duyệt sạch** (context mới), chờ theo điều kiện, không chờ cứng. Kết quả lạ thì chạy lại trong phiên sạch, nghi script của mình trước khi báo bug.
@@ -114,28 +114,28 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: `data: ''` bị Playwright đổi thành chuỗi JSON `""` (2 byte): test bỏ lọt một biến thể bug và AI đề xuất sai "bug đã hết" (LPW-12). Oracle chỉ có nghĩa khi request đúng là thứ định thử (C-11).
 - **Kiểm bằng**: reviewer ở review script-gen (thử trên API thật các biến thể body rỗng, thiếu header).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P ai-log #17; P `docs/learning/10-test-api.md` mục 4
+- **Nguồn**: P ai-log #17; nguồn P: `docs/learning/10-test-api.md` mục 4
 
 ### PW-14. Thao tác tạo dữ liệu thử đủ 4 cách
 - **Quy tắc**: Với mọi thao tác tạo / gửi dữ liệu (Finish, Submit, đặt đơn): thử **2 tab**, **Back rồi gửi lại**, **bấm 2 lần**, gửi sau khi dữ liệu nguồn đã đổi; thêm mở thẳng URL của từng bước.
 - **Vì sao**: thao tác tạo đơn chỉ thử một lần, một tab; thực tế 2 tab đặt được 2 đơn (LPW-09).
 - **Kiểm bằng**: reviewer ở review test-design và test-impl (viewpoint luồng, TC trạng thái).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P qa-reviewer L14; P `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"
+- **Nguồn**: P qa-reviewer L14; nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"
 
 ### PW-15. TC đi qua trang của feature khác phải đối chiếu bug đã biết của trang đó
 - **Quy tắc**: TC đi qua trang của feature khác: liệt kê bug đã biết của trang đó (`known-issues.md` / `defects.md` feature gốc) **theo từng tài khoản**; oracle lỗi console / mạng chỉ tính trên trang của feature đang test, lỗi ở trang kia ghi tham khảo.
 - **Vì sao**: TC dương tính đặt oracle "0 lỗi suốt test" đi qua trang có bug đã biết của feature khác, lọt qua thiết kế và 2 lần review, tới lúc chạy mới lộ (LPW-10).
 - **Kiểm bằng**: reviewer ở review test-impl (TC đi qua nhiều trang).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P qa-reviewer L16; P `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp"
+- **Nguồn**: P qa-reviewer L16; nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp"
 
 ### PW-16. Test API kiểm cả trạng thái đã lưu
 - **Quy tắc**: Test API kiểm mã trả về, header, body **thô** và trạng thái **lưu ở server** (đọc lại bằng `GET`, so từng trường), không chỉ kiểm mã 200.
 - **Vì sao**: bug nặng thường là "trả 200 mà làm sai": đăng nhập sai vẫn 200, ghi dữ liệu hỏng vẫn 200 (đồ án mẫu: BUG-37, BUG-43, BUG-44).
 - **Kiểm bằng**: reviewer ở review test-impl và script-gen (checklist API của qa-reviewer).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/learning/10-test-api.md` "Ngoài thực tế", "Lỗi hay gặp", "Checklist"; P `docs/huong-dan-automation.md` mục 4 "Công cụ test API"
+- **Nguồn**: nguồn P: `docs/learning/10-test-api.md` "Ngoài thực tế", "Lỗi hay gặp", "Checklist"; nguồn P: `docs/huong-dan-automation.md` mục 4 "Công cụ test API"
 
 ## 4. Bug đã biết
 
@@ -163,7 +163,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: `test.fail()` gọi ở đâu cũng đánh dấu cả test là "dự kiến fail", lỗi của phần đang đúng ghi trước đó cũng thành "fail như dự kiến" (LPW-13). Rà soát ở đồ án mẫu: 41 lời gọi, 22 rủi ro cao lúc soát.
 - **Kiểm bằng**: reviewer ở review script-gen (mọi test có `@BUG-xx`); script chạy test cảnh báo khi phần `CORRECT` bị lỗi trong test bug.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Bắt đầu chức năng mới" ý 5; P `docs/audit-test-fail-l18.md` mục 3, 7; P qa-reviewer L18; P `docs/learning/10-test-api.md` mục 3
+- **Nguồn**: P `CLAUDE.md` "Bắt đầu chức năng mới" ý 5; nguồn P: `docs/audit-test-fail-l18.md` mục 3, 7; P qa-reviewer L18; nguồn P: `docs/learning/10-test-api.md` mục 3
 
 ### PW-19. Đọc từng lỗi của test bug đã biết
 - **Quy tắc**: Test bug đã biết phải fail **đúng assertion của bug**: đọc từng dòng lỗi trong kết quả chạy, không tin con số "fail như dự kiến" hay chữ "passed". Lỗi hết giờ, `ReferenceError`, `TypeError`, `strict mode violation`, lỗi môi trường là script-issue hoặc lỗi môi trường, không tính là bug.
@@ -182,9 +182,9 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: một lần chạy thử đã đè evidence thật chưa commit (LC-15); lệnh trần gửi nhóm test API tốn request lên máy chủ công khai. Nguyên tắc chung ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 6.
 - **Kiểm bằng**: máy: script từ chối khi thiếu cờ; reviewer đối chiếu `triggered_by` của file kết quả.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Lệnh"; P `docs/ai-agent-workflow.md` mục 5 luật 3; P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước"
+- **Nguồn**: P `CLAUDE.md` "Lệnh"; nguồn P: `docs/ai-agent-workflow.md` mục 5 luật 3; nguồn P: `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước"
 
-### PW-21. Flaky: lọc nhanh bằng một lần chạy lại, chốt bằng chạy lặp
+### PW-21. Flaky: lọc nhanh bằng chạy lại 2 lần, chốt bằng chạy lặp
 - **Quy tắc**:
   - Test fail lần đầu: executor-playwright chạy lại riêng test đó 2 lần ở lần chạy thử (`npx playwright test <spec> -g "TC-xxx" --repeat-each=2`, kết quả ra thư mục nháp). 2/2 pass mới xét nhãn `flaky`; 1/2 hay 0/2 là test fail thật, phân loại như mọi test fail.
   - Chỉ gắn `flaky` khi có bằng chứng nguyên nhân nằm ở phía test (chờ thiếu, dữ liệu dùng chung, phụ thuộc thứ tự, môi trường chạy). (Khuyến nghị; soát QA v0.1 SQ-D02)
@@ -197,9 +197,9 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
     - kết quả ra đúng một đường: lỗi code test → bước 5; lỗi sản phẩm → `real-bug` x/N, HITL #3; chưa rõ → người duyệt quyết (cách ly theo PW-31 hoặc điều tra tiếp).
   - Test có chuyển trang chạy lặp nhiều lần (đồ án mẫu: 10 lần) trước khi chốt; không tăng `retries`.
 - **Vì sao**: "pass trên máy mình" chưa đủ (LPW-05); một lần pass lại có thể che lỗi chờ thiếu hay bug race của sản phẩm. Ba cách đo ổn định khác nhau ở bản gom thô gộp thành một quy tắc.
-- **Kiểm bằng**: máy: lần chạy chính thức và lần chạy lặp giữ trace của test fail (`--trace=retain-on-failure` trong script của code mẫu); RTM hiện Flaky theo `run-results/labels.json`; reviewer ở review executor và review cuối; `run-results/stability-*.json`.
-- **Hiệu lực**: Bắt buộc (lọc bằng một lần chạy lại, chạy lặp test chuyển trang, flaky chặn điều kiện xong); Khuyến nghị (chỉ gắn flaky khi có bằng chứng phía test; cách chốt bằng chạy lặp)
-- **Nguồn**: P `.claude/agents/executor.md` mục "flaky"; P `CLAUDE.md` "Lệnh" (`test:stability`); P `docs/learning/08-tinh-nang-nhieu-man-hinh.md` "Checklist"; P `docs/ke-hoach-kiem-thu.md` mục 7; ADD-28; soát QA F-12, F-26; soát QA v0.1 SQ-C03, SQ-D02, SQ-D03, SQ-E01
+- **Kiểm bằng**: máy: lần chạy chính thức và lần chạy lặp giữ trace của test fail (`--trace=retain-on-failure` trong script của code mẫu); RTM hiện Flaky theo `run-results/labels.json` và giữ "Flaky" tới khi khóa `flaky_closed` đóng nhãn ở bước "Chốt flaky" (lần pass sau không xoá nhãn; R2-03); reviewer ở review executor và review cuối; `run-results/stability-*.json`.
+- **Hiệu lực**: Bắt buộc (lọc bằng chạy lại 2 lần, chạy lặp test chuyển trang, flaky chặn điều kiện xong); Khuyến nghị (chỉ gắn flaky khi có bằng chứng phía test; cách chốt bằng chạy lặp)
+- **Nguồn**: nguồn P: `.claude/agents/executor.md` mục "flaky"; P `CLAUDE.md` "Lệnh" (`test:stability`); nguồn P: `docs/learning/08-tinh-nang-nhieu-man-hinh.md` "Checklist"; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 7; ADD-28; soát QA F-12, F-26; soát QA v0.1 SQ-C03, SQ-D02, SQ-D03, SQ-E01; lượt 2 R2-03, R2-06, SP-24
 
 ### PW-22. Evidence chụp một lần cho cả feature
 - **Quy tắc**: Chụp evidence **một lần cho cả feature** sau khi hết script-issue; chỉ chụp lại TC đã đổi (`-g`). Chế độ giữ video cũ (đồ án mẫu: `EVIDENCE_KEEP_VIDEOS=1`) chỉ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó.
@@ -221,7 +221,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: trên API công khai, test-design lỡ tạo bản ghi trùng id của người khác (LPW-11); dữ liệu có thể bị đặt lại giữa chừng nên id có thể đã thuộc người khác.
 - **Kiểm bằng**: máy: teardown báo số bản ghi sót; reviewer ở review script-gen và executor.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P qa-reviewer L17; P `docs/learning/10-test-api.md` mục 2, "Checklist"; P `docs/huong-dan-automation.md` mục 4 "Lớp client API"
+- **Nguồn**: P qa-reviewer L17; nguồn P: `docs/learning/10-test-api.md` mục 2, "Checklist"; nguồn P: `docs/huong-dan-automation.md` mục 4 "Lớp client API"
 
 ### PW-24. Ngân sách request và thao tác nhạy cảm
 - **Quy tắc**:
@@ -231,7 +231,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: số request là tài nguyên của người khác; ước lượng 864 mà thực tế 1015 (+17 %) vì dọn dẹp lấy token mới cho từng bản ghi (LPW-14).
 - **Kiểm bằng**: máy: bộ đếm ngân sách từ chối gửi; annotation `requests` của từng test; reviewer cộng số request ở review script-gen.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Lệnh" (Web và API tách theo tên file); P ai-log #20; P `docs/learning/10-test-api.md` mục 2
+- **Nguồn**: P `CLAUDE.md` "Lệnh" (Web và API tách theo tên file); P ai-log #20; nguồn P: `docs/learning/10-test-api.md` mục 2
 
 ### PW-25. Project API không retry; đặt lại dữ liệu và lỗi môi trường tách khỏi bug
 - **Quy tắc**:
@@ -241,14 +241,14 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: retry che lỗi thật và nhân đôi request lên máy chủ công khai; một dấu hiệu đơn lẻ có thể là bug thật.
 - **Kiểm bằng**: máy: `playwright.config.ts` của code mẫu; reviewer ở review executor (mọi lần làm lại có đủ 3 dấu hiệu).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Lệnh" (Web và API tách theo tên file); P `docs/learning/10-test-api.md` mục 2, "Lỗi hay gặp"
+- **Nguồn**: P `CLAUDE.md` "Lệnh" (Web và API tách theo tên file); nguồn P: `docs/learning/10-test-api.md` mục 2, "Lỗi hay gặp"
 
 ### PW-26. Che bí mật trong evidence API
 - **Quy tắc**: Client API che token, mật khẩu, chuỗi `Basic` trước khi ghi evidence (`***`); token suy ra (bớt / thêm ký tự để thử token sai) cũng phải đăng ký để che.
 - **Vì sao**: token suy ra không được che làm lộ 14/15 ký tự token thật (đồ án mẫu, review script-gen RB-101 B2). Quy tắc chung: C-39, C-42.
 - **Kiểm bằng**: máy: máy kiểm tài liệu của topic (riêng tư); reviewer đọc README evidence API.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/learning/10-test-api.md` mục 2; P `CLAUDE.md` "Cấu trúc" (`tests/api/`)
+- **Nguồn**: nguồn P: `docs/learning/10-test-api.md` mục 2; P `CLAUDE.md` "Cấu trúc" (`tests/api/`)
 
 ## 7. CI
 
@@ -262,7 +262,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Vì sao**: PR chỉ chạy smoke mà không có cổng tĩnh thì lỗi ở test ngoài smoke lộ sau khi gộp; image `latest` làm lần chạy khác nhau mà không biết vì sao. Gộp PR theo C-38.
 - **Kiểm bằng**: máy: workflow CI; reviewer khi PR sửa `.github/workflows/`.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Lệnh" (dòng CI); P `docs/ai-agent-workflow.md` mục 7; P `docs/learning/11-eslint-ci-va-hoan-thien.md` "Lỗi hay gặp", "Checklist"
+- **Nguồn**: P `CLAUDE.md` "Lệnh" (dòng CI); nguồn P: `docs/ai-agent-workflow.md` mục 7; nguồn P: `docs/learning/11-eslint-ci-va-hoan-thien.md` "Lỗi hay gặp", "Checklist"
 
 ## 8. Khuyến nghị từ nguồn ngoài
 
@@ -288,7 +288,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: test giờ giấc chỉ chạy ở UTC không bắt được lỗi lệch múi giờ (đồ án mẫu, Bài 9); chờ thật cho test thời gian vừa chậm vừa chập chờn.
 - **Kiểm bằng**: reviewer ở review test-impl (TC thời gian) và script-gen.
 - **Hiệu lực**: Bắt buộc (chạy với múi giờ khác UTC); Khuyến nghị (phần còn lại)
-- **Nguồn**: P `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"; O https://playwright.dev/docs/emulation, https://playwright.dev/docs/clock; A `anhdang28/testing-with-ai/skills/web-e2e-testing/references/flakiness-triage-guide.md` (ý, viết lại); ADD-16
+- **Nguồn**: nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"; O https://playwright.dev/docs/emulation, https://playwright.dev/docs/clock; A `anhdang28/testing-with-ai/skills/web-e2e-testing/references/flakiness-triage-guide.md` (ý, viết lại); ADD-16
 
 ### PW-30. Mock chỉ cho thứ mình không kiểm soát
 - **Quy tắc**:

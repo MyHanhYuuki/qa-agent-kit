@@ -87,7 +87,7 @@ flowchart TD
 | `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
 | `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
-| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên; chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên cả cây thư mục, gồm thư mục con và file ẩn (`.gitignore`); chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
 | `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
 
 - README của thư mục đổi tên khi copy để không trùng nhau và không bị hiểu là agent; không đặt README trong `.claude/agents/` hay `.claude/commands/` (quyết định chủ kit 22; [doc-standard-core.md](doc-standard-core.md) mục 14).
@@ -194,7 +194,7 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 | CK-KICKOFF-14 | Viết kế hoạch test từ [template-test-plan-core.md](template-test-plan-core.md) | Mục 1–12 có nội dung hoặc ghi "không áp dụng" kèm lý do | Bắt buộc |
 | CK-KICKOFF-15 | Họp khởi động (hoặc phiên chat tương đương) theo chương trình dưới, ghi biên bản vào phụ lục của kế hoạch test | Bảng quyết định và bảng việc cần làm có người chốt, hạn | Khuyến nghị |
 | CK-KICKOFF-16 | Viết requirement của feature đầu tiên theo mẫu requirement của topic; AC đúng dạng máy đọc được (topic `web-api-playwright`: `- **AC-n**: …`) | Máy kiểm tài liệu của topic đọc được mọi AC | Bắt buộc |
-| CK-KICKOFF-17 | Người duyệt duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho feature đầu tiên | Kế hoạch ghi trạng thái đã duyệt và ngày; pipeline tới HITL #1 | Bắt buộc |
+| CK-KICKOFF-17 | qa-reviewer soát kế hoạch theo họ CK-PLAN (agent qa-reviewer), ghi `reviews/review-test-plan.md`; người duyệt duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho feature đầu tiên | Kế hoạch ghi trạng thái đã duyệt và ngày; có `reviews/review-test-plan.md`; pipeline tới HITL #1 | Bắt buộc |
 
 **Chương trình họp khởi động** (30 phút; chủ trì và quyết định: người duyệt; ghi biên bản: orchestrator; soát kế hoạch: qa-reviewer):
 
@@ -231,7 +231,8 @@ Hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1; đầu ra theo m�
   - L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt).
 - Mục 3: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 "Bước 0", mục 2 (dùng lại khung có sẵn); lời dặn 4.
 - Mục 4: cấu trúc mục của P `CLAUDE.md` (Cấu trúc, Lệnh, Bắt đầu chức năng mới, Xử lý phát hiện, Báo cáo tiến độ, Quy ước tài liệu, Git); thứ tự đọc theo hướng dẫn hợp nhất v0.1 (nguồn K).
-- Mục 5: P `docs/ai-log.md` phần mở đầu, "Tổng hợp", nhãn của "Chi tiết", "Ghi chú"; dòng **Phạm vi** mới (phân loại lúc đóng đồ án).
-- Mục 6: P `docs/ke-hoach-kiem-thu.md` (khung mục 1–12; phụ lục "biên bản họp khởi động mẫu", chương trình giữ nguyên thời lượng, đổi chữ riêng của The Internet thành chung); dạng AC từ P `CLAUDE.md` mục "Bắt đầu chức năng mới".
+- Mục 5: nguồn P: `docs/ai-log.md` phần mở đầu, "Tổng hợp", nhãn của "Chi tiết", "Ghi chú"; dòng **Phạm vi** mới (phân loại lúc đóng đồ án).
+- Mục 6: nguồn P: `docs/ke-hoach-kiem-thu.md` (khung mục 1–12; phụ lục "biên bản họp khởi động mẫu", chương trình giữ nguyên thời lượng, đổi chữ riêng của The Internet thành chung); dạng AC từ P `CLAUDE.md` mục "Bắt đầu chức năng mới".
 - Sửa sau soát v0.1: bảng copy liệt kê agent của topic, nói orchestrator là lệnh, chỉ lấy phần trong khung bản đồ, chỉnh code mẫu ở bước 0 (ST-08, ST-11, ST-12); CK-KICKOFF-11 bỏ vế `CLAUDE.md` (SP-10); khung `CLAUDE.md` nhắc bản đồ và thứ tự hiệu lực (SP-04, ST-13); nơi lưu báo cáo, review hoàn tất (SP-11); mở đầu bỏ nhãn Nguồn (SP-12).
+- Sửa sau soát v0.1 lượt 2: CK-KICKOFF-17 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13); bảng copy nói rõ code mẫu copy cả thư mục con, file ẩn (ST-26).
 - Mục 7: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf); ADD-07, ADD-06 (phần môi trường), ADD-12, AGT-01 theo kết luận soát QA; người duyệt báo cáo và cổng commit cuối do soát QA thêm; CK-CLOSE-07, 08 theo bản gom `AGENTS.md` mục 5 (chỉ ở kit).

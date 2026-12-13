@@ -114,16 +114,20 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 
 ```json
 { "run_id": "...", "triggered_by": "orchestrator", "scope": "full | subset:TC-001|TC-004 | default:không @full", "browser": "chromium",
-  "commit": "<sha7 hoặc null>", "code_hash": "<12 ký tự>",
+  "commit": "<sha7 hoặc null>", "code_hash": "<12 ký tự>", "spec_hashes": { "tests/specs/<feature>.spec.ts": "<12 ký tự>" },
   "summary": { "total": 0, "passed": 0, "failed": 0, "flaky": 0, "skipped": 0, "expected_fail": 0, "env_error": 0 },
   "total_duration_ms": 0,
-  "tests": [ { "tc_id": "TC-001", "title": "...", "status": "passed|failed|timedOut|skipped",
+  "tests": [ { "tc_id": "TC-001", "title": "...", "spec": "tests/specs/<feature>.spec.ts", "status": "passed|failed|timedOut|skipped",
                "expected_status": "passed|failed", "outcome": "expected|unexpected|flaky|skipped",
                "duration_ms": 0, "retry_count": 0, "error": "lỗi đầu tiên", "errors": ["mọi lỗi, kể cả expect.soft"],
                "env_error": false, "trace": "test-results/…/trace.zip hoặc null" } ] }
 ```
 
-- `code_hash`: băm nội dung `tests/`, `playwright.config.ts`, `package.json`, `package-lock.json` (xuống dòng chuẩn LF). Cùng code thì cùng giá trị; RTM so với code hiện tại (C-05). `commit` chỉ để tra cứu (bug API, ADD-35).
+- Code test chia hai phần (C-05; soát QA v0.1 R2-01), xuống dòng chuẩn LF trước khi băm:
+  - `spec_hashes`: băm **từng file spec** (`*.spec.ts`, `*.test.ts`) có test trong lần chạy; `tests[].spec` ghi file spec của từng test;
+  - `code_hash`: băm **code dùng chung**, tức mọi file còn lại của `tests/` (`pages/`, `fixtures/`, `utils/`, `api/`, `data/`, `repro/`) cùng `playwright.config.ts`, `package.json`, `package-lock.json`;
+  - `tests/data/bugs.ts` không vào phần nào: file chỉ nối `BUG-xx` với mã ticket để đặt tên thư mục evidence, không đổi kết quả nào, và bước 6 thêm dòng vào đó mỗi lần đánh dấu bug (danh sách `NOT_RESULT_CODE` của `run-summary.mjs`);
+  - `commit` chỉ để tra cứu (bug API, ADD-35).
 - `env_error`: lỗi của test giống lỗi môi trường (mạng, `503`, máy chủ ngủ, hết ngân sách request); RTM ghi Blocked, không ghi Failed (C-08).
 - `trace`: đường dẫn tương đối của trace khi test fail; trace có thể chứa cookie, token: không commit, che trước khi đưa ra ngoài (C-42).
 
@@ -131,23 +135,36 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 - Cảnh báo khi lỗi của test bug đã biết giống lỗi code test (`Test timeout`, `ReferenceError`, `TypeError`, `strict mode violation`, lỗi môi trường) và khi phần `CORRECT` bị lỗi (PW-18, PW-19).
 - Exit code khác 0 hoặc không có test nào chạy thì in cảnh báo (C-04).
 - Chỉ giữ trường cần của annotation, thay đường dẫn repo bằng `<repo>` (LPW-07).
-- Kết quả làm tay của executor-playwright ghi `run-results/manual-YYYYMMDD-HHMM.json` cùng schema `tests[]` (thêm `reason`, `steps[]`, `screenshots[]`; `status` là `passed` / `failed` / `blocked`).
+- Kết quả làm tay của executor-playwright ghi `run-results/manual-YYYYMMDD-HHMMSS.json`, cùng schema `tests[]` (thêm `reason`, `steps[]`, `screenshots[]`; `status` là `passed` / `failed` / `blocked`). (Khuyến nghị; R2-11)
+  - Tên theo giờ UTC, có giây, cùng đồng hồ với `run-*.json`; trường `run_id` bằng tên file.
+  - Lấy mã: `node -e "import('./scripts/lib/run-summary.mjs').then((m) => console.log(m.runIdOf('manual')))"`.
+  - Kết quả M2, M7 (agent nhìn thay người) ghi thêm `"needs_human_confirm": true`; chỉ người duyệt xác nhận, rồi orchestrator ghi `"confirmed_by": { "role": "<vai>", "date": "YYYY-MM-DD", "at": "HITL #3" }` theo câu trả lời của người duyệt (pipeline mục 5.1). Chưa có `confirmed_by` thì RTM ghi "Chờ xác nhận (đề xuất: …)", không tính Passed, AC không đạt. (Khuyến nghị; R2-04)
 
-**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, ghi kết quả lần chạy evidence vào `run-results/evidence-YYYYMMDD-HHMMSS.json` (cùng schema với `run-*.json`), rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
+**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
+
+- Giữ trace của test fail (`--trace=retain-on-failure`) như `run-tests.mjs` (R2-10).
+- Ghi kết quả lần chạy evidence vào `run-results/evidence-YYYYMMDD-HHMMSS.json` (cùng schema với `run-*.json`).
 
 - `--index-only` chỉ dựng lại mục lục, không chạy test, không cần `--official`.
 - Exit code khác 0 thì in cảnh báo "có test Failed hoặc không có test nào chạy".
 
 **`scripts/run-stability.mjs`** (`npm run test:stability -- <feature> --official [N] [--cpu 4]`): chạy lặp N lần không retry, giữ trace của lần fail (`--trace=retain-on-failure`), ghi `run-results/stability-YYYYMMDD-HHMMSS.json` (giờ UTC, chỉ số đếm); `--cpu` đặt `CPU_THROTTLE` để fixture `page` làm chậm CPU (chỉ web).
 
-**`run-results/labels.json`** (executor-playwright ghi sau mỗi lần phân loại, không phải script): nhãn của từng lần chạy để RTM đọc (PW-21, ADD-27):
+**`run-results/labels.json`** (không phải script ghi): nhãn của từng lần chạy để RTM đọc (PW-21, ADD-27):
 
 ```json
-{ "run-20261212-101500": { "run": null, "tcs": { "TC-003": "flaky", "TC-010": "env-issue", "TC-011": "needs-manual-fix" } } }
+{ "run-20261212-101500": { "run": null, "tcs": { "TC-003": "flaky", "TC-010": "env-issue", "TC-011": "needs-manual-fix" } },
+  "flaky_closed": { "TC-003": { "at": "20261213-120000", "by": "executor-playwright, Chốt flaky", "ref": "stability-20261213-120000.json; triage.md mục Flaky" } } }
 ```
 
+- **Ai ghi** (Khuyến nghị; R2-03, R2-09):
+  - executor-playwright: khóa của từng lần chạy sau mỗi lần phân loại, và khóa `flaky_closed` ở thẻ "Chốt flaky" của pipeline;
+  - orchestrator: chỉ nhãn `needs-manual-fix` (vào khóa của lần chạy tập con mới nhất có TC đó, ngoại lệ duy nhất của "không sửa khóa của lần chạy cũ"), và chép quyết định đóng flaky của người duyệt vào `flaky_closed` (`by` là vai người duyệt);
+  - không agent nào khác ghi file này.
+
 - `run`: `"env-issue"` khi cả lần chạy bị lỗi môi trường (Phase 0 không đạt, máy chủ chết giữa chừng), ngược lại `null`.
-- `tcs`: nhãn của test Failed trong lần chạy đó: `flaky`, `script-issue`, `real-bug`, `env-issue`, `spec-gap`, `needs-manual-fix` (pipeline mục 6.1). Nhãn chỉ áp cho đúng lần chạy ghi ở khóa ngoài.
+- `tcs`: nhãn của test Failed trong lần chạy đó: `flaky`, `script-issue`, `real-bug`, `env-issue`, `spec-gap`, `needs-manual-fix` (pipeline mục 6.1). Nhãn chỉ áp cho đúng lần chạy ghi ở khóa ngoài, trừ `flaky` (ý dưới).
+- `flaky_closed`: đóng nhãn `flaky` của một TC. `at` là thời điểm UTC `YYYYMMDD-HHMMSS` của kết luận, `by` là người chốt (bước "Chốt flaky" hay vai người duyệt), `ref` trỏ bằng chứng. Nhãn `flaky` gắn ở lần chạy mới hơn `at` mở lại TC đó.
 
 **`tests/utils/evidence.ts` + fixture `evidence` (auto)**: chỉ hoạt động khi `EVIDENCE=1`.
 
@@ -160,30 +177,42 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 
 - **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g` hay lần chạy API bỏ `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1.
 - **Gộp tập con**: các `run-*.json` mới hơn lần gốc (vòng healer, test lại, bước 6) chỉ thay kết quả của **chính các TC đã chạy**, lần mới nhất thắng cho từng TC; TC khác giữ kết quả lần gốc, không thành "Not run". Cột "Lần chạy" ghi lần chạy cho ra kết quả của từng TC.
-- **Lỗi môi trường**: test có `env_error`, hoặc nhãn `env-issue` trong `labels.json` của cùng lần chạy, hoặc cả lần chạy gắn `env-issue`: ghi "Blocked (môi trường)", không ghi Failed.
-- **Nhãn khác** của cùng lần chạy: `flaky` → Flaky; `script-issue` → "Lỗi code test"; `needs-manual-fix` → "Cần sửa tay"; ba loại này không tính đạt, không tính Failed.
-- **Làm tay**: `manual-*.json`, lần mới nhất thắng cho từng TC; TC có cả kết quả tự động và làm tay: lấy kết quả **xấu hơn**.
-- **Khớp code (C-05)**: lần chạy được dùng có `code_hash` khác code hiện tại thì ghi mục "Lỗi (RTM chưa dùng được)" và exit 1; lần chạy cũ không có `code_hash` thì cảnh báo.
+- **Kết quả còn hiệu lực (C-05)**: kết quả của một TC từ lần chạy trước còn dùng được khi **file spec của chính TC đó** (`spec_hashes`) và **code dùng chung** (`code_hash`) đều chưa đổi. (Khuyến nghị cho cách chia; R2-01)
+  - Code dùng chung đổi: mọi kết quả cũ hết hiệu lực; mục "Lỗi (RTM chưa dùng được)", exit 1, cần lần chạy full mới.
+  - File spec đổi (healer sửa test, thêm hay gỡ `test.fail()`): chỉ kết quả của các TC trong spec đó hết hiệu lực; mục "Lỗi" liệt kê TC và in lệnh `-g` để chạy lại riêng chúng; lần chạy tập con đó gộp theo từng TC như trên, TC của spec khác giữ kết quả.
+  - Một feature có một file spec, nên đổi spec của feature thì mọi TC của nó cần kết quả trên spec mới (một lần `-g` đủ các TC còn thiếu, hoặc chạy full); spec của feature khác không ảnh hưởng.
+  - Lần chạy của script cũ không có `code_hash` / `spec_hashes`: cảnh báo, không kiểm được.
+- **Lần chạy gốc gắn `env-issue`**: mục "Lỗi", exit 1 (mọi kết quả của nó là Blocked, không làm gốc được; pipeline mục 6.1: `env-issue` chặn lần chạy). (R2-15)
+- **Nhãn thắng dấu hiệu tự nhận** (Khuyến nghị; R2-02): nhãn của TC trong `labels.json` của cùng lần chạy luôn thắng: `real-bug`, `spec-gap` → Failed; `env-issue` → "Blocked (môi trường)"; `flaky` → Flaky; `script-issue` → "Lỗi code test"; `needs-manual-fix` → "Cần sửa tay".
+  - TC không có nhãn: cả lần chạy gắn `env-issue` → "Blocked (môi trường)"; test có `env_error` (lỗi khớp mẫu lỗi môi trường) → "Blocked (môi trường, tự nhận)", chữ "tự nhận" cho thấy đây là máy đoán.
+  - TC có nhãn khác `env-issue` mà lỗi khớp mẫu: cảnh báo để người phân loại xem lại.
+  - Flaky, Blocked, "Lỗi code test", "Cần sửa tay" không tính đạt, không tính Failed.
+- **Flaky giữ tới khi chốt** (Khuyến nghị; R2-03): TC từng có nhãn `flaky` ở bất kỳ lần chạy nào mà chưa có `flaky_closed` mới hơn: RTM ghi "Flaky (chưa chốt; lần chạy cuối: …)" kể cả khi lần chạy mới nhất pass, kèm cảnh báo; lần pass sau không xoá nhãn.
+- **Làm tay**: `manual-*.json`, lần mới nhất thắng cho từng TC; TC có cả kết quả tự động và làm tay: lấy kết quả **xấu hơn**; `needs_human_confirm` chưa có `confirmed_by` → "Chờ xác nhận".
 
 Xuất:
 
-- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Blocked / Flaky / Not run / "bug có vẻ đã sửa" → "Cần xem lại"), số Passed / Failed / Skipped, Blocked / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → cảnh báo), bug đang mở (link anchor tới `defects.md`).
+- Tóm tắt: % AC có TC, % AC đạt (**mọi** TC liên quan Passed; Skipped / Blocked / Flaky / Chờ xác nhận / Not run / "bug có vẻ đã sửa" → "Cần xem lại"), số Passed / Failed / Skipped, Blocked / Flaky / Not run, số TC cần làm tay, viewpoint trong / ngoài phạm vi (viewpoint `in` chưa có TC → cảnh báo), bug đang mở (link anchor tới `defects.md`).
+- **Trạng thái bug** (Khuyến nghị; R2-12): ô trạng thái của `defects.md` là đúng một giá trị của vòng đời ở agent bug-reporter mục 4: `New`, `Open`, `Assigned`, `Fixed`, `Retest`, `Reopened`, `Closed`, `Rejected`, `Duplicate`, `Deferred`.
+  - So cả ô, không phân biệt hoa thường, được thêm ghi chú trong ngoặc: "Reopened (not fixed)" là `Reopened`.
+  - Giá trị khác (gõ sai như "Clsoed") tính là đang mở, kèm cảnh báo; `check-docs` kiểm 7 báo lỗi.
 - **Bug đang mở**: mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`; bug `Fixed` / `Retest` ghi thêm dòng "chờ test xác nhận", bug `Deferred` ghi dòng riêng.
 - Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, lần chạy, bug), bảng viewpoint ngoài phạm vi.
 - Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed.
-- **Cảnh báo** khi số test của lần chạy gốc khác số TC `automatable`, lần chạy gốc bị lỗi môi trường, TC có trong run mà không có trong CSV, TC automatable chưa có kết quả, TC làm tay chưa có kết quả trong `manual-*.json`, bug trong notes chưa có trong `defects.md` (kể cả khi chưa có file này), kết quả của lần chạy evidence mới nhất khác kết quả RTM hoặc evidence chụp trên code cũ.
+- **Cảnh báo** khi nhãn khác dấu hiệu lỗi môi trường, TC flaky chưa chốt, kết quả làm tay chờ xác nhận, trạng thái bug ngoài vòng đời;
+  - và khi số test của lần chạy gốc khác số TC `automatable`, TC có trong run mà không có trong CSV, TC automatable chưa có kết quả, TC làm tay chưa có kết quả trong `manual-*.json`, bug trong notes chưa có trong `defects.md` (kể cả khi chưa có file này), kết quả của lần chạy evidence mới nhất khác kết quả RTM hoặc evidence chụp trên code cũ (`code_hash` hay `spec_hashes` khác).
 - Escape `|` trong ô bảng, slug anchor theo quy tắc GitHub (giữ chữ có dấu, `_`, `-`).
 - Đọc BUG id ở **câu đầu** cột `notes`; dòng tổng hợp của `defects.md` dạng `| [BUG-xx](...) | … | <trạng thái> |`.
 
 **`scripts/check-docs.mjs`** (`npm run check:docs -- <feature>` hoặc `--repo`): máy kiểm chạy **trước** mỗi lượt review (một lượt review tốn khoảng 150–350 nghìn token); in ✅ / ❌ / ⚠️ kèm `file:dòng`, exit 1 khi có lỗi. 11 kiểm tra:
 
 1. Xuống dòng CRLF.
-2. Link Markdown tương đối.
+2. Link Markdown tương đối: file đích có, và không ra ngoài gốc đồ án (link `../` về kit nằm cạnh đồ án là lỗi; SP-21).
 3. Số cột CSV khớp dòng tiêu đề; dòng tiêu đề trùng khuôn ở mục 5 (RTM đọc theo tên cột).
 4. TC id giữa `test-cases.csv` và spec.
 5. Truy vết AC.
 6. BUG id đồng bộ giữa `known-issues.md`, `bugs.ts`, tag, câu đầu `notes`, `defects.md`.
-7. Trạng thái bug đọc được từ `defects.md` (cùng luật với `build-rtm.mjs`).
+7. Trạng thái bug đọc được từ `defects.md` và thuộc vòng đời (cùng danh sách `BUG_STATUSES` với `build-rtm.mjs`).
 8. Riêng tư (đường dẫn máy, email, token).
 9. Dòng bảng bị cắt.
 10. Từ cấm (tên mục hỏi đáp phải là "Câu hỏi liên quan", C-32).
@@ -240,11 +269,12 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 | `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |
 | `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
-Phải tự tạo (không có trong `starter/`):
+Phải tự tạo (không có trong `starter/`; `.gitignore` có sẵn):
 
 - `tests/pages/`, `tests/specs/`, `tests/data/` (`users.ts`, `messages.ts`, `bugs.ts`), `tests/seed.spec.ts` (smoke "web còn sống" + seed cho MCP).
 - `tests/fixtures/api.ts`, `tests/api/` khi có feature API (ý tưởng của client: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 4).
-- `.env.example` (chỉ tên biến), `.gitignore` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`).
+- `.env.example` (chỉ tên biến, không giá trị; tên theo phiếu setup-env; ví dụ đồ án mẫu: `BASE_URL`, `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`).
+- `.gitignore` đã có trong `starter/` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.env.*` trừ `.env.example`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`): copy cùng code mẫu, thêm dòng khi đồ án có thư mục riêng cần bỏ. (ST-24)
 - `.gitattributes` (`* text=auto eol=lf`, file nhị phân `binary`).
 - `.mcp.json` (server `playwright-test`; Windows `cmd /c npx playwright run-test-mcp-server`, macOS / Linux `npx`; [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 2).
 - `.github/workflows/playwright.yml` (PW-27, PW-36).
@@ -270,8 +300,13 @@ Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learn
 - Mục 1: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 4 (commit `bfdb6e8`), nguyên văn.
 - Mục 2: P `CLAUDE.md` mục "Cấu trúc" (commit `867d71c`), nguyên văn trừ tên agent mới và client API viết dạng chung; cây thư mục của L mục 4 cập nhật theo P (thêm `repro/`, `known-bug.ts`, `run-stability.mjs`, `check-docs.mjs`, `docs/qa-kit/`); bảng "Đặt tên thư mục" và "Ngoài thực tế" từ L `MyHanhThem/cau-truc-code-playwright.md`, bỏ biểu tượng.
 - Mục 3: P `CLAUDE.md` mục "Lệnh", nguyên văn trừ: phần riêng của Restful Booker gắn "Ví dụ (đồ án mẫu)"; thêm dòng `check:docs`; dòng gộp PR chuyển sang C-38.
-- Mục 4: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 6, nguyên văn trừ ký hiệu trang trí; bổ sung theo code mẫu (`--official`, `run-stability.mjs`, `check-docs.mjs` 11 kiểm tra, `manual-*.json` của P `.claude/agents/executor.md`).
-- Mục 5: P `.claude/agents/test-design.md` mục "Format viewpoint.csv" và `.claude/agents/test-impl.md` mục "Format test-cases.csv", nguyên văn; chọn khuôn 16 cột của P thay cho 15 cột của L (sổ xung đột ở [sources-core.md](sources-core.md) mục 3, dòng 30; soát QA F-02).
+- Mục 4: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 6, nguyên văn trừ ký hiệu trang trí; bổ sung theo code mẫu (`--official`, `run-stability.mjs`, `check-docs.mjs` 11 kiểm tra, `manual-*.json` của nguồn P: `.claude/agents/executor.md`).
+- Mục 5: nguồn P: `.claude/agents/test-design.md` mục "Format viewpoint.csv" và `.claude/agents/test-impl.md` mục "Format test-cases.csv", nguyên văn; chọn khuôn 16 cột của P thay cho 15 cột của L (sổ xung đột ở [sources-core.md](sources-core.md) mục 3, dòng 30; soát QA F-02).
 - Mục 6: `starter/` của kit (đọc từng file); danh sách "Copy nguyên / Chỉnh lại / Không copy" của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 2; `.gitignore`, `.gitattributes`, `.mcp.json` của P (sửa PM-13).
 - Mục 7: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 7, chỉ giữ ý chưa có ở pipeline; bảng agent chuyển sang pipeline mục 3.
-- Mục 8: P `docs/ai-agent-workflow.md` mục 8 câu cuối; P `docs/mcp.md` mục 5; soát QA F-42.
+- Mục 8: nguồn P: `docs/ai-agent-workflow.md` mục 8 câu cuối; nguồn P: `docs/mcp.md` mục 5; soát QA F-42.
+- Sửa sau soát v0.1 lượt 2 (Khuyến nghị; mã ở [sources-core.md](sources-core.md) mục 7.4):
+  - `spec_hashes` và kết quả còn hiệu lực theo từng file spec (R2-01); lần chạy gốc `env-issue` là Lỗi (R2-15);
+  - nhãn thắng dấu hiệu lỗi môi trường tự nhận (R2-02); `flaky_closed`, ai ghi `labels.json` (R2-03, R2-09); `needs_human_confirm`, `confirmed_by` (R2-04);
+  - `run-evidence.mjs` giữ trace (R2-10); tên file làm tay theo giờ UTC có giây (R2-11); danh sách trạng thái bug (R2-12);
+  - link ra ngoài đồ án (SP-21); `.gitignore` trong `starter/` (ST-24).

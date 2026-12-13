@@ -8,8 +8,10 @@
 //   node tools/check-kit.mjs --mermaid=<dir> also parse every Mermaid block with mermaid + jsdom found in <dir>
 //                                            (<dir> is a node_modules folder; or set KIT_MERMAID_MODULES)
 //   node tools/check-kit.mjs --source-p=<dir> K13: compare bullets / table rows of source P with the kit (warnings)
-//   node tools/check-kit.mjs --project=<dir>  K21 only: check a REAL project made from the kit (files copied per the copy
-//                                            table, links, machine paths, kit-only references); <dir> = project root
+//   node tools/check-kit.mjs --project=<dir>  check a REAL project made from the kit: ONLY K21 runs (files copied per the
+//                                            copy table, links inside the project, machine paths, kit-only references);
+//                                            K1-K20 are not run in this mode; <dir> = project root
+//   --source-p and --project need a value (--name=<dir>); without one the checker stops with exit 2
 // Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22;
 // K19-K21 come from the v0.1 reviews (codes and decisions defined, project doc layout, real copy check).
 import fs from 'node:fs';
@@ -29,6 +31,9 @@ const MERMAID_DIR = opt('mermaid') === true ? process.env.KIT_MERMAID_MODULES : 
 const WANT_MERMAID = opt('mermaid') !== undefined;
 const SOURCE_P = opt('source-p');
 const PROJECT = typeof opt('project') === 'string' ? path.resolve(opt('project')) : null;
+for (const name of ['source-p', 'project']) {
+  if (opt(name) === true || opt(name) === '') { console.error(`Cờ --${name} cần giá trị: --${name}=<thư mục> (xem --help)`); process.exit(2); }
+}
 if (opt('help') || args.includes('-h')) {
   const all = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n');
   const head = all.slice(0, all.findIndex((l) => l.startsWith('// ---'))).filter((l) => l.startsWith('//'));
@@ -50,7 +55,7 @@ const RULES = {
   K8: 'Số liệu ghi trong file khớp số đếm',
   K9: 'Agent: file, frontmatter, bảng công cụ MCP, khung CSV',
   K10: 'Bảng: dòng bị cắt, ô > 300 ký tự',
-  K11: 'Thân bài agent dài hơn thân bài P quá 20%; khối đầu ≤ ~30 dòng',
+  K11: 'Thân bài agent dài hơn thân bài P quá 20% (hay trần đã duyệt)',
   K12: 'Phủ nguồn ở sources-core mục 2',
   K13: 'Câu nguyên văn của P có trong kit',
   K14: 'Sơ đồ Mermaid',
@@ -69,7 +74,7 @@ const info = (k, msg) => out[k].info.push(msg);
 
 // ---------- files ----------
 const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt']);
-const TEXT_NAMES = new Set(['.gitignore', '.gitattributes']);
+const TEXT_NAMES = new Set(['.gitignore', '.gitattributes', '.env.example']);
 function walk(dir, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === '.git' || e.name === 'node_modules') continue;
@@ -476,10 +481,13 @@ for (const f of MD.filter((x) => !x.startsWith('reviews/'))) { // reviews/ are d
 }
 
 // ======================= K11 agent length =======================
-// Line counts of the source P versions (PM guide 4.1); kit name -> P lines (whole P file, frontmatter included).
-// Measured part (PM review v0.1): the BODY, from "## Vai trò" (command: the first "## " heading) to before "## Nguồn".
+// BODY against BODY (PM review v0.1 finding 23). Kit body: from "## Vai trò" (command: the first "## " heading) to before
+// "## Nguồn". P body: from the first "## " heading to the end of the P file at commit 867d71c (no frontmatter, no opening).
 // The mandatory head (frontmatter, opening, "## Phạm vi sử dụng") is checked apart: about 30 lines at most.
-const P_LINES = { 'healer-playwright': 58, 'test-impl': 78, 'test-design': 120, 'bug-reporter': 122, 'script-gen-playwright': 132, 'executor-playwright': 148, 'qa-reviewer': 241, 'qa-orchestrator': 188 };
+const P_LINES = { 'healer-playwright': 50, 'test-impl': 70, 'test-design': 112, 'bug-reporter': 111, 'script-gen-playwright': 124, 'executor-playwright': 140, 'qa-reviewer': 229, 'qa-orchestrator': 184 };
+// Approved ceilings (kit v0.1.0 review; reason in reviews/response-kit-v0.1.md): above +20% is accepted up to this many
+// body lines; any further growth warns again.
+const APPROVED = { 'executor-playwright': 191, 'qa-orchestrator': 230, 'healer-playwright': 63, 'qa-reviewer': 289 };
 for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
   const n = path.posix.basename(f, '.md');
   if (!raw.has(f) || !P_LINES[n]) continue;
@@ -490,7 +498,8 @@ for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
   if (start < 0) { warn('K11', f, 'không thấy mục bắt đầu thân bài (`## Vai trò`)'); continue; }
   const body = end - start;
   const pct = Math.round((body / P_LINES[n] - 1) * 100);
-  if (pct > 20) warn('K11', f, `thân bài ${body} dòng, bản P ${P_LINES[n]} (+${pct}%)`);
+  if (pct > 20 && !(APPROVED[n] && body <= APPROVED[n])) warn('K11', f, `thân bài ${body} dòng, thân bài P ${P_LINES[n]} (+${pct}%)${APPROVED[n] ? `, vượt trần đã duyệt ${APPROVED[n]}` : ''}`);
+  else if (pct > 20) info('K11', `${f}: thân bài ${body} dòng (+${pct}% so với P), trong trần đã duyệt ${APPROVED[n]}`);
   if (start > 32) warn('K11', f, `khối đầu ${start} dòng (ngưỡng ~30)`);
 }
 
@@ -511,7 +520,8 @@ for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
 if (SOURCE_P) {
   // Before comparing: drop a leading "- **Label**:" of a block line and CK codes, map the new agent names to the old ones
   // (owner decision 7), so verbatim lines that only gained a label or a code are not reported (review PM v0.1).
-  const pre = (s) => s.replace(/^\s*[-*]\s+(?:\[ \]\s+)?\*\*[^*]+\*\*:?\s*/, '- ').replace(/\*\*CK-[A-Z]+-\d{2}\*\*\s*/g, '').replace(/\b(script-gen|executor|healer)-playwright\b/g, '$1');
+  // A checklist box "[ ]" is dropped on BOTH sides first (PM review r2, SP-16).
+  const pre = (s) => s.replace(/^(\s*[-*]\s+)\[ \]\s+/, '$1').replace(/^\s*[-*]\s+\*\*[^*]+\*\*:?\s*/, '- ').replace(/\*\*CK-[A-Z]+-\d{2}\*\*\s*/g, '').replace(/\b(script-gen|executor|healer)-playwright\b/g, '$1');
   const norm = (s) => pre(s).replace(/\*\*|`|\[|\]\([^)]*\)/g, '').replace(/[|\s·:;,.()"“”]+/g, ' ').trim().toLowerCase();
   const corpus = MD.map((f) => linesOf(f).map(norm).join('\n')).join('\n');
   const files = ['CLAUDE.md', 'docs/ai-agent-workflow.md', 'docs/ai-log.md', '.claude/commands/qa-orchestrator.md']
@@ -659,7 +669,7 @@ for (const t of TOPICS) {
     let inNguon = false;
     lines.forEach((l, i) => {
       if (/^## /.test(l)) inNguon = /^## Nguồn\b/.test(l);
-      if (inNguon || /^- \*\*Nguồn\*\*/.test(l) || /đồ án mẫu gọi|bản P|nguồn P|\b[PL] `/.test(l)) return;
+      if (inNguon || /^- \*\*Nguồn\*\*/.test(l) || /đồ án mẫu gọi|bản P|nguồn [PL]\b|\b[PL] `/.test(l)) return;
       if (pats.some((p) => p.test(l))) err('K18', loc(f, i), 'tên agent cũ không có hậu tố -playwright');
     });
   }
@@ -681,7 +691,7 @@ for (const t of TOPICS) {
     if (range) for (let n = Number(range[2]); n <= Number(range[3]); n++) codes.add(`${range[1]}-${n}`);
     else codes.add(c);
   }
-  const CODE_RE = /(?<![\w-])(F-\d{2}|D-[1-9]|PM-\d{1,2}|ADD-\d{2}|TPL-\d{2}|AGT-\d{2}|SQ-[A-E]\d{2}|SP-\d{2}|ST-\d{2})(?![\w-])/g;
+  const CODE_RE = /(?<![\w-])(F-\d{2}|D-[1-9]|PM-\d{1,2}|ADD-\d{2}|TPL-\d{2}|AGT-\d{2}|SQ-[A-E]\d{2}|SP-\d{2}|ST-\d{2}|R2-\d{2})(?![\w-])/g;
   const DEC_RE = /quyết định(?: chủ kit| của chủ kit)?\s+((?:\d+(?:\s*[–-]\s*\d+)?)(?:(?:\s*,\s*|\s+và\s+)\d+(?:\s*[–-]\s*\d+)?)*)/gi;
   for (const f of MD.filter((x) => !x.startsWith('reviews/'))) {
     linesOf(f).forEach((l, i) => {
@@ -753,7 +763,9 @@ if (PROJECT) {
           const target = m[2];
           if (/^(https?:|mailto:|#)/.test(target)) continue;
           const q = path.posix.normalize(path.posix.join(path.posix.dirname(f), target.split('#')[0]));
-          if (!has.has(q) && !fs.existsSync(path.join(PROJECT, q))) err('K21', `${f}:${i + 1}`, `link "${target}" gãy`);
+          // A link that leaves the project root (e.g. to the kit next to it) is an error even when the target exists here.
+          if (q.startsWith('../') || q === '..' || path.posix.isAbsolute(q)) err('K21', `${f}:${i + 1}`, `link "${target}" ra ngoài đồ án`);
+          else if (!has.has(q) && !fs.existsSync(path.join(PROJECT, q))) err('K21', `${f}:${i + 1}`, `link "${target}" gãy`);
         }
       });
     }
@@ -764,8 +776,10 @@ if (PROJECT) {
 // ======================= report =======================
 let nErr = 0, nWarn = 0;
 console.log(`check-kit: ${ALL.length} file, ${MD.length} md, ${AGENTS.length} agent, ${mermaidBlocks.length} sơ đồ Mermaid, topic ${TOPICS.join(', ')}`);
+if (PROJECT) console.log('K1–K20: không chạy ở chế độ --project (chỉ K21 kiểm bản copy)');
 for (const [k, r] of Object.entries(out)) {
   nErr += r.err.length; nWarn += r.warn.length;
+  if (PROJECT && k !== 'K21') continue;
   console.log(`${k.padEnd(4)} ${RULES[k].padEnd(62, ' ')} Lỗi ${r.err.length}, Cảnh báo ${r.warn.length}`);
 }
 for (const [k, r] of Object.entries(out)) {

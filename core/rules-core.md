@@ -5,7 +5,7 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
 - **Áp dụng cho**: orchestrator, mọi agent, người làm cùng
 - **Mã**: `C-01` → `C-46`; lời dặn giữ số gốc 1–12 (mục 2)
 - **Hiệu lực**: Bắt buộc hoặc Khuyến nghị (mục 1)
-- **Khi trái nhau**: nguồn P → L → A → O; `rules-<topic>.md` thắng, lý do ghi ở quy tắc topic
+- **Ưu tiên nguồn** (không phải thứ tự file): P → L → A → O; `rules-<topic>.md` thắng, lý do ở quy tắc topic
 
 ## 1. Cách đọc
 
@@ -22,7 +22,9 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
   2. `pipeline-principles-core.md` và `pipeline-<topic>.md` (giữa hai file này: file topic thắng);
   3. lệnh điều phối `qa-orchestrator.md`;
   4. file agent.
-  - File đứng sau phải được sửa cho khớp trong cùng commit (C-31); người thấy chỗ lệch ghi vào `docs/ai-log.md`, cuối đồ án đưa về kit. File khác (`tooling-*`, `guide-*`, `template-*`, README) chỉ trỏ tới bốn nhóm trên, không đặt luật riêng. (Khuyến nghị; soát v0.1 ST-13)
+  - **File thua**: ở kit: sửa file thua trong cùng commit; ở đồ án: không sửa `docs/qa-kit/`, ghi vào ai-log để mang về kit khi đóng đồ án. (Khuyến nghị; soát v0.1 ST-13, SP-20)
+  - File khác (`tooling-*`, `guide-*`, `template-*`, README) chỉ trỏ tới bốn nhóm trên, không đặt luật riêng.
+  - Ngoại lệ: `tooling-<topic>.md` được chốt định dạng dữ liệu và file (dòng tiêu đề CSV, hợp đồng script, schema), code mẫu làm theo nó; đó không phải luật hành vi. (Khuyến nghị; soát v0.1 R2-07, SP-20)
 
 ## 2. Mười hai lời dặn
 
@@ -86,7 +88,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Ví dụ Playwright**: lời dặn 5, 6, 8 dùng ví dụ của Playwright (`waitForTimeout`, `getByRole`, Page Object). Ý của lời dặn đúng với mọi công cụ; quy tắc thao tác cụ thể của từng công cụ ở `rules-<topic>.md`.
 - **Lời dặn 6 và quy tắc locator của topic**: lời dặn 6 nói "không dùng XPath dài"; quy tắc locator của topic `web-api-playwright` chặt hơn (không dùng XPath, không `.nth()` cố định). Khi viết code, quy tắc topic thắng; lời dặn giữ nguyên văn vì là bộ đóng (sổ xung đột ở [sources-core.md](sources-core.md)).
 - **Hiệu lực**: Bắt buộc (cả 12 lời dặn).
-- **Nguồn**: P `docs/learning/00-loi-dan-truoc-khi-bat-dau.md` mục "12 lời dặn", nguyên văn.
+- **Nguồn**: nguồn P: `docs/learning/00-loi-dan-truoc-khi-bat-dau.md` mục "12 lời dặn", nguyên văn.
 
 ## 3. Kiểm chứng và bằng chứng
 
@@ -121,7 +123,11 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 ### C-05. Kết quả lấy từ lần chạy khớp phiên bản code hiện tại
 - **Quy tắc**: Kết quả trong báo cáo phải lấy từ **lần chạy khớp phiên bản code hiện tại**. Sửa test xong thì chạy lại rồi mới tạo RTM.
 - **Vì sao**: RTM lấy kết quả của phiên bản TC-028 cũ (LC-04).
-- **Kiểm bằng**: máy (topic `web-api-playwright`): mỗi lần chạy chính thức ghi `code_hash` của code test, script RTM chỉ dùng lần chạy full mới nhất gộp tập con mới hơn theo từng TC và báo Lỗi khi code test đã đổi sau lần chạy ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4; ADD-24, nhận ở v0.1.0 sau soát QA v0.1 SQ-A01); reviewer đối chiếu RTM với các lần chạy được dùng (CK-EXEC-07, CK-DEF-07).
+- **Kiểm bằng**: máy (topic `web-api-playwright`; [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4; ADD-24, nhận ở v0.1.0 sau soát QA v0.1 SQ-A01, R2-01):
+  - mỗi lần chạy chính thức ghi `code_hash` của code test dùng chung và `spec_hashes` của từng file spec;
+  - script RTM dùng lần chạy full mới nhất, gộp tập con mới hơn theo từng TC;
+  - báo Lỗi khi code dùng chung đã đổi sau lần chạy (cần lần chạy full mới), hoặc khi file spec của một TC đã đổi sau lần chạy cho ra kết quả của TC đó (chạy lại các TC của spec đó);
+  - reviewer đối chiếu RTM với các lần chạy được dùng (CK-EXEC-07, CK-DEF-07).
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: L R9; P qa-reviewer L7
 
@@ -158,7 +164,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Vì sao**: viết theo hành vi hiện tại thì test xanh cả khi sản phẩm sai, và bug đã biết không còn test nào bắt.
 - **Kiểm bằng**: reviewer đối chiếu expected của TC với AC và `q-and-a.md` ở review test-impl và script-gen.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/ke-hoach-kiem-thu.md` mục 5 "Oracle"; L R20 (phần chung; phần `test.fail()` ở `rules-<topic>.md`)
+- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md` mục 5 "Oracle"; L R20 (phần chung; phần `test.fail()` ở `rules-<topic>.md`)
 
 ### C-10. Mong đợi chép nguyên văn câu trả lời đã duyệt
 - **Quy tắc**: Khi tóm tắt câu trả lời Q&A vào expected, sao chép **nguyên văn** điều kiện, kể cả "hoặc". So mong đợi với câu trả lời Q&A **nguyên văn**, không tóm tắt.
@@ -195,7 +201,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Vì sao**: số chép tay lệch giữa các file; một lần đếm lại cặp severity / priority bằng script lộ ra 61/64 report chép cặp mặc định (LC-19).
 - **Kiểm bằng**: reviewer tự đếm lại (nguyên tắc "Tự đếm lại" của qa-reviewer); máy kiểm của topic so ID và số giữa các file.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 6; P `.claude/agents/qa-reviewer.md` mục 1 ý 3, mục 6
+- **Nguồn**: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 6; nguồn P: `.claude/agents/qa-reviewer.md` mục 1 ý 3, mục 6
 
 ### C-15. Mẫu số bằng 0 ghi N/A, không tuyên bố điều chưa đo
 - **Quy tắc**:
@@ -218,7 +224,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Vì sao**: 61/64 report chép cặp High → P1, Medium → P2, Low → P3; mỗi feature một quy tắc priority riêng; severity bị hạ vì là web demo (LC-19). Hai cột luôn trùng nhau là dấu hiệu chỉ có một quyết định được chép hai lần.
 - **Kiểm bằng**: reviewer đếm số report khác cặp mặc định ở review defects; người duyệt chốt ở HITL #3.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/ke-hoach-kiem-thu.md` mục 5.1; P ai-log #24; lời dặn 10; bảng severity chuyển từ P `.claude/agents/bug-reporter.md` mục 3 (soát QA v0.1 SQ-C01)
+- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md` mục 5.1; P ai-log #24; lời dặn 10; bảng severity chuyển từ nguồn P: `.claude/agents/bug-reporter.md` mục 3 (soát QA v0.1 SQ-C01)
 
 Đây là **bảng tiêu chí duy nhất** của kit (soát QA v0.1 SQ-C01): agent bug-reporter, khung kế hoạch test và khung báo cáo hoàn tất trỏ về đây, không giữ bảng riêng. Đồ án chép khung vào kế hoạch test ([template-test-plan-core.md](template-test-plan-core.md) mục 5.1), thay ví dụ bằng giá trị của mình; thang priority là P1–P3, bug có thể không sửa thì đề xuất trạng thái `Deferred` để người duyệt quyết.
 
@@ -258,7 +264,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Vì sao**: 2 file câu hỏi trùng nhau (LC-03); câu trả lời dài trong ô bảng khó đọc.
 - **Kiểm bằng**: máy kiểm của topic (CSV, ID); reviewer đối chiếu phiếu HITL tóm tắt với `q-and-a.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: L R14 (bỏ phần trả lời dạng `### Qn.`, xem sổ xung đột); P `.claude/agents/test-design.md` mục "Format q-and-a.md"; P `docs/chuan-mo-dau-tai-lieu.md` mục 7 quy tắc 6
+- **Nguồn**: L R14 (bỏ phần trả lời dạng `### Qn.`, xem sổ xung đột); nguồn P: `.claude/agents/test-design.md` mục "Format q-and-a.md"; nguồn P: `docs/chuan-mo-dau-tai-lieu.md` mục 7 quy tắc 6
 
 ### C-20. Mã và tên đọc là hiểu
 - **Quy tắc**: Mã và tên phải **đọc là hiểu**: `BUG-01` chứ không `KI-01`; thư mục theo màn hình (hoặc theo nhóm chức năng của topic).
@@ -286,7 +292,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Vì sao**: quyết định rải trong chat thì phiên sau không đọc lại được; ai-log là nguồn bài học đưa về kit ([lessons-learned-core.md](lessons-learned-core.md) mục 3).
 - **Kiểm bằng**: reviewer ở review cuối; người dùng ở lần đóng đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 7).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `docs/ke-hoach-kiem-thu.md` mục 10
+- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10
 
 ## 8. Xử lý phát hiện của review
 
@@ -332,7 +338,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Vì sao**: người dùng phải hỏi lại nhiều lần "tiến độ", "review tới đâu rồi", "xong chưa" khi AI chỉ báo lúc xong hẳn; khi AI báo đủ 4 phần, người dùng chốt (2026-11-26) là cách làm nên giữ.
 - **Kiểm bằng**: người dùng.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Báo cáo tiến độ cho người dùng"; L R30; P `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn chữ, không ký hiệu)
+- **Nguồn**: P `CLAUDE.md` "Báo cáo tiến độ cho người dùng"; L R30; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn chữ, không ký hiệu)
 
 ### C-28. Trở ngại và rủi ro mới nêu trong phần cần người dùng quyết
 - **Quy tắc**: Khi có trở ngại (môi trường, quyền, ngân sách) hoặc rủi ro mới, nêu ngay trong phần **Cần người dùng quyết** của lần báo tiến độ, kèm ảnh hưởng và phương án; không thêm phần thứ năm.
@@ -369,7 +375,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Vì sao**: ở đồ án mẫu, bản md và bản HTML của sơ đồ đã lệch nhau từ 2026-11-25; kit v0.1 bỏ bản HTML, chỉ giữ Mermaid trong md.
 - **Kiểm bằng**: reviewer so `git diff` của agent với tài liệu pipeline trước khi người dùng duyệt commit.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Quy ước tài liệu" ý 4; P `.claude/commands/qa-orchestrator.md` dòng "Đổi file này hoặc `.claude/agents/*.md`"; K quyết định 12 (bỏ HTML)
+- **Nguồn**: P `CLAUDE.md` "Quy ước tài liệu" ý 4; nguồn P: `.claude/commands/qa-orchestrator.md` dòng "Đổi file này hoặc `.claude/agents/*.md`"; K quyết định 12 (bỏ HTML)
 
 ### C-32. Mục hỏi đáp tên "Câu hỏi liên quan"
 - **Quy tắc**: Tiêu đề phần hỏi đáp dùng "Câu hỏi liên quan".
@@ -472,7 +478,7 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Vì sao**: hạ về bản đủ 2 tuần thì `npm audit` báo lỗ hổng; giữ bản mới thì trái quy tắc 2 tuần (LC-18).
 - **Kiểm bằng**: công cụ audit của hệ sinh thái gói (vd `npm audit`); người dùng duyệt ngoại lệ.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P ai-log #23; P `docs/ke-hoach-kiem-thu.md` mục 11 (dòng "Phụ thuộc gói")
+- **Nguồn**: P ai-log #23; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 11 (dòng "Phụ thuộc gói")
 
 ### C-44. Cài thêm thứ gì phải hỏi người trước
 - **Quy tắc**: Chỉ cài công cụ, trình duyệt, gói cần dùng. Cài gì thêm phải hỏi người trước.
@@ -509,7 +515,7 @@ Chưa có quy tắc nào bị bỏ ở v0.1.
 
 ## Nguồn
 
-- Mục 2: P `docs/learning/00-loi-dan-truoc-khi-bat-dau.md` (commit `867d71c`), nguyên văn; phần "Ghi chú về mười hai lời dặn" mới.
+- Mục 2: nguồn P: `docs/learning/00-loi-dan-truoc-khi-bat-dau.md` (commit `867d71c`), nguyên văn; phần "Ghi chú về mười hai lời dặn" mới.
 - Mục 3–13: khối mã `C-nn`, nguồn ghi ở từng khối. Câu chữ P giữ nguyên văn; chỗ hợp nhất với L hay đổi cách nói chung (bỏ tên đồ án mẫu khỏi câu quy tắc) ghi ở [sources-core.md](sources-core.md) mục 2, mục 3.
 - Câu P đổi có chủ đích (còn lại nguyên văn):
   - C-24, C-26: thêm chi tiết của L R29 ("gửi đúng cách đã thử", "đúng / đúng một phần / sai") và R16; trỏ tài liệu kit thay cho đường dẫn `.claude/` của đồ án mẫu.

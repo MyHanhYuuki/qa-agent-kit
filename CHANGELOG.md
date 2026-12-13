@@ -9,9 +9,9 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ## v0.1.0 (2026-12-13)
 
-Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã, nguồn, hiệu lực từng quy tắc, README từng thư mục và máy kiểm; sửa theo ba lượt soát (QA, PM, thử copy) ở mục "Sửa sau soát". Tag `kit-v0.1.0` đặt sau khi người dùng duyệt.
+Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã, nguồn, hiệu lực từng quy tắc, README từng thư mục và máy kiểm; sửa theo soát QA, PM và thử copy ở mục "Sửa sau soát", rồi theo lượt 2 của cả ba ở mục "Sửa sau soát lượt 2". Tag `kit-v0.1.0` đặt sau khi người dùng duyệt.
 
-- Biên bản soát: [reviews/review-kit-v0.1-qa.md](reviews/review-kit-v0.1-qa.md), [reviews/review-kit-v0.1-pm.md](reviews/review-kit-v0.1-pm.md), [reviews/trial-kickoff-v0.1.md](reviews/trial-kickoff-v0.1.md); bảng xử lý từng phát hiện: [reviews/response-kit-v0.1.md](reviews/response-kit-v0.1.md).
+- Biên bản soát: [reviews/review-kit-v0.1-qa.md](reviews/review-kit-v0.1-qa.md), [reviews/review-kit-v0.1-pm.md](reviews/review-kit-v0.1-pm.md), [reviews/trial-kickoff-v0.1.md](reviews/trial-kickoff-v0.1.md); lượt 2: [reviews/review-kit-v0.1-qa-r2.md](reviews/review-kit-v0.1-qa-r2.md), [reviews/review-kit-v0.1-pm-r2.md](reviews/review-kit-v0.1-pm-r2.md), [reviews/trial-kickoff-v0.1-r2.md](reviews/trial-kickoff-v0.1-r2.md); bảng xử lý từng phát hiện: [reviews/response-kit-v0.1.md](reviews/response-kit-v0.1.md).
 
 ### Số liệu
 
@@ -50,7 +50,7 @@ Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã,
 - **agent**: khối `## Phạm vi sử dụng` (có nhãn **Tra mã**) và `## Vai trò` ở 7 agent; nhãn `env-issue`, `spec-gap` ở executor-playwright (Khuyến nghị); checklist qa-reviewer có mã `CK-<bước>-nn`; review sau mỗi vòng healer, `review-completion.md` cho bước `[9]`.
 - **README từng thư mục** (quyết định chủ kit 22): `agents/`, `commands/`, `core/`, `topics/`, `topics/web-api-playwright/`, `starter/`, `tools/`, `reviews/`; khi copy đổi tên thành `docs/qa-kit/readme-*.md`.
 - **Quản trị**: `tools/check-kit.mjs` (K1 → K21), `BACKLOG.md`, thư mục `reviews/`; `core/sources-core.md` mục 6 (quyết định chủ kit 1–22), mục 7 (mã soát và đề xuất).
-- **Đề xuất bổ sung đã nhận** (theo soát QA, quyết định chủ kit 6; hiệu lực Khuyến nghị): ADD-02 → ADD-08, ADD-10 → ADD-23 (ADD-13 gộp vào ADD-21, ADD-17 một phần), ADD-25 → ADD-35, TPL-01 → TPL-03, AGT-01 (không thêm agent). Đích từng mã: `sources-core.md` mục 2.6.
+- **Đề xuất bổ sung đã nhận** (theo soát QA, quyết định chủ kit 6; hiệu lực Khuyến nghị): ADD-02 → ADD-08, ADD-10 → ADD-23 (ADD-13 gộp vào ADD-21, ADD-17 một phần), ADD-24 (nhận sau soát, mục "Sửa sau soát"), ADD-25 → ADD-35, TPL-01 → TPL-03, AGT-01 (không thêm agent). Đích từng mã: `sources-core.md` mục 2.6.
 
 ### Sửa
 
@@ -74,7 +74,19 @@ Theo `reviews/response-kit-v0.1.md` (một dòng mỗi phát hiện); mã ở `c
 - **Máy kiểm**: `check-kit.mjs` thêm `--help`, `--project=<thư mục đồ án>` (K21), K19, K20; K11 đo thân bài, BL-14 đã nhận (SP-15); K13 chuẩn hoá thêm (SP-16); K14 nhận `classDiagram` (SP-13); K17 so hai bảng copy (SP-05); K9 so khung CSV (SQ-B05); cờ lạ báo lỗi. `check-docs.mjs` không dừng khi chưa có `qa-runs/` (ST-01) và kiểm dòng tiêu đề CSV (SQ-B05).
 - **Nhỏ**: mở đầu `rules-core.md`, `kickoff-checklist-core.md` (SP-12); nơi lưu báo cáo và review hoàn tất của đợt ở cấp repo (SP-11); `example-test-plan-web-api-playwright.md` thay tên tài khoản bằng vai "QA lead" (SP-18); dòng văn xuôi dài tách thành danh sách (SP-14); trial ST-01 → ST-20; QA SQ-B04, SQ-C03 → SQ-C09, SQ-D05, SQ-E06; mã review cũ trong chú thích code mẫu (ST-10).
 - **Hoãn mới**: BL-23 (chuẩn bị đa topic, SP-17), BL-24 (máy kiểm sơ đồ khớp bảng bước); SP-19 ghi vào BL-17.
-- **Định nghĩa xong (hướng dẫn PM mục 6.4)**: mục 4 đạt sau đợt sửa (bản copy giả lập 49 file: `check-kit --project` 0 Lỗi 0 Cảnh báo, máy kiểm tài liệu của đồ án 0 lỗi 0 cảnh báo; 10 câu kiểm hiểu đã trả lời trên bản `9345509`, mọi chỗ lệch đã sửa, cần hỏi lại một agent mới trên bản sửa); mục 5 chờ qa-reviewer kiểm lại lượt 2; mục 7 chờ người dùng.
+- **Định nghĩa xong (hướng dẫn PM mục 6.4)** sau đợt này: mục 4 chưa đạt (10 câu kiểm hiểu trả lời trên bản `9345509`, chưa hỏi lại trên bản sửa); mục 5 chờ lượt 2; trạng thái sau lượt 2 ở mục "Sửa sau soát lượt 2".
+
+### Sửa sau soát lượt 2
+
+Theo `reviews/response-kit-v0.1.md` mục "Lượt 2" (một dòng mỗi phát hiện); mã ở `core/sources-core.md` mục 7.4. Số liệu ở bảng "Số liệu" không đổi (`--stats`: 72 file).
+
+- **RTM và code mẫu** (QA lượt 2, Lớn): kết quả còn hiệu lực theo code test dùng chung (`code_hash`) và file spec của từng TC (`spec_hashes` mới), đổi spec chỉ cần chạy lại TC của spec đó, gộp theo từng TC, `tests/data/bugs.ts` không làm kết quả cũ hết hiệu lực (R2-01); nhãn của `labels.json` thắng dấu hiệu lỗi môi trường tự nhận (R2-02); nhãn flaky giữ tới `flaky_closed` của bước "Chốt flaky" (R2-03); kết quả làm tay `needs_human_confirm` ghi "Chờ xác nhận" tới khi có `confirmed_by` (R2-04); lần chạy gốc `env-issue` là Lỗi (R2-15); trạng thái bug so cả ô với 10 giá trị của vòng đời (R2-12); `run-evidence.mjs` giữ trace (R2-10). Chạy thử trên bộ dữ liệu giả lập 13 tình huống.
+- **Luật giữa các file** (PM lượt 2, Lớn): một câu về file thua ở `rules-core.md` mục 1, chép vào `AGENTS.md`, bản đồ, orchestrator, `lessons-learned-core.md`, bỏ trích C-31 sai; ngoại lệ tooling chốt định dạng dữ liệu và file; nhãn "Ưu tiên nguồn" (SP-20, R2-07, ST-33, ST-34).
+- **Quy trình, tài liệu**: sơ đồ 2.1, 2.2 (R2-05); câu cũ ở orchestrator, pipeline, PW-21 (R2-06, SP-24); cổng của luồng test lại trong bảng chạy tiếp, `hitl_pending = "Test lại"` (R2-08); người ghi `labels.json` (R2-09); file làm tay theo giờ UTC có giây (R2-11); CK-PLAN trỏ từ khung kế hoạch và CK-KICKOFF-17 (R2-13); ghi chú ở mục 7 của ví dụ kế hoạch (R2-14); biến thể ở trang khác cùng luật ở bug-reporter và pipeline mục 7 (ST-07, ST-27); nguyên tắc pipeline trích quyết định bằng số (ST-28 → ST-30); đường dẫn trong dòng nguồn ghi "nguồn P:", "nguồn L:" (ST-32).
+- **Điều hướng**: "Tra nhanh" thêm 6 dòng (SP-25, ST-31); khung bản đồ nói rõ ô giữ chỗ, `<br/>`, file chưa có sau khi copy (ST-21 → ST-23); bảng copy nói rõ code mẫu copy cả thư mục con và file ẩn (ST-26); `starter/.gitignore` mới (ST-24; `.env.example` vẫn tự tạo ở bước 0).
+- **Máy kiểm**: K11 so thân bài với thân bài P, trần đã duyệt cho executor-playwright (191) và qa-orchestrator (230) (SP-23); K13 bỏ `[ ]` hai phía (SP-16); K21 và kiểm 2 của `check-docs.mjs` báo link ra ngoài đồ án (SP-21); `--source-p`, `--project` thiếu giá trị báo lỗi (SP-22); `--project` chỉ in K21 (ST-25); K19 nhận họ mã `R2-nn`; `check-docs.mjs` kiểm 7 báo trạng thái bug ngoài vòng đời (R2-12).
+- **Riêng tư**: URL repo P, L có tên tài khoản chủ kit chuyển từ `sources-core.md` mục 1 (đi theo copy) sang mục "Nguồn bài học" dưới; tên thư mục bổ sung của repo L giữ ở v0.1.0 (BL-25).
+- **Định nghĩa xong (hướng dẫn PM mục 6.4)**: mục 4 đạt nhờ lần thử lượt 2 (`reviews/trial-kickoff-v0.1-r2.md`, trên `fa0adb6`): bản copy 49 file, `check-kit --project` và máy kiểm tài liệu của đồ án 0/0; 10 câu: 6 sạch, 3 lệch nhỏ và 1 thiếu ở bản đồ, đều sửa ở đợt này (ST-21 → ST-34). Ba câu PM hỏi thêm ở lượt 1 (test bug đã biết có phần đúng, ngân sách request của hệ thống dùng chung, quy tắc mới giữa đồ án) có dòng "Tra nhanh" riêng. Mục 5 chờ qa-reviewer, PM kiểm lại phần sửa lượt 2; mục 7 chờ người dùng.
 
 ### Bỏ
 
@@ -84,8 +96,9 @@ Theo `reviews/response-kit-v0.1.md` (một dòng mỗi phát hiện); mã ở `c
 
 ### Nguồn bài học
 
-- Đồ án mẫu Playwright + TypeScript (nguồn P, commit `867d71c`): 5 feature, 231 test case, 57 bug, nhật ký AI #1–#24, bảng L1–L21 của qa-reviewer.
-- Bản yêu cầu dựng hệ thống QA của đồ án học trước đó (nguồn L, commit `bfdb6e8`): R1–R31.
+- Đồ án mẫu Playwright + TypeScript (nguồn P, commit `867d71c`, https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio): 5 feature, 231 test case, 57 bug, nhật ký AI #1–#24, bảng L1–L21 của qa-reviewer.
+- Bản yêu cầu dựng hệ thống QA của đồ án học trước đó (nguồn L, commit `bfdb6e8`, https://github.com/MyHanhYuuki/learn-ai-automation-test): R1–R31.
+- URL đầy đủ của hai repo chỉ ghi ở đây (file chỉ ở kit); `core/sources-core.md` mục 1 đi theo bản copy nên chỉ ghi tên repo (soát PM v0.1 lượt 2, câu hỏi mở).
 
 ### Để sau
 

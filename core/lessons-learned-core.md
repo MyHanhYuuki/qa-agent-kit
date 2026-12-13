@@ -5,7 +5,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - **Số mục**: 19 (`LC-01` → `LC-19`), theo ngày xảy ra
 - **Phân loại**: còn đúng khi không dùng công cụ của topic thì vào đây; còn lại vào `lessons-learned-<topic>.md`
 - **Dùng khi**: qa-reviewer đọc cột "Lần sau soi chỗ nào" trước mỗi lượt review
-- **Nguồn**: P `docs/ai-log.md` #1–#24; bảng L1–L21 của qa-reviewer (P)
+- **Nguồn**: nguồn P: `docs/ai-log.md` #1–#24, bảng L1–L21 của qa-reviewer
 
 ## Quy ước
 
@@ -287,7 +287,7 @@ flowchart LR
 
 1. Mỗi sai sót hay quyết định quan trọng của AI ghi vào `docs/ai-log.md` theo khuôn "Tổng hợp" + "Chi tiết" (khuôn ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 5), giữ nguyên văn để khi đưa về kit chỉ cần copy.
 2. Bài học riêng của đồ án (lỗi reviewer bỏ sót) cũng ghi vào `docs/ai-log.md`, không thêm bảng bài học vào agent qa-reviewer của đồ án.
-3. Không sửa `docs/qa-kit/` để ghi bài học mới; quy tắc mới nảy ra khi đang làm thì ghi vào ai-log kèm đề xuất.
+3. Không sửa `docs/qa-kit/` để ghi bài học mới; quy tắc mới nảy ra khi đang làm thì ghi vào ai-log kèm đề xuất. Khi hai file lệch nhau (`rules-core.md` mục 1), file thua: ở kit: sửa file thua trong cùng commit; ở đồ án: không sửa `docs/qa-kit/`, ghi vào ai-log để mang về kit khi đóng đồ án.
 
 ### 3.2 Lúc đóng đồ án
 
@@ -307,7 +307,7 @@ flowchart LR
 
 ## Nguồn
 
-- Mục 1, 2: P `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; P `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào". Hai link trỏ ra đồ án mẫu (ai-log #23, #24) đổi thành chữ; ký hiệu mức trong LC-14 (ai-log #21) đổi thành "Nghiêm trọng / Lớn" (quyết định chủ kit 8).
+- Mục 1, 2: nguồn P: `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; nguồn P: `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào". Hai link trỏ ra đồ án mẫu (ai-log #23, #24) đổi thành chữ; ký hiệu mức trong LC-14 (ai-log #21) đổi thành "Nghiêm trọng / Lớn" (quyết định chủ kit 8).
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
 - Cột "Lần sau soi chỗ nào" của LC-04 bỏ nhãn "L1:", "L7:" cũ, trỏ mã quy tắc (soát QA v0.1 SQ-C08).
 - Gộp cặp ai-log và L: #8 với L1, L7; #13 với L12; #16 với L19; #18 với L20 (phần mong đợi); #22 với L21. Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.

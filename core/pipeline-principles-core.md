@@ -133,7 +133,7 @@ Người duyệt bác một bug thì orchestrator ghi lý do và chuyển theo n
 | Nguyên nhân | Đi về đâu | Hiệu lực |
 |---|---|---|
 | Báo nhầm do code test sai | Chuyển lại thành script-issue để agent sửa test xử lý | Bắt buộc (P) |
-| Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về agent thiết kế test case (test-impl) sửa expected của TC → máy kiểm, qa-reviewer soát riêng TC đó (Khuyến nghị; SQ-E03) → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → chạy lại. Agent sửa test (healer-playwright) không sửa expected | Bắt buộc (K quyết định 11) |
+| Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về test-impl sửa expected của TC → máy kiểm, qa-reviewer soát riêng TC đó (Khuyến nghị; SQ-E03) → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → soát theo mục 4.3 → chạy lại. Agent sửa test (healer-playwright) không sửa expected | Bắt buộc (K quyết định 11) |
 | Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | Khuyến nghị (K soát QA v0.1, F-06) |
 
 ## 4. Vòng của một bước
@@ -190,7 +190,7 @@ sequenceDiagram
 
 ### 4.2 Mức phát hiện và luật lượt 2
 
-Mức phát hiện của review viết bằng chữ (quyết định chủ kit 2026-12-11). Severity của bug (Critical, High, Medium, Low) là thang khác, giữ nguyên.
+Mức phát hiện của review viết bằng chữ (quyết định chủ kit 8). Severity của bug (Critical, High, Medium, Low) là thang khác, giữ nguyên.
 
 | Mức | Nghĩa | Ví dụ khi soát code test Playwright (đồ án mẫu) |
 |---|---|---|
@@ -207,7 +207,7 @@ Mức phát hiện của review viết bằng chữ (quyết định chủ kit 2
 | **Cần sửa** | Còn Nghiêm trọng hoặc Lớn, sửa được cục bộ (từng TC, từng test, từng mục) |
 | **Đạt** | Chỉ còn Nhỏ; Nghi ngờ đã có cách kiểm và không liên quan oracle, `test.fail()` hay số test đã chạy |
 
-- **Luật lượt 2**: Lượt 2 chỉ chạy khi lượt 1 còn phát hiện Nghiêm trọng hoặc Lớn; chỉ còn Nhỏ hoặc Nghi ngờ thì orchestrator tự kiểm từng dòng bảng "Xử lý sau review" với code (đọc lại, chạy kiểm kiểu / test liên quan) rồi ghi `## Orchestrator tự kiểm` vào file review; vẫn trình người dùng trước khi push.
+- **Luật lượt 2** (quyết định chủ kit 9): Lượt 2 chỉ chạy khi lượt 1 còn phát hiện Nghiêm trọng hoặc Lớn (biên bản lượt 1 có phát hiện mức đó, kể cả khi đã sửa xong); chỉ còn Nhỏ hoặc Nghi ngờ thì orchestrator tự kiểm từng dòng bảng "Xử lý sau review" với code (đọc lại, chạy kiểm kiểu / test liên quan) rồi ghi `## Orchestrator tự kiểm` vào file review; vẫn trình người dùng trước khi push.
 - Nhãn mở đầu của file review: `- **Số phát hiện**: Nghiêm trọng a, Lớn b, Nhỏ c, Nghi ngờ d` ([doc-standard-core.md](doc-standard-core.md) mục 4).
 
 ### 4.3 Luật trước lần chạy chính thức
@@ -259,9 +259,9 @@ Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái
   ```json
   { "feature": "<feature>", "kit_version": "v0.1.0", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
   ```
-  - `hitl_pending`: `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `null`
+  - `hitl_pending`: `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `"Test lại"` (cổng của luồng test lại: duyệt bộ hồi quy, chốt `Closed` / `Reopened`; mốc ở mục "Kế hoạch test lại" của `triage.md`) | `null`
   - `heal_counters`: `{ "TC-003": 1 }`
-  - `kit_version`: phiên bản kit đồ án đang dùng, để biết đồ án chạy theo luật nào. (Khuyến nghị; L `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
+  - `kit_version`: phiên bản kit đồ án đang dùng, để biết đồ án chạy theo luật nào. (Khuyến nghị; nguồn L: `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
   - Khuôn này trùng từng chữ với khuôn ở lệnh điều phối của topic (ST-14).
 - **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục "Chạy tiếp" (topic `web-api-playwright`: mục 8.2; lệnh điều phối gọi là "Resume").
 - **Mốc cổng nằm trong file có commit**: mỗi cổng HITL để lại một dấu trong file kết quả (topic `web-api-playwright`: dòng `Chốt HITL #1` ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`). Bảng chạy tiếp đọc các dấu này, nên mất file trạng thái (không commit) thì pipeline vẫn không nhảy qua cổng nào. (Khuyến nghị; soát QA v0.1 SQ-E04)
@@ -302,13 +302,14 @@ Mỗi đợt test (một feature hay một nhóm feature) kết thúc bằng ho�
 
 ## Nguồn
 
-- Mục 1: vai và RACI từ P `docs/ke-hoach-kiem-thu.md` mục 9 (tên người thay bằng "người duyệt", tên agent theo kho v0.1); sơ đồ mới theo quy ước sơ đồ của P `docs/ai-agent-workflow.md` mục 2; gợi ý model từ L `CLAUDE.md` mục "Models được dùng" (đổi số phiên bản thành bí danh) và P `.claude/commands/qa-orchestrator.md`.
-- Mục 2: P `docs/ai-agent-workflow.md` mục 5 (9 luật, commit `867d71c`), nguyên văn trừ lệnh của đồ án mẫu đổi thành ví dụ và link bài học đổi thành mã `LC-` / `LPW-`; L `CLAUDE.md` mục "Nguyên tắc cốt lõi" (giao tiếp qua file) gộp vào luật 1.
-- Mục 3: P `docs/ai-agent-workflow.md` mục 4 (bảng cụ thể chuyển sang `pipeline-<topic>.md`); lý do HITL #2, #3 từ L `.claude/commands/qa-orchestrator.md` mục "HITL #2", "HITL #3"; mục 3.1 theo quyết định chủ kit 11 và soát QA F-06.
-- Mục 4: P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", nguyên văn trừ ký hiệu mức đổi thành chữ (quyết định chủ kit 8, 9, 10); bảng mức theo P `.claude/agents/qa-reviewer.md` mục 7, ví dụ theo hướng dẫn hợp nhất của PM.
-- Mục 5: P `.claude/commands/qa-orchestrator.md` mục "Khi không tái hiện được / không làm được một phát hiện của qa-reviewer", nguyên văn.
-- Mục 6, 7: P `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", "State", "Resume"; L `CLAUDE.md` ("Phase status suy từ sự tồn tại của artifact"); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 7 (chuẩn bị trong lúc chờ HITL, giới hạn ở thư mục nháp theo soát QA); P `docs/ke-hoach-kiem-thu.md` mục 11 (chi phí token).
-- Mục 8: P `docs/ke-hoach-kiem-thu.md` mục 7 "Tiêu chí tạm dừng", "Tiêu chí chạy lại", viết chung (giá trị của đồ án mẫu ở `template-test-plan-core.md`).
+- Mục 1: vai và RACI từ nguồn P: `docs/ke-hoach-kiem-thu.md` mục 9 (tên người thay bằng "người duyệt", tên agent theo kho v0.1); sơ đồ mới theo quy ước sơ đồ của nguồn P: `docs/ai-agent-workflow.md` mục 2; gợi ý model từ L `CLAUDE.md` mục "Models được dùng" (đổi số phiên bản thành bí danh) và nguồn P: `.claude/commands/qa-orchestrator.md`.
+- Mục 2: nguồn P: `docs/ai-agent-workflow.md` mục 5 (9 luật, commit `867d71c`), nguyên văn trừ lệnh của đồ án mẫu đổi thành ví dụ và link bài học đổi thành mã `LC-` / `LPW-`; L `CLAUDE.md` mục "Nguyên tắc cốt lõi" (giao tiếp qua file) gộp vào luật 1.
+- Mục 3: nguồn P: `docs/ai-agent-workflow.md` mục 4 (bảng cụ thể chuyển sang `pipeline-<topic>.md`); lý do HITL #2, #3 từ nguồn L: `.claude/commands/qa-orchestrator.md` mục "HITL #2", "HITL #3"; mục 3.1 theo quyết định chủ kit 11 và soát QA F-06.
+- Mục 4: nguồn P: `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", nguyên văn trừ ký hiệu mức đổi thành chữ (quyết định chủ kit 8, 9, 10); bảng mức theo nguồn P: `.claude/agents/qa-reviewer.md` mục 7, ví dụ theo hướng dẫn hợp nhất của PM.
+- Mục 5: nguồn P: `.claude/commands/qa-orchestrator.md` mục "Khi không tái hiện được / không làm được một phát hiện của qa-reviewer", nguyên văn.
+- Mục 6, 7: nguồn P: `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước", "State", "Resume"; L `CLAUDE.md` ("Phase status suy từ sự tồn tại của artifact"); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 8 ý 7 (chuẩn bị trong lúc chờ HITL, giới hạn ở thư mục nháp theo soát QA); nguồn P: `docs/ke-hoach-kiem-thu.md` mục 11 (chi phí token).
+- Mục 8: nguồn P: `docs/ke-hoach-kiem-thu.md` mục 7 "Tiêu chí tạm dừng", "Tiêu chí chạy lại", viết chung (giá trị của đồ án mẫu ở `template-test-plan-core.md`).
 - Mục 9: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), đã đọc trong đợt soát QA.
 - Sửa sau soát v0.1: nhãn "Khi lệch" theo thứ tự hiệu lực ở `rules-core.md` mục 1 (ST-13); soát TC sửa expected (SQ-E03); bảng tiêu chí kết luận review (SQ-E02); khuôn JSON có `kit_version`, mốc cổng có commit, nơi ghi trước khi nén ngữ cảnh (ST-14, SQ-E04, ST-15); nơi lưu hoàn tất (SP-11).
+- Sửa sau soát v0.1 lượt 2: giá trị `"Test lại"` của `hitl_pending` (R2-08); mục 3.1 thêm bước soát trước khi chạy lại (ST-30); mục 4.2 trích quyết định bằng số, nói rõ chữ "còn" (ST-28, ST-29).
 - Bỏ so với bản gom: chế độ bỏ qua HITL #2 ("approve-all", L `CLAUDE.md`), xem sổ xung đột ở [sources-core.md](sources-core.md) mục 3.

@@ -21,13 +21,16 @@ Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản 
 | `review-kit-v0.1-qa.md` | Biên bản soát v0.1 của qa-reviewer (quy trình kiểm thử), mã `A-01` → `E-06` (kit trích là `SQ-…`) | Trước khi duyệt commit và tag `kit-v0.1.0` | Người dùng, người giữ kit | qa-reviewer |
 | `review-kit-v0.1-pm.md` | Biên bản soát v0.1 của project-manager, phát hiện 1 → 19 (kit trích là `SP-…`), ý (a) → (c) | Như trên | Người dùng, người giữ kit | project-manager |
 | `trial-kickoff-v0.1.md` | Lần thử copy kit và 10 câu kiểm hiểu (DoD mục 4), mã `ST-01` → `ST-20` | Bằng chứng DoD mục 4; khi sửa điều hướng | Người dùng, người giữ kit | agent mới chưa đọc kit; người giữ kit gán mã |
-| `response-kit-v0.1.md` | Bảng xử lý từng phát hiện của ba nguồn trên, lý do cảnh báo còn lại, trạng thái DoD | Trước khi duyệt commit, khi qa-reviewer kiểm lại lượt 2 | Người dùng, qa-reviewer, project-manager | Người giữ kit (agent sửa) |
+| `review-kit-v0.1-qa-r2.md` | Biên bản soát lượt 2 của qa-reviewer trên `fa0adb6`: kiểm lại 32 phát hiện lượt 1, mã mới `R2-01` → `R2-15` | Trước khi duyệt commit và tag `kit-v0.1.0` | Người dùng, người giữ kit | qa-reviewer |
+| `review-kit-v0.1-pm-r2.md` | Biên bản soát lượt 2 của project-manager trên `fa0adb6`: kiểm lại SP, ST lượt 1, phát hiện mới 20 → 26 (kit trích là `SP-20` → `SP-26`), DoD mục 6.4 | Như trên | Người dùng, người giữ kit | project-manager |
+| `trial-kickoff-v0.1-r2.md` | Lần thử copy và 10 câu kiểm hiểu thứ hai, trên `fa0adb6` (DoD mục 4), mã `ST-21` → `ST-34` | Bằng chứng DoD mục 4 sau đợt sửa; khi sửa điều hướng | Người dùng, người giữ kit | agent mới chưa đọc kit; người giữ kit gán mã |
+| `response-kit-v0.1.md` | Bảng xử lý từng phát hiện của các nguồn trên (lượt 1 và mục "Lượt 2"), lý do cảnh báo còn lại, trạng thái DoD | Trước khi duyệt commit, khi qa-reviewer, project-manager kiểm lại | Người dùng, qa-reviewer, project-manager | Người giữ kit (agent sửa) |
 | `decisions-v0.1.md` | Bản lưu 22 quyết định chủ kit của đợt hợp nhất v0.1 | Tra lý do gốc của "quyết định chủ kit n" (tóm tắt ở `core/sources-core.md` mục 6) | Người giữ kit, người soát | Chủ kit (bản gốc) |
 | `guide-merge-v0.1-pm.md` | Bản lưu hướng dẫn hợp nhất v0.1 của project-manager, mã `PM-n` | Tra hướng dẫn gốc của cấu trúc, quản trị, mã, sơ đồ | Người giữ kit, người soát | project-manager (bản gốc) |
 | `guide-merge-v0.1-qa.md` | Bản lưu hướng dẫn hợp nhất v0.1 của qa-reviewer, mã `F-nn`, `D-n` | Tra phát hiện gốc trên bản gom | Người giữ kit, người soát | qa-reviewer (bản gốc) |
 | `additions-v0.1.md` | Bản lưu 41 đề xuất bổ sung `ADD-nn`, `AGT-nn`, `TPL-nn` | Tra nội dung gốc của một mã đề xuất (trạng thái ở `core/sources-core.md` mục 7.2) | Người giữ kit, người soát | Người giữ kit (bản gốc) |
 
-- Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
+- Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; lượt 2 thêm `-r2` (`review-kit-v0.1-qa-r2.md`, `trial-kickoff-v0.1-r2.md`); bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
 
 ## Liên hệ với thư mục khác
 

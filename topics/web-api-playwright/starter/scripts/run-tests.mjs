@@ -4,7 +4,8 @@
 // API features: test:run is THE run that includes the @bad-login group (once per session, RB-101 TD-27).
 //   The @full group (e.g. RB-102 TC-013, TC-067) is excluded unless --include-full is given or -g picks TCs (HITL #2 item 11).
 // Output: qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json (UTC; schema: tooling-web-api-playwright.md section 4,
-//   with commit and code_hash so build-rtm.mjs can prove the run matches the current test code, C-05)
+//   with commit, code_hash (shared test code) and spec_hashes (per spec file) so build-rtm.mjs can prove each result
+//   still matches the current test code, C-05)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -5,7 +5,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Số mục**: 15 (`LPW-01` → `LPW-15`), theo ngày xảy ra
 - **Bài học chung**: [lessons-learned-core.md](lessons-learned-core.md) (quy ước, vòng đưa bài học về kit)
 - **Dùng khi**: qa-reviewer, script-gen-playwright, executor-playwright, healer-playwright đọc trước khi làm
-- **Nguồn**: P `docs/ai-log.md`; bảng L1–L21 của qa-reviewer; P `docs/audit-test-fail-l18.md`
+- **Nguồn**: nguồn P: `docs/ai-log.md`; bảng L1–L21 của qa-reviewer; nguồn P: `docs/audit-test-fail-l18.md`
 
 ## Quy ước
 
@@ -159,7 +159,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
   5. `expect.soft` phần bug.
 - **Đã kiểm trong mã nguồn Playwright 1.65.1**: `test.fail()` gọi giữa test có hiệu lực cho **cả test**; kết quả chấm lúc test kết thúc, nên lỗi `expect.soft` ghi **trước** `test.fail()` cũng thành "expected"; `expect` cứng ném lỗi **trước** `test.fail()` thì đỏ thật, đây là lý do cổng cứng có tác dụng.
 - **Quy tắc liên quan**: PW-18
-- **Nguồn**: P qa-reviewer L18; P `docs/audit-test-fail-l18.md` mục 1, 2, 4
+- **Nguồn**: P qa-reviewer L18; nguồn P: `docs/audit-test-fail-l18.md` mục 1, 2, 4
 
 ### LPW-14. Ước lượng số request thấp hơn thực tế
 
@@ -182,7 +182,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 
 ## Nguồn
 
-- Mục 1, 2: P `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; P `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào".
+- Mục 1, 2: nguồn P: `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; nguồn P: `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào".
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
-- LPW-13: thêm tóm tắt P `docs/audit-test-fail-l18.md` mục 1, 2, 4 (số liệu và mẫu 5 bước giữ nguyên văn).
+- LPW-13: thêm tóm tắt nguồn P: `docs/audit-test-fail-l18.md` mục 1, 2, 4 (số liệu và mẫu 5 bước giữ nguyên văn).
 - Gộp cặp ai-log và L: #9 với L2, L3; #10 với L4, L5; #14 với L15; #19 với L20 (phần CRLF). Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.

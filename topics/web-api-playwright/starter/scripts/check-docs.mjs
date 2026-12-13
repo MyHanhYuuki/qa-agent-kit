@@ -4,14 +4,16 @@
 //   --repo: only repo-level docs (README.md, CLAUDE.md, docs/**, reviews/**, .claude/**): checks 1, 2, 8, 9, 10, 11
 // Inputs: qa-runs/<feature>/**, tests/specs/<feature>.spec.ts, tests/repro/<feature>.repro.ts (optional), tests/data/bugs.ts
 // Checks (each prints ✅ / ❌ ERROR / ⚠️ WARN with file:line, exit code 1 if any ERROR):
-//   1 line endings (CRLF)   2 relative markdown links   3 CSV column count   4 TC ids csv <-> spec
-//   5 AC traceability      6 BUG ids across files       7 bug status parse (same rule as build-rtm)   8 privacy
+//   1 line endings (CRLF)   2 relative markdown links (target exists, stays inside the project)   3 CSV column count
+//   4 TC ids csv <-> spec   5 AC traceability   6 BUG ids across files
+//   7 bug status: readable AND one value of the bug life cycle (BUG_STATUSES, same rule as build-rtm)   8 privacy
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
 //   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines
 //   Check 3 also compares the CSV header with the one template of tooling-web-api-playwright.md section 5.
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
 import path from 'node:path';
+import { bugStatusOf, BUG_STATUSES } from './lib/run-summary.mjs';
 
 const root = path.resolve('qa-runs');
 const MAX_SHOWN = 15; // lines printed per check (the rest is counted)
@@ -62,12 +64,12 @@ function checkFeature(feature) {
   ctx.spec = ctx.specPath ? fs.readFileSync(ctx.specPath, 'utf8') : '';
   runChecks(feature, ctx, [
     ['1. Line endings (không có CRLF)', checkLineEndings],
-    ['2. Link tương đối trong .md', checkLinks],
+    ['2. Link tương đối trong .md (có đích, trong đồ án)', checkLinks],
     ['3. Số cột CSV', checkCsvColumns],
     ['4. TC id: test-cases.csv <-> spec', checkTcIds],
     ['5. AC truy vết (AC <-> linked_ac)', checkAcTrace],
     ['6. BUG id đồng bộ giữa các file', checkBugIds],
-    ['7. Trạng thái bug đọc được từ defects.md', checkBugStatus],
+    ['7. Trạng thái bug (đọc được, thuộc vòng đời)', checkBugStatus],
     ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
@@ -83,7 +85,7 @@ function checkRepo() {
   const ctx = { feature: 'repo', rel, files, specPath: null, reproPath: null, spec: '' };
   runChecks('repo (README, CLAUDE.md, docs/, reviews/, .claude/)', ctx, [
     ['1. Line endings (không có CRLF)', checkLineEndings],
-    ['2. Link tương đối trong .md', checkLinks],
+    ['2. Link tương đối trong .md (có đích, trong đồ án)', checkLinks],
     ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
@@ -184,7 +186,10 @@ function checkLinks(c) {
       if (!dest) continue;
       try { dest = decodeURIComponent(dest); } catch { /* keep raw */ }
       const target = path.resolve(path.dirname(f), dest);
-      if (!fs.existsSync(target)) out.push(err(`${c.rel(f)}:${lineOf(text, m.index)}`, `link hỏng: ${m[1].slice(0, 90)}`));
+      // A link that leaves the project root (e.g. back to the kit next to it) breaks as soon as the repo moves (CK-KICKOFF-10).
+      const fromRoot = path.relative(process.cwd(), target);
+      if (fromRoot.startsWith('..') || path.isAbsolute(fromRoot)) out.push(err(`${c.rel(f)}:${lineOf(text, m.index)}`, `link ra ngoài đồ án: ${m[1].slice(0, 90)}`));
+      else if (!fs.existsSync(target)) out.push(err(`${c.rel(f)}:${lineOf(text, m.index)}`, `link hỏng: ${m[1].slice(0, 90)}`));
     }
   }
   return out;
@@ -299,7 +304,7 @@ function checkBugIds(c) {
   return out;
 }
 
-// ---------- 7. bug status parse (same regex as build-rtm) ----------
+// ---------- 7. bug status: readable + one value of the life cycle (same rule as build-rtm) ----------
 function checkBugStatus(c) {
   const defFile = path.join(c.dir, 'defects.md');
   if (!fs.existsSync(defFile)) return [];
@@ -310,7 +315,12 @@ function checkBugStatus(c) {
   );
   const missing = ids.filter((id) => !status[id]);
   console.log(`   ℹ️ ${ids.length - missing.length}/${ids.length} bug đọc được trạng thái`);
-  return missing.length ? [err(c.rel(defFile), `${ids.length - missing.length}/${ids.length} bug có trạng thái; thiếu: ${missing.join(', ')}`)] : [];
+  const out = missing.length ? [err(c.rel(defFile), `${ids.length - missing.length}/${ids.length} bug có trạng thái; thiếu: ${missing.join(', ')}`)] : [];
+  // "Reopened (not fixed)" is Reopened; a typo such as "Clsoed" is no status (bug-reporter section 4).
+  for (const [id, cell] of Object.entries(status)) {
+    if (!bugStatusOf(cell)) out.push(err(c.rel(defFile), `${id} trạng thái "${cell}" ngoài vòng đời bug; dùng một trong: ${BUG_STATUSES.join(', ')} (có thể thêm ghi chú trong ngoặc)`));
+  }
+  return out;
 }
 
 // ---------- 9. cut table rows ----------

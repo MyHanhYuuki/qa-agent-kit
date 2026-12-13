@@ -146,6 +146,13 @@ Cách dùng:
 - Môi trường sống: test seed (`tests/seed.spec.ts`) pass cho web; `GET /ping` trả mã thành công cho API.
 - Câu hỏi chặn (blocking) đã được trả lời ở HITL #1; test case đã duyệt ở HITL #2 trước khi viết code.
 
+Mục này là bản ghi của đồ án mẫu, viết trước soát v0.1; khung sau soát thêm 4 tiêu chí dưới, đồ án mới điền theo [template-test-plan-core.md](template-test-plan-core.md) mục 7 (R2-14):
+
+- TC `manual-only`, `semi-auto` có kết quả; kết quả M2, M7 có người duyệt xác nhận;
+- bug đã đóng có TC pass ở lần chạy chính thức sau khi gỡ đánh dấu;
+- 0 test flaky (pass nhờ retry) trong báo cáo CI;
+- "đang mở" là mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`.
+
 **Tiêu chí kết thúc (exit)**: 2 nhóm, báo trạng thái riêng từng nhóm trong báo cáo tổng kết `docs/test-summary-report.md` (mục 6; khung: [template-test-completion-report-core.md](template-test-completion-report-core.md)).
 
 **Nhóm 1: tiêu chí hoàn tất kiểm thử (quy trình)**
@@ -310,6 +317,6 @@ Quy tắc giao tiếp (chi tiết: `.claude/commands/qa-orchestrator.md`, `CLAUD
 
 ## Nguồn
 
-- Toàn bộ: P `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề, câu mô tả, nhãn "Loại" và "Liên quan" viết cho kit; link tới file của đồ án mẫu (`tests/`, `qa-runs/`, `docs/`, lần chạy CI) đổi thành chữ (hướng dẫn hợp nhất PM mục 2.6); tên agent đổi theo quyết định chủ kit 7.
+- Toàn bộ: nguồn P: `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề, câu mô tả, nhãn "Loại" và "Liên quan" viết cho kit; link tới file của đồ án mẫu (`tests/`, `qa-runs/`, `docs/`, lần chạy CI) đổi thành chữ (hướng dẫn hợp nhất PM mục 2.6); tên agent đổi theo quyết định chủ kit 7.
 - Tên tài khoản của chủ đồ án mẫu thay bằng vai "QA lead" ở mọi chỗ (file này được copy vào mọi đồ án, kể cả repo của công ty; soát PM v0.1 SP-18).
 - Khung trống rút từ file này: [template-test-plan-core.md](template-test-plan-core.md); quy tắc sinh từ mục 5, 5.1, 7, 9, 10: C-09, C-16, [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.1, 8; C-23, C-27.

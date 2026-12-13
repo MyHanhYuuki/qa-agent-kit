@@ -5,7 +5,7 @@ Quy ước trình bày file Markdown của đồ án và của kit: mở đầu,
 - **Áp dụng cho**: mọi file md của đồ án và của kit
 - **Máy kiểm**: máy kiểm tài liệu của topic; ở repo kit: `tools/check-kit.mjs`
 - **Quy tắc liên quan**: C-29 đến C-34 ([rules-core.md](rules-core.md))
-- **Nguồn**: P `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–14)
+- **Nguồn**: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–14)
 
 ## 1. Khung chung
 
@@ -143,7 +143,7 @@ Kiểm:
   - Quy tắc bắt buộc chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn Khuyến nghị cho tới khi một đồ án dùng thật.
 - **Cách ghi nguồn theo loại nội dung**:
   - Quy tắc và bài học (khối có mã): một dòng `- **Nguồn**: P CLAUDE.md "Quy ước viết test"; L R18; lời dặn 6`. Đây cũng là chỗ ghi mã gốc.
-  - Văn xuôi, agent, hướng dẫn: không gắn nhãn từng câu. Cuối file có mục `## Nguồn` liệt kê theo mục, ví dụ "Mục 2–5: P `.claude/agents/executor.md` nguyên văn trừ …; mục 6: L …".
+  - Văn xuôi, agent, hướng dẫn: không gắn nhãn từng câu. Cuối file có mục `## Nguồn` liệt kê theo mục, ví dụ "Mục 2–5: nguồn P: `.claude/agents/executor.md` nguyên văn trừ …; mục 6: L …".
   - Câu từ nguồn A hoặc O chen vào văn bản nguyên văn của P: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
 - **Bố cục**: bài chia theo chủ đề, không theo nguồn; không dùng tiêu đề kiểu "Nguồn A1", "Nguồn B1", "Nguồn bổ sung".
 - **Nguồn A** (không giấy phép): chỉ lấy ý, viết lại bằng lời mới, ghi `anhdang28/<repo>/<file>`. **Nguồn O**: diễn giải, trích ngắn có ghi mục; ISTQB, ISO chỉ dẫn mục, không chép bảng.
@@ -215,7 +215,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 ## Phụ lục: … (nếu có ý từ L, A, O)
 
 ## Nguồn
-- Thân bài: P `.claude/agents/<tên>.md` (`867d71c`), nguyên văn trừ: …
+- Thân bài: nguồn P: `.claude/agents/<tên>.md` (`867d71c`), nguyên văn trừ: …
 - Phụ lục: L … / O …
 ```
 
@@ -225,7 +225,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Không thêm `model:` vào frontmatter ở v0.1; gợi ý model ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
 - Đường dẫn tài liệu kit trong agent viết `docs/qa-kit/<file>`.
 - Ngân sách độ dài (soát PM v0.1 SP-15):
-  - **thân bài** của agent (từ `## Vai trò` tới trước `## Nguồn`; lệnh điều phối: từ mục `##` đầu tiên tới trước `## Nguồn`) không dài hơn bản P quá 20% số dòng;
+  - **thân bài** của agent (từ `## Vai trò` tới trước `## Nguồn`; lệnh điều phối: từ mục `##` đầu tiên tới trước `## Nguồn`) không dài hơn thân bài bản P (từ mục `##` đầu tiên tới hết file P) quá 20% số dòng; agent đã được người dùng duyệt vượt ngưỡng thì có trần riêng ghi ở máy kiểm của kit (chỉ ở kit), vượt trần lại cảnh báo (SP-23);
   - khối đầu bắt buộc (frontmatter, mở đầu, `## Phạm vi sử dụng`) đo riêng, tối đa khoảng 30 dòng;
   - phần thân vượt ngân sách chuyển sang `rules-*` hay `guide-*` và trỏ mã, nhưng không cắt câu nguyên văn P hay nội dung đã nhận (quyết định chủ kit 1).
   - Lý do: agent được nạp vào ngữ cảnh mỗi lần gọi.
@@ -284,9 +284,9 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 ## Nguồn
 
 - Mục 14: quyết định chủ kit 22 (nguồn K).
-- Mục 1–7: P `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
-- Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ P `docs/ai-agent-workflow.md` mục 2.
+- Mục 1–7: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
+- Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ nguồn P: `docs/ai-agent-workflow.md` mục 2.
 - Mục 10: chuẩn file agent của hướng dẫn hợp nhất v0.1 (nguồn K); quyết định chủ kit 7.
 - Mục 12: P ai-log #15, #22, #19; P qa-reviewer L21 (LC-12, LC-17, LPW-15).
-- Mục 13: quyết định chủ kit 8, 13; P `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
+- Mục 13: quyết định chủ kit 8, 13; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
 - Mục 9 ý cuối: A `anhdang28/testing-with-ai/RULES.md` §7 (ý, viết lại); ADD-02 theo kết luận soát QA.

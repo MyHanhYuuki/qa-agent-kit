@@ -6,23 +6,31 @@
 //                               - BASE = the newest run with scope "full" (never a -g subset, never the API default run);
 //                               - later official subset runs (healer round, retest, step 6) replace the result of THEIR TCs
 //                                 only, newest wins per TC; every other TC keeps its base result (never "Not run");
+//                               - a result is valid while the shared test code (code_hash) AND the TC's own spec file
+//                                 (spec_hashes) are unchanged. Shared code changed → every result stale: new full run.
+//                                 Spec changed → only the TCs of that spec are stale: rerun them (-g), merged per TC;
 //                               - the column "Lần chạy" names the run each result came from.
 //   run-results/labels.json     triage labels written by executor-playwright per run (optional):
 //                               { "<run_id>": { "run": "env-issue" | null, "tcs": { "TC-003": "flaky" | "env-issue" |
-//                               "script-issue" | "needs-manual-fix" | "real-bug" | "spec-gap" } } }
-//                               A run marked env-issue, or a test whose error is an environment fault (env_error), is
-//                               "Blocked (môi trường)", never Failed.
+//                               "script-issue" | "needs-manual-fix" | "real-bug" | "spec-gap" } },
+//                                 "flaky_closed": { "TC-003": { "at": "YYYYMMDD-HHMMSS", "by": "...", "ref": "..." } } }
+//                               An explicit TC label always wins over the automatic env_error pattern; the pattern only
+//                               applies to a TC with no label and shows "Blocked (môi trường, tự nhận)".
+//                               A flaky label stays in the RTM (later passes never clear it) until flaky_closed closes it
+//                               (written by the "Chốt flaky" step or a human).
 //   run-results/manual-*.json   manual runs by executor-playwright (optional, same tests[] schema + status "blocked"),
 //                               newest wins per TC. A TC with an automated and a manual result shows the WORSE one.
+//                               needs_human_confirm without confirmed_by → "Chờ xác nhận", never Passed.
 //   run-results/evidence-*.json evidence runs (run-evidence.mjs): compared with the RTM result, a difference is a warning.
-//   defects.md                  bug titles + status (optional). Open = every status except Closed, Rejected, Duplicate;
-//                               Fixed / Retest = waiting for confirmation testing; Deferred listed apart.
-// Blocking problems (no full run, test code changed after a used run) are printed under "Lỗi" and the exit code is 1.
+//   defects.md                  bug titles + status (optional). Status = one value of BUG_STATUSES (lib/run-summary.mjs).
+//                               Open = every status except Closed, Rejected, Duplicate; Fixed / Retest = waiting for
+//                               confirmation testing; Deferred listed apart; an unknown status counts as open + warning.
+// Blocking problems (no full run, base run env-issue, stale results) are printed under "Lỗi" and the exit code is 1.
 // Output: rtm.md (readable on GitHub) + rtm-report.html (open in a browser).
 import fs from 'node:fs';
 import path from 'node:path';
 import { csv } from './lib/csv.mjs';
-import { codeHash } from './lib/run-summary.mjs';
+import { bugStatusOf, BUG_STATUSES, codeHash, specHash } from './lib/run-summary.mjs';
 
 const root = path.resolve('qa-runs');
 const features = process.argv[2]
@@ -55,12 +63,48 @@ function build(dir, feature) {
   const used = runs.slice(baseAt); // base + later official runs (subsets merged per TC, newest wins)
   const labels = has('run-results/labels.json') ? JSON.parse(read('run-results/labels.json')) : {};
   const idOf = (r) => r.run_id ?? r.file.replace(/\.json$/, '');
-  const autoOf = {}; // tc_id -> { result, run }
-  for (const r of used) for (const t of r.tests) autoOf[t.tc_id] = { result: qcResult(t, r, labels), run: idOf(r) };
+
+  // Run ↔ code (C-05): a result is valid while the shared test code and the TC's own spec file are unchanged.
+  const nowShared = codeHash();
+  const specNow = {};
+  const nowSpec = (f) => (f in specNow ? specNow[f] : (specNow[f] = specHash(f)));
+  /** null = valid (or not checkable: old script, warned once per run); 'shared' | 'spec' = stale. */
+  const staleWhy = (t, r) => {
+    if (!r.code_hash) return null;
+    if (r.code_hash !== nowShared) return 'shared';
+    if (!r.spec_hashes || !t.spec) return null;
+    return r.spec_hashes[t.spec] === nowSpec(t.spec) ? null : 'spec';
+  };
+  for (const r of used) {
+    if (!r.code_hash || !r.spec_hashes) warnings.push(`${r.file}: không có code_hash / spec_hashes (script cũ), không kiểm được kết quả còn khớp code test hiện tại (C-05)`);
+  }
+
+  const autoOf = {}; // tc_id -> { result, run, stale, spec, file }
+  for (const r of used) for (const t of r.tests) autoOf[t.tc_id] = { result: qcResult(t, r, labels), run: idOf(r), stale: staleWhy(t, r), spec: t.spec, file: r.file };
   const manualRuns = listRuns(/^manual-.*\.json$/).map(readRun);
   const manualOf = {};
-  for (const r of manualRuns) for (const t of r.tests) manualOf[t.tc_id] = { result: qcResult(t, r, labels), run: idOf(r) };
+  for (const r of manualRuns) for (const t of r.tests) manualOf[t.tc_id] = { result: manualResult(t, r, labels), run: idOf(r) };
+
+  // Flaky stays until "Chốt flaky" (or a human) closes it in labels.flaky_closed (R2-03): a later pass never clears it.
+  const ts = (id) => (String(id).match(/\d{8}-\d{4,6}/)?.[0] ?? '').padEnd(15, '0');
+  const flakyAt = {}; // tc_id -> newest run id that labelled it flaky
+  for (const [runId, v] of Object.entries(labels)) {
+    if (runId === 'flaky_closed') continue;
+    for (const [tc, l] of Object.entries(v?.tcs ?? {})) if (l === 'flaky' && (!flakyAt[tc] || ts(runId) > ts(flakyAt[tc]))) flakyAt[tc] = runId;
+  }
+  const closed = labels.flaky_closed ?? {};
+  const closes = (c) => Boolean(c?.at && c?.by);
+  const flakyOpen = Object.keys(flakyAt).filter((tc) => !(closes(closed[tc]) && ts(closed[tc].at) >= ts(flakyAt[tc])));
+  for (const tc of Object.keys(closed)) if (!closes(closed[tc])) warnings.push(`labels.json flaky_closed.${tc} thiếu "at" hoặc "by": chưa tính là đã chốt`);
+  for (const tc of flakyOpen) {
+    const a = autoOf[tc];
+    if (a && !a.result.startsWith('Failed') && !a.result.startsWith('Flaky')) a.result = `Flaky (chưa chốt; lần chạy cuối: ${a.result})`;
+  }
+  if (flakyOpen.length) warnings.push(`TC có nhãn flaky chưa qua bước "Chốt flaky": ${flakyOpen.map((tc) => `${tc} (nhãn ở ${flakyAt[tc]})`).join(', ')}; chặn điều kiện xong (PW-21)`);
+
   const resultOf = Object.fromEntries(Object.entries(autoOf).map(([id, x]) => [id, x.result]));
+  const awaiting = Object.entries(manualOf).filter(([, m]) => m.result.startsWith('Chờ xác nhận')).map(([id]) => id);
+  if (awaiting.length) warnings.push(`Kết quả làm tay chờ người duyệt xác nhận (needs_human_confirm, chưa có confirmed_by): ${awaiting.join(', ')}; chưa tính đạt`);
   for (const [id, m] of Object.entries(manualOf)) resultOf[id] = !autoOf[id] || rank(m.result) > rank(autoOf[id].result) ? m.result : autoOf[id].result;
   // Which run(s) gave the result shown for a TC
   const sourceOf = (id) => [autoOf[id]?.run, manualOf[id]?.run].filter(Boolean).join(' + ') || '–';
@@ -68,12 +112,14 @@ function build(dir, feature) {
   const shown = (id, r) => (manualOf[id] ? `${r} (tự động: ${autoOf[id]?.result ?? 'Not run'} · tay: ${manualOf[id].result})` : r);
   const merged = used.slice(1).filter((r) => r.tests.length);
 
-  // Run ↔ code (C-05): every used run must have been made on the test code that is here now.
-  const nowHash = codeHash();
-  for (const r of used) {
-    if (!r.code_hash) warnings.push(`${r.file}: không có code_hash (script cũ), không kiểm được lần chạy khớp code test hiện tại (C-05)`);
-    else if (r.code_hash !== nowHash) errors.push(`${r.file}: code test đã đổi sau lần chạy này (code_hash ${r.code_hash} ≠ ${nowHash}); chạy lại chính thức trước khi sinh RTM (C-05)`);
-  }
+  // Stale results (C-05): shared code → new full run; spec → rerun the TCs of that spec, merged per TC.
+  const fullCmd = `npm run test:run -- ${feature} --official${feature.endsWith('-api') ? ' --include-full' : ''}`;
+  const sharedStale = [...new Set(Object.values(autoOf).filter((a) => a.stale === 'shared').map((a) => a.file))];
+  if (base.code_hash && base.code_hash !== nowShared && !sharedStale.includes(base.file)) sharedStale.unshift(base.file);
+  for (const f of sharedStale) errors.push(`${f}: code test dùng chung (fixtures, pages, utils, api, data, cấu hình) đã đổi sau lần chạy này (code_hash ${used.find((r) => r.file === f).code_hash} ≠ ${nowShared}): mọi kết quả cũ hết hiệu lực, chạy lại full: ${fullCmd} (C-05)`);
+  const specStale = {};
+  for (const [tc, a] of Object.entries(autoOf)) if (a.stale === 'spec') (specStale[a.spec] ??= []).push(tc);
+  for (const [spec, list] of Object.entries(specStale)) errors.push(`${spec} đã đổi sau lần chạy cho ra kết quả của ${list.join(', ')}: chạy lại riêng các TC này: npm run test:run -- ${feature} --official -g "${list.join('|')}" (gộp theo từng TC; C-05)`);
   const defects = has('defects.md') ? read('defects.md') : '';
   const bugTitle = Object.fromEntries([...defects.matchAll(/^### (BUG-\d+): (.+)$/gm)].map((m) => [m[1], m[2]]));
   // Summary table row: | [BUG-01](...) | ... | <status> |
@@ -91,7 +137,14 @@ function build(dir, feature) {
   const auto = tcs.filter((tc) => tc.automation_feasibility === 'automatable');
   // Only automatable TCs are in a run; manual-only / semi-auto TCs are compared with manual-*.json.
   if (base.summary?.total !== undefined && base.summary.total !== auto.length) warnings.push(`Số test trong lần chạy gốc ${base.file} (${base.summary.total}) khác số TC automatable trong test-cases.csv (${auto.length})`);
-  if (labels[idOf(base)]?.run === 'env-issue') warnings.push(`Lần chạy gốc ${base.file} bị lỗi môi trường: mọi kết quả của nó là Blocked; chạy lại khi môi trường sống`);
+  // A base run labelled env-issue is blocking (pipeline step 4: env-issue blocks the run): every result of it is Blocked,
+  // so it cannot be the base of step 7 (R2-15).
+  if (labels[idOf(base)]?.run === 'env-issue') errors.push(`Lần chạy gốc ${base.file} gắn env-issue (lỗi môi trường): mọi kết quả của nó là Blocked, không làm gốc được; chạy lại full khi môi trường sống: ${fullCmd}`);
+  // An explicit label that differs from the automatic environment pattern: the label wins, say so (R2-02).
+  for (const r of used) for (const t of r.tests) {
+    const l = labels[idOf(r)]?.tcs?.[t.tc_id];
+    if (t.env_error && l && l !== 'env-issue') warnings.push(`${t.tc_id} (${idOf(r)}): nhãn "${l}" thắng dấu hiệu lỗi môi trường tự nhận (env_error); kiểm lại nhãn nếu chưa chắc`);
+  }
   const extra = [...new Set([...used, ...manualRuns].flatMap((r) => r.tests).filter((t) => !tcs.some((tc) => tc.tc_id === t.tc_id)).map((t) => t.tc_id))];
   if (extra.length) warnings.push(`Có trong lần chạy nhưng không có trong test-cases.csv: ${extra.join(', ')}`);
   const notRunAuto = auto.filter((tc) => !resultOf[tc.tc_id]).map((tc) => tc.tc_id);
@@ -105,7 +158,7 @@ function build(dir, feature) {
   const ev = listRuns(/^evidence-.*\.json$/).map(readRun).pop();
   if (ev) {
     const diff = ev.tests.filter((t) => autoOf[t.tc_id] && qcResult(t, ev, labels) !== autoOf[t.tc_id].result).map((t) => `${t.tc_id} (evidence: ${qcResult(t, ev, labels)}, RTM: ${autoOf[t.tc_id].result})`);
-    if (ev.code_hash && ev.code_hash !== nowHash) warnings.push(`Evidence ${ev.file} chụp trên code test cũ (code_hash khác): chụp lại evidence`);
+    if (ev.tests.some((t) => staleWhy(t, ev))) warnings.push(`Evidence ${ev.file} chụp trên code test cũ (code_hash hoặc spec_hashes khác): chụp lại evidence`);
     if (diff.length) warnings.push(`Kết quả lần chạy evidence ${ev.file} khác kết quả RTM: ${diff.join('; ')}`);
   }
 
@@ -147,10 +200,13 @@ function build(dir, feature) {
   // Bug life cycle (bug-reporter section 4; CTFL v4.0.1 section 5.5): only Closed / Rejected / Duplicate are not open.
   // Fixed / Retest = the dev says it is fixed, confirmation testing not done yet: still open, listed apart.
   const allBugs = [...new Set(tcs.flatMap(bugsOf))];
-  const st = (b) => bugStatus[b] ?? '';
-  const isClosed = (b) => /^(closed|rejected|duplicate)\b|đã đóng|^đóng/i.test(st(b));
-  const isDeferred = (b) => /deferred|hoãn/i.test(st(b));
-  const isAwaiting = (b) => /fixed|retest|đã sửa/i.test(st(b));
+  // The status cell must be one of BUG_STATUSES (whole cell, case-insensitive): "Reopened (not fixed)" is not Fixed.
+  const st = (b) => bugStatusOf(bugStatus[b]);
+  const badStatus = allBugs.filter((b) => bugStatus[b] !== undefined && !st(b));
+  if (badStatus.length) warnings.push(`Trạng thái bug ngoài vòng đời (${BUG_STATUSES.join(', ')}): ${badStatus.map((b) => `${b} "${bugStatus[b]}"`).join(', ')}; tính là đang mở`);
+  const isClosed = (b) => ['Closed', 'Rejected', 'Duplicate'].includes(st(b));
+  const isDeferred = (b) => st(b) === 'Deferred';
+  const isAwaiting = (b) => ['Fixed', 'Retest'].includes(st(b));
   const openBugs = allBugs.filter((b) => !isClosed(b));
   const awaitingBugs = openBugs.filter(isAwaiting);
   const deferredBugs = openBugs.filter(isDeferred);
@@ -162,7 +218,8 @@ function build(dir, feature) {
     passed: count((r) => r === 'Passed'),
     failed: count((r) => r.startsWith('Failed')),
     skipped: count((r) => r === 'Skipped' || r.startsWith('Blocked')),
-    flaky: count((r) => r === 'Flaky'),
+    flaky: count((r) => r.startsWith('Flaky')),
+    awaitingConfirm: count((r) => r.startsWith('Chờ xác nhận')),
     scriptIssue: count((r) => r.startsWith('Lỗi code test') || r.startsWith('Cần sửa tay')),
     check: count((r) => r.startsWith('Passed (')),
     notRun: count((r) => r === 'Not run'),
@@ -171,10 +228,11 @@ function build(dir, feature) {
     vpOut: outScope.length,
   };
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-  const label = { pass: '✅ Đạt', fail: '❌ Chưa đạt (có bug)', partial: '⚠️ Cần xem lại (skip / blocked / flaky / chưa chạy)', gap: '⛔ Chưa có test case' };
+  const label = { pass: '✅ Đạt', fail: '❌ Chưa đạt (có bug)', partial: '⚠️ Cần xem lại (skip / blocked / flaky / chờ xác nhận / chưa chạy)', gap: '⛔ Chưa có test case' };
   const extras = [
     sum.skipped && `⏭ Skipped / Blocked ${sum.skipped}`,
     sum.flaky && `🔁 Flaky ${sum.flaky}`,
+    sum.awaitingConfirm && `Chờ xác nhận ${sum.awaitingConfirm}`,
     sum.check && `⚠️ Bug có vẻ đã sửa ${sum.check}`,
     sum.scriptIssue && `Lỗi code test / cần sửa tay ${sum.scriptIssue}`,
     sum.notRun && `Not run ${sum.notRun}`,
@@ -286,7 +344,7 @@ ${outScope.map((v) => `<tr><td>${v.viewpoint_id}</td><td>${esc(v.linked_ac)}</td
 </table></div></body></html>
 `;
   fs.writeFileSync(path.join(dir, 'rtm-report.html'), html);
-  console.log(`RTM: ${path.relative(process.cwd(), path.join(dir, 'rtm.md'))} + rtm-report.html · lần chạy gốc ${base.file}${merged.length ? ` + ${merged.length} tập con` : ''} · AC ${sum.acPass}/${sum.acTotal} đạt · TC ${sum.passed}/${sum.tc} Passed · ${openBugs.length} bug mở (${awaitingBugs.length} chờ test xác nhận)`);
+  console.log(`RTM${errors.length ? ' (CHƯA DÙNG ĐƯỢC: xem mục Lỗi)' : ''}: ${path.relative(process.cwd(), path.join(dir, 'rtm.md'))} + rtm-report.html · lần chạy gốc ${base.file}${merged.length ? ` + ${merged.length} tập con` : ''} · AC ${sum.acPass}/${sum.acTotal} đạt · TC ${sum.passed}/${sum.tc} Passed · ${openBugs.length} bug mở (${awaitingBugs.length} chờ test xác nhận)`);
   for (const w of warnings) console.warn(`⚠️  ${w}`);
   for (const e of errors) console.error(`❌ ${e}`);
   if (errors.length) process.exitCode = 1;
@@ -299,19 +357,32 @@ ${outScope.map((v) => `<tr><td>${v.viewpoint_id}</td><td>${esc(v.linked_ac)}</td
 
 /**
  * QC result vs the TC expected result. A test.fail() test that failed = Failed (known bug).
- * Environment faults are Blocked, not Failed (C-08); triage labels of the same run override a failed result.
+ * Order (R2-02): an explicit TC label of the same run wins; then a run labelled env-issue; only a TC with NO label
+ * falls back to the automatic environment pattern (env_error) → "Blocked (môi trường, tự nhận)" (C-08).
  */
 function qcResult(t, run, labels) {
-  const runLabels = labels?.[run.run_id] ?? {};
+  const runLabels = labels?.[run.run_id ?? run.file?.replace(/\.json$/, '')] ?? {};
   const label = runLabels.tcs?.[t.tc_id];
+  const failed = () => (t.status === 'timedOut' ? 'Failed (timeout)' : 'Failed');
   if (t.status === 'passed') return t.outcome === 'flaky' ? 'Flaky' : t.expected_status === 'failed' ? 'Passed (bug có vẻ đã sửa, kiểm tra lại)' : 'Passed';
   if (t.status === 'skipped') return 'Skipped';
   if (t.status === 'blocked') return 'Blocked';
-  if (runLabels.run === 'env-issue' || label === 'env-issue' || t.env_error) return 'Blocked (môi trường)';
-  if (t.outcome === 'flaky' || t.status === 'flaky' || label === 'flaky') return 'Flaky';
+  if (label === 'real-bug' || label === 'spec-gap') return failed();
+  if (label === 'env-issue') return 'Blocked (môi trường)';
+  if (label === 'flaky') return 'Flaky';
   if (label === 'needs-manual-fix') return 'Cần sửa tay (needs-manual-fix)';
   if (label === 'script-issue') return 'Lỗi code test (script-issue)';
-  return t.status === 'timedOut' ? 'Failed (timeout)' : 'Failed';
+  if (runLabels.run === 'env-issue') return 'Blocked (môi trường)';
+  if (t.env_error) return 'Blocked (môi trường, tự nhận)';
+  if (t.outcome === 'flaky' || t.status === 'flaky') return 'Flaky';
+  return failed();
+}
+
+/** Manual result (M2, M7 of executor-playwright): a proposal until a human confirms it (R2-04). */
+function manualResult(t, run, labels) {
+  const r = qcResult(t, run, labels);
+  const ok = Boolean(t.confirmed_by?.role && t.confirmed_by?.date);
+  return t.needs_human_confirm && !ok ? `Chờ xác nhận (đề xuất: ${r})` : r;
 }
 
 /** Worse result wins when a TC has both an automated and a manual result. */

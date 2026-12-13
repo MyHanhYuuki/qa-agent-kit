@@ -5,7 +5,7 @@ Bảng tra nhanh thuật ngữ riêng của topic `web-api-playwright`: automati
 - **Số nhóm**: 2 (Automation và Playwright, API và máy chủ dùng chung)
 - **Cách đọc**: nghĩa ngắn + ví dụ ở đồ án mẫu; nguồn ngoài chưa chạy thật ghi "(Khuyến nghị)"
 - **Thuật ngữ chung**: [glossary-core.md](glossary-core.md)
-- **Nguồn**: P `docs/thuat-ngu.md`; Playwright, OWASP (O)
+- **Nguồn**: nguồn P: `docs/thuat-ngu.md`; Playwright, OWASP (O)
 
 ## Automation và Playwright
 | Thuật ngữ | Nghĩa | Ví dụ (đồ án mẫu) |
@@ -62,7 +62,7 @@ Bảng tra nhanh thuật ngữ riêng của topic `web-api-playwright`: automati
 
 ## Nguồn
 
-- Nhóm Automation và Playwright, API và máy chủ dùng chung: P `docs/thuat-ngu.md` (commit `867d71c`), nguyên văn trừ: cột ví dụ đổi tên "Ví dụ (đồ án mẫu)"; link tới bài học của đồ án mẫu đổi thành chữ; mã ai-log đổi sang `LPW-`.
+- Nhóm Automation và Playwright, API và máy chủ dùng chung: nguồn P: `docs/thuat-ngu.md` (commit `867d71c`), nguyên văn trừ: cột ví dụ đổi tên "Ví dụ (đồ án mẫu)"; link tới bài học của đồ án mẫu đổi thành chữ; mã ai-log đổi sang `LPW-`.
 - Câu thêm vào ô có sẵn: **Trace** (ý che dữ liệu, C-42), **Flaky test** (định nghĩa flaky của Playwright, O https://playwright.dev/docs/test-retries).
 - Thuật ngữ thêm mới:
   - Cổng cứng, `gateThenFail()`, `CORRECT`; Lần chạy chính thức: P `CLAUDE.md` mục "Lệnh", "Bắt đầu chức năng mới"; P qa-reviewer L18.

@@ -5,7 +5,7 @@ Khung trống của kế hoạch kiểm thử: test cái gì, bằng cách nào,
 - **Khung**: ISO/IEC/IEEE 29119-3 (Test Plan), rút gọn theo kế hoạch đã dùng ở đồ án mẫu
 - **Dùng khi**: mở đồ án, trước feature đầu tiên (CK-KICKOFF-14)
 - **Ví dụ đã điền**: `example-test-plan-<topic>.md`
-- **Nguồn**: P `docs/ke-hoach-kiem-thu.md`; O ISTQB 5.1.3; ý từ A
+- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md`; O ISTQB 5.1.3; ý từ A
 
 ## Cách dùng
 
@@ -13,7 +13,7 @@ Khung trống của kế hoạch kiểm thử: test cái gì, bằng cách nào,
 2. Điền theo bảng "Hướng dẫn điền theo mục"; mục không áp dụng thì ghi "Không áp dụng" kèm lý do, không xoá mục.
 3. Mở đầu file theo [doc-standard-core.md](doc-standard-core.md) mục 1, 5 (dòng `ke-hoach-kiem-thu.md`).
 4. Ghi "Thời điểm viết" ở `## Ghi chú`: viết trước khi test hay tổng hợp lại sau khi test (hồi cứu).
-5. qa-reviewer soát kế hoạch; người duyệt chốt trạng thái (CK-KICKOFF-17).
+5. qa-reviewer soát kế hoạch theo họ CK-PLAN (agent qa-reviewer), ghi `reviews/review-test-plan.md` ở gốc repo đồ án; người duyệt chốt trạng thái (CK-KICKOFF-17). (Khuyến nghị; R2-13)
 
 ## Khung
 
@@ -217,7 +217,8 @@ Quy tắc giao tiếp:
 
 ## Nguồn
 
-- Khung: P `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), giữ nguyên tên và thứ tự mục 1–12, "Ghi chú", "Phụ lục"; câu chung giữ nguyên văn (thang chấm rủi ro, oracle, tiêu chí kết thúc 2 nhóm, tạm dừng, quy tắc giao tiếp, cách dùng bảng priority); giá trị của đồ án mẫu đổi thành ô `<…>` và đưa vào cột "Ví dụ (đồ án mẫu)".
+- Khung: nguồn P: `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), giữ nguyên tên và thứ tự mục 1–12, "Ghi chú", "Phụ lục"; câu chung giữ nguyên văn (thang chấm rủi ro, oracle, tiêu chí kết thúc 2 nhóm, tạm dừng, quy tắc giao tiếp, cách dùng bảng priority); giá trị của đồ án mẫu đổi thành ô `<…>` và đưa vào cột "Ví dụ (đồ án mẫu)".
 - Mục 5 dòng "Lịch chạy": soát QA v0.1 (bản đồ phủ ISTQB, hoạt động hiện thực).
 - Mục 7 tiêu chí bắt đầu theo ISTQB, tiêu chí thoát theo thời gian / ngân sách: O ISTQB CTFL v4.0.1 mục 5.1.3, đã đọc trong đợt soát QA.
 - Ý ghi lý do cho ngoài phạm vi và biện pháp cho rủi ro: A `anhdang28/qa-testing-templates/01-planning-and-strategy/test-plan.md` (không giấy phép, chỉ lấy ý).
+- Sửa sau soát v0.1 lượt 2: "Cách dùng" ý 5 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13).

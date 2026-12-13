@@ -61,6 +61,8 @@ if (!indexOnly) {
   const outDir = path.join('qa-runs', feature, 'run-results');
   fs.mkdirSync(outDir, { recursive: true });
   const raw = path.join(outDir, `raw-${runId}.json`);
+  // Same trace rule as run-tests.mjs: keep the trace of every failed test (field `trace`; sensitive data, C-42).
+  if (!args.some((a) => a === '--trace' || a.startsWith('--trace='))) args.push('--trace=retain-on-failure');
   const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');
   const run = spawnSync(process.execPath, [cli, 'test', spec, '--reporter=line,json', ...args], {
     stdio: 'inherit',

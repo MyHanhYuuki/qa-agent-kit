@@ -104,6 +104,6 @@ Format `test-data.md`:
 - Phát hiện biến thể / quan sát mới ở bước này: cập nhật O-xx, ma trận, `known-issues.md`, viewpoint **cùng lúc** với TC, liệt kê mọi file đã sửa ngoài `test-cases.csv`, `test-data.md` để qa-reviewer soát ở mục "Thay đổi" của `reviews/review-test-impl.md` (soát QA v0.1 SQ-C05).
 
 ## Nguồn
-- Thân bài: P `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
+- Thân bài: nguồn P: `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
 - Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
-- Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của L `.claude/agents/test-impl.md` (P đã có cùng ý).
+- Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).

@@ -116,7 +116,7 @@ Xử lý sự cố:
 - Healer mặc định của Playwright có thể kết thúc bằng "a skipped test if the healer believes that functionality is broken" (https://playwright.dev/docs/test-agents, mục Healer): tức có thể **skip** test khi cho rằng chức năng hỏng. Skip test để che bug là điều cấm (PW-07), nên topic tự viết healer với ranh giới cấm `skip` / `fixme` và cấm sửa expected.
 
 ## Nguồn
-- Thân bài: P `docs/mcp.md` (commit `867d71c`), nguyên văn trừ:
+- Thân bài: nguồn P: `docs/mcp.md` (commit `867d71c`), nguyên văn trừ:
   - tiêu đề và phần mở đầu viết cho kit; tên agent đổi theo quyết định chủ kit 7;
   - link tới `.mcp.json`, `tests/seed.spec.ts`, ghi chú học, `ai-log.md`, `tong-quan-du-an.md` của đồ án mẫu đổi thành chữ;
   - câu trỏ `CLAUDE.md` đổi thành mã quy tắc (PW-01, PW-07, PW-13, PW-24, C-09, C-39, C-42); câu "repo chưa có checklist nâng cấp" thay bằng trỏ tooling mục 8.

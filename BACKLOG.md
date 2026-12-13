@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0
-- **Số mục**: 24 (`BL-01` → `BL-24`)
+- **Số mục**: 25 (`BL-01` → `BL-25`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -36,7 +36,7 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-11 | quyết định 21 | Agent `product-owner`, `bot-dev`, `red-teamer` | Hoãn | Thuộc kiểu test chatbot | PM mục 4.3; quyết định chủ kit 21 | Viết topic `ai-chatbot-llm` |
 | BL-12 | AGT-01 | Agent `completion-reporter` soạn báo cáo hoàn tất | Hoãn | Chưa cần agent mới: số liệu sinh bằng script, orchestrator điền khung, qa-reviewer soát | PM mục 7 (Hoãn); QA mục 7 (Sửa) | Đồ án thứ hai cho thấy báo cáo hoàn tất tốn ngữ cảnh của orchestrator |
 | BL-13 | | Agent `qa-chief`, `qa-verifier`, `qa-reporter`, `qa-reviewer-debugger` của nguồn A | Bác | Chưa chạy ở đồ án nào; vai đã có: orchestrator, qa-reviewer, tái hiện độc lập của bug-reporter | PM mục 4.3 | |
-| BL-14 | check-kit K11 | Ngân sách độ dài agent: không dài hơn bản P quá 20% | Đã nhận ở v0.1.0: đổi cách đo, không cắt | PM soát v0.1 (SP-15): phần vượt gần như toàn bộ là khối đầu bắt buộc; K11 đo thân bài (từ `## Vai trò` tới trước `## Nguồn`), khối đầu kiểm riêng ~30 dòng; không cắt thân bài (quyết định chủ kit 1) | PM mục 4.1; soát PM v0.1 | Theo dõi: executor-playwright và qa-orchestrator vượt sau đợt sửa sau soát (lý do ở `reviews/response-kit-v0.1.md`); tách checklist riêng topic của qa-reviewer khi có topic thứ hai (BL-23) |
+| BL-14 | check-kit K11 | Ngân sách độ dài agent: không dài hơn bản P quá 20% | Đã nhận ở v0.1.0: đổi cách đo, không cắt | PM soát v0.1 (SP-15): phần vượt gần như toàn bộ là khối đầu bắt buộc; K11 đo thân bài (từ `## Vai trò` tới trước `## Nguồn`), khối đầu kiểm riêng ~30 dòng; không cắt thân bài (quyết định chủ kit 1) | PM mục 4.1; soát PM v0.1 | Theo dõi: executor-playwright và qa-orchestrator vượt sau đợt sửa sau soát (lý do ở `reviews/response-kit-v0.1.md`); lượt 2: so thân với thân, có trần đã duyệt (SP-23); tách checklist riêng topic của qa-reviewer khi có topic thứ hai (BL-23) |
 
 ## 3. Script và máy kiểm
 
@@ -57,10 +57,11 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-21 | quyết định 18, 19 | Topic `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` | Hoãn (v0.2) | PM, QA hướng dẫn khuôn và dàn ý trước khi viết; nguồn theo thứ tự ở quyết định chủ kit 19 | Quyết định chủ kit 18, 19, 20 | Hướng dẫn của PM, QA cho từng topic đã có |
 | BL-22 | quyết định 22 | Thứ tự đọc trong khung `CLAUDE.md` của đồ án nhắc bản đồ `docs/qa-kit/README.md` và các `readme-*.md` | Đã nhận ở v0.1.0 | PM soát v0.1 (SP-04, ý (b)): ý 6 của "Đọc trước" và mục "Cấu trúc" của khung nhắc bản đồ; `AGENTS.md` mục 1 cùng câu | Bàn giao cụm điều hướng; soát PM v0.1 | Đã nhận |
 | BL-23 | soát PM v0.1 SP-17; quyết định 7, 20 | Chuẩn bị đa topic: lệnh điều phối theo topic, checklist riêng topic của qa-reviewer, dòng `tools:` theo topic cho agent không gắn công cụ (test-design, bug-reporter, qa-reviewer đang mang công cụ MCP và checklist Playwright) | Hoãn (v0.2) | Giữ ở v0.1 theo quyết định chủ kit 7; rủi ro khi viết topic thứ hai | Soát PM v0.1 mục E | Đưa vào hướng dẫn PM, QA của v0.2 (quyết định chủ kit 20) trước khi viết topic thứ hai |
+| BL-25 | soát PM v0.1 lượt 2 (câu hỏi mở về URL repo P, L) | Tên thư mục bổ sung của repo L (tên có chứa tên chủ kit) được trích khoảng 50 lần trong file đi theo copy (rules, pipeline, tooling, sources, agent): thay bằng một bí danh định nghĩa ở `sources-core.md` mục 1; kèm máy kiểm "tên tài khoản của chủ kit không có trong file đi theo copy" (K5 hay K21) | Hoãn | v0.1.0 chỉ bỏ tên tài khoản khỏi URL repo P, L của `sources-core.md` mục 1 (URL đầy đủ ở `CHANGELOG.md` mục "Nguồn bài học"); đổi tên thư mục chạm dòng **Nguồn** của nhiều khối, cần soát lại K12, K13 | Soát PM v0.1 lượt 2 mục "Câu hỏi mở"; quyết định của orchestrator đợt sửa lượt 2 | Đồ án đầu tiên ở repo công ty, hoặc người dùng muốn bản copy không có tên này |
 
 ## Nguồn
 
 - Mục 1: `kit-additions.md` (41 đề xuất của đợt hợp nhất v0.1), kết luận ở PM mục 7 và QA mục 7; quyết định chủ kit 6.
 - Mục 2: PM mục 4.1, 4.3; quyết định chủ kit 14, 21; số dòng agent đếm bằng `tools/check-kit.mjs` (K11).
-- Mục 1–4 sau soát v0.1: trạng thái BL-03, BL-05, BL-14, BL-22 và mục BL-23 theo `reviews/response-kit-v0.1.md`.
+- Mục 1–4 sau soát v0.1: trạng thái BL-03, BL-05, BL-14, BL-22 và mục BL-23 theo `reviews/response-kit-v0.1.md`; BL-25 và ghi chú K11 của BL-14 theo mục "Lượt 2" của file đó.
 - Mục 3, 4: quyết định chủ kit 12, 15, 18–22; bản gom `CHANGELOG.md` mục "Để sau" (commit mốc `ccf6531`); bàn giao giữa các cụm viết v0.1.

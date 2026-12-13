@@ -158,6 +158,6 @@ Khám phá có mục tiêu thì ghi trước charter và ghi chép phiên vào m
 - Không có câu hỏi nào thì vẫn tạo `q-and-a.md` với nội dung "Không có câu hỏi".
 
 ## Nguồn
-- Thân bài: P `.claude/agents/test-design.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; câu dẫn khuôn `viewpoint.csv` trỏ tooling mục 5; mã bài học cũ của qa-reviewer (L13, L14) đổi sang LC-13, PW-14; thêm mã PW-09, C-19.
+- Thân bài: nguồn P: `.claude/agents/test-design.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; câu dẫn khuôn `viewpoint.csv` trỏ tooling mục 5; mã bài học cũ của qa-reviewer (L13, L14) đổi sang LC-13, PW-14; thêm mã PW-09, C-19.
 - Thêm: `priority` theo rủi ro (soát QA mục 3.2); viewpoint phân quyền PW-37 (O OWASP API Security Top 10 2023; ADD-31); mục "Khám phá theo phiên" (O ISTQB CTFL v4.0.1 mục 4.4.2, ý viết lại; ADD-34, TPL-02; khuôn giữ trong agent, không có file mẫu riêng, quyết định chủ kit 15).
-- Không lấy: L `.claude/agents/test-design.md` mục "Dependencies" (P đã có).
+- Không lấy: nguồn L: `.claude/agents/test-design.md` mục "Dependencies" (P đã có).

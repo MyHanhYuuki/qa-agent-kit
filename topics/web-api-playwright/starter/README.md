@@ -5,7 +5,7 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 - **Nguồn**: đồ án mẫu Playwright + TypeScript, 5 feature web và API
 - **Đích khi copy**: gốc repo đồ án; README này thành `docs/qa-kit/readme-starter-web-api-playwright.md`
 - **Cần chỉnh**: `package.json`, hai file cấu hình Playwright, `tests/fixtures/index.ts`, nhóm tag trong `scripts/run-*.mjs`
-- **Phải tự tạo**: Page Object, spec, `tests/data/` (cả `bugs.ts`), seed, `.gitignore`, `.mcp.json`, workflow CI
+- **Phải tự tạo**: Page Object, spec, `tests/data/` (cả `bugs.ts`), seed, `.env.example`, `.mcp.json`, workflow CI
 
 ## Mục tiêu
 
@@ -17,18 +17,19 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 
 | File | Là gì | Dùng khi nào | Ai đọc, ai ghi | Chỉnh cho hệ thống mới |
 |---|---|---|---|---|
+| `.gitignore` | Không commit gói, `.env` (trừ `.env.example`), kết quả chạy thô, file trạng thái `.qa-state.json` | Copy cùng code mẫu (file ẩn), trước commit đầu | Người dựng dự án | Thêm dòng cho thư mục riêng của đồ án |
 | `package.json` | Lệnh npm và gói dùng khi phát triển | Bước 0; mọi lệnh `npm run …` | Người dựng dự án ghi; mọi agent chạy lệnh | `name`; tag nhóm tốn request trong `test:api` |
 | `playwright.config.ts` | 3 project (`chromium`, `api`, `api-teardown`), retries, reporter, video khi `EVIDENCE` | Mọi lần chạy test | Người dựng dự án ghi; script-gen-playwright, healer-playwright đọc | `baseURL`, `testIdAttribute`, base URL và tên biến của project `api`, biến mã lần chạy |
 | `playwright.repro.config.ts` | Cấu hình riêng cho `npm run repro` | Tái hiện độc lập ở bước 6 | bug-reporter đọc | `baseURL` (đang là `<BASE_URL>`) |
 | `tsconfig.json` | Kiểm kiểu TypeScript | `npm run typecheck` sau mỗi lần sửa code test (PW-04) | script-gen-playwright, healer-playwright | Không |
 | `eslint.config.mjs` | Lint (bắt thiếu `await`, import sai) | `npm run lint` sau mỗi lần sửa code test (PW-04) | script-gen-playwright, healer-playwright | Không |
-| `scripts/run-tests.mjs` | Lần chạy chính thức (`--official`), ghi `run-results/run-*.json` (có `code_hash`, trace của test fail), cảnh báo test bug đã biết lỗi như script, lỗi môi trường | Bước 4, chạy lại sau healer, test lại, bước 6 | executor-playwright chạy | Tên nhóm tag và thông báo nhắc đồ án mẫu |
+| `scripts/run-tests.mjs` | Lần chạy chính thức (`--official`), ghi `run-results/run-*.json` (có `code_hash`, `spec_hashes`, trace của test fail), cảnh báo test bug đã biết lỗi như script, lỗi môi trường | Bước 4, chạy lại sau healer, test lại, bước 6 | executor-playwright chạy | Tên nhóm tag và thông báo nhắc đồ án mẫu |
 | `scripts/run-evidence.mjs` | Chụp evidence (ảnh khoanh đỏ + video) một lần cho cả feature, ghi `run-results/evidence-*.json`, dựng mục lục | Sau lần chạy chính thức (PW-22) | executor-playwright chạy | Tên nhóm tag |
 | `scripts/run-stability.mjs` | Chạy lặp để chốt flaky | Trước điều kiện xong của feature (PW-21) | executor-playwright chạy | Tên nhóm tag |
-| `scripts/build-rtm.mjs` | Sinh `rtm.md` + `rtm-report.html` từ CSV, lần chạy full mới nhất gộp tập con mới hơn theo từng TC, nhãn `labels.json`, `defects.md`; exit 1 khi code test đã đổi | Bước 7 | orchestrator chạy | Không; khuôn CSV ở `tooling-web-api-playwright.md` mục 5 |
+| `scripts/build-rtm.mjs` | Sinh `rtm.md` + `rtm-report.html` từ CSV, lần chạy full mới nhất gộp tập con mới hơn theo từng TC, nhãn `labels.json`, `defects.md`; exit 1 khi kết quả hết hiệu lực vì code test đổi (dùng chung: chạy full; spec: chạy lại TC của spec đó) | Bước 7 | orchestrator chạy | Không; khuôn CSV ở `tooling-web-api-playwright.md` mục 5 |
 | `scripts/check-docs.mjs` | Máy kiểm tài liệu của feature (11 kiểm tra, kể cả dòng tiêu đề CSV trùng khuôn); đồ án chưa có `qa-runs/` thì chỉ kiểm tài liệu cấp repo | Trước khi nộp mỗi bước và trước mỗi lượt soát | Mọi agent viết tài liệu, qa-reviewer | Không |
 | `scripts/lib/csv.mjs` | Đọc CSV dùng chung cho RTM và mục lục evidence | Gọi từ `build-rtm.mjs`, `run-evidence.mjs` | Script | Không |
-| `scripts/lib/run-summary.mjs` | Tóm tắt lần chạy, `code_hash` của code test, mã lần chạy theo giờ UTC, nhận lỗi môi trường | Gọi từ `run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs`, `build-rtm.mjs` | Script | Danh sách `TEST_CODE` khi thư mục test khác `tests/` |
+| `scripts/lib/run-summary.mjs` | Tóm tắt lần chạy, `code_hash` của code dùng chung và `spec_hashes` của từng spec, mã lần chạy theo giờ UTC, nhận lỗi môi trường, danh sách trạng thái bug | Gọi từ `run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs`, `build-rtm.mjs`, `check-docs.mjs` | Script | Danh sách `TEST_CODE` khi thư mục test khác `tests/` |
 | `tests/fixtures/index.ts` | `test` / `expect` + fixture evidence, làm chậm CPU, điều kiện trước | Mọi spec import từ đây | script-gen-playwright, healer-playwright | Thay import Page Object, tài khoản và fixture đăng nhập của hệ thống cũ |
 | `tests/utils/evidence.ts` | Ảnh khoanh đỏ, ghi chú trung tính, video | Spec gọi ở bước quan trọng (PW-11) | script-gen-playwright | Không; cần `tests/data/bugs.ts` |
 | `tests/utils/known-bug.ts` | `CORRECT` + `gateThenFail()` cho test bug đã biết có phần đang đúng | Test bug đã biết (PW-17, PW-18) | script-gen-playwright, qa-reviewer | Không; cần `tests/data/bugs.ts` |

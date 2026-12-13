@@ -101,7 +101,7 @@ Người đọc bug cần **scan nhanh** 4 ý: **ở đâu, vấn đề gì, mon
 
 **Bug API** (Khuyến nghị; ADD-35): ghi thêm thời điểm gửi theo UTC (đến giây), method + URL, run id, commit SHA của code test; mã tương quan server trả (header kiểu `request-id`, `trace-id`) chép nguyên văn, không có thì ghi "server không trả mã tương quan"; header và body đính kèm đã che token, cookie (C-42, PW-26). Bug nhiều bước, nhiều tầng: thêm bảng dòng thời gian UTC (thời điểm, thành phần, sự kiện, bằng chứng).
 
-**Một bug một report.** Cùng một nguyên nhân, nhiều biến thể: gộp vào một report, liệt kê biến thể. Khác nguyên nhân: tách report. Bug đã có ticket ở tính năng khác (vd biến thể ở trang khác): **gộp vào ticket cũ**, ghi rõ. "Cùng nguyên nhân" theo luật đánh số ở `docs/qa-kit/pipeline-web-api-playwright.md` mục 7 (cùng thành phần / cùng chỗ sửa → biến thể, giữ số cũ; khác form / khác điểm kiểm → số mới); người duyệt đã chốt số ở HITL #3, thấy cần đổi thì ghi đề xuất kèm lý do, không tự đổi.
+**Một bug một report.** Cùng một nguyên nhân, nhiều biến thể: gộp vào một report, liệt kê biến thể. Khác nguyên nhân: tách report. Luật đánh số ở `docs/qa-kit/pipeline-web-api-playwright.md` mục 7, ý 4 (cùng thành phần / cùng chỗ sửa → biến thể, giữ số cũ; cùng điểm kiểm ở trang khác → biến thể của bug đã có, gộp vào report và ticket cũ, ghi rõ; khác form / khác điểm kiểm → số mới). Người duyệt đã chốt số ở HITL #3 (bug thấy khi phân tích ở bước 1: HITL #1); thấy cần đổi thì ghi đề xuất kèm lý do, không tự đổi. (Khuyến nghị; ST-07, ST-27)
 
 ## 3. Severity và Priority
 **Severity** (do QC đánh giá, theo ảnh hưởng: Critical / High / Medium / Low) và **Priority** (QC đề xuất, PO/PM chốt: **P1** sửa trước release · **P2** sửa trong đợt này · **P3** sửa khi tiện) chấm theo **bảng tiêu chí duy nhất** ở C-16 (`docs/qa-kit/rules-core.md`), bản đồ án đã chỉnh nằm trong kế hoạch test mục 5.1. Agent này không giữ bảng riêng. Bug có thể không sửa: đề xuất trạng thái `Deferred` kèm lý do, người duyệt quyết.
@@ -111,6 +111,7 @@ Severity và priority **độc lập**: lỗi chính tả trên trang chủ có 
 
 ## 4. Vòng đời bug (ISTQB)
 `New` → `Open` (đã xác nhận) → `Assigned` → `Fixed` → `Retest` (QC chạy lại: **confirmation test**) → `Closed`; hoặc `Reopened` nếu còn lỗi. Các trạng thái khác: `Rejected` (không phải bug, cần lý do), `Duplicate` (ghi bug gốc), `Deferred` (để sau, cần người quyết).
+Ô "Trạng thái" của bảng tổng hợp chỉ nhận đúng một trong 10 giá trị trên (`New`, `Open`, `Assigned`, `Fixed`, `Retest`, `Reopened`, `Closed`, `Rejected`, `Duplicate`, `Deferred`), được thêm ghi chú trong ngoặc, vd `Reopened (vẫn lỗi ở bản 1.2)`, `Duplicate (BUG-05)`; RTM và `check:docs` đọc cả ô, giá trị khác là lỗi. (Khuyến nghị; R2-12)
 Bug **đang mở** là mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`: bug `Fixed` / `Retest` vẫn mở tới khi test xác nhận xong và người duyệt chốt `Closed` (CTFL v4.0.1 mục 5.5); RTM ghi chúng ở dòng "chờ test xác nhận", `Deferred` ở dòng riêng. (Khuyến nghị; soát QA v0.1 SQ-A05)
 Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass thật) **và** test hồi quy khu vực liên quan (**regression test**). Luồng đầy đủ: `pipeline-web-api-playwright.md` mục 9; người duyệt chốt `Closed` / `Reopened`, bug-reporter cập nhật trạng thái trong `defects.md`.
 
@@ -156,7 +157,7 @@ Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass t
 - Sau khi xong, orchestrator gọi `qa-reviewer` với bước `defects`.
 
 ## Nguồn
-- Thân bài: P `.claude/agents/bug-reporter.md` (`867d71c`), nguyên văn trừ: số bước mới; "dự án này" đổi theo cách nói chung của L `MyHanhThem/bug-reporter.md`; mã bài học cũ L20 đổi sang LC-16; "quy tắc chung của dự án" trỏ C-26.
-- Mục 4b: khuôn tối thiểu và bảng tổng hợp từ P `.claude/commands/qa-orchestrator.md` mục "Bước 6", mục "Khi log ticket thật" từ pipeline bước 6; chuyển vào agent theo quyết định chủ kit 15; thêm ngày, người báo, bản build theo CTFL v4.0.1 mục 5.5 (soát QA v0.1 SQ-B04).
+- Thân bài: nguồn P: `.claude/agents/bug-reporter.md` (`867d71c`), nguyên văn trừ: số bước mới; "dự án này" đổi theo cách nói chung của L `MyHanhThem/bug-reporter.md`; mã bài học cũ L20 đổi sang LC-16; "quy tắc chung của dự án" trỏ C-26.
+- Mục 4b: khuôn tối thiểu và bảng tổng hợp từ nguồn P: `.claude/commands/qa-orchestrator.md` mục "Bước 6", mục "Khi log ticket thật" từ pipeline bước 6; chuyển vào agent theo quyết định chủ kit 15; thêm ngày, người báo, bản build theo CTFL v4.0.1 mục 5.5 (soát QA v0.1 SQ-B04).
 - Sửa sau soát v0.1: mục 3 bỏ bảng severity và thang P4, trỏ bảng duy nhất ở C-16 (SQ-C01); mục 4 định nghĩa bug đang mở (SQ-A05); "một bug một report" trỏ luật đánh số của pipeline mục 7 (ST-07); mục 1 ý 7 thêm lựa chọn của người duyệt (ST-18).
 - Thêm: dòng priority theo bảng tiêu chí (C-16, LC-19); trỏ luồng test lại (pipeline mục 9); bug API (A `anhdang28/testing-with-ai/skills/api-testing/SKILL.md`, `anhdang28/testing-with-ai/skills/root-cause-debug/SKILL.md`, ý viết lại; ADD-35).

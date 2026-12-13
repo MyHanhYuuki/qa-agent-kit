@@ -208,14 +208,14 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 ### Kết quả chạy (CK-EXEC; executor-playwright)
 - [ ] **CK-EXEC-01** Đọc **từng lỗi** của từng test, không chỉ con số tổng
 - [ ] **CK-EXEC-02** Test "bug đã biết" fail **đúng assertion của bug**. Lỗi hết giờ, không tìm thấy phần tử, đóng trang, lỗi cú pháp là **lỗi code test**, không tính là bug (PW-19)
-- [ ] **CK-EXEC-03** Phân loại flaky / script-issue / real-bug có bằng chứng (trace, ảnh, log). Đã chạy lặp để loại chập chờn (PW-21); nhãn flaky có bằng chứng nguyên nhân phía test, chưa loại được nguyên nhân sản phẩm thì là real-bug x/N; danh sách flaky có trong phiếu HITL #3
+- [ ] **CK-EXEC-03** Phân loại flaky / script-issue / real-bug có bằng chứng (trace, ảnh, log). Đã chạy lặp để loại chập chờn (PW-21); nhãn flaky có bằng chứng nguyên nhân phía test, chưa loại được nguyên nhân sản phẩm thì là real-bug x/N; danh sách flaky có trong phiếu HITL #3; nhãn flaky chỉ đóng bằng `flaky_closed` ở bước "Chốt flaky" hay do người duyệt (R2-03)
 - [ ] **CK-EXEC-04** Bug đã biết mà bỗng pass phải được điều tra (đã sửa? hay test không còn bắt được?)
 - [ ] **CK-EXEC-05** Kết quả trên CI và trên máy local có khác nhau không, vì sao; đọc số test flaky (pass nhờ retry) của lần chạy CI gần nhất, khác 0 thì đưa vào chốt flaky
 - [ ] **CK-EXEC-06** Số test đã chạy bằng số dự kiến (C-04, LPW-04)
 - [ ] **CK-EXEC-07** Lần chạy là lần chính thức (file trong `run-results/` do script ghi) và khớp phiên bản code hiện tại (C-05)
 - [ ] **CK-EXEC-08** Lỗi môi trường tách khỏi flaky và bug (`env-issue`, C-08, PW-25); `spec-gap` có câu hỏi đề xuất đủ bối cảnh. (Khuyến nghị)
 - [ ] **CK-EXEC-09** Kết quả của lần chạy evidence (`run-results/evidence-*.json`) khớp kết quả RTM dùng; evidence chụp trên đúng code hiện tại. (Khuyến nghị; soát QA v0.1 SQ-A03)
-- [ ] **CK-EXEC-10** Test tay: mỗi TC làm tay có lý do M1–M7, phiên trình duyệt mới, kết quả trong `manual-*.json` và mục "Chạy tay" của `triage.md`; kết quả M2, M7 có người duyệt xác nhận. (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-C02)
+- [ ] **CK-EXEC-10** Test tay: mỗi TC làm tay có lý do M1–M7, phiên trình duyệt mới, kết quả trong `manual-*.json` và mục "Chạy tay" của `triage.md`; kết quả M2, M7 có người duyệt xác nhận (`confirmed_by` trong `manual-*.json`; RTM không còn "Chờ xác nhận"). (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-C02, R2-04)
 - [ ] **CK-EXEC-11** Phase 0 đã chạy trước lần chạy chính thức; không đạt thì cả lần chạy ghi Blocked (môi trường), có lệnh và lỗi nguyên văn, `labels.json` gắn `env-issue`. (Khuyến nghị; soát QA v0.1 SQ-B02)
 
 ### Vòng healer (CK-HEAL; healer-playwright) (Khuyến nghị; F-07)
@@ -231,7 +231,7 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-DEF-04** Tiêu đề `[Chức năng] hành vi sai`, đọc là hiểu
 - [ ] **CK-DEF-05** Có môi trường, tần suất (trích từ kết quả chạy), TC / AC liên quan, link evidence mở được và đúng chỗ lỗi
 - [ ] **CK-DEF-06** Đã thử biến thể (chiều ngược lại, dữ liệu khác, trang khác, tài khoản khác). Ảnh tái hiện độc lập (bằng tay hoặc script riêng) tách riêng ảnh tự động
-- [ ] **CK-DEF-07** RTM: mọi AC có TC; số liệu khớp lần chạy full mới nhất và các tập con mới hơn ghi ở cột "Lần chạy", RTM không có mục "Lỗi"; test skip / blocked / flaky / chưa chạy không tính là đạt; bug `Fixed` / `Retest` vẫn tính đang mở; bug gắn đúng AC; tỉ lệ có mẫu số 0 ghi N/A (C-15)
+- [ ] **CK-DEF-07** RTM: mọi AC có TC; số liệu khớp lần chạy full mới nhất và các tập con mới hơn ghi ở cột "Lần chạy", RTM không có mục "Lỗi"; test skip / blocked / flaky / chờ xác nhận / chưa chạy không tính là đạt; bug `Fixed` / `Retest` vẫn tính đang mở; bug gắn đúng AC; tỉ lệ có mẫu số 0 ghi N/A (C-15)
 - [ ] **CK-DEF-08** Code đánh dấu hoặc gỡ bug sau HITL #3 (`test.fail()`, cổng, tag `@BUG-xx`, `tests/data/bugs.ts`) và câu đầu `notes` do orchestrator ghi: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; có lần chạy chính thức `-g` các TC đó sau khi đổi; typecheck, lint 0 error. (Khuyến nghị; soát QA v0.1 SQ-A04, SQ-C05)
 
 ### API (CK-API; feature `-api`, thêm vào các checklist trên)
@@ -315,8 +315,9 @@ Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 th
 - Bảng L1 – L21 của bản cũ đã chuyển thành mã LC / LPW; dòng **Nguồn** của từng bài học ghi mã gốc.
 
 ## Nguồn
-- Thân bài mục 1–4, 6b, 7: P `.claude/agents/qa-reviewer.md` (`867d71c`), nguyên văn trừ: "dự án này" đổi theo cách nói chung của L `MyHanhThem/qa-reviewer.md`; mức và kết luận viết bằng chữ (quyết định chủ kit 8); link chuẩn mở đầu đổi sang `docs/qa-kit/`; mục 6 đặt trước mục 6b; mẫu báo cáo thêm nhãn theo `doc-standard-core.md` mục 4.
+- Thân bài mục 1–4, 6b, 7: nguồn P: `.claude/agents/qa-reviewer.md` (`867d71c`), nguyên văn trừ: "dự án này" đổi theo cách nói chung của L `MyHanhThem/qa-reviewer.md`; mức và kết luận viết bằng chữ (quyết định chủ kit 8); link chuẩn mở đầu đổi sang `docs/qa-kit/`; mục 6 đặt trước mục 6b; mẫu báo cáo thêm nhãn theo `doc-standard-core.md` mục 4.
 - Mục 5: checklist của P nguyên văn, thêm mã `CK-<bước>-nn` (quyết định chủ kit 5) và mã quy tắc; mã bài học cũ (L15, L17, L19) đổi sang LPW-08, LPW-11, LC-15; spec mẫu và biến của đồ án mẫu ghi là ví dụ. Dòng thêm theo soát QA mục 3.2: CK-REQ, CK-HITL (P orchestrator, người dùng chốt 2026-11-26), CK-TD-09, CK-TI-02, 06 → 08, CK-EXEC-06 → 08 (F-22), CK-HEAL (F-07), CK-DEF-03, 07, CK-FINAL, CK-CR; ADD-33 (A `anhdang28/testing-with-ai/skills/pr-review-qa/SKILL.md`, ý), ADD-31 (O OWASP API Security Top 10 2023), ADD-20, ADD-32, ADD-34, TPL-03 (A `anhdang28/github-workflow-for-qa/docs/08-review-checklist.md`, ý).
 - Sửa sau soát QA v0.1: họ CK-PLAN, CK-RT, CK-TI-09, CK-EXEC-09 → 11, CK-DEF-08 (SQ-B02, SQ-A03, SQ-A04, SQ-E03); CK-REQ-01 Bắt buộc (SQ-E06); CK-EXEC-03, 05, CK-DEF-07 thêm ý (SQ-D02, SQ-D05, SQ-A01, SQ-A05); nơi lưu review cấp repo (SP-11); tiêu chí kết luận trỏ nguyên tắc pipeline (SQ-E02).
+- Sửa sau soát QA v0.1 lượt 2: CK-EXEC-03, CK-EXEC-10, CK-DEF-07 thêm ý (R2-03, R2-04).
 - Mục 1 ý 14: ADD-02 bản QA sửa. Mục 3.2: thêm giám sát và điều khiển (O ISTQB CTFL v4.0.1 mục 1.4.1; F-35).
 - Mục 8: thay bảng L1 – L21 bằng lời dẫn tới file bài học của kit (hướng dẫn hợp nhất v0.1 của PM mục 4.2; L `MyHanhThem/README.md`: mục 8 để trống cho từng dự án).

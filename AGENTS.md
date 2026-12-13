@@ -27,7 +27,7 @@ Cửa vào cho AI ở repo kit: đọc file này trước, chọn topic, copy đ
 5. `docs/qa-kit/doc-standard-core.md`.
 6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; chưa biết file nào ở đâu: bản đồ `docs/qa-kit/README.md`, rồi `readme-*.md` của nhóm cần tra.
 
-**Khi hai file nói khác nhau** (ở kit và ở đồ án), file đứng trước thắng: `rules-core.md` / `rules-<topic>.md` → `pipeline-principles-core.md` / `pipeline-<topic>.md` → lệnh `qa-orchestrator.md` → file agent; trong cùng nhóm, file topic thắng file core. File thua phải được sửa cho khớp trong cùng commit (C-31). Chi tiết: [core/rules-core.md](core/rules-core.md) mục 1.
+**Khi hai file nói khác nhau** (ở kit và ở đồ án), file đứng trước thắng: `rules-core.md` / `rules-<topic>.md` → `pipeline-principles-core.md` / `pipeline-<topic>.md` → lệnh `qa-orchestrator.md` → file agent; trong cùng nhóm, file topic thắng file core. File thua: ở kit: sửa file thua trong cùng commit; ở đồ án: không sửa `docs/qa-kit/`, ghi vào ai-log để mang về kit khi đóng đồ án. Chi tiết: [core/rules-core.md](core/rules-core.md) mục 1.
 
 ## 2. Chọn topic
 
@@ -94,7 +94,7 @@ flowchart LR
 | `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
 | `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
-| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên; chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên cả cây thư mục, gồm thư mục con và file ẩn (`.gitignore`); chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
 | `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
 
 ## 4. Sau khi copy

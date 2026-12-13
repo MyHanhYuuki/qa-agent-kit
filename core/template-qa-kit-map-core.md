@@ -9,9 +9,12 @@ Khung trống của `docs/qa-kit/README.md`: bản đồ file kit đã copy vào
 
 ## Cách dùng
 
-1. Copy **chỉ phần trong khối khung** dưới (giữa hai dòng ` ```` `) vào `docs/qa-kit/README.md`, thay mọi `<…>` (phiên bản kit, topic, tên agent của topic); phần "Cách dùng" và "Nguồn" của file mẫu này không copy.
-2. Bảng "File trong `docs/qa-kit/`" ghi đúng file đã copy; sơ đồ giữ nguyên hình khối, đổi tên agent và thư mục kết quả theo `pipeline-<topic>.md` của topic.
-3. Topic không có code mẫu thì bỏ dòng `readme-starter-<topic>.md`; topic có thư mục kết quả khác `qa-runs/<feature>/` thì đổi theo pipeline của topic.
+1. Copy **chỉ phần trong khối khung** dưới (giữa hai dòng ` ```` `) vào `docs/qa-kit/README.md`, thay mọi ô giữ chỗ: `<vX.Y.Z>` (phiên bản kit), `<topic>`, `<số agent>`; phần "Cách dùng" và "Nguồn" của file mẫu này không copy.
+   - `<br/>` trong sơ đồ Mermaid là ngắt dòng, không phải ô giữ chỗ: giữ nguyên.
+   - Tên agent không có ô giữ chỗ: sơ đồ ghi chung `.claude/agents/`, danh sách agent nằm ở nhãn **Agent tham gia** của `pipeline-<topic>.md`.
+2. Bảng "File trong `docs/qa-kit/`" ghi đúng file đã copy; sơ đồ giữ nguyên hình khối; topic có thư mục kết quả khác `qa-runs/<feature>/` thì đổi tên thư mục trong sơ đồ theo `pipeline-<topic>.md`.
+   - `CLAUDE.md` và `docs/ai-log.md` mà bản đồ nhắc tới chưa có ngay sau khi copy: viết ở CK-KICKOFF-12, 13; tới đó link "Thứ tự đọc" mới mở được.
+3. Topic không có code mẫu thì bỏ dòng `readme-starter-<topic>.md`.
 4. Bảng "Tra nhanh" ghi số mục của topic `web-api-playwright`; topic khác thay bằng số mục trong file của mình, giữ đủ các dòng.
 5. Đọc lại file sau khi ghi: mọi link trong bản đồ trỏ tới file có trong `docs/qa-kit/` (CK-KICKOFF-09).
 
@@ -25,7 +28,7 @@ Bản đồ các file kit đã copy vào đồ án và quan hệ giữa agent, l
 - **Phiên bản kit**: <vX.Y.Z>
 - **Topic**: <topic>
 - **Agent**: <số agent> trong `.claude/agents/`, lệnh `/qa-orchestrator` trong `.claude/commands/`
-- **Thứ tự đọc**: `CLAUDE.md` của đồ án, mục "Đọc trước"
+- **Thứ tự đọc**: `CLAUDE.md` của đồ án, mục "Đọc trước" (viết ở CK-KICKOFF-12, sau khi copy)
 - **Khi file lệch nhau**: rules → pipeline → orchestrator → agent (mục "Thứ tự hiệu lực")
 
 ## Sơ đồ quan hệ
@@ -89,10 +92,16 @@ Câu hỏi hay gặp và nơi trả lời (số mục theo topic <topic>).
 | Cần tra | File, mục |
 |---|---|
 | Cổng của người: HITL #1, #2, #3, commit / push; duyệt một phần | `pipeline-<topic>.md` mục 5; vì sao có cổng: `pipeline-principles-core.md` mục 3 |
+| Việc ngay sau mỗi cổng (vd sau HITL #2 là bước nào, agent nào) | thẻ bước kế tiếp ở `pipeline-<topic>.md` mục 4 |
+| Bác bug ở HITL #3: theo nguyên nhân, ai sửa gì | `pipeline-<topic>.md` mục 5.3; `pipeline-principles-core.md` mục 3.1 |
+| Hiệu lực Bắt buộc và Khuyến nghị: khác nhau thế nào, bỏ qua Khuyến nghị thì làm gì | `rules-core.md` mục 1 "Cách đọc" |
 | Vòng lặp và giới hạn: làm lại, lượt 2, healer, góp ý HITL #2, bác lần hai | `pipeline-<topic>.md` mục 6.2; luật lượt 2 và tiêu chí kết luận review: `pipeline-principles-core.md` mục 4.2 |
 | Luật trước lần chạy chính thức | `pipeline-principles-core.md` mục 4.3; `pipeline-<topic>.md` mục 5.2 |
 | Ai chạy lần chính thức, chạy thử ghi ra đâu | `rules-<topic>.md` PW-20; `pipeline-principles-core.md` mục 6 |
 | Đánh số bug, biến thể hay bug mới, ai quyết | `pipeline-<topic>.md` mục 7 ý 4 |
+| Ai thêm `test.fail()`, đánh dấu bug sau HITL #3 | `pipeline-<topic>.md` mục 4 (thẻ "Bước 6"); `rules-<topic>.md` PW-17, PW-18 |
+| Không tái hiện được một phát hiện review hay một bug | `rules-core.md` C-26; `pipeline-principles-core.md` mục 5; bug ở bước 6: `.claude/agents/bug-reporter.md` mục 1 |
+| Hệ thống dùng chung: ngân sách request, hết ngân sách thì dừng | `pipeline-principles-core.md` mục 8; CK-KICKOFF-06 ở `kickoff-checklist-core.md` mục 1; kế hoạch test mục 5, 7 |
 | Flaky: nhãn, chốt, đường ra | `rules-<topic>.md` PW-21; `pipeline-<topic>.md` mục 4 (thẻ "Chốt flaky"), mục 6.1 |
 | Test lại và hồi quy sau khi bug được sửa | `pipeline-<topic>.md` mục 9 |
 | Chạy tiếp sau khi phiên đứt | `pipeline-<topic>.md` mục 8.2; file trạng thái, mốc cổng, ghi chú phiên: `pipeline-principles-core.md` mục 7 |
@@ -100,11 +109,15 @@ Câu hỏi hay gặp và nơi trả lời (số mục theo topic <topic>).
 | Khuôn `triage.md`, `defects.md`, `q-and-a.md` | file agent trong `.claude/agents/` (executor, bug-reporter, test-design) |
 | Severity, priority | `rules-core.md` C-16; bản của đồ án ở kế hoạch test mục 5.1 |
 | Định nghĩa xong của feature | `pipeline-<topic>.md` mục 11 |
-| Quyết định chủ kit n, mã soát (F, ADD, SQ, SP, ST…) | `sources-core.md` mục 6, 7 |
+| Quy tắc, bài học mới nảy ra giữa đồ án; hai file kit nói khác nhau | `lessons-learned-core.md` mục 3.1; mục "Thứ tự hiệu lực" dưới |
+| Quyết định chủ kit n, mã soát (F, ADD, SQ, SP, ST, R2…) | `sources-core.md` mục 6, 7 |
 
 ## Thứ tự hiệu lực
 
-Khi hai file nói khác nhau, file đứng trước thắng: `rules-core.md`, `rules-<topic>.md` → `pipeline-principles-core.md`, `pipeline-<topic>.md` → `.claude/commands/qa-orchestrator.md` → `.claude/agents/*.md`; trong cùng nhóm, file topic thắng file core. Ghi chỗ lệch vào `docs/ai-log.md`; cuối đồ án đưa về kit để sửa file thua (`rules-core.md` mục 1).
+Định nghĩa ở `rules-core.md` mục 1:
+
+- Khi hai file nói khác nhau, file đứng trước thắng: `rules-core.md`, `rules-<topic>.md` → `pipeline-principles-core.md`, `pipeline-<topic>.md` → `.claude/commands/qa-orchestrator.md` → `.claude/agents/*.md`; trong cùng nhóm, file topic thắng file core.
+- File thua: ở kit: sửa file thua trong cùng commit; ở đồ án: không sửa `docs/qa-kit/`, ghi vào ai-log để mang về kit khi đóng đồ án.
 
 ## File trong `docs/qa-kit/`
 
@@ -128,3 +141,4 @@ Khi hai file nói khác nhau, file đứng trước thắng: `rules-core.md`, `r
 - Khung: quyết định chủ kit 22 (bản đồ `docs/qa-kit/README.md`, tên `readme-*.md`); thư mục kết quả theo `pipeline-<topic>.md` của topic có sẵn (đồ án mẫu: `qa-runs/<feature>/`, `qa-runs/<feature>/reviews/`).
 - Quan hệ gọi / đọc / ghi: [pipeline-principles-core.md](pipeline-principles-core.md) mục 1, 2 (agent không gọi nhau, orchestrator điều phối); quy tắc không sửa kit khi đang làm đồ án: [lessons-learned-core.md](lessons-learned-core.md) mục 3.
 - Bảng "Tra nhanh", "Thứ tự hiệu lực": thêm sau lần thử copy và 10 câu kiểm hiểu v0.1 (ST-13; soát PM v0.1 SP-04); thứ tự hiệu lực định nghĩa ở [rules-core.md](rules-core.md) mục 1.
+- Sáu dòng "Tra nhanh" (bác bug ở HITL #3, hiệu lực, `test.fail()`, không tái hiện được, hệ thống dùng chung, quy tắc mới giữa đồ án), câu file thua, ô giữ chỗ và file chưa có sau khi copy: soát PM v0.1 lượt 2 (SP-20, SP-25) và lần thử copy lượt 2 (ST-21, ST-22, ST-23, ST-31).
