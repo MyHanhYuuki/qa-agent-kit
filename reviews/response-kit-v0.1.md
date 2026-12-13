@@ -301,3 +301,15 @@ executor-playwright (191) và qa-orchestrator (230) nằm đúng trần đã duy
 | K11 `healer-playwright` (63 dòng, P 50, +26%) và `qa-reviewer` (289 dòng, P 229, +26%) | Nhận, thêm vào trần đã duyệt của K11. Hai cảnh báo chỉ hiện do K11 đổi sang so thân bài với thân bài; lượt 2 không thêm dòng nào vào hai file; theo dõi ở BL-14 |
 | `starter/.env.example` | Không tạo trong kit; bước 0 của đồ án tự tạo theo `setup-env-web-api-playwright.md` (ST-24 nhận một phần) |
 | Băm theo file spec (R2-01) | Nhận cho v0.1.0: một feature một file spec, sửa spec thì chạy lại các TC còn lại của spec đó (script in sẵn lệnh `-g`) |
+
+## Lượt 3 (QA, lượt cuối theo quyết định chủ kit 23)
+
+| Mã | Mức | Xử lý | Ở đâu | Trạng thái |
+|---|---|---|---|---|
+| R3-01 | Lớn | `tests/repro/` ra khỏi phần băm; tài liệu nói rõ lý do (cấu hình chính không nạp file tái hiện) | `starter/scripts/lib/run-summary.mjs`; tooling mục 4; pipeline bước 6 | Đã sửa, tự kiểm tình huống S1: exit 0 |
+| R3-02 | Lớn | `test.fail()` fail đúng mong đợi xét trước mẫu lỗi môi trường | `starter/scripts/build-rtm.mjs` `qcResult` | Đã sửa, tự kiểm tình huống L1: TC-003 "Failed (bug đã biết)" |
+| R3-03 | Nhỏ | Hoãn | BL-26 | Hoãn |
+| R3-04 | Nhỏ | Hoãn | BL-26 | Hoãn |
+
+Tự kiểm: chạy lại bộ dữ liệu mẫu của QA lượt 3 trên bản sửa (bản sạch, 21 tình huống H0 → S4): mọi mã thoát và kết quả đúng mong đợi.
+

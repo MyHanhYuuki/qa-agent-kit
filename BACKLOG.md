@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0
-- **Số mục**: 25 (`BL-01` → `BL-25`)
+- **Số mục**: 26 (`BL-01` → `BL-26`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -58,6 +58,7 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-22 | quyết định 22 | Thứ tự đọc trong khung `CLAUDE.md` của đồ án nhắc bản đồ `docs/qa-kit/README.md` và các `readme-*.md` | Đã nhận ở v0.1.0 | PM soát v0.1 (SP-04, ý (b)): ý 6 của "Đọc trước" và mục "Cấu trúc" của khung nhắc bản đồ; `AGENTS.md` mục 1 cùng câu | Bàn giao cụm điều hướng; soát PM v0.1 | Đã nhận |
 | BL-23 | soát PM v0.1 SP-17; quyết định 7, 20 | Chuẩn bị đa topic: lệnh điều phối theo topic, checklist riêng topic của qa-reviewer, dòng `tools:` theo topic cho agent không gắn công cụ (test-design, bug-reporter, qa-reviewer đang mang công cụ MCP và checklist Playwright) | Hoãn (v0.2) | Giữ ở v0.1 theo quyết định chủ kit 7; rủi ro khi viết topic thứ hai | Soát PM v0.1 mục E | Đưa vào hướng dẫn PM, QA của v0.2 (quyết định chủ kit 20) trước khi viết topic thứ hai |
 | BL-25 | soát PM v0.1 lượt 2 (câu hỏi mở về URL repo P, L) | Tên thư mục bổ sung của repo L (tên có chứa tên chủ kit) được trích khoảng 50 lần trong file đi theo copy (rules, pipeline, tooling, sources, agent): thay bằng một bí danh định nghĩa ở `sources-core.md` mục 1; kèm máy kiểm "tên tài khoản của chủ kit không có trong file đi theo copy" (K5 hay K21) | Hoãn | v0.1.0 chỉ bỏ tên tài khoản khỏi URL repo P, L của `sources-core.md` mục 1 (URL đầy đủ ở `CHANGELOG.md` mục "Nguồn bài học"); đổi tên thư mục chạm dòng **Nguồn** của nhiều khối, cần soát lại K12, K13 | Soát PM v0.1 lượt 2 mục "Câu hỏi mở"; quyết định của orchestrator đợt sửa lượt 2 | Đồ án đầu tiên ở repo công ty, hoặc người dùng muốn bản copy không có tên này |
+| BL-26 | soát QA v0.1 lượt 3 R3-03, R3-04 | Kiểm `tests/data/bugs.ts` chỉ chứa `BUG_TICKETS` (điều kiện để file ra khỏi phần băm); `flaky_closed.at` sai định dạng thì cảnh báo; sửa câu cảnh báo khi `confirmed_by` thiếu ngày | Hoãn | Lỗi Nhỏ, không làm sai số liệu RTM; quyết định chủ kit 23 (không mở lượt soát mới) | `reviews/review-kit-v0.1-qa-r3.md` | v0.1.1, hoặc khi đồ án thật gặp |
 
 ## Nguồn
 

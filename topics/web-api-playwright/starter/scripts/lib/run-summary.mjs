@@ -12,9 +12,12 @@ import path from 'node:path';
 // - Shared code (every other file in TEST_CODE: fixtures, pages, utils, api, data, config, package files): one hash
 //   (`code_hash`). A change makes EVERY earlier result stale: a new full run is needed.
 // NOT_RESULT_CODE is left out of both: tests/data/bugs.ts only maps BUG-xx → ticket for evidence folder names and changes
-// no result (step 6 adds a line to it each time a bug is marked).
+// no result (step 6 adds a line to it each time a bug is marked). tests/repro/ holds the bug-reporter repro files of step 6:
+// the main Playwright config never loads them (playwright.repro.config.ts does), so they change no official result (R3-01).
+// An entry ending in "/" excludes the whole folder.
 export const TEST_CODE = ['tests', 'playwright.config.ts', 'package.json', 'package-lock.json'];
-export const NOT_RESULT_CODE = ['tests/data/bugs.ts'];
+export const NOT_RESULT_CODE = ['tests/data/bugs.ts', 'tests/repro/'];
+const isNotResultCode = (f) => NOT_RESULT_CODE.some((x) => (x.endsWith('/') ? f.startsWith(x) : f === x));
 export const isSpecFile = (f) => /\.(spec|test)\.[cm]?[jt]s$/.test(f);
 
 /** Every test-code file, repo-relative with "/" separators, sorted. */
@@ -27,7 +30,7 @@ function testCodeFiles(root) {
     } else files.push(path.relative(root, p).split(path.sep).join('/'));
   };
   for (const t of TEST_CODE) walk(path.join(root, t));
-  return files.filter((f) => !NOT_RESULT_CODE.includes(f)).sort();
+  return files.filter((f) => !isNotResultCode(f)).sort();
 }
 
 function hashOf(root, files) {

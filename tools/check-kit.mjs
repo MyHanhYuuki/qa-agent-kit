@@ -691,7 +691,7 @@ for (const t of TOPICS) {
     if (range) for (let n = Number(range[2]); n <= Number(range[3]); n++) codes.add(`${range[1]}-${n}`);
     else codes.add(c);
   }
-  const CODE_RE = /(?<![\w-])(F-\d{2}|D-[1-9]|PM-\d{1,2}|ADD-\d{2}|TPL-\d{2}|AGT-\d{2}|SQ-[A-E]\d{2}|SP-\d{2}|ST-\d{2}|R2-\d{2})(?![\w-])/g;
+  const CODE_RE = /(?<![\w-])(F-\d{2}|D-[1-9]|PM-\d{1,2}|ADD-\d{2}|TPL-\d{2}|AGT-\d{2}|SQ-[A-E]\d{2}|SP-\d{2}|ST-\d{2}|R2-\d{2}|R3-\d{2})(?![\w-])/g;
   const DEC_RE = /quyết định(?: chủ kit| của chủ kit)?\s+((?:\d+(?:\s*[–-]\s*\d+)?)(?:(?:\s*,\s*|\s+và\s+)\d+(?:\s*[–-]\s*\d+)?)*)/gi;
   for (const f of MD.filter((x) => !x.startsWith('reviews/'))) {
     linesOf(f).forEach((l, i) => {

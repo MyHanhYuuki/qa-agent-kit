@@ -362,7 +362,7 @@ Vòng lặp healer:
   1. script-gen-playwright chạy typecheck + lint 0 error;
   2. executor-playwright chạy `test:run --official -g` các TC đó (không chỉ `test:evidence`);
   3. qa-reviewer soát phần code đổi và câu đầu `notes` orchestrator ghi, trong `reviews/review-defects.md` (CK-DEF-08, CK-SG-06, CK-SG-11).
-  - Thêm `test.fail()`, cổng hay tag là đổi file spec: ý 2 chạy `-g` mọi TC của spec đó chưa có kết quả trên spec mới (hoặc chạy full); thiếu thì RTM báo Lỗi, kèm danh sách TC và lệnh. Thêm dòng vào `tests/data/bugs.ts` không làm kết quả cũ hết hiệu lực; đổi code dùng chung thì chạy lại full (tooling mục 4; C-05; R2-01).
+  - Thêm `test.fail()`, cổng hay tag là đổi file spec: ý 2 chạy `-g` mọi TC của spec đó chưa có kết quả trên spec mới (hoặc chạy full); thiếu thì RTM báo Lỗi, kèm danh sách TC và lệnh. Thêm dòng vào `tests/data/bugs.ts` hay file tái hiện trong `tests/repro/` không làm kết quả cũ hết hiệu lực (R3-01); đổi code dùng chung thì chạy lại full (tooling mục 4; C-05; R2-01).
 - Bug không tái hiện độc lập được: không tự bỏ; orchestrator báo người duyệt 3 ý (C-26) và người duyệt chọn đường đi (agent bug-reporter mục 1 ý 7).
 
 ### Bước 7: RTM → `rtm.md` + `rtm-report.html`

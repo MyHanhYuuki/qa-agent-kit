@@ -9,6 +9,7 @@ Repo này là bộ kit, không phải đồ án test. Đọc `AGENTS.md` trướ
 - Tài liệu tiếng Việt, theo `core/doc-standard-core.md` (mở đầu 1 câu + 3–6 nhãn, mỗi ý một dòng, sơ đồ Mermaid theo mục 11, README thư mục theo mục 14).
 - Tên file ghi rõ phạm vi: `<loại>-core.md` hoặc `<loại>-<topic>.md`; tên topic `<đối tượng>-<công cụ>`.
 - Thêm, bớt, đổi tên file trong một thư mục thì sửa bảng "File" trong `README.md` của thư mục đó cùng commit.
+- Soát một phiên bản kit tối đa 2 lượt: lượt 1 toàn bộ, lượt 2 chỉ phần đã sửa. Còn Lớn sau lượt 2 thì sửa đúng chỗ, tự kiểm bằng dữ liệu mẫu, không mở lượt mới; phần còn lại vào `BACKLOG.md` kèm lý do. Topic mới: 1 lượt soát PM + QA, 1 lần chạy thử kickoff, 1 vòng sửa (quyết định chủ kit 23). Luật này chỉ cho việc soát kit; luật lượt 2 trong pipeline của đồ án giữ nguyên.
 - Mỗi thay đổi ghi vào `CHANGELOG.md`; đề xuất chưa nhận ghi vào `BACKLOG.md` kèm lý do và nguồn.
 
 ## Máy kiểm trước mỗi commit

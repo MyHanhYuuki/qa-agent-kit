@@ -125,8 +125,10 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 
 - Code test chia hai phần (C-05; soát QA v0.1 R2-01), xuống dòng chuẩn LF trước khi băm:
   - `spec_hashes`: băm **từng file spec** (`*.spec.ts`, `*.test.ts`) có test trong lần chạy; `tests[].spec` ghi file spec của từng test;
-  - `code_hash`: băm **code dùng chung**, tức mọi file còn lại của `tests/` (`pages/`, `fixtures/`, `utils/`, `api/`, `data/`, `repro/`) cùng `playwright.config.ts`, `package.json`, `package-lock.json`;
-  - `tests/data/bugs.ts` không vào phần nào: file chỉ nối `BUG-xx` với mã ticket để đặt tên thư mục evidence, không đổi kết quả nào, và bước 6 thêm dòng vào đó mỗi lần đánh dấu bug (danh sách `NOT_RESULT_CODE` của `run-summary.mjs`);
+  - `code_hash`: băm **code dùng chung**, tức mọi file còn lại của `tests/` (`pages/`, `fixtures/`, `utils/`, `api/`, `data/`) cùng `playwright.config.ts`, `package.json`, `package-lock.json`;
+  - `tests/data/bugs.ts` không vào phần nào: file chỉ nối `BUG-xx` với mã ticket để đặt tên thư mục evidence, không đổi kết quả nào, và bước 6 thêm dòng vào đó mỗi lần đánh dấu bug;
+  - `tests/repro/` (file tái hiện bug của bug-reporter ở bước 6) cũng không vào phần nào: cấu hình chính không nạp chúng, chỉ `playwright.repro.config.ts` nạp (danh sách `NOT_RESULT_CODE` của `run-summary.mjs`; soát QA v0.1 R3-01);
+  - test có `test.fail()` fail đúng như mong đợi là bug đã biết: RTM ghi "Failed (bug đã biết)", mẫu lỗi môi trường không đổi nó thành Blocked (R3-02);
   - `commit` chỉ để tra cứu (bug API, ADD-35).
 - `env_error`: lỗi của test giống lỗi môi trường (mạng, `503`, máy chủ ngủ, hết ngân sách request); RTM ghi Blocked, không ghi Failed (C-08).
 - `trace`: đường dẫn tương đối của trace khi test fail; trace có thể chứa cookie, token: không commit, che trước khi đưa ra ngoài (C-42).

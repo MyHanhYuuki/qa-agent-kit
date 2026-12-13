@@ -359,6 +359,8 @@ ${outScope.map((v) => `<tr><td>${v.viewpoint_id}</td><td>${esc(v.linked_ac)}</td
  * QC result vs the TC expected result. A test.fail() test that failed = Failed (known bug).
  * Order (R2-02): an explicit TC label of the same run wins; then a run labelled env-issue; only a TC with NO label
  * falls back to the automatic environment pattern (env_error) → "Blocked (môi trường, tự nhận)" (C-08).
+ * A test.fail() test that failed as expected is a known bug: Failed, never turned into Blocked by the env pattern,
+ * because the executor labels only unexpected failures (R3-02).
  */
 function qcResult(t, run, labels) {
   const runLabels = labels?.[run.run_id ?? run.file?.replace(/\.json$/, '')] ?? {};
@@ -372,6 +374,7 @@ function qcResult(t, run, labels) {
   if (label === 'flaky') return 'Flaky';
   if (label === 'needs-manual-fix') return 'Cần sửa tay (needs-manual-fix)';
   if (label === 'script-issue') return 'Lỗi code test (script-issue)';
+  if (t.expected_status === 'failed') return 'Failed (bug đã biết)';
   if (runLabels.run === 'env-issue') return 'Blocked (môi trường)';
   if (t.env_error) return 'Blocked (môi trường, tự nhận)';
   if (t.outcome === 'flaky' || t.status === 'flaky') return 'Flaky';

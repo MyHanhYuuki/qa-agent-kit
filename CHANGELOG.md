@@ -49,7 +49,7 @@ Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã,
 - **topic `web-api-playwright`**: pipeline `[0]` → `[9]` (bảng vai, HITL, bảng chạy tiếp, luồng test lại, hoàn tất đợt test), mới `glossary-web-api-playwright.md`, `template-requirement-web-api-playwright.md`; tooling có khuôn CSV duy nhất và mục "Code mẫu: việc cần chỉnh".
 - **agent**: khối `## Phạm vi sử dụng` (có nhãn **Tra mã**) và `## Vai trò` ở 7 agent; nhãn `env-issue`, `spec-gap` ở executor-playwright (Khuyến nghị); checklist qa-reviewer có mã `CK-<bước>-nn`; review sau mỗi vòng healer, `review-completion.md` cho bước `[9]`.
 - **README từng thư mục** (quyết định chủ kit 22): `agents/`, `commands/`, `core/`, `topics/`, `topics/web-api-playwright/`, `starter/`, `tools/`, `reviews/`; khi copy đổi tên thành `docs/qa-kit/readme-*.md`.
-- **Quản trị**: `tools/check-kit.mjs` (K1 → K21), `BACKLOG.md`, thư mục `reviews/`; `core/sources-core.md` mục 6 (quyết định chủ kit 1–22), mục 7 (mã soát và đề xuất).
+- **Quản trị**: `tools/check-kit.mjs` (K1 → K21), `BACKLOG.md`, thư mục `reviews/`; `core/sources-core.md` mục 6 (quyết định chủ kit 1–23), mục 7 (mã soát và đề xuất).
 - **Đề xuất bổ sung đã nhận** (theo soát QA, quyết định chủ kit 6; hiệu lực Khuyến nghị): ADD-02 → ADD-08, ADD-10 → ADD-23 (ADD-13 gộp vào ADD-21, ADD-17 một phần), ADD-24 (nhận sau soát, mục "Sửa sau soát"), ADD-25 → ADD-35, TPL-01 → TPL-03, AGT-01 (không thêm agent). Đích từng mã: `sources-core.md` mục 2.6.
 
 ### Sửa
@@ -87,6 +87,15 @@ Theo `reviews/response-kit-v0.1.md` mục "Lượt 2" (một dòng mỗi phát h
 - **Máy kiểm**: K11 so thân bài với thân bài P, trần đã duyệt cho executor-playwright (191) và qa-orchestrator (230) (SP-23); K13 bỏ `[ ]` hai phía (SP-16); K21 và kiểm 2 của `check-docs.mjs` báo link ra ngoài đồ án (SP-21); `--source-p`, `--project` thiếu giá trị báo lỗi (SP-22); `--project` chỉ in K21 (ST-25); K19 nhận họ mã `R2-nn`; `check-docs.mjs` kiểm 7 báo trạng thái bug ngoài vòng đời (R2-12).
 - **Riêng tư**: URL repo P, L có tên tài khoản chủ kit chuyển từ `sources-core.md` mục 1 (đi theo copy) sang mục "Nguồn bài học" dưới; tên thư mục bổ sung của repo L giữ ở v0.1.0 (BL-25).
 - **Định nghĩa xong (hướng dẫn PM mục 6.4)**: mục 4 đạt nhờ lần thử lượt 2 (`reviews/trial-kickoff-v0.1-r2.md`, trên `fa0adb6`): bản copy 49 file, `check-kit --project` và máy kiểm tài liệu của đồ án 0/0; 10 câu: 6 sạch, 3 lệch nhỏ và 1 thiếu ở bản đồ, đều sửa ở đợt này (ST-21 → ST-34). Ba câu PM hỏi thêm ở lượt 1 (test bug đã biết có phần đúng, ngân sách request của hệ thống dùng chung, quy tắc mới giữa đồ án) có dòng "Tra nhanh" riêng. Mục 5 chờ qa-reviewer, PM kiểm lại phần sửa lượt 2; mục 7 chờ người dùng.
+
+### Sửa sau soát lượt 3
+
+Lượt cuối của v0.1 theo quyết định chủ kit 23 (tối đa 2 lượt mỗi phiên bản; lượt 3 đã chạy trước khi có luật). QA lượt 3 (`reviews/review-kit-v0.1-qa-r3.md`): R2-03, R2-04 đã sửa; R2-01, R2-02 sửa chưa đủ, còn 2 Lớn mới. Orchestrator sửa tại chỗ và tự kiểm bằng bộ dữ liệu mẫu của QA lượt 3 (21 tình huống, đều đúng mong đợi), không mở lượt mới.
+
+- **R3-01** (Lớn): `tests/repro/` ra khỏi phần băm code (`run-summary.mjs` `NOT_RESULT_CODE`), tooling mục 4, pipeline bước 6.
+- **R3-02** (Lớn): test `test.fail()` fail đúng mong đợi ghi "Failed (bug đã biết)", không bị mẫu lỗi môi trường đổi thành Blocked (`build-rtm.mjs`).
+- **R3-03, R3-04** (Nhỏ): hoãn ở BL-26.
+- **Quản trị**: quyết định chủ kit 23 (trần số lượt soát) ở `CLAUDE.md`, `core/sources-core.md` mục 6; K11 thêm trần đã duyệt cho healer-playwright (63) và qa-reviewer (289).
 
 ### Bỏ
 

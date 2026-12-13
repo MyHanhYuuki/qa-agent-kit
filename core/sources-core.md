@@ -276,6 +276,7 @@ Các quyết định chủ kit chốt ngày 2026-12-11 và 2026-12-12 cho đợt
 | 20 | PM, QA hướng dẫn trước khi viết và soát sau khi viết; viết rõ, chia mục, dùng Mermaid khi giúp trực quan | Mọi topic mới qua hướng dẫn và soát | `reviews/` của kit; BACKLOG của kit |
 | 21 | Agent của topic mới vào kho chung; agent gắn công cụ mang hậu tố công cụ; agent của đồ án chatbot xét theo hướng dẫn PM, QA | Thay quyết định 14 về agent của topic mới | `agents/`; `AGENTS.md` mục 5 |
 | 22 | Mỗi thư mục của kit có README (mục tiêu, bảng file, liên hệ, sơ đồ); README copy sang đồ án đổi tên `readme-*.md`; `docs/qa-kit/README.md` là bản đồ sinh lúc mở đồ án | README thư mục, bảng copy, khung bản đồ | README thư mục; `kickoff-checklist-core.md` mục 2; `template-qa-kit-map-core.md`; check-kit K16, K17 |
+| 23 | Soát một phiên bản kit tối đa 2 lượt (lượt 1 toàn bộ, lượt 2 chỉ phần đã sửa); còn Lớn sau lượt 2 thì sửa đúng chỗ và tự kiểm bằng dữ liệu mẫu, không mở lượt mới; phần còn lại vào BACKLOG kèm lý do. Topic mới: 1 lượt soát PM + QA, 1 lần chạy thử kickoff, 1 vòng sửa | Giới hạn số lượt soát kit | `CLAUDE.md` mục "Khi sửa chính kit"; `BACKLOG.md` |
 
 ## 7. Mã soát và đề xuất
 
@@ -459,6 +460,10 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 | R2-13 | Khung kế hoạch, checklist khởi động không trỏ họ CK-PLAN | nhận |
 | R2-14 | Ví dụ kế hoạch thiếu tiêu chí mới của khung | nhận: một ghi chú ở mục 7 của ví dụ |
 | R2-15 | Lần chạy gốc gắn `env-issue` chỉ là cảnh báo | nhận: thành Lỗi, exit 1 |
+| R3-01 | File tái hiện `tests/repro/` của bước 6 tính vào code dùng chung, bắt chạy lại full mỗi lần đánh dấu bug | nhận: `tests/repro/` ra khỏi cả hai phần băm (`NOT_RESULT_CODE`), tooling mục 4, pipeline bước 6 |
+| R3-02 | Test `test.fail()` fail đúng mong đợi không có nhãn, bị mẫu lỗi môi trường đổi thành Blocked | nhận: RTM ghi "Failed (bug đã biết)" trước khi xét mẫu |
+| R3-03 | Không có kiểm `tests/data/bugs.ts` chỉ chứa `BUG_TICKETS` | hoãn (BL-26) |
+| R3-04 | `flaky_closed.at` sai định dạng bị bỏ qua không báo; cảnh báo `confirmed_by` thiếu ngày ghi sai lý do | hoãn (BL-26) |
 | SP-20 | Luật file thua nói hai cách; C-31 trích sai | nhận: một câu ở `rules-core.md` mục 1, chép vào `AGENTS.md`, bản đồ, orchestrator, `lessons-learned-core.md` |
 | SP-21 | K21 và máy kiểm của code mẫu không bắt link ra ngoài đồ án | nhận |
 | SP-22 | Cờ `--source-p`, `--project` thiếu giá trị | nhận: báo lỗi, exit 2 |
