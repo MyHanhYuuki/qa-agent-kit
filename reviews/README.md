@@ -2,7 +2,7 @@
 
 Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản lưu tài liệu của đợt hợp nhất.
 
-- **Nội dung**: soát theo phiên bản và vai; bản lưu của đợt v0.1
+- **Nội dung**: soát theo phiên bản và vai; bản lưu của đợt v0.1 và đợt 7 của v0.2
 - **Chỉ ở kit**: không copy sang đồ án
 - **Khuôn**: mở đầu và mức phát hiện theo `core/doc-standard-core.md` mục 4 (dòng `reviews/review-*.md`)
 - **Kết luận**: Đạt, Cần sửa, Phải làm lại (qa-reviewer); Đi tiếp, Đi tiếp sau khi sửa, Dừng để sửa (PM)
@@ -30,6 +30,11 @@ Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản 
 | `guide-merge-v0.1-pm.md` | Bản lưu hướng dẫn hợp nhất v0.1 của project-manager, mã `PM-n` | Tra hướng dẫn gốc của cấu trúc, quản trị, mã, sơ đồ | Người giữ kit, người soát | project-manager (bản gốc) |
 | `guide-merge-v0.1-qa.md` | Bản lưu hướng dẫn hợp nhất v0.1 của qa-reviewer, mã `F-nn`, `D-n` | Tra phát hiện gốc trên bản gom | Người giữ kit, người soát | qa-reviewer (bản gốc) |
 | `additions-v0.1.md` | Bản lưu 41 đề xuất bổ sung `ADD-nn`, `AGT-nn`, `TPL-nn` | Tra nội dung gốc của một mã đề xuất (trạng thái ở `core/sources-core.md` mục 7.2) | Người giữ kit, người soát | Người giữ kit (bản gốc) |
+| `guide-v0.2-pm.md` | Bản lưu hướng dẫn đợt 7 (trước khi viết 5 topic v0.2) của project-manager, mã `PM-20261213-n` | Tra khuôn topic, dàn ý từng topic, mô hình agent đa topic, kế hoạch cụm 8-0 → 8e | Người giữ kit, người viết cụm v0.2 | project-manager (bản gốc) |
+| `guide-v0.2-qa.md` | Bản lưu hướng dẫn đợt 7 của qa-reviewer: hoạt động ISTQB, kỹ thuật, oracle, quy tắc, bài học, mục CK đề xuất, luật an toàn S-1 → S-9, đề xuất core K-01 → K-12 | Tra nội dung quy trình kiểm thử của từng topic v0.2 | Người giữ kit, người viết cụm v0.2 | qa-reviewer (bản gốc) |
+| `guide-merge-v0.2.md` | Bản lưu bản gộp hai hướng dẫn đợt 7: điểm chung, điểm khác đã chốt G-01 → G-13, bảng cổng theo topic, việc của cụm 8-0 | Đọc trước khi viết một cụm v0.2 | Người giữ kit, người viết cụm v0.2 | Người giữ kit (bản gốc) |
+| `review-guide-merge-v0.2-pm.md` | Bản lưu lượt soát duy nhất của bản gộp v0.2 (project-manager), mã `PM-M-nn`; bản gộp đã sửa đủ, bảng đối chiếu ở cuối bản gộp | Tra lý do của một dòng trong bản gộp | Người giữ kit, người soát | project-manager (bản gốc) |
+| `decisions-v0.2.md` | Bản lưu quyết định 24 → 29 của đợt v0.2 (chủ kit uỷ quyền project-manager quyết) | Tra lý do gốc của "quyết định chủ kit n" từ 24 (tóm tắt ở `core/sources-core.md` mục 6) | Người giữ kit, người soát | project-manager (bản gốc) |
 
 - Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; lượt 2 thêm `-r2` (`review-kit-v0.1-qa-r2.md`, `trial-kickoff-v0.1-r2.md`); bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
 

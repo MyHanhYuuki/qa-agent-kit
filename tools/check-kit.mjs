@@ -314,7 +314,7 @@ function blocks(f, kind) {
 }
 ruleFiles.forEach((f) => blocks(f, 'rule'));
 lessonFiles.forEach((f) => blocks(f, 'lesson'));
-for (const f of MD) {
+for (const f of MD.filter((x) => !x.startsWith('reviews/'))) { // reviews/ archive proposed codes; they define nothing
   linesOf(f).forEach((l, i) => {
     let m;
     if ((m = l.match(/^\| (CK-[A-Z]+-\d{2}|BL-\d{2}) \|/))) define(m[1], loc(f, i));
@@ -365,7 +365,7 @@ const stats = {
   'Dòng sổ xung đột': conflictRows,
   Agent: AGENTS.length,
   'Lệnh điều phối': ALL.filter((f) => /^commands\/[^/]+\.md$/.test(f) && !f.endsWith('README.md')).length,
-  'Sơ đồ Mermaid': mermaidBlocks.length,
+  'Sơ đồ Mermaid': mermaidBlocks.filter((x) => !x.f.startsWith('reviews/')).length, // archived diagrams are not kit diagrams
   'File trong kit': ALL.length,
 };
 

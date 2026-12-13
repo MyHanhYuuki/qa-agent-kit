@@ -7,6 +7,16 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 - **Số liệu**: đếm bằng `node tools/check-kit.mjs --stats` (K8 so bảng)
 - **Việc để sau**: [BACKLOG.md](BACKLOG.md)
 
+## v0.2.0 (đang làm)
+
+Đợt topic v0.2: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm`. Một tag `kit-v0.2.0` khi đủ 5 topic; mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>` (quyết định chủ kit 28).
+
+### Đợt 7: hướng dẫn trước khi viết (2026-12-13)
+
+- Hướng dẫn của project-manager và qa-reviewer, bản gộp, lượt soát duy nhất của bản gộp (project-manager, Cần sửa, đã sửa đủ 17 mục, không lượt 2 theo quyết định chủ kit 23): `reviews/guide-v0.2-pm.md`, `reviews/guide-v0.2-qa.md`, `reviews/guide-merge-v0.2.md`, `reviews/review-guide-merge-v0.2-pm.md`.
+- Quyết định chủ kit 24 → 29 (chủ kit uỷ quyền project-manager quyết): `core/sources-core.md` mục 6, `reviews/decisions-v0.2.md`.
+- Thứ tự cụm: 8-0 nền đa topic → 8a security → 8b performance song song 8c database → 8d mobile → 8e chatbot. Ước tính khoảng 4,8–5,7 triệu token, 11–12,5 phiên (chưa đo).
+
 ## v0.1.0 (2026-12-13)
 
 Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã, nguồn, hiệu lực từng quy tắc, README từng thư mục và máy kiểm; sửa theo soát QA, PM và thử copy ở mục "Sửa sau soát", rồi theo lượt 2 của cả ba ở mục "Sửa sau soát lượt 2". Tag `kit-v0.1.0` đặt sau khi người dùng duyệt.
