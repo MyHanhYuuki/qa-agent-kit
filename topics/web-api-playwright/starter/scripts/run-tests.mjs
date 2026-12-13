@@ -3,7 +3,7 @@
 // Project: a feature named *-api runs in the `api` project (no browser, + api-teardown sweep), others in `chromium`.
 // API features: test:run is THE run that includes the @bad-login group (once per session, RB-101 TD-27).
 //   The @full group (e.g. RB-102 TC-013, TC-067) is excluded unless --include-full is given or -g picks TCs (HITL #2 item 11).
-// Output: qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json (schema: .claude/agents/executor.md)
+// Output: qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json (schema: .claude/agents/executor-playwright.md)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ if (!feature || !fs.existsSync(spec)) {
   console.error(`Usage: npm run test:run -- <feature> --official [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
   process.exit(2);
 }
-// L19 / review A2: only an official run (executor) may write into qa-runs/. A trial run once overwrote real,
+// L19 / review A2: only an official run (executor-playwright) may write into qa-runs/. A trial run once overwrote real,
 // uncommitted evidence. Official = --official flag or QA_OFFICIAL_RUN=1. Trial runs: npx playwright test <spec> -g …
 const officialAt = rest.indexOf('--official');
 if (officialAt >= 0) rest.splice(officialAt, 1);
@@ -135,7 +135,7 @@ fs.writeFileSync(out, JSON.stringify(summary, null, 2) + '\n');
 fs.rmSync(raw);
 const s = summary.summary;
 // test.fail() turns EVERY error into "expected", including errors of the test code itself.
-// Flag known-bug tests whose errors look like a script problem, so they are not reported as the bug (executor: script-issue).
+// Flag known-bug tests whose errors look like a script problem, so they are not reported as the bug (executor-playwright: script-issue).
 // API: EnvError = Heroku 503 / network (environment, not a bug); "Hết ngân sách" = bad-login budget used up (TD-27).
 const SCRIPT_ERROR = /Test timeout of|Target page.*closed|ReferenceError|TypeError|SyntaxError|strict mode violation|EnvError|Hết ngân sách/;
 // Scan the FULL text: with expect.soft(x, 'name') the first line is only the name (review-executor D1).

@@ -24,19 +24,19 @@ Bảng mã nguồn, nơi mỗi mục nguồn đã đi tới trong kit, sổ xung
 
 ## 2. Mục nguồn đã đi đâu
 
-Bảng này thay cho file `build-spec-e2e-api-playwright.md` của bản gom (đã bỏ). Mã `PW-nn` do file quy tắc của topic cấp; ở đây chỉ ghi tên file.
+Bảng này thay cho file `build-spec-e2e-api-playwright.md` của bản gom (đã bỏ). Mã `PW-nn` định nghĩa ở `rules-web-api-playwright.md`; "§n" là mục của file đích.
 
 ### 2.1 Quy tắc R1–R31 (L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 3)
 
 | Mã gốc | Đích | Mã gốc | Đích |
 |---|---|---|---|
 | R1 | C-01 | R17 | C-21 |
-| R2 | `rules-web-api-playwright.md` (khám phá web) | R18 | `rules-web-api-playwright.md` (locator) |
+| R2 | PW-09 | R18 | PW-01 |
 | R3 | C-02 | R19 | `rules-web-api-playwright.md` (chờ, flaky) |
-| R4 | C-07 | R20 | C-09 (phần chung); `rules-web-api-playwright.md` (bug đã biết) |
-| R5 | C-04 | R21 | `rules-web-api-playwright.md` (không che bug) |
-| R6 | `rules-web-api-playwright.md` (gọi công cụ không qua shell) | R22 | `rules-web-api-playwright.md` (ghi chú evidence) |
-| R7 | C-06 | R23 | `rules-web-api-playwright.md` (cấu hình) |
+| R4 | C-07 | R20 | C-09 + PW-17 + PW-19 |
+| R5 | C-04 (+ PW-10) | R21 | PW-07 |
+| R6 | PW-10 | R22 | PW-11 |
+| R7 | C-06 | R23 | PW-12 |
 | R8 | C-03 | R24 | C-35, C-36 |
 | R9 | C-05 | R25 | C-37 |
 | R10 | C-13 | R26 | C-39 |
@@ -51,7 +51,7 @@ Bảng này thay cho file `build-spec-e2e-api-playwright.md` của bản gom (đ
 
 - Cả 12 lời dặn: [rules-core.md](rules-core.md) mục 2, nguyên văn.
 - Quy tắc trỏ về lời dặn: lời dặn 3 → cổng HITL #1 ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3); 4 → C-02; 7 → LPW-02; 10 → C-16; 11 → C-46; 12 → C-36.
-- Phần thao tác Playwright của lời dặn 5, 6, 7, 8 (chờ, locator, test độc lập, Page Object) → `rules-web-api-playwright.md`.
+- Phần thao tác Playwright của lời dặn 5, 6, 7, 8 (chờ, locator, test độc lập, Page Object) → PW-02, PW-01, PW-05, PW-08.
 
 ### 2.3 Nhật ký AI #1–#24 (P `docs/ai-log.md`) và bảng L1–L21 (P `.claude/agents/qa-reviewer.md` mục 8)
 
@@ -84,42 +84,47 @@ Bảng này thay cho file `build-spec-e2e-api-playwright.md` của bản gom (đ
 
 | Mục nguồn P | Đích trong kit |
 |---|---|
-| `CLAUDE.md` "Cấu trúc", "Lệnh" | `tooling-web-api-playwright.md`; dòng gộp PR → C-38 |
-| `CLAUDE.md` "Bắt đầu chức năng mới" | `pipeline-web-api-playwright.md` (đặt tên, đánh số), `rules-web-api-playwright.md` (bug đã biết) |
-| `CLAUDE.md` "Quy ước viết test" | `rules-web-api-playwright.md` |
+| `CLAUDE.md` "Cấu trúc", "Lệnh" | `tooling-web-api-playwright.md` §2, §3; dòng gộp PR → C-38 |
+| `CLAUDE.md` "Bắt đầu chức năng mới" | điểm 1–4, 7 → `pipeline-web-api-playwright.md` §7; điểm 5 → PW-17, PW-18; điểm 6 → PW-06 |
+| `CLAUDE.md` "Quy ước viết test" (7 điểm) | PW-01 → PW-07 |
 | `CLAUDE.md` "Xử lý phát hiện của qa-reviewer" | C-24, C-26 |
 | `CLAUDE.md` "Báo cáo tiến độ cho người dùng" | C-27 |
 | `CLAUDE.md` "Quy ước tài liệu" | C-29 đến C-34; chi tiết `doc-standard-core.md` |
 | `CLAUDE.md` "Git" | C-35 đến C-37, C-39 |
 | `docs/chuan-mo-dau-tai-lieu.md` | `doc-standard-core.md` mục 1–7 |
 | `docs/thuat-ngu.md` | `glossary-core.md` (Quy trình QA, Kỹ thuật thiết kế, Bug, AI agent, Git và CI); `glossary-web-api-playwright.md` (Automation và Playwright, API và máy chủ dùng chung) |
-| `docs/ai-agent-workflow.md` mục 4, 5 | `pipeline-principles-core.md` mục 3, 2 (bảng HITL cụ thể ở `pipeline-web-api-playwright.md`) |
-| `docs/ai-agent-workflow.md` mục 1–3, 6–8 | `pipeline-web-api-playwright.md` |
+| `docs/ai-agent-workflow.md` mục 4, 5 | `pipeline-principles-core.md` mục 3, 2; bảng HITL cụ thể của mục 4 → `pipeline-web-api-playwright.md` §5.1 |
+| `docs/ai-agent-workflow.md` mục 1, 2, 3, 6, 7, 8 | `pipeline-web-api-playwright.md` §1, 2, 3, 8.1, 12, 14 |
+| `.claude/commands/qa-orchestrator.md` "Pipeline", "Bước 1–7", "HITL", "Vòng healer", "Resume", "Cách dùng" | `pipeline-web-api-playwright.md` §2, 4, 5, 8.2 |
 | `.claude/commands/qa-orchestrator.md` "Review sau mỗi bước", "Khi không tái hiện được", "State", "Resume" | `pipeline-principles-core.md` mục 4–7 (nguyên tắc); lệnh và danh sách Resume ở orchestrator và `pipeline-web-api-playwright.md` |
 | `docs/ke-hoach-kiem-thu.md` mục 1–12, phụ lục | `template-test-plan-core.md` (khung); mục 5 "Oracle" → C-09; mục 5.1 → C-16; mục 7 tạm dừng → `pipeline-principles-core.md` mục 8; mục 9 → `pipeline-principles-core.md` mục 1.1; mục 10 → C-23, C-27; phụ lục → `kickoff-checklist-core.md` mục 6; bản đã điền → `example-test-plan-web-api-playwright.md` |
 | `docs/test-summary-report.md` | `template-test-completion-report-core.md` |
 | `docs/ai-log.md` phần mở đầu, "Ghi chú" | `kickoff-checklist-core.md` mục 5 |
-| `docs/audit-test-fail-l18.md` | LPW-13; `rules-web-api-playwright.md` (bug đã biết) |
+| `docs/audit-test-fail-l18.md` mục 3, 7 | LPW-13; PW-18 |
+| `docs/learning/02`–`11` "Lỗi hay gặp", "Checklist" | `guide-automation-web-api-playwright.md` §9.1–9.8 |
+| `docs/learning/02`–`11` "Ngoài thực tế" | `guide-automation-web-api-playwright.md` §12 |
+| `.claude/agents/bug-reporter.md` mục 4 (test lại) | `pipeline-web-api-playwright.md` §9 |
 | `.claude/agents/qa-reviewer.md` mục 1 ý 3 "Tự đếm lại" | C-14 |
 
 ### 2.5 Các mục của L
 
 | Mục nguồn L | Đích trong kit |
 |---|---|
-| `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 | phiếu `setup-env-web-api-playwright.md`; C-30, C-39, C-41; `kickoff-checklist-core.md` mục 1 |
-| mục 1 "Vai trò và mục tiêu" | `pipeline-web-api-playwright.md` mục 1; câu "Cách làm việc" → C-17 |
-| mục 2 "Dùng lại khung có sẵn" | `kickoff-checklist-core.md` mục 3; `tooling-web-api-playwright.md` |
+| `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 | phiếu `setup-env-web-api-playwright.md` §1–6; C-30, C-39, C-41; `kickoff-checklist-core.md` mục 1 |
+| mục 1 "Vai trò và mục tiêu" | `pipeline-web-api-playwright.md` §1; câu "Cách làm việc" → C-17 |
+| mục 2 "Dùng lại khung có sẵn" | `kickoff-checklist-core.md` mục 3; `tooling-web-api-playwright.md` §6 |
 | mục 3.1–3.4 (R1–R31) | mục 2.1 ở trên |
-| mục 4 "Công nghệ và cấu trúc" | `tooling-web-api-playwright.md`; câu "Cài gì thêm phải hỏi người trước" → C-44 |
-| mục 5 (Bước 0–7) | `pipeline-web-api-playwright.md`; Bước 0 → `kickoff-checklist-core.md` mục 3; Bước 4 câu báo cáo theo QC → C-13 |
-| mục 6 "Script và lệnh" | `tooling-web-api-playwright.md` |
-| mục 7 "Agent và orchestrator" | `pipeline-web-api-playwright.md`, agent |
-| mục 8 "Tối ưu thời gian" | `pipeline-web-api-playwright.md`; ý 6 → C-14; ý 7 → `pipeline-principles-core.md` mục 6; ý 9 → C-35 |
-| mục 9 "Định nghĩa xong" | `pipeline-web-api-playwright.md`; dòng ai-log → C-33 |
+| mục 4 "Công nghệ và cấu trúc" | `tooling-web-api-playwright.md` §1, §2; câu "Cài gì thêm phải hỏi người trước" → C-44 |
+| mục 5 (Bước 0–7) | `pipeline-web-api-playwright.md` §4; Bước 0 → `kickoff-checklist-core.md` mục 3; Bước 4 câu báo cáo theo QC → C-13 |
+| mục 6 "Script và lệnh" | `tooling-web-api-playwright.md` §4 |
+| mục 7 "Agent và orchestrator" | `pipeline-web-api-playwright.md` §3 cột "Không được"; `tooling-web-api-playwright.md` §7; agent |
+| mục 8 "Tối ưu thời gian" | `pipeline-web-api-playwright.md` §13; ý 6 → C-14; ý 7 → `pipeline-principles-core.md` mục 6; ý 9 → C-35 |
+| mục 9 "Định nghĩa xong" | `pipeline-web-api-playwright.md` §11; dòng ai-log → C-33 |
 | `CLAUDE.md` "Nguyên tắc cốt lõi" | `pipeline-principles-core.md` mục 2 luật 1, mục 7 (bỏ chế độ bỏ qua HITL #2) |
 | `CLAUDE.md` "Models được dùng" | `pipeline-principles-core.md` mục 1.2 (bí danh, không số phiên bản) |
 | `.claude/commands/qa-orchestrator.md` lý do HITL #2, #3; `pipeline_version` | `pipeline-principles-core.md` mục 3, mục 7 |
-| `.claude/agents/*.md`, `MyHanhThem/qa-reviewer.md`, `MyHanhThem/bug-reporter.md`, `MyHanhThem/cau-truc-code-playwright.md` | agent tương ứng, `tooling-web-api-playwright.md` |
+| `.claude/agents/*.md`, `MyHanhThem/qa-reviewer.md`, `MyHanhThem/bug-reporter.md` | agent tương ứng |
+| `MyHanhThem/cau-truc-code-playwright.md` | `tooling-web-api-playwright.md` §2 |
 | `kb/q-and-a-archive.md` | khuôn kho tri thức: `pipeline-principles-core.md` mục 7 (tên thư mục theo P: `knowledge-base/`) |
 
 ### 2.6 Đề xuất bổ sung (ADD, TPL, AGT) có đích ở các file core
@@ -142,7 +147,26 @@ Theo kết luận soát QA (Nhận hoặc Sửa) và quyết định chủ kit 6
 | TPL-01 | `template-test-completion-report-core.md` | Khuyến nghị (khung P là Bắt buộc) |
 | TPL-02 | thuật ngữ Session-based testing ở `glossary-core.md`; khuôn charter theo agent test-design (quyết định 15: không thêm file mẫu) | Khuyến nghị |
 | AGT-01 | không thêm agent; người lập khác người soát ở `template-test-completion-report-core.md`, CK-CLOSE-05 | Khuyến nghị |
-| ADD-15, 16, 17, 18, 19, 31, 32 | thuật ngữ ở `glossary-web-api-playwright.md`; quy tắc ở file topic | Khuyến nghị |
+| ADD-15, 16, 17, 18, 19, 31, 32 | thuật ngữ ở `glossary-web-api-playwright.md`; quy tắc ở file topic (bảng dưới) | Khuyến nghị |
+
+Mục có đích ở topic hoặc agent:
+
+| Mã | Đích | Hiệu lực |
+|---|---|---|
+| ADD-08, ADD-25 | `pipeline-web-api-playwright.md` §9 (luồng test lại và hồi quy); `qa-orchestrator.md` | Khuyến nghị |
+| ADD-15 → ADD-19 | PW-28 → PW-32 (ADD-17 một phần: tag `@mock` và luật RTM ở `BACKLOG.md`) | Khuyến nghị |
+| ADD-20, ADD-21 (gộp ADD-13), ADD-22, ADD-23 | PW-33, PW-34, PW-35, PW-36; `guide-automation-web-api-playwright.md` §13 | Khuyến nghị |
+| ADD-26 | `pipeline-web-api-playwright.md` bước 4 điều kiện vào; agent executor-playwright "Phase 0" | Khuyến nghị |
+| ADD-27 | nhãn `env-issue`, `spec-gap` ở agent executor-playwright | Khuyến nghị |
+| ADD-28 | PW-21; agent executor-playwright | Khuyến nghị |
+| ADD-29, ADD-30 | agent healer-playwright | Khuyến nghị |
+| ADD-31 | PW-37; CK-API-08 (API3, API5; API4, API6, API9 ở `BACKLOG.md`) | Khuyến nghị |
+| ADD-32 | PW-38 | Khuyến nghị |
+| ADD-33 | CK-SG-13 | Khuyến nghị |
+| ADD-34, TPL-02 | agent test-design mục "Khám phá theo phiên (charter)"; CK-TD-10 | Khuyến nghị |
+| ADD-35 | agent bug-reporter (bug API) | Khuyến nghị |
+| TPL-03 | CK-CI-01; `guide-automation-web-api-playwright.md` §13.5 | Khuyến nghị |
+| A `anhdang28/playwright-automation-testing` `05-debug-ci`, `06-review`; `anhdang28/api-testing` README §1.2 (ý) | `guide-automation-web-api-playwright.md` §13.6, §13.7, §13.8 | Khuyến nghị |
 
 ### 2.7 Thuật ngữ của bản gom
 
@@ -209,6 +233,7 @@ Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được 
 | A bộ chỉ số D/N, A/N, V/N, VA/A | Không lấy nguyên dạng; phần đáng lấy (mẫu số 0, tách pass lần đầu và flaky, phần chưa kiểm lên đầu) ở C-15 và template báo cáo hoàn tất |
 | A mẫu Go / No-Go, ROI automation, post-mortem | Ngoài phạm vi topic, chưa dùng thật |
 | Đề xuất hoãn hoặc bác (ADD-09 và các mục khác theo soát QA, AGT-02) | Ghi ở `BACKLOG.md` của repo kit |
+| P `docs/learning/02`–`11` các mục checklist tự học của người học | Kit không dạy; checklist dùng cho việc test đã vào `guide-automation-web-api-playwright.md` §9 |
 
 ## 5. Giấy phép và cách dùng
 

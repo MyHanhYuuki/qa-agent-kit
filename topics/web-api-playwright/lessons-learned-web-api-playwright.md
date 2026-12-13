@@ -10,7 +10,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 ## Quy ước
 
 - Cùng quy ước với [lessons-learned-core.md](lessons-learned-core.md) mục "Quy ước".
-- Dòng **Quy tắc liên quan** trỏ mã `C-nn` hoặc tên file `rules-web-api-playwright.md` kèm chủ đề quy tắc (mã `PW-nn` do file đó cấp).
+- Dòng **Quy tắc liên quan** trích quy tắc bằng mã (`C-nn` ở `rules-core.md`, `PW-nn` ở [rules-web-api-playwright.md](rules-web-api-playwright.md)), không trích bằng tên file; "chưa" là bài học chưa thành quy tắc.
 
 ## 1. Tổng hợp
 
@@ -118,13 +118,13 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 ### LPW-09. Thao tác tạo, gửi chỉ thử một lần, một tab
 
 - **Lỗi đã lọt (L14 của qa-reviewer)**: Thao tác tạo / gửi (Finish, Submit) chỉ thử một lần, một tab (SD-103: 2 tab đặt được 2 đơn)
-- **Quy tắc liên quan**: chưa
+- **Quy tắc liên quan**: PW-14
 - **Nguồn**: P qa-reviewer L14
 
 ### LPW-10. TC đi qua trang của feature khác mà không đối chiếu bug đã biết của trang đó
 
 - **Lỗi đã lọt (L16 của qa-reviewer)**: TC dương tính đi **qua trang của feature khác** đặt oracle "0 lỗi suốt test" mà không đối chiếu bug đã biết của trang đó (SD-103 TC-048: `error_user` mở trang chi tiết dính BUG-21 của SD-102; lọt qua test-design, test-impl và 2 lần review, tới lúc chạy mới lộ)
-- **Quy tắc liên quan**: chưa
+- **Quy tắc liên quan**: PW-15
 - **Nguồn**: P qa-reviewer L16
 
 ### LPW-11. Thử trường định danh trên dữ liệu của người khác ở hệ thống dùng chung
@@ -143,7 +143,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Phát hiện**: qa-reviewer thử trực tiếp trên API thật bằng `node:https`: body 0 byte vẫn 500, body `""` mới 400 (`reviews/review-script-gen.md` A1, E1).
 - **Xử lý**: `restful-booker-booking-api.spec.ts:903-904` gửi `Buffer.alloc(0)`; `rb-client.ts:232` đổi `data === ''` thành buffer rỗng; BUG-58 giữ nguyên. Cùng đợt phát hiện BUG-60 (không gửi `Accept` trả 418 / 500), viết request thô trên socket cho BUG-58, BUG-60.
 - **Bài học**: assertion của test API chỉ có nghĩa khi request **đúng là thứ định thử**. Kiểm header và độ dài body thật sự gửi đi, không tin tham số truyền vào (bài học L15).
-- **Quy tắc liên quan**: C-11
+- **Quy tắc liên quan**: C-11; PW-13
 - **Nguồn**: P ai-log #17
 
 ### LPW-13. `test.fail()` che lỗi của phần đang đúng

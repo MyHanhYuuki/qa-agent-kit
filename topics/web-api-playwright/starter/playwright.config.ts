@@ -44,7 +44,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
-    /* Keep evidence for failed tests (used by executor triage & bug reports) */
+    /* Keep evidence for failed tests (used by executor-playwright triage & bug reports) */
     screenshot: 'only-on-failure',
 
     /* Evidence mode (npm run test:evidence): record a video of every test case.

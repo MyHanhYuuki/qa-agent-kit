@@ -1,0 +1,632 @@
+#!/usr/bin/env node
+// Kit checker for qa-agent-kit (no dependencies).
+// Usage:
+//   node tools/check-kit.mjs                 run K1-K18, print a compact summary, exit 1 on any error (Lỗi)
+//   node tools/check-kit.mjs --stats         also print the counts (rules, lessons, CK items, conflicts, agents, diagrams)
+//   node tools/check-kit.mjs --verbose       print every warning (default: first 10 per rule)
+//   node tools/check-kit.mjs --mermaid=<dir> also parse every Mermaid block with mermaid + jsdom found in <dir>
+//                                            (<dir> is a node_modules folder; or set KIT_MERMAID_MODULES)
+//   node tools/check-kit.mjs --source-p=<dir> K13: compare bullets / table rows of source P with the kit (warnings)
+// Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = (name) => {
+  const a = args.find((x) => x === `--${name}` || x.startsWith(`--${name}=`));
+  if (!a) return undefined;
+  return a.includes('=') ? a.slice(a.indexOf('=') + 1) : true;
+};
+const VERBOSE = !!opt('verbose');
+const STATS = !!opt('stats');
+const MERMAID_DIR = opt('mermaid') === true ? process.env.KIT_MERMAID_MODULES : opt('mermaid') ?? process.env.KIT_MERMAID_MODULES;
+const WANT_MERMAID = opt('mermaid') !== undefined;
+const SOURCE_P = opt('source-p');
+
+// ---------- rule table ----------
+const RULES = {
+  K1: 'Mở đầu: tiêu đề, 1 câu, 3–6 nhãn, ≤ 85 từ',
+  K2: 'LF, không CRLF',
+  K3: 'Emoji ngoài ✅ ❌ ⚠️',
+  K4: 'Link và anchor (ở kit và bản copy giả lập)',
+  K5: 'Riêng tư: đường dẫn máy, email, chuỗi giống khoá',
+  K6: 'Mã C / PW / LC / LPW / CK: trùng, khối thiếu nhãn, mã trỏ tới không có',
+  K7: 'Tiêu đề khung cũ theo nguồn',
+  K8: 'Số liệu ghi trong file khớp số đếm',
+  K9: 'Agent: file, frontmatter, bảng công cụ MCP',
+  K10: 'Bảng: dòng bị cắt, ô > 300 ký tự',
+  K11: 'Agent dài hơn bản P quá 20%',
+  K12: 'Phủ nguồn ở sources-core mục 2',
+  K13: 'Câu nguyên văn của P có trong kit',
+  K14: 'Sơ đồ Mermaid',
+  K15: 'Mức phát hiện bằng chữ, luật lượt 2, tên bước review',
+  K16: 'README thư mục và bảng file',
+  K17: 'Đích copy sang đồ án không trùng',
+  K18: 'Tên topic, tên agent cũ',
+};
+const out = Object.fromEntries(Object.keys(RULES).map((k) => [k, { err: [], warn: [], info: [] }]));
+const err = (k, where, msg) => out[k].err.push(`${where}: ${msg}`);
+const warn = (k, where, msg) => out[k].warn.push(`${where}: ${msg}`);
+const info = (k, msg) => out[k].info.push(msg);
+
+// ---------- files ----------
+const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt']);
+const TEXT_NAMES = new Set(['.gitignore', '.gitattributes']);
+function walk(dir, acc = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === '.git' || e.name === 'node_modules') continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, acc);
+    else acc.push(path.relative(ROOT, p).split(path.sep).join('/'));
+  }
+  return acc;
+}
+const ALL = walk(ROOT).sort();
+const isText = (f) => TEXT_EXT.has(path.extname(f)) || TEXT_NAMES.has(path.basename(f));
+const TEXT = ALL.filter(isText);
+const MD = ALL.filter((f) => f.endsWith('.md'));
+const raw = new Map(TEXT.map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]));
+const linesOf = (f) => raw.get(f).replace(/\r/g, '').split('\n');
+const DIRS = [...new Set(ALL.map((f) => path.posix.dirname(f)))];
+const isDir = (d) => d === '.' || DIRS.some((x) => x === d || x.startsWith(d + '/'));
+const TOPICS = DIRS.filter((d) => /^topics\/[^/]+$/.test(d)).map((d) => d.split('/')[1]);
+const AGENT_FILES = ALL.filter((f) => /^agents\/[^/]+\.md$/.test(f) && !f.endsWith('/README.md'));
+const AGENTS = AGENT_FILES.map((f) => path.posix.basename(f, '.md'));
+
+// Fence mask: true for lines inside ``` / ~~~ blocks (fence lines included).
+function fenceMask(lines) {
+  const mask = new Array(lines.length).fill(false);
+  let open = null;
+  lines.forEach((l, i) => {
+    const m = l.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (open) {
+      mask[i] = true;
+      if (m && m[1][0] === open[0] && m[1].length >= open.length && m[2].trim() === '') open = null;
+    } else if (m) {
+      mask[i] = true;
+      open = m[1];
+    }
+  });
+  return mask;
+}
+const stripInlineCode = (s) => s.replace(/`+[^`]*`+/g, (x) => ' '.repeat(x.length));
+const loc = (f, i) => `${f}:${i + 1}`;
+
+// Split a table row into cells (pipes inside backticks or escaped do not split).
+function cells(row) {
+  const res = [];
+  let cur = '', tick = false;
+  const s = row.trim().replace(/^\|/, '').replace(/\|$/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\' && s[i + 1] === '|') { cur += '\\|'; i++; continue; }
+    if (c === '`') tick = !tick;
+    if (c === '|' && !tick) { res.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  res.push(cur.trim());
+  return res;
+}
+// Tables of a md file: [{start, header:[...], rows:[{i, cells}]}]
+function tables(f) {
+  const lines = linesOf(f), mask = fenceMask(lines), res = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i] || !/^\s*\|/.test(lines[i]) || !/^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] ?? '')) continue;
+    const t = { start: i, header: cells(lines[i]), rows: [] };
+    let j = i + 2;
+    for (; j < lines.length && /^\s*\|/.test(lines[j]) && !mask[j]; j++) t.rows.push({ i: j, cells: cells(lines[j]) });
+    res.push(t);
+    i = j - 1;
+  }
+  return res;
+}
+// Headings and GitHub-style anchors.
+const plainHeading = (h) => h.replace(/`/g, '').replace(/\*\*/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+const slug = (h) => plainHeading(h).trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M} _-]/gu, '').replace(/ /g, '-');
+const anchorCache = new Map();
+function anchors(f) {
+  if (anchorCache.has(f)) return anchorCache.get(f);
+  const lines = linesOf(f), mask = fenceMask(lines), seen = new Map(), set = new Set();
+  lines.forEach((l, i) => {
+    const m = !mask[i] && l.match(/^#{1,6}\s+(.*)$/);
+    if (!m) return;
+    const base = slug(m[1]);
+    const n = seen.get(base) ?? 0;
+    set.add(n ? `${base}-${n}` : base);
+    seen.set(base, n + 1);
+  });
+  anchorCache.set(f, set);
+  return set;
+}
+// Section of a md file by heading prefix ("## 3."), returns {from, to} line indexes.
+function section(f, prefix) {
+  const lines = linesOf(f);
+  const from = lines.findIndex((l) => l.startsWith(prefix));
+  if (from < 0) return null;
+  const level = prefix.match(/^#+/)[0].length;
+  let to = lines.length;
+  for (let i = from + 1; i < lines.length; i++) {
+    const m = lines[i].match(/^(#+)\s/);
+    if (m && m[1].length <= level) { to = i; break; }
+  }
+  return { from, to, text: lines.slice(from, to).join('\n') };
+}
+
+// ---------- copy simulation (kickoff-checklist-core.md section 2, owner decision 22) ----------
+// Returns the path a kit file gets in a project of topic `t`, or null when it stays in the kit.
+function copyDest(f, t) {
+  let m;
+  if (f === 'agents/README.md') return 'docs/qa-kit/readme-agents.md';
+  if ((m = f.match(/^agents\/([^/]+\.md)$/))) return `.claude/agents/${m[1]}`;
+  if (f === 'commands/README.md') return 'docs/qa-kit/readme-commands.md';
+  if ((m = f.match(/^commands\/([^/]+\.md)$/))) return `.claude/commands/${m[1]}`;
+  if (f === 'core/README.md') return 'docs/qa-kit/readme-core.md';
+  if (f === 'core/template-qa-kit-map-core.md') return 'docs/qa-kit/README.md';
+  if ((m = f.match(/^core\/([^/]+\.md)$/))) return `docs/qa-kit/${m[1]}`;
+  if ((m = f.match(/^topics\/([^/]+)\/(.+)$/))) {
+    if (m[1] !== t) return null;
+    const rest = m[2];
+    if (rest === 'README.md') return `docs/qa-kit/readme-${t}.md`;
+    if (rest === 'starter/README.md') return `docs/qa-kit/readme-starter-${t}.md`;
+    if (rest.startsWith('starter/')) return rest.slice('starter/'.length);
+    if (/^[^/]+\.md$/.test(rest)) return `docs/qa-kit/${rest}`;
+    return null;
+  }
+  return null; // root files, tools/, reviews/, topics/README.md stay in the kit
+}
+
+// ======================= K1 opening =======================
+for (const f of MD) {
+  if (f === 'CLAUDE.md') continue;
+  const lines = linesOf(f);
+  let i = 0;
+  if (lines[0] === '---') { i = lines.indexOf('---', 1) + 1; }
+  while (i < lines.length && lines[i].trim() === '') i++;
+  if (!/^# \S/.test(lines[i] ?? '')) { err('K1', loc(f, i), 'thiếu tiêu đề `# …` ở đầu file'); continue; }
+  i++;
+  while (lines[i]?.trim() === '') i++;
+  const sentence = lines[i] ?? '';
+  if (!sentence.trim() || /^\s*([-*>#|]|\d+\.)/.test(sentence)) { err('K1', loc(f, i), 'thiếu câu mô tả sau tiêu đề'); continue; }
+  i++;
+  if (lines[i]?.trim() !== '') { err('K1', loc(f, i), 'câu mô tả phải là một đoạn một dòng'); continue; }
+  while (lines[i]?.trim() === '') i++;
+  const labels = [];
+  while (i < lines.length && /^- \*\*[^*]+\*\*/.test(lines[i])) labels.push(lines[i++]);
+  if (labels.length < 3 || labels.length > 6) err('K1', loc(f, i), `phần mở đầu có ${labels.length} nhãn (cần 3–6)`);
+  const words = [sentence, ...labels].join(' ').split(/\s+/).filter(Boolean).length;
+  if (words > 85) warn('K1', f, `phần mở đầu ${words} từ (ngưỡng ~85)`);
+}
+
+// ======================= K2 line endings =======================
+for (const f of TEXT) if (raw.get(f).includes('\r')) err('K2', f, 'có CRLF');
+
+// ======================= K3 emoji =======================
+const ALLOWED_EMOJI = new Set(['✅', '❌', '⚠']);
+for (const f of MD) {
+  linesOf(f).forEach((l, i) => {
+    // Emoji = default emoji presentation, or any pictograph followed by VS16 (U+FE0F); plain arrows like ↔ pass.
+    for (const m of l.matchAll(/\p{Emoji_Presentation}|(\p{Extended_Pictographic})\uFE0F/gu)) {
+      const ch = m[1] ?? m[0];
+      if (!ALLOWED_EMOJI.has(ch)) err('K3', loc(f, i), `ký hiệu "${ch}" không nằm trong danh sách cho phép`);
+    }
+  });
+}
+
+// ======================= K4 links and anchors =======================
+const LINK_RE = /!?\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+function checkLinks(t) {
+  // project view for topic t: dest -> kit source
+  const proj = new Map();
+  for (const f of ALL) { const d = copyDest(f, t); if (d) proj.set(d, f); }
+  const projDirs = new Set([...proj.keys()].flatMap((d) => { const p = []; let x = path.posix.dirname(d); while (x !== '.') { p.push(x); x = path.posix.dirname(x); } return p; }));
+  for (const f of MD) {
+    if (/^topics\//.test(f) && !f.startsWith(`topics/${t}/`) && f !== 'topics/README.md') continue;
+    const dest = copyDest(f, t);
+    const lines = linesOf(f), mask = fenceMask(lines);
+    lines.forEach((l, i) => {
+      if (mask[i]) return;
+      for (const m of stripInlineCode(l).matchAll(LINK_RE)) {
+        const target = m[2];
+        if (/^(https?:|mailto:)/.test(target)) continue;
+        const [p, frag] = target.split('#');
+        let src; // kit source file that the link opens
+        if (!p) src = f;
+        else if (dest) {
+          const d = path.posix.normalize(path.posix.join(path.posix.dirname(dest), p)).replace(/\/$/, '');
+          if (proj.has(d)) src = proj.get(d);
+          else if (projDirs.has(d)) continue;
+          else { err('K4', loc(f, i), `link "${target}" gãy ở bản copy (${dest}, topic ${t})`); continue; }
+        } else {
+          const k = path.posix.normalize(path.posix.join(path.posix.dirname(f), p)).replace(/\/$/, '');
+          if (raw.has(k) || ALL.includes(k)) src = k;
+          else if (isDir(k)) continue;
+          else { err('K4', loc(f, i), `link "${target}" trỏ tới file không có trong kit`); continue; }
+        }
+        if (frag && src.endsWith('.md') && !anchors(src).has(decodeURIComponent(frag))) err('K4', loc(f, i), `anchor "#${frag}" không có trong ${src}`);
+      }
+    });
+  }
+}
+for (const t of TOPICS) checkLinks(t);
+
+// ======================= K5 privacy =======================
+const PRIV = [
+  [/\b[A-Za-z]:[\\/]+(?:Users|Documents and Settings)[\\/]/i, 'đường dẫn máy Windows'],
+  [/(?:^|[\s"'`(=])\/(?:Users|home)\/[A-Za-z0-9._-]+/, 'đường dẫn máy Unix'],
+  [/\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})/, 'chuỗi giống khoá'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'khoá riêng'],
+];
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+const EMAIL_OK = /(@users\.noreply\.github\.com|@example\.(com|org|net))$/i;
+for (const f of TEXT) {
+  linesOf(f).forEach((l, i) => {
+    for (const [re, what] of PRIV) if (re.test(l)) err('K5', loc(f, i), what);
+    for (const m of l.matchAll(EMAIL)) if (!EMAIL_OK.test(m[0])) err('K5', loc(f, i), `email "${m[0]}"`);
+  });
+}
+
+// ======================= K6 identifiers =======================
+const defs = new Map(); // id -> location
+const fam = {}; // family -> [numbers]
+function define(id, where) {
+  if (defs.has(id)) err('K6', where, `mã ${id} trùng với ${defs.get(id)}`);
+  else defs.set(id, where);
+  const m = id.match(/^(.*)-(\d+)$/);
+  (fam[m[1]] ??= []).push(Number(m[2]));
+}
+const ruleFiles = MD.filter((f) => /(^|\/)rules-[^/]+\.md$/.test(f));
+const lessonFiles = MD.filter((f) => /(^|\/)lessons-learned-[^/]+\.md$/.test(f));
+function blocks(f, kind) {
+  const lines = linesOf(f), mask = fenceMask(lines);
+  lines.forEach((l, i) => {
+    const m = !mask[i] && l.match(/^### ([A-Z]+-\d{2})\. /);
+    if (!m) return;
+    define(m[1], loc(f, i));
+    let j = i + 1;
+    while (j < lines.length && !/^#{2,3} /.test(lines[j])) j++;
+    const body = lines.slice(i + 1, j).join('\n');
+    const need = kind === 'rule' ? ['Quy tắc', 'Hiệu lực', 'Nguồn'] : ['Quy tắc liên quan', 'Nguồn'];
+    for (const n of need) if (!body.includes(`**${n}**`)) err('K6', loc(f, i), `khối ${m[1]} thiếu nhãn **${n}**`);
+  });
+}
+ruleFiles.forEach((f) => blocks(f, 'rule'));
+lessonFiles.forEach((f) => blocks(f, 'lesson'));
+for (const f of MD) {
+  linesOf(f).forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^\| (CK-[A-Z]+-\d{2}|BL-\d{2}) \|/))) define(m[1], loc(f, i));
+    for (const x of l.matchAll(/^\s*- \[ \] \*\*(CK-[A-Z]+-\d{2})\*\*/g)) define(x[1], loc(f, i));
+  });
+}
+for (const [k, nums] of Object.entries(fam)) {
+  const max = Math.max(...nums);
+  for (let n = 1; n <= max; n++) if (!nums.includes(n)) warn('K6', k, `thiếu số ${k}-${String(n).padStart(2, '0')} (số nhảy)`);
+}
+const REF_RE = /(?<![\w-])((?:C|PW|LC|LPW)-\d{2}|CK-[A-Z]+-\d{2})(?!\d)/g;
+for (const f of MD) {
+  linesOf(f).forEach((l, i) => {
+    for (const m of l.matchAll(REF_RE)) if (!defs.has(m[1])) err('K6', loc(f, i), `mã ${m[1]} được trỏ tới nhưng không có khối định nghĩa`);
+  });
+}
+
+// ---------- counts (used by K8 and --stats) ----------
+const conflictRows = (() => {
+  const s = section('core/sources-core.md', '## 3.');
+  if (!s) return 0;
+  return tables('core/sources-core.md').filter((t) => t.start > s.from && t.start < s.to).reduce((a, t) => a + t.rows.length, 0);
+})();
+const mermaidBlocks = [];
+for (const f of MD) {
+  const lines = linesOf(f);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)(`{3,})mermaid\s*$/);
+    if (!m) continue;
+    let j = i + 1;
+    while (j < lines.length && !new RegExp(`^\\s*${m[2]}\\s*$`).test(lines[j])) j++;
+    mermaidBlocks.push({ f, i, code: lines.slice(i + 1, j).map((x) => x.slice(m[1].length)).join('\n') });
+    i = j;
+  }
+}
+const ckFamilies = Object.fromEntries(Object.entries(fam).filter(([k]) => k.startsWith('CK-')).map(([k, v]) => [k, v.length]));
+const stats = {
+  'Quy tắc core': fam.C?.length ?? 0,
+  'Quy tắc topic web-api-playwright': fam.PW?.length ?? 0,
+  'Bài học core': fam.LC?.length ?? 0,
+  'Bài học topic web-api-playwright': fam.LPW?.length ?? 0,
+  'Mục checklist mở và đóng đồ án': (ckFamilies['CK-KICKOFF'] ?? 0) + (ckFamilies['CK-CLOSE'] ?? 0),
+  'Mục checklist của qa-reviewer': Object.entries(ckFamilies).filter(([k]) => !['CK-KICKOFF', 'CK-CLOSE'].includes(k)).reduce((a, [, v]) => a + v, 0),
+  'Họ mã checklist của qa-reviewer': Object.keys(ckFamilies).filter((k) => !['CK-KICKOFF', 'CK-CLOSE'].includes(k)).length,
+  'Dòng sổ xung đột': conflictRows,
+  Agent: AGENTS.length,
+  'Lệnh điều phối': ALL.filter((f) => /^commands\/[^/]+\.md$/.test(f) && !f.endsWith('README.md')).length,
+  'Sơ đồ Mermaid': mermaidBlocks.length,
+  'File trong kit': ALL.length,
+};
+
+// ======================= K7 old source-frame headings =======================
+for (const f of MD) {
+  const lines = linesOf(f), mask = fenceMask(lines);
+  lines.forEach((l, i) => {
+    if (!mask[i] && /^#{1,6} .*(Nguồn [A-Z]\d|Nguồn bổ sung|nguyên văn từ)/i.test(l)) err('K7', loc(f, i), 'tiêu đề khung cũ theo nguồn');
+  });
+}
+
+// ======================= K8 numbers written in files =======================
+for (const f of MD) {
+  linesOf(f).forEach((l, i) => {
+    if (!/^- \*\*/.test(l)) return;
+    // "`X-01` → `X-nn`" or "`X-01` → `nn`"
+    for (const m of l.matchAll(/`((?:CK-)?[A-Z]+)-01` → `(?:\1-)?(\d{2})`/g)) {
+      const n = fam[m[1]]?.length ?? 0, max = Math.max(0, ...(fam[m[1]] ?? [0]));
+      if (Number(m[2]) !== max || n !== max) err('K8', loc(f, i), `ghi ${m[1]}-01 → ${m[2]}, đếm được ${n} mã (lớn nhất ${max})`);
+    }
+    let m;
+    if ((m = l.match(/^- \*\*Số mục\*\*: (\d+) \(`([A-Z]+)-01`/)) && (fam[m[2]]?.length ?? 0) !== Number(m[1])) err('K8', loc(f, i), `ghi ${m[1]} mục, đếm được ${fam[m[2]]?.length ?? 0}`);
+    if ((m = l.match(/^- \*\*Sổ xung đột\*\*: (\d+) dòng/)) && Number(m[1]) !== conflictRows) err('K8', loc(f, i), `ghi ${m[1]} dòng sổ xung đột, đếm được ${conflictRows}`);
+    if ((m = l.match(/^- \*\*Agent\*\*: (\d+)/)) && Number(m[1]) !== AGENTS.length) err('K8', loc(f, i), `ghi ${m[1]} agent, đếm được ${AGENTS.length}`);
+  });
+}
+if (raw.has('CHANGELOG.md')) {
+  const t = tables('CHANGELOG.md').find((x) => x.header[0] === 'Mục' && x.header[1] === 'Số');
+  if (!t) err('K8', 'CHANGELOG.md', 'thiếu bảng số liệu (cột "Mục", "Số")');
+  else {
+    for (const r of t.rows) {
+      const key = r.cells[0];
+      if (key.startsWith('Mục checklist họ ')) {
+        const famKey = key.replace('Mục checklist họ ', '').replace(/`/g, '');
+        if ((ckFamilies[famKey] ?? -1) !== Number(r.cells[1])) err('K8', loc('CHANGELOG.md', r.i), `${famKey}: ghi ${r.cells[1]}, đếm được ${ckFamilies[famKey] ?? 0}`);
+      } else if (key in stats) {
+        if (stats[key] !== Number(r.cells[1])) err('K8', loc('CHANGELOG.md', r.i), `${key}: ghi ${r.cells[1]}, đếm được ${stats[key]}`);
+      } else warn('K8', loc('CHANGELOG.md', r.i), `dòng "${key}" không có số đếm để đối chiếu`);
+    }
+  }
+}
+
+// ======================= K9 agents =======================
+function frontmatter(f) {
+  const lines = linesOf(f);
+  if (lines[0] !== '---') return null;
+  const end = lines.indexOf('---', 1);
+  const fm = {};
+  for (const l of lines.slice(1, end)) { const m = l.match(/^(\w+):\s*(.*)$/); if (m) fm[m[1]] = m[2].trim(); }
+  return fm;
+}
+const agentTools = {};
+for (const f of AGENT_FILES) {
+  const fm = frontmatter(f), name = path.posix.basename(f, '.md');
+  if (!fm) { err('K9', f, 'thiếu frontmatter'); continue; }
+  if (fm.name !== name) err('K9', f, `name "${fm.name}" khác tên file`);
+  if (!fm.description) err('K9', f, 'thiếu description');
+  if (!fm.tools) err('K9', f, 'thiếu tools');
+  agentTools[name] = (fm.tools ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+}
+for (const t of TOPICS) {
+  const pf = `topics/${t}/pipeline-${t}.md`;
+  if (!raw.has(pf)) { err('K9', `topics/${t}`, 'thiếu file pipeline'); continue; }
+  const lab = linesOf(pf).find((l) => l.startsWith('- **Agent tham gia**:'));
+  const names = lab ? lab.replace(/^- \*\*Agent tham gia\*\*:/, '').split('+')[0].split(',').map((x) => x.trim()).filter(Boolean) : [];
+  if (!names.length) err('K9', pf, 'thiếu nhãn "Agent tham gia"');
+  for (const n of names) if (!AGENTS.includes(n)) err('K9', pf, `agent "${n}" không có file trong agents/`);
+  const mf = `topics/${t}/mcp-${t}.md`;
+  if (!raw.has(mf)) continue;
+  const s = section(mf, '## 3.');
+  const tb = s && tables(mf).find((x) => x.start > s.from && x.start < s.to);
+  if (!tb) { err('K9', mf, 'thiếu bảng công cụ ở mục 3'); continue; }
+  const seen = new Set();
+  for (const r of tb.rows) {
+    const a = r.cells[0];
+    seen.add(a);
+    const table = r.cells[1] === 'Không có' ? [] : [...r.cells[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]);
+    const real = (agentTools[a] ?? []).filter((x) => x.startsWith('mcp__')).map((x) => x.replace(/^mcp__[^_]+(?:-[^_]+)*__/, ''));
+    if (!agentTools[a]) { err('K9', loc(mf, r.i), `agent "${a}" không có trong agents/`); continue; }
+    const miss = real.filter((x) => !table.includes(x)), extra = table.filter((x) => !real.includes(x));
+    if (miss.length || extra.length) err('K9', loc(mf, r.i), `${a}: bảng lệch dòng tools: (thiếu ${miss.join(', ') || '–'}; thừa ${extra.join(', ') || '–'})`);
+  }
+  for (const n of names) if (!seen.has(n)) err('K9', mf, `bảng mục 3 thiếu agent ${n}`);
+}
+
+// ======================= K10 tables =======================
+// Long verbatim cells kept on purpose (source P wording, hand-off of cluster 2): file + row prefix.
+const LONG_CELL_OK = [
+  ['topics/web-api-playwright/lessons-learned-web-api-playwright.md', '| LPW-13 '],
+  ['topics/web-api-playwright/mcp-web-api-playwright.md', '| script-gen-playwright '],
+];
+for (const f of MD) {
+  const lines = linesOf(f);
+  for (const t of tables(f)) {
+    for (const r of t.rows) {
+      if (r.cells.length !== t.header.length) warn('K10', loc(f, r.i), `dòng bảng có ${r.cells.length} ô, tiêu đề có ${t.header.length}`);
+      const long = r.cells.map((c) => c.length).filter((n) => n > 300);
+      if (long.length && !LONG_CELL_OK.some(([lf, p]) => lf === f && lines[r.i].startsWith(p))) warn('K10', loc(f, r.i), `ô dài ${Math.max(...long)} ký tự`);
+    }
+  }
+}
+
+// ======================= K11 agent length =======================
+// Line counts of the source P versions (PM guide 4.1); kit name -> P lines.
+const P_LINES = { 'healer-playwright': 58, 'test-impl': 78, 'test-design': 120, 'bug-reporter': 122, 'script-gen-playwright': 132, 'executor-playwright': 148, 'qa-reviewer': 241, 'qa-orchestrator': 188 };
+for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
+  const n = path.posix.basename(f, '.md');
+  if (!raw.has(f) || !P_LINES[n]) continue;
+  const len = linesOf(f).length - (raw.get(f).endsWith('\n') ? 1 : 0);
+  const pct = Math.round((len / P_LINES[n] - 1) * 100);
+  if (pct > 20) warn('K11', f, `${len} dòng, bản P ${P_LINES[n]} (+${pct}%)`);
+}
+
+// ======================= K12 source coverage =======================
+{
+  const f = 'core/sources-core.md';
+  const s = raw.has(f) && section(f, '## 2.');
+  if (!s) err('K12', f, 'thiếu mục 2');
+  else {
+    for (let n = 1; n <= 31; n++) if (!new RegExp(`\\| R${n} \\|`).test(s.text)) err('K12', f, `R${n} không có trong bảng mục 2.1`);
+    for (let n = 1; n <= 24; n++) if (!new RegExp(`#${n}(?!\\d)`).test(s.text)) err('K12', f, `ai-log #${n} không có trong mục 2`);
+    for (let n = 1; n <= 21; n++) if (!new RegExp(`\\bL${n}(?!\\d)`).test(s.text)) err('K12', f, `L${n} không có trong mục 2`);
+    if (!/12 lời dặn/.test(s.text)) err('K12', f, 'mục 2.2 không nói tới đủ 12 lời dặn');
+  }
+}
+
+// ======================= K13 verbatim of source P (optional) =======================
+if (SOURCE_P) {
+  const norm = (s) => s.replace(/\*\*|`|\[|\]\([^)]*\)/g, '').replace(/[|\s·:;,.()"“”]+/g, ' ').trim().toLowerCase();
+  const corpus = norm(MD.map((f) => raw.get(f)).join('\n'));
+  const files = ['CLAUDE.md', 'docs/ai-agent-workflow.md', 'docs/ai-log.md', '.claude/commands/qa-orchestrator.md']
+    .concat(fs.existsSync(path.join(SOURCE_P, '.claude/agents')) ? fs.readdirSync(path.join(SOURCE_P, '.claude/agents')).map((x) => `.claude/agents/${x}`) : []);
+  for (const pf of files) {
+    const p = path.join(SOURCE_P, pf);
+    if (!fs.existsSync(p)) { warn('K13', pf, 'không đọc được ở nguồn P'); continue; }
+    const items = fs.readFileSync(p, 'utf8').replace(/\r/g, '').split('\n').filter((l) => /^\s*(- |\d+\. |\|)/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(norm).filter((x) => x.length > 25);
+    const missing = items.filter((x) => !corpus.includes(x));
+    if (missing.length) warn('K13', `P ${pf}`, `${missing.length}/${items.length} dòng không thấy nguyên văn (soát tay; đường dẫn, tên agent đã đổi cũng tính)`);
+  }
+} else info('K13', 'bỏ qua: cần --source-p=<thư mục repo P>');
+
+// ======================= K14 Mermaid =======================
+const CLASSDEF = [
+  'classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b',
+  'classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b',
+  'classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b',
+  'classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b',
+];
+for (const b of mermaidBlocks) {
+  const first = b.code.trim().split('\n')[0].trim();
+  const type = first.split(/\s+/)[0];
+  if (!['flowchart', 'sequenceDiagram', 'stateDiagram-v2'].includes(type)) warn('K14', loc(b.f, b.i), `loại sơ đồ "${type}" ngoài danh sách GitHub hiển thị chắc`);
+  if (type === 'flowchart') {
+    for (const c of CLASSDEF) if (!b.code.includes(c)) warn('K14', loc(b.f, b.i), `thiếu "${c.split(' ').slice(0, 2).join(' ')}" đúng màu chuẩn`);
+    const ids = new Set([...b.code.matchAll(/^\s*([A-Z][A-Z0-9]{0,5})\s*(?:\[|\(|\{)/gm)].map((m) => m[1]));
+    if (ids.size > 24) warn('K14', loc(b.f, b.i), `${ids.size} nút (ngưỡng ~20)`);
+  }
+  if (/\p{Extended_Pictographic}/u.test(b.code)) warn('K14', loc(b.f, b.i), 'có emoji trong sơ đồ');
+}
+async function parseMermaid() {
+  if (!MERMAID_DIR || !fs.existsSync(path.join(MERMAID_DIR, 'mermaid'))) {
+    err('K14', 'mermaid', 'cần thư mục node_modules có mermaid và jsdom (--mermaid=<dir> hoặc KIT_MERMAID_MODULES)');
+    return;
+  }
+  const { JSDOM } = await import(pathToFileURL(path.join(MERMAID_DIR, 'jsdom/lib/api.js')).href);
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  const mermaid = (await import(pathToFileURL(path.join(MERMAID_DIR, 'mermaid/dist/mermaid.core.mjs')).href)).default;
+  mermaid.initialize({ startOnLoad: false });
+  let ok = 0;
+  for (const b of mermaidBlocks) {
+    try { await mermaid.parse(b.code); ok++; } catch (e) { err('K14', loc(b.f, b.i), `Mermaid không phân tích được: ${String(e.message).split('\n')[0]}`); }
+  }
+  info('K14', `phân tích Mermaid: ${ok}/${mermaidBlocks.length} sơ đồ hợp lệ`);
+}
+if (WANT_MERMAID) await parseMermaid();
+else info('K14', 'chỉ kiểm classDef và loại sơ đồ; thêm --mermaid=<node_modules> để phân tích cú pháp');
+
+// ======================= K15 finding levels =======================
+{
+  const qr = 'agents/qa-reviewer.md', orch = 'commands/qa-orchestrator.md', ppc = 'core/pipeline-principles-core.md';
+  if (raw.has(qr)) {
+    const lv = linesOf(qr).findIndex((l) => l.startsWith('Mức: '));
+    if (lv < 0) err('K15', qr, 'mẫu báo cáo mục 7 thiếu dòng "Mức:"');
+    else for (const w of ['Nghiêm trọng', 'Lớn', 'Nhỏ', 'Nghi ngờ']) if (!linesOf(qr)[lv].includes(`**${w}**`)) err('K15', loc(qr, lv), `dòng "Mức" thiếu ${w}`);
+  }
+  for (const f of [qr, orch].filter((x) => raw.has(x))) {
+    linesOf(f).forEach((l, i) => {
+      if (/\b(Major|Minor)\b/.test(l)) err('K15', loc(f, i), 'Major / Minor dùng làm nhãn mức phát hiện');
+      if (/\bCritical\b/.test(l) && !/Critical \/ High/.test(l)) err('K15', loc(f, i), 'Critical dùng ngoài thang severity của bug');
+    });
+  }
+  // Review step names used by orchestrator and pipeline (hand-off of cluster 3): healer, final, completion.
+  if (raw.has(qr)) {
+    const steps = linesOf(qr).find((l) => /review-<bước>\.md/.test(l) && /bước: `test-design`/.test(l));
+    if (!steps) err('K15', qr, 'mẫu báo cáo mục 7 thiếu danh sách tên bước review');
+    else for (const st of ['healer', 'final', 'completion']) if (!steps.includes(`\`${st}\``)) err('K15', qr, `danh sách bước review thiếu \`${st}\``);
+  }
+  for (const f of [orch, ppc].filter((x) => raw.has(x))) {
+    const l = linesOf(f).find((x) => /Lượt 2 chỉ chạy khi/.test(x));
+    if (!l) err('K15', f, 'thiếu câu luật lượt 2');
+    else if (!(l.includes('Nghiêm trọng') && l.includes('Lớn'))) err('K15', f, 'câu luật lượt 2 thiếu "Nghiêm trọng" hoặc "Lớn"');
+  }
+}
+
+// ======================= K16 folder READMEs =======================
+const README_DIRS = ['agents', 'commands', 'core', 'topics', 'tools', 'reviews', ...TOPICS.flatMap((t) => [`topics/${t}`, `topics/${t}/starter`])];
+const globRe = (p) => new RegExp('^' + p.replace(/[.+^${}()|\\]/g, '\\$&').replace(/<[^>]+>/g, '[^/]+').replace(/\*/g, '[^/]*') + '$');
+for (const d of README_DIRS) {
+  const rf = `${d}/README.md`;
+  if (!raw.has(rf)) { err('K16', d, 'thiếu README.md'); continue; }
+  const recursive = d.endsWith('/starter');
+  const real = ALL.filter((f) => f.startsWith(d + '/') && f !== rf).map((f) => f.slice(d.length + 1))
+    .map((r) => (recursive || !r.includes('/') ? r : r.split('/')[0] + '/'));
+  const realSet = [...new Set(real)];
+  const t = tables(rf).find((x) => x.header[0] === 'File');
+  if (!t) { err('K16', rf, 'thiếu bảng file (cột đầu "File")'); continue; }
+  const listed = t.rows.map((r) => (r.cells[0].match(/`([^`]+)`/) ?? [])[1]).filter(Boolean);
+  for (const x of listed) {
+    if (/[<*]/.test(x)) continue;
+    if (!realSet.includes(x)) err('K16', rf, `bảng ghi "${x}" nhưng thư mục không có`);
+  }
+  for (const r of realSet) if (!listed.some((x) => x === r || (/[<*]/.test(x) && globRe(x).test(r)))) err('K16', rf, `"${r}" có trong thư mục nhưng bảng file không ghi`);
+}
+
+// ======================= K17 copy destinations =======================
+for (const t of TOPICS) {
+  const seen = new Map();
+  for (const f of ALL) {
+    const d = copyDest(f, t);
+    if (!d) continue;
+    if (seen.has(d)) err('K17', f, `đích ${d} trùng với ${seen.get(d)} (topic ${t})`);
+    seen.set(d, f);
+    if (/^\.claude\/.*README\.md$/i.test(d)) err('K17', f, `README không được đặt trong ${d}`);
+  }
+  info('K17', `topic ${t}: ${seen.size} file sang đồ án`);
+}
+
+// ======================= K18 old names =======================
+{
+  const OLD_TOPIC = ['e2e', 'api', 'playwright'].join('-');
+  let inSources = 0;
+  for (const f of TEXT) {
+    if (f === 'tools/check-kit.mjs') continue;
+    linesOf(f).forEach((l, i) => {
+      if (!l.includes(OLD_TOPIC)) return;
+      if (f === 'core/sources-core.md') inSources++;
+      else err('K18', loc(f, i), `còn tên topic cũ ${OLD_TOPIC}`);
+    });
+  }
+  if (inSources > 2) err('K18', 'core/sources-core.md', `tên topic cũ xuất hiện ${inSources} lần (chỉ cho 2 chỗ lịch sử)`);
+  // Old bare agent names used as agent references (history, sources and lessons are exempt).
+  const OLD = '(script-gen|executor|healer)';
+  const pats = [new RegExp(`agents/${OLD}\\.md`), new RegExp(`\\bagent \`?${OLD}\\b(?!-)`, 'i'), new RegExp(`\\b${OLD} agent\\b`, 'i')];
+  for (const f of TEXT) {
+    if (f === 'tools/check-kit.mjs' || f === 'core/sources-core.md' || /lessons-learned-/.test(f)) continue;
+    const lines = linesOf(f);
+    let inNguon = false;
+    lines.forEach((l, i) => {
+      if (/^## /.test(l)) inNguon = /^## Nguồn\b/.test(l);
+      if (inNguon || /^- \*\*Nguồn\*\*/.test(l) || /đồ án mẫu gọi|bản P|nguồn P|\b[PL] `/.test(l)) return;
+      if (pats.some((p) => p.test(l))) err('K18', loc(f, i), 'tên agent cũ không có hậu tố -playwright');
+    });
+  }
+}
+
+// ======================= report =======================
+let nErr = 0, nWarn = 0;
+console.log(`check-kit: ${ALL.length} file, ${MD.length} md, ${AGENTS.length} agent, ${mermaidBlocks.length} sơ đồ Mermaid, topic ${TOPICS.join(', ')}`);
+for (const [k, r] of Object.entries(out)) {
+  nErr += r.err.length; nWarn += r.warn.length;
+  console.log(`${k.padEnd(4)} ${RULES[k].padEnd(62, ' ')} Lỗi ${r.err.length}, Cảnh báo ${r.warn.length}`);
+}
+for (const [k, r] of Object.entries(out)) {
+  for (const e of r.err) console.log(`  [${k}] Lỗi: ${e}`);
+  const w = VERBOSE ? r.warn : r.warn.slice(0, 10);
+  for (const e of w) console.log(`  [${k}] Cảnh báo: ${e}`);
+  if (w.length < r.warn.length) console.log(`  [${k}] … thêm ${r.warn.length - w.length} cảnh báo (--verbose)`);
+  for (const e of r.info) console.log(`  [${k}] ${e}`);
+}
+if (STATS) {
+  console.log('Số đếm:');
+  for (const [k, v] of Object.entries(stats)) console.log(`  ${k}: ${v}`);
+  for (const [k, v] of Object.entries(ckFamilies)) console.log(`  ${k}: ${v}`);
+}
+console.log(`Tổng: Lỗi ${nErr}, Cảnh báo ${nWarn}`);
+process.exit(nErr ? 1 : 0);

@@ -434,11 +434,12 @@ Người duyệt bác một bug thì orchestrator ghi lý do bác vào `triage.m
 | `script-issue` | Lỗi của code test (locator, chờ, logic test), kể cả lỗi hết giờ / `ReferenceError` trong test bug đã biết (PW-19) | Bước 5 healer-playwright | Chặn RTM tới khi xử lý hoặc `needs-manual-fix` |
 | `real-bug` | Sản phẩm làm sai so với expected; không chắc thì chọn nhãn này để người quyết | HITL #3 | Chặn bước 6 tới khi duyệt |
 | `flaky` | Fail rồi pass khi chạy lại riêng (PW-21) | Bước 7 | Không chặn bước sau; chặn điều kiện xong của feature (mục 11) |
-| Lỗi môi trường | 503, máy chủ ngủ, lỗi mạng, cổng bị chặn, hết ngân sách request (C-08, PW-25) | Tạm dừng ([pipeline-principles-core.md](pipeline-principles-core.md) mục 8) | Chặn lần chạy; không tính là bug hay pass |
+| `env-issue` (lỗi môi trường) | 503, máy chủ ngủ, lỗi mạng, cổng bị chặn, hết ngân sách request (C-08, PW-25); ghi `Blocked` | Tạm dừng ([pipeline-principles-core.md](pipeline-principles-core.md) mục 8), chạy lại khi môi trường sống | Chặn lần chạy; không tính là bug hay pass; không gửi healer-playwright, không vào HITL #3 |
+| `spec-gap` | Sản phẩm làm điều requirement và Q&A không nói tới hoặc nói mâu thuẫn; chưa đủ bằng chứng thì chọn `real-bug` | Câu hỏi mới trong `q-and-a.md`, HITL #3 | Chặn bước 6 cho TC đó tới khi người duyệt trả lời |
 | `needs-manual-fix` | Healer sửa 2 vòng chưa được | Báo người dùng | Chặn điều kiện xong tới khi người duyệt quyết |
 | `reclassify: real-bug` | Healer debug thấy sản phẩm làm sai | HITL #3 | Như `real-bug` |
 
-Nhãn riêng cho lỗi môi trường và lỗ hổng requirement trong `triage.md` do agent executor-playwright quyết; danh sách nhãn chính thức ở agent đó.
+Hai nhãn `env-issue`, `spec-gap` chỉ dùng khi có bằng chứng; agent executor-playwright quyết nhãn, danh sách nhãn chính thức của `triage.md` ở agent đó. (Khuyến nghị; ADD-27 bản QA sửa)
 
 ### 6.2 Vòng lặp và giới hạn
 
@@ -518,6 +519,7 @@ Gọi lại pipeline: `/qa-orchestrator <feature>` (tự suy bước từ bảng
 | Có `triage.md`, chưa có `reviews/review-executor.md` | Bước 4 xong, chưa soát | Soát bước 4 |
 | `triage.md` còn script-issue (kiểm `heal_counters`) | Đang vòng healer | Bước 5 hoặc `needs-manual-fix` |
 | `triage.md` có real-bug, chưa có `defects.md` | Chờ HITL #3 hoặc bước 6 | HITL #3, rồi bước 6 |
+| `triage.md` có `spec-gap` chưa thành câu trả lời trong `q-and-a.md` | Chờ người duyệt trả lời câu hỏi mới | HITL #3 (Khuyến nghị) |
 | Có `defects.md` (hoặc không có real-bug), chưa có `rtm.md` | Bước 6 xong | Bước 7 |
 | Có `rtm.md` + `rtm-report.html`, chưa có `reviews/review-defects.md` | Bước 7 xong, **chưa hoàn tất** | Soát bước 6 + 7 |
 | Có `reviews/review-defects.md`, chưa có `reviews/review-final.md` | Chờ review cuối | Bước 8 |
@@ -592,7 +594,7 @@ Mỗi đợt test (một feature hoặc một nhóm feature) kết thúc bằng 
 |---|---|
 | Điều kiện vào | Mọi feature của đợt đã qua cổng commit / push (mục 8.2) |
 | Việc | Danh sách CK-CLOSE-01 → 06 ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 7: bug chưa sửa thành backlog có chủ, testware dùng lại, môi trường về trạng thái đã thỏa thuận (dữ liệu API dọn sót 0, PW-23), chọn vài test xanh lâu ngày cố tình làm hỏng một lần |
-| Đầu ra | Báo cáo hoàn tất theo [template-test-completion-report-core.md](template-test-completion-report-core.md); số liệu sinh bằng script (C-14) |
+| Đầu ra | Báo cáo hoàn tất theo [template-test-completion-report-core.md](template-test-completion-report-core.md); số liệu sinh bằng script (C-14); review của qa-reviewer ở `reviews/review-completion.md` |
 | Người làm | orchestrator điền khung; qa-reviewer soát (người lập khác người soát) |
 | Cổng | Người duyệt duyệt báo cáo và danh sách commit cuối (CK-CLOSE-06) |
 | Xong khi | Review báo cáo không còn Nghiêm trọng / Lớn; báo cáo ghi người duyệt, ngày |

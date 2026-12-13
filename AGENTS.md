@@ -1,59 +1,128 @@
 # Hướng dẫn cho AI agent: dùng qa-agent-kit để mở một đồ án test
 
-Cửa vào cho AI: đọc file này trước, chọn topic, copy đúng file sang đồ án mới, rồi làm theo pipeline của topic.
+Cửa vào cho AI ở repo kit: đọc file này trước, chọn topic, copy đúng file sang đồ án mới, rồi làm theo pipeline của topic.
 
-- **Kit gồm**: kho agent chung, lệnh điều phối, tài liệu core (đúng với mọi kiểu test), tài liệu topic (riêng từng kiểu test)
-- **Topic có sẵn**: `e2e-api-playwright` (web E2E và API bằng Playwright)
-- **Người dùng cần cung cấp**: môi trường test và phiếu `setup-env-<topic>.md`
-- **Phiên bản**: xem `CHANGELOG.md`
+- **Kit gồm**: 7 agent, lệnh `/qa-orchestrator`, tài liệu core và topic, README thư mục
+- **Topic có sẵn**: `web-api-playwright` (web và REST API bằng Playwright + TypeScript)
+- **Người dùng cung cấp**: môi trường test và phiếu `setup-env-<topic>.md` đã điền
+- **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
+- **Chỉ ở kit**: file này không copy sang đồ án
 
 ## 1. Đọc theo thứ tự
 
-1. `core/rules-core.md`: quy tắc bắt buộc (mã `C-xx`).
-2. `core/pipeline-principles-core.md`: vai trò, cổng HITL, vòng review, đánh số.
-3. `topics/<topic>/pipeline-<topic>.md`: các bước và agent tham gia.
-4. `topics/<topic>/rules-<topic>.md`: quy tắc riêng của topic.
-5. `core/lessons-learned-core.md` và `topics/<topic>/lessons-learned-<topic>.md`: chuyện đã xảy ra, để không lặp lại.
-6. `topics/<topic>/setup-env-<topic>.md` và `tooling-<topic>.md`: cần gì để dựng đồ án.
+Ở repo kit, khi mở đồ án:
+
+1. `AGENTS.md` (file này).
+2. [core/kickoff-checklist-core.md](core/kickoff-checklist-core.md): danh sách kiểm `CK-KICKOFF-01` → `17` và `CK-CLOSE-01` → `08`, bảng copy, khung `CLAUDE.md` và `docs/ai-log.md` của đồ án.
+3. `topics/<topic>/pipeline-<topic>.md` mục 3 "Agent tham gia": agent nào phải copy.
+4. `topics/<topic>/setup-env-<topic>.md`: phiếu người dùng điền.
+5. Khi cần biết một thư mục chứa gì: `README.md` của thư mục đó ([agents/](agents/README.md), [commands/](commands/README.md), [core/](core/README.md), [topics/](topics/README.md), [tools/](tools/README.md), [reviews/](reviews/README.md)).
+
+Ở đồ án, sau khi copy (khung `CLAUDE.md` của đồ án, [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 4):
+
+1. `CLAUDE.md` của đồ án.
+2. `docs/qa-kit/rules-core.md`, rồi `docs/qa-kit/rules-<topic>.md`.
+3. `docs/qa-kit/pipeline-principles-core.md`, rồi `docs/qa-kit/pipeline-<topic>.md`.
+4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic>.md`.
+5. `docs/qa-kit/doc-standard-core.md`.
+6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; bản đồ file `docs/qa-kit/README.md` và các `readme-*.md`.
 
 ## 2. Chọn topic
 
 | Người dùng muốn test | Topic |
 |---|---|
-| Web (màn hình, luồng người dùng), REST API | `e2e-api-playwright` |
-| Kiểu test chưa có topic | Không tự chế pipeline: báo người dùng, đề xuất viết topic mới trước (pipeline, rules, lessons, setup-env, tooling theo mẫu topic có sẵn) |
+| Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
+| Bảo mật web và API, hiệu năng, cơ sở dữ liệu, ứng dụng di động, chatbot dùng LLM | dự kiến: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` (chưa có, viết topic trước) |
+| Kiểu test chưa có topic | Không tự chế pipeline: báo người dùng, đề xuất viết topic mới trước (CK-KICKOFF-01; mục 5) |
 
 ## 3. Copy sang đồ án mới
 
-Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private).
+Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private). Bảng dưới chép từ [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 2; lệch nhau thì file đó đúng và `tools/check-kit.mjs` (K17) giả lập theo nó.
+
+Sơ đồ cho thấy thư mục nào của kit đi tới chỗ nào trong đồ án. Hình khối: hình bình hành = file, thư mục; nhãn mũi tên ghi cách copy khi không giữ tên.
+
+```mermaid
+flowchart LR
+    subgraph KIT["Repo kit"]
+        KA[/"agents/tên.md<br/>agent của topic"/]
+        KC[/"commands/<br/>qa-orchestrator.md"/]
+        KR[/"core/*-core.md<br/>topics/topic/*.md"/]
+        KM[/"core/template-qa-kit-map-core.md"/]
+        KD[/"README.md của agents/, commands/,<br/>core/, topics/topic/, starter/"/]
+        KS[/"topics/topic/starter/"/]
+        KO[/"Không copy: file ở gốc kit,<br/>tools/, reviews/, topics/README.md"/]
+    end
+    subgraph DA["Đồ án"]
+        PA[/".claude/agents/"/]
+        PC[/".claude/commands/"/]
+        PK[/"docs/qa-kit/<br/>giữ tên file"/]
+        PM[/"docs/qa-kit/README.md<br/>bản đồ"/]
+        PD[/"docs/qa-kit/readme-*.md"/]
+        PR[/"gốc repo<br/>package.json, scripts/, tests/"/]
+    end
+    KA --> PA
+    KC --> PC
+    KR --> PK
+    KM -- "điền khung" --> PM
+    KD -- "đổi tên" --> PD
+    KS --> PR
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class KA,KC,KR,KM,KD,KS,KO,PA,PC,PK,PM,PD,PR file
+```
+
+Đọc sơ đồ:
+
+- File md của core và topic vào chung `docs/qa-kit/`, giữ tên; tên file đã ghi phạm vi (`rules-core.md` khác `rules-web-api-playwright.md`) nên không nhầm.
+- README của thư mục đổi tên thành `readme-*.md` để không trùng nhau và không nằm trong `.claude/`.
+- File ở gốc kit, `tools/`, `reviews/`, `topics/README.md` chỉ dùng ở repo kit.
 
 | Từ kit | Tới đồ án |
 |---|---|
 | `agents/<tên>.md` (chỉ agent có trong bảng "Agent tham gia" của pipeline topic) | `.claude/agents/<tên>.md` |
+| `agents/README.md` | `docs/qa-kit/readme-agents.md` |
 | `commands/qa-orchestrator.md` | `.claude/commands/qa-orchestrator.md` |
-| `core/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
-| `topics/<topic>/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
-| `topics/<topic>/starter/` | gốc repo đồ án, chỉnh theo `starter/README.md` |
-
-Tên file đã ghi rõ phạm vi (`rules-core.md` khác `rules-e2e-api-playwright.md`), nên để chung một thư mục `docs/qa-kit/` không nhầm.
+| `commands/README.md` | `docs/qa-kit/readme-commands.md` |
+| `core/*.md` (trừ `README.md`, `template-qa-kit-map-core.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| `core/README.md` | `docs/qa-kit/readme-core.md` |
+| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md` (điền khung thành bản đồ của đồ án) |
+| `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
+| `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, chỉnh theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
+| `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy |
 
 ## 4. Sau khi copy
 
-1. Nhờ người dùng điền `docs/qa-kit/setup-env-<topic>.md` (hoặc hỏi từng ô còn trống, gom một lần theo R14 trong `rules-core.md`).
-2. Làm bước 0 của pipeline: dựng dự án, smoke test fail được, CI xanh.
-3. Viết `CLAUDE.md` của đồ án: trỏ tới `docs/qa-kit/`, ghi lệnh, quy ước đặt tên, số bug trống tiếp theo, quy tắc git.
-4. Ghi mục đầu tiên vào `docs/ai-log.md`: phiên bản kit đã dùng, topic, ngày.
-5. Chạy `/qa-orchestrator <feature>` cho feature đầu tiên.
+Làm theo [kickoff-checklist-core.md](core/kickoff-checklist-core.md), mỗi việc một mã:
 
-## 5. Cuối đồ án: đưa bài học về kit
+1. Phiếu `docs/qa-kit/setup-env-<topic>.md` đủ ô bắt buộc; ô trống thì hỏi người dùng, gom một lần (C-19); bí mật chỉ ở `.env` (CK-KICKOFF-02 → 06).
+2. Đối chiếu file đã copy với bảng ở mục 3, điền bản đồ `docs/qa-kit/README.md`, kiểm link (CK-KICKOFF-07 → 10).
+3. Bước 0 của pipeline: dựng dự án từ code mẫu, smoke test fail được, CI xanh (CK-KICKOFF-11).
+4. Viết `CLAUDE.md` của đồ án theo khung, ghi phiên bản kit (CK-KICKOFF-12); mục #1 của `docs/ai-log.md` (CK-KICKOFF-13).
+5. Kế hoạch test, họp khởi động, requirement của feature đầu tiên, người duyệt duyệt kế hoạch (CK-KICKOFF-14 → 17).
+6. Chạy `/qa-orchestrator <feature>` cho feature đầu tiên.
 
-1. Đọc `docs/ai-log.md` của đồ án, phân loại từng bài học: chung → `core/lessons-learned-core.md`, riêng → `topics/<topic>/lessons-learned-<topic>.md` (giữ nguyên văn, ghi nguồn đồ án).
-2. Quy tắc mới → `rules-core.md` hoặc `rules-<topic>.md`; agent cần đổi → `agents/`.
-3. Giữ nguyên văn và số mục gốc; chi tiết riêng của đồ án (tên hệ thống, mã bug) giữ làm ví dụ.
-4. Ghi phiên bản mới vào `CHANGELOG.md`; hỏi người dùng trước khi commit.
+## 5. Thêm topic mới
 
-## 6. Không được
+- Tên theo quy ước `<đối tượng>-<công cụ>`; danh sách file bắt buộc và tùy chọn của một topic, lộ trình topic: [topics/README.md](topics/README.md).
+- Agent mới của topic vào kho chung `agents/`; agent gắn công cụ mang hậu tố công cụ (quyết định chủ kit 7, 21).
+- Topic mới tăng số phụ của kit (v0.2); chạy `node tools/check-kit.mjs` (K9, K16, K17 kiểm pipeline, README, đích copy của topic mới).
+
+## 6. Cuối đồ án: đưa bài học về kit
+
+- Vòng đưa bài học về kit và sơ đồ của nó ở [core/lessons-learned-core.md](core/lessons-learned-core.md) mục 3; file này không vẽ lại.
+- Trong đồ án chỉ ghi vào `docs/ai-log.md`; lúc đóng đồ án đánh dấu mỗi mục "chung" hay "riêng topic" và gửi về kit (CK-CLOSE-07, 08).
+- Ở repo kit: cấp mã `LC-` / `L<topic>-` mới, quy tắc mới vào với hiệu lực Khuyến nghị (Bắt buộc khi lặp ở đồ án thứ hai hoặc từng gây lỗi Nghiêm trọng); chạy `node tools/check-kit.mjs`, qa-reviewer soát, ghi [CHANGELOG.md](CHANGELOG.md), người dùng duyệt commit và tag.
+- Đề xuất chưa nhận ghi ở [BACKLOG.md](BACKLOG.md) kèm lý do và nguồn.
+
+## 7. Không được
 
 - Không copy cả kho agent vào đồ án (agent không liên quan có thể bị gọi nhầm).
+- Không đặt README trong `.claude/agents/` hay `.claude/commands/` của đồ án.
 - Không sửa tài liệu trong kit khi đang làm đồ án; ghi vào đồ án trước, cuối đồ án mới đưa về kit.
 - Không để đồ án link tới kit.
+- Không tự chế pipeline cho kiểu test chưa có topic.

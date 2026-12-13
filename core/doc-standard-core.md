@@ -1,11 +1,11 @@
 # Chuẩn tài liệu (doc-standard-core)
 
-Quy ước trình bày file Markdown của đồ án và của kit: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, ký hiệu.
+Quy ước trình bày file Markdown của đồ án và của kit: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, ký hiệu, README thư mục.
 
 - **Áp dụng cho**: mọi file md của đồ án và của kit
 - **Máy kiểm**: máy kiểm tài liệu của topic; ở repo kit: `tools/check-kit.mjs`
 - **Quy tắc liên quan**: C-29 đến C-34 ([rules-core.md](rules-core.md))
-- **Nguồn**: P `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–13)
+- **Nguồn**: P `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–14)
 
 ## 1. Khung chung
 
@@ -196,6 +196,17 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - **Kỹ thuật**: …
 - **Quyền ghi**: … (file nào được tạo / sửa; không có Bash thì ghi rõ)
 
+## Phạm vi sử dụng
+- **Hoạt động ISTQB**: …
+- **Điều kiện vào**: … (khi có)
+- **Đầu vào → Đầu ra**: …
+- **Xong khi**: …
+- **Không được**: …
+- **Người soát**: qa-reviewer (`reviews/review-<bước>.md`, checklist CK-<bước>), rồi cổng kế tiếp
+- **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `<mã topic>-` ở `docs/qa-kit/rules-<topic>.md`, `LC-` / `L<mã topic>-` ở `docs/qa-kit/lessons-learned-*.md`
+- **Nguồn**: …
+
+## Vai trò
 <Đoạn "Bạn là …" nguyên văn P>
 
 ## Đầu vào
@@ -208,17 +219,18 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Phụ lục: L … / O …
 ```
 
-- Nhãn đầu thay khối "Phạm vi sử dụng" và chú thích HTML của bản gom.
+- Thứ tự cố định: frontmatter → `# Agent <tên>` + câu mô tả + 5 nhãn đầu → `## Phạm vi sử dụng` → `## Vai trò` → thân bài nguyên văn P → `## Nguồn`. Nhãn đầu thay chú thích HTML của bản gom; khối `## Phạm vi sử dụng` giữ các trường phạm vi.
+- Nhãn **Tra mã** chỉ nơi tra các mã quy tắc và bài học mà thân bài trích (agent không đọc hết `docs/qa-kit/`), ghi đường dẫn dạng `docs/qa-kit/<file>`.
 - Agent gắn với một công cụ mang hậu tố tên công cụ (`script-gen-playwright`, `executor-playwright`, `healer-playwright`); agent không gắn công cụ giữ tên (quyết định chủ kit 7).
 - Không thêm `model:` vào frontmatter ở v0.1; gợi ý model ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 1.2.
 - Đường dẫn tài liệu kit trong agent viết `docs/qa-kit/<file>`.
 - Ngân sách độ dài: mỗi agent không dài hơn bản P quá 20% số dòng; phần vượt chuyển sang `rules-*` hay `guide-*` và trỏ mã. Lý do: agent được nạp vào ngữ cảnh mỗi lần gọi.
-- Các trường phạm vi khác (hoạt động ISTQB, điều kiện vào, đầu vào → đầu ra, xong khi, người soát) khi cần thì đặt ở mục `## Phạm vi sử dụng` ngay sau phần mở đầu, không vượt 6 nhãn ở phần mở đầu. (Khuyến nghị; K soát QA v0.1)
+- Các trường phạm vi (hoạt động ISTQB, điều kiện vào, đầu vào → đầu ra, xong khi, không được, người soát) đặt ở mục `## Phạm vi sử dụng` ngay sau phần mở đầu, không vượt 6 nhãn ở phần mở đầu. (Khuyến nghị; K soát QA v0.1)
 
 ## 11. Sơ đồ
 
 - **Mermaid trong file md là nguồn chuẩn duy nhất**; GitHub hiển thị trực tiếp. Không giữ bản HTML song song (quyết định chủ kit 12).
-- **Hình khối**: chữ nhật = agent theo bước hoặc orchestrator; bo tròn `([…])` = agent soát / máy kiểm; hình thoi `{…}` = người duyệt hoặc rẽ nhánh; hình bình hành `[/…/]` = file; subgraph = nhóm hoặc tầng (kit, đồ án, đợt).
+- **Hình khối**: chữ nhật = agent theo bước hoặc orchestrator; bo tròn `([…])` = agent soát / máy kiểm; hình thoi `{…}` = người duyệt hoặc rẽ nhánh do người quyết; lục giác `{{…}}` = rẽ nhánh do orchestrator, agent hay script quyết (vd luật trước lần chạy chính thức); hình bình hành `[/…/]` = file; subgraph = nhóm hoặc tầng (kit, đồ án, đợt).
 - **Màu**: mọi flowchart khai báo đủ 4 dòng `classDef` dưới đây, không dùng theme riêng. Màu chỉ phụ trợ; hình khối mang nghĩa.
   ```
   classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
@@ -232,6 +244,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Trước sơ đồ: 1 câu nói sơ đồ cho thấy gì + câu chú giải hình khối; sau sơ đồ: 2–4 gạch đầu dòng "Đọc sơ đồ".
 - Chỉ dùng loại GitHub hiển thị chắc: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`. Không emoji, không HTML ngoài `<br/>`.
 - Sơ đồ nằm trong file nói về ý đó, không có thư mục sơ đồ riêng; khi copy sang đồ án, sơ đồ đi theo file.
+- Sơ đồ của README thư mục (mục 14) theo cùng quy ước; README chỉ vẽ quan hệ giữa file, không vẽ lại sơ đồ đã có ở file khác mà trỏ tới file đó.
 - Sơ đồ của core: bản đồ vai và vòng của một bước ([pipeline-principles-core.md](pipeline-principles-core.md) mục 1, 4), mở đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md)), vòng đưa bài học về kit ([lessons-learned-core.md](lessons-learned-core.md) mục 3). Sơ đồ pipeline của topic ở `pipeline-<topic>.md`.
 
 ## 12. Ghi file bằng script
@@ -251,8 +264,19 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Báo tiến độ dùng nhãn chữ: Đã xong, Đang làm, Sắp làm, Cần người dùng quyết (C-27).
 - Kết luận của file review viết bằng chữ: Đạt, Cần sửa, Phải làm lại.
 
+## 14. README của thư mục
+
+Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối với thư mục khác thế nào (quyết định chủ kit 22).
+
+- **Khung**: mở đầu theo mục 1 → `## Mục tiêu` → `## File` (bảng) → `## Liên hệ với thư mục khác` → sơ đồ khi giúp hiểu (mục 11) → `## Nguồn` khi có.
+- **Bảng file**: cột đầu tên `File`, mỗi dòng một file (hoặc thư mục con `tên/`) viết trong dấu \`…\`, đường dẫn tính từ thư mục của README; các cột sau: là gì, dùng khi nào, ai đọc, ai ghi. Máy kiểm của kit so bảng này với file thật.
+- **Copy sang đồ án**: README của `agents/`, `commands/`, `core/`, `topics/<topic>/`, `topics/<topic>/starter/` đổi tên thành `docs/qa-kit/readme-agents.md`, `readme-commands.md`, `readme-core.md`, `readme-<topic>.md`, `readme-starter-<topic>.md`; README của `topics/`, `tools/`, `reviews/` chỉ ở kit. Không đặt README trong `.claude/agents/` hay `.claude/commands/` của đồ án (bảng copy ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2).
+- **Link đúng ở cả hai chỗ**: README được copy chỉ làm link Markdown tới file **cùng thư mục mà sau khi copy vẫn nằm cùng `docs/qa-kit/`** (README của `core/` link file core, README của topic link file md của topic), bằng tên trần. Mọi file khác (agent, lệnh, code mẫu, file của thư mục khác) ghi tên trong dấu \`…\`, không làm link. README chỉ ở kit được dùng đường dẫn tương đối trong kit.
+- **Bản đồ của đồ án**: `docs/qa-kit/README.md` sinh lúc mở đồ án từ khung `template-qa-kit-map-core.md` (khung không copy giữ tên).
+
 ## Nguồn
 
+- Mục 14: quyết định chủ kit 22 (nguồn K).
 - Mục 1–7: P `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
 - Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ P `docs/ai-agent-workflow.md` mục 2.
 - Mục 10: chuẩn file agent của hướng dẫn hợp nhất v0.1 (nguồn K); quyết định chủ kit 7.

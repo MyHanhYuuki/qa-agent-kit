@@ -3,7 +3,7 @@
 // Sources (all inside qa-runs/<feature>/):
 //   requirement/requirement.md  "- **AC-n**: ..."      viewpoint.csv   test-cases.csv
 //   run-results/run-*.json      newest run (tests[].tc_id, status)    defects.md (bug titles + status, optional)
-//   run-results/manual-*.json   newest manual run by the executor (optional, same tests[] schema + status "blocked").
+//   run-results/manual-*.json   newest manual run by executor-playwright (optional, same tests[] schema + status "blocked").
 //                               A TC with both results shows the WORSE one (Failed > Blocked/Skipped/Flaky > Passed).
 // Output: rtm.md (readable on GitHub) + rtm-report.html (open in a browser).
 import fs from 'node:fs';

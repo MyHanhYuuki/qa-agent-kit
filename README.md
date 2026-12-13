@@ -2,43 +2,104 @@
 
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
-- **Phiên bản**: v0.1 (xem `CHANGELOG.md`)
-- **Topic**: `e2e-api-playwright` (web E2E và API bằng Playwright + TypeScript)
-- **Nguồn**: đồ án Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug, 24 mục nhật ký AI
-- **Dùng với**: Claude Code (agent trong `.claude/agents/`, lệnh trong `.claude/commands/`)
+- **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
+- **Topic**: `web-api-playwright`; 5 topic dự kiến ở v0.2
+- **Agent**: 7, cùng lệnh điều phối `/qa-orchestrator`
+- **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
+- **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
-## Cấu trúc
+## Kit là gì
 
+- Kit là bộ khung mà mỗi đồ án test copy vào: agent, lệnh điều phối, quy tắc, pipeline, bài học, khung mẫu, code mẫu. Đồ án copy xong thì tự chứa đủ, không phụ thuộc kit.
+- Vòng đời của kit: **template có trước → làm đồ án thật → rút kinh nghiệm, sửa template**. Topic mới viết đủ như bình thường; đồ án thật dùng nó, rồi bài học của đồ án quay về sửa kit.
+- Hiệu lực của từng quy tắc theo nguồn: quy tắc **Bắt buộc** chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn **Khuyến nghị** cho tới khi một đồ án dùng thật.
+
+## Cấu trúc thư mục
+
+Sơ đồ cho thấy các thư mục của kit liên hệ với nhau thế nào. Hình khối: hình bình hành = thư mục, file; chữ nhật = lệnh điều phối, agent; bo tròn = máy kiểm của kit.
+
+```mermaid
+flowchart LR
+    AG[/"AGENTS.md<br/>cửa vào cho AI"/]
+    CO[/"core/<br/>đúng với mọi kiểu test"/]
+    TO[/"topics/topic/<br/>pipeline, rules, lessons, setup-env"/]
+    ST[/"topics/topic/starter/<br/>code mẫu"/]
+    CM["commands/<br/>qa-orchestrator"]
+    AS["agents/<br/>7 agent"]
+    CK(["tools/check-kit.mjs"])
+    RV[/"reviews/<br/>biên bản soát kit"/]
+    LOG[/"CHANGELOG.md, BACKLOG.md"/]
+    AG -- "thứ tự đọc, bảng copy" --> CO
+    AG -- "chọn topic" --> TO
+    TO -- "đọc sau file core cùng loại" --> CO
+    TO --> ST
+    TO -- "bảng Agent tham gia" --> AS
+    CM -- "gọi theo pipeline topic" --> AS
+    AS -- "đọc docs/qa-kit/" --> CO
+    CK -. "kiểm" .-> CO
+    CK -. "kiểm" .-> TO
+    CK -. "kiểm" .-> AS
+    RV -. "soát trước khi tag" .-> LOG
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class CM,AS agent
+    class CK review
+    class AG,CO,TO,ST,RV,LOG file
 ```
-AGENTS.md                cửa vào cho AI: chọn topic, copy gì, đọc theo thứ tự nào
-agents/                  kho agent chung; mỗi agent ghi dùng khi nào, kỹ thuật nào
-commands/                qa-orchestrator.md (điều phối theo pipeline của topic)
-core/                    đúng với mọi kiểu test
-  rules-core.md              12 lời dặn + quy tắc R1–R31 (nguyên văn)
-  pipeline-principles-core.md
-  lessons-learned-core.md    nhật ký AI, mục đúng với mọi kiểu test
-  doc-standard-core.md, glossary-core.md
-topics/<topic>/          riêng từng kiểu test
-  pipeline-<topic>.md        các bước + agent tham gia
-  rules-<topic>.md
-  lessons-learned-<topic>.md
-  guide-automation-, build-spec-, mcp-, example-test-plan-, diagram-…-<topic>   tài liệu nguyên văn bổ trợ
-  setup-env-<topic>.md       phiếu người dùng điền
-  tooling-<topic>.md         cấu trúc, lệnh, hợp đồng script
-  starter/                   code mẫu
-```
 
-## Cách dùng
+Đọc sơ đồ:
 
-1. Mở đồ án mới, đưa cho AI: "Đọc `AGENTS.md` của qa-agent-kit và mở đồ án theo topic `<topic>`".
-2. Điền phiếu `setup-env-<topic>.md`.
-3. Chạy `/qa-orchestrator <feature>`.
-4. Cuối đồ án, đưa bài học về kit theo `AGENTS.md` mục 5.
+- `core/` và `topics/<topic>/` là tài liệu; agent và lệnh đọc chúng ở `docs/qa-kit/` sau khi copy.
+- Bảng "Agent tham gia" của pipeline topic quyết định agent nào được copy; agent không gọi nhau, chỉ lệnh điều phối gọi.
+- `tools/`, `reviews/`, file ở gốc kit chỉ dùng ở repo kit.
+
+| Thư mục, file | Nội dung | README |
+|---|---|---|
+| `AGENTS.md` | Cửa vào cho AI: thứ tự đọc, chọn topic, bảng copy, thêm topic, đưa bài học về kit | |
+| `agents/` | Kho agent chung: 6 agent theo bước + qa-reviewer | [agents/README.md](agents/README.md) |
+| `commands/` | Lệnh `/qa-orchestrator` điều phối pipeline | [commands/README.md](commands/README.md) |
+| `core/` | Quy tắc `C-nn`, nguyên tắc pipeline, bài học `LC-nn`, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu | [core/README.md](core/README.md) |
+| `topics/` | Mỗi thư mục con một topic | [topics/README.md](topics/README.md) |
+| `topics/web-api-playwright/` | Pipeline `[0]` → `[9]`, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
+| `tools/` | Máy kiểm của kit | [tools/README.md](tools/README.md) |
+| `reviews/` | Biên bản soát kit theo phiên bản | [reviews/README.md](reviews/README.md) |
+| `CHANGELOG.md`, `BACKLOG.md`, `CLAUDE.md` | Lịch sử phiên bản; việc hoãn, bác; quy ước khi sửa kit | |
+
+## Topic và lộ trình
+
+| Topic | Đối tượng, công cụ | Trạng thái |
+|---|---|---|
+| `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
+| `security-web-api` | Bảo mật web và API | Dự kiến v0.2 |
+| `performance-k6` | Hiệu năng, k6 | Dự kiến v0.2 |
+| `database-sql` | Cơ sở dữ liệu, SQL | Dự kiến v0.2 |
+| `mobile-appium` | Ứng dụng di động, Appium | Dự kiến v0.2 |
+| `ai-chatbot-llm` | Chatbot dùng LLM | Dự kiến v0.2 |
+
+Quy ước tên topic, khuôn file của một topic và thứ tự nguồn khi viết topic mới: [topics/README.md](topics/README.md).
+
+## Mở một đồ án mới
+
+1. Mở repo đồ án mới, đưa cho AI: "Đọc `AGENTS.md` của qa-agent-kit và mở đồ án theo topic `<topic>`".
+2. Điền phiếu `setup-env-<topic>.md`; AI copy kit theo bảng ở [AGENTS.md](AGENTS.md) mục 3 và làm danh sách kiểm `CK-KICKOFF-01` → `17` ([core/kickoff-checklist-core.md](core/kickoff-checklist-core.md)).
+3. Duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho từng feature.
+4. Hết đợt test: báo cáo hoàn tất và danh sách `CK-CLOSE-01` → `08`.
+
+## Bài học chảy về kit
+
+- Trong đồ án: mọi sai sót, quyết định quan trọng của AI ghi vào `docs/ai-log.md`; không sửa `docs/qa-kit/`.
+- Đóng đồ án: đánh dấu mỗi mục "chung" hay "riêng topic", gửi về kit kèm phiên bản kit đã dùng.
+- Ở repo kit: bài học thành mã `LC-` / `L<topic>-` mới, quy tắc mới vào với hiệu lực Khuyến nghị, chạy máy kiểm, soát, ghi CHANGELOG, tag phiên bản.
+- Quy trình đầy đủ và sơ đồ: [core/lessons-learned-core.md](core/lessons-learned-core.md) mục 3; cách làm ở repo kit: [AGENTS.md](AGENTS.md) mục 6.
 
 ## Nguyên tắc thiết kế
 
-- **Đồ án tự chứa đủ**: file của kit được copy vào đồ án, đồ án không phụ thuộc kit.
-- **Một kho agent**: agent gắn với công cụ có tên công cụ (`script-gen-playwright`), agent không gắn công cụ dùng cho mọi topic.
+- **Đồ án tự chứa đủ**: file của kit được copy vào đồ án, đồ án không link về kit.
+- **Một kho agent**: agent gắn một công cụ mang hậu tố công cụ (`script-gen-playwright`); agent không gắn công cụ giữ tên và dùng cho mọi topic.
 - **Pipeline theo topic**: mỗi kiểu test một pipeline thẳng, không rẽ nhánh theo loại test.
-- **Hai tầng quy tắc và bài học**: core cho mọi kiểu test, topic cho phần riêng.
-- **Rút từ việc đã làm**: chỉ đưa vào kit thứ đã dùng thật ở một đồ án.
+- **Hai tầng quy tắc và bài học**: core cho mọi kiểu test, topic cho phần riêng; quy tắc topic thắng khi trái nhau.
+- **Một sự thật một nơi**: chỗ khác trỏ bằng mã (`C-nn`, `PW-nn`…) hoặc tên file + mục; Mermaid trong md là nguồn chuẩn duy nhất của sơ đồ.
+- **Máy kiểm trước, người soát sau**: `node tools/check-kit.mjs` trước mỗi commit, qa-reviewer soát phần máy không kiểm được.

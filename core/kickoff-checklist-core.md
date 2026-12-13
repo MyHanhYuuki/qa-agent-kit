@@ -79,14 +79,23 @@ flowchart TD
 | Từ kit | Tới đồ án |
 |---|---|
 | `agents/<tên>.md` (chỉ agent có trong bảng "Agent tham gia" của pipeline topic) | `.claude/agents/<tên>.md` |
+| `agents/README.md` | `docs/qa-kit/readme-agents.md` |
 | `commands/qa-orchestrator.md` | `.claude/commands/qa-orchestrator.md` |
-| `core/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
-| `topics/<topic>/*.md` | `docs/qa-kit/` (giữ nguyên tên file) |
-| `topics/<topic>/starter/` | gốc repo đồ án, chỉnh theo hướng dẫn trong `tooling-<topic>.md` |
+| `commands/README.md` | `docs/qa-kit/readme-commands.md` |
+| `core/*.md` (trừ `README.md`, `template-qa-kit-map-core.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| `core/README.md` | `docs/qa-kit/readme-core.md` |
+| `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md` (điền khung thành bản đồ của đồ án, không giữ tên mẫu) |
+| `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
+| `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
+| `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, chỉnh theo hướng dẫn trong `tooling-<topic>.md` |
+| `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
+
+- README của thư mục đổi tên khi copy để không trùng nhau và không bị hiểu là agent; không đặt README trong `.claude/agents/` hay `.claude/commands/` (quyết định chủ kit 22; [doc-standard-core.md](doc-standard-core.md) mục 14).
 
 | Mã | Việc | Xong khi | Hiệu lực |
 |---|---|---|---|
-| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic có trong `docs/qa-kit/` | Bắt buộc |
+| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên; điền bản đồ `docs/qa-kit/README.md` từ khung `template-qa-kit-map-core.md` | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic, các `readme-*.md` và bản đồ có trong `docs/qa-kit/` | Bắt buộc |
 | CK-KICKOFF-08 | Không copy agent ngoài danh sách của topic (agent không liên quan có thể bị gọi nhầm) | `.claude/agents/` không có file thừa | Bắt buộc |
 | CK-KICKOFF-09 | Link trong `docs/qa-kit/` mở được: chỉ trỏ tên file cùng thư mục | Máy kiểm tài liệu của topic không báo link hỏng | Bắt buộc |
 | CK-KICKOFF-10 | Đồ án không link tới kit (kit có thể private) | Tìm đường dẫn repo kit trong đồ án ra 0 kết quả | Bắt buộc |
@@ -214,7 +223,7 @@ Hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1; đầu ra theo m�
 
 ## Nguồn
 
-- Mục 1, 2: bản gom `AGENTS.md` mục 2–4, 6 (chọn topic, bảng copy, tự chứa, không link về kit); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt). Topic dự kiến theo quyết định chủ kit (nguồn K).
+- Mục 1, 2: bản gom `AGENTS.md` mục 2–4, 6 (chọn topic, bảng copy, tự chứa, không link về kit); README thư mục và bản đồ `docs/qa-kit/README.md` theo quyết định chủ kit 22 (nguồn K); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (ô phiếu đầu vào: tài khoản test, repo đích, người duyệt). Topic dự kiến theo quyết định chủ kit (nguồn K).
 - Mục 3: L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 5 "Bước 0", mục 2 (dùng lại khung có sẵn); lời dặn 4.
 - Mục 4: cấu trúc mục của P `CLAUDE.md` (Cấu trúc, Lệnh, Bắt đầu chức năng mới, Xử lý phát hiện, Báo cáo tiến độ, Quy ước tài liệu, Git); thứ tự đọc theo hướng dẫn hợp nhất v0.1 (nguồn K).
 - Mục 5: P `docs/ai-log.md` phần mở đầu, "Tổng hợp", nhãn của "Chi tiết", "Ghi chú"; dòng **Phạm vi** mới (phân loại lúc đóng đồ án).
