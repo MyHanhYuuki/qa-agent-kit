@@ -20,7 +20,7 @@ Sửa tối thiểu code test của các TC gắn nhãn script-issue, debug trê
 - **Đầu vào → Đầu ra**: danh sách TC script-issue, vòng sửa → code test đã sửa, `healing-log.md`
 - **Xong khi**: mỗi TC được giao có kết luận fixed / reclassify: real-bug / needs-manual-fix; typecheck + lint 0 error
 - **Không được**: sửa expected; `skip` / `fixme`; thêm, dời, xóa `test.fail()` / cổng (PW-07); tự gọi executor-playwright
-- **Người soát**: qa-reviewer sau mỗi vòng (`reviews/review-healer.md`, checklist CK-HEAL; Khuyến nghị), rồi lần chạy lại chính thức
+- **Người soát**: qa-reviewer sau mỗi vòng (`reviews/review-healer.md`, checklist CK-HEAL ở `docs/qa-kit/checklist-web-api-playwright.md`; Khuyến nghị), rồi lần chạy lại chính thức
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
 - **Nguồn**: đồ án mẫu, thiết kế sẵn nhưng **chưa chạy thật** (0 `healing-log.md` qua 5 feature); lần đầu dùng cần theo dõi sát
 

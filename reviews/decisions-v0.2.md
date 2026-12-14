@@ -31,3 +31,13 @@ Chốt 6 việc mở của bản gộp hướng dẫn v0.2 (`guide-merge-v0.2.md
 
 - Ước tính tổng v0.2 sau các quyết định trên: khoảng 4,8–5,7 triệu token, 11–12,5 phiên (chưa đo, theo bản gộp mục 3).
 - Thứ tự cụm giữ nguyên: 8-0 → 8a → 8b song song với 8c → 8d → 8e.
+
+## Quyết định chủ kit thêm ngày 2026-12-14
+
+Chủ kit chốt 3 câu ở mục 8 của đề xuất tiếp nhận của PM (`proposal-intake-v0.2-pm.md`); chép nguyên từ `core/sources-core.md` mục 6. Khác đề xuất ở câu 2 (chỉ chạy tới HITL #1) và câu 3 (đề xuất cài MCP khi người dùng đồng ý).
+
+| # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
+|---|---|---|---|
+| 30 | Cổng HITL #0 "Tiếp nhận và cho phép" ở core cho mọi topic, luôn trước request đầu tiên tới hệ thống được test; agent `intake` chung cho mọi topic đọc tài liệu và yêu cầu, ghi `intake.md` | RoE của security, cho phép tải của performance là mục của phiếu này, không thêm cổng riêng | `pipeline-principles-core.md`; `agents/intake.md`; `kickoff-checklist-core.md` |
+| 31 | Lần chạy thật trong điều kiện xong của 8-0 chỉ tới HITL #1 (tiếp nhận, bước 0, thiết kế test); chạy trọn tới báo cáo bug để ở lần chạy thử của topic security | Giảm token của 8-0 | Biên bản chạy thử của 8-0 |
+| 32 | Nguồn spec: AI hỏi người dùng spec ở đâu, định dạng hay hệ thống nào; tùy nguồn, AI đề xuất cài MCP liên quan hoặc cách khác để đọc được toàn bộ spec; cài thêm vẫn phải được người dùng đồng ý (C-44) | Không đòi người dùng tự export; không tự cài | `agents/intake.md`; `template-intake-core.md` |

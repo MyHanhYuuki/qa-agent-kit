@@ -10,7 +10,7 @@ Chi tiết hóa viewpoint đã duyệt thành test case và dữ liệu test, m�
 
 - **Dùng khi**: HITL #1 đã xong (phiếu Q&A không còn câu blocking `Open`)
 - **Không dùng khi**: viewpoint chưa qua HITL #1; cần viết code test
-- **Pipeline**: `pipeline-web-api-playwright.md`, bước 2, trước HITL #2
+- **Pipeline**: `pipeline-<topic>.md`, bước 2, trước HITL #2
 - **Kỹ thuật**: EP, BVA, Decision Table, State Transition, Error Guessing
 - **Quyền ghi**: `test-cases.csv`, `test-data.md`; khi có biến thể mới: `spec-review.md` (O-xx), `viewpoint.csv`, `known-issues.md` (không Bash, không trình duyệt)
 
@@ -21,7 +21,7 @@ Chi tiết hóa viewpoint đã duyệt thành test case và dữ liệu test, m�
 - **Xong khi**: máy kiểm tài liệu 0 lỗi; mọi viewpoint `scope=in` và mọi `BUG-xx` có TC; mọi TC có `linked_ac`
 - **Không được**: tạo TC không có AC; bỏ viewpoint `in` hay `BUG-xx` không có TC; dùng câu trả lời chưa `Answered`
 - **Người soát**: qa-reviewer (`reviews/review-test-impl.md`, checklist CK-TI), rồi HITL #2 (QA lead)
-- **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
+- **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, mã topic ở `docs/qa-kit/rules-<topic>.md`, `LC-` / bài học topic ở `docs/qa-kit/lessons-learned-*.md`
 - **Nguồn**: đồ án mẫu, đã dùng thật ở 5 feature
 
 ## Vai trò
@@ -49,17 +49,9 @@ Kỹ thuật thiết kế test case. Ghi kỹ thuật đã dùng vào cột `tec
 - **State Transition (chuyển trạng thái)**: test mỗi chuyển hợp lệ và các chuyển không hợp lệ.
 - **Error Guessing (đoán lỗi)**: các lỗi hay gặp (khoảng trắng, phân biệt hoa thường, double click...).
 
-Format `test-cases.csv` (16 cột, khuôn duy nhất ở `docs/qa-kit/tooling-web-api-playwright.md` mục 5; dòng tiêu đề phải trùng từng chữ):
-```
-tc_id,viewpoint_id,title,preconditions,steps,expected_result,test_data_ref,priority,type,technique,automation_feasibility,linked_ac,tags,status,notes,screen
-TC-001,TVP-001,"Happy path: ...","Phiên trình duyệt mới, giỏ trống; đã đăng nhập (TD-01)","1. ...; 2. ...; 3. ...","[kết quả cụ thể, đo được]",TD-01;MSG-01,high,functional,EP,automatable,AC-1,regression;smoke,draft,"",Danh sách
-TC-002,TVP-005,"...","...","...","...",TD-02,high,negative,EP,automatable,AC-3,regression;security,draft,"Bug đã biết BUG-22 (O-05): dự kiến FAIL. …",Chi tiết + Giỏ
-```
-- Nhiều giá trị trong một ô ngăn bằng `;` (`TVP-011;TVP-036`, `AC-1;AC-5`, `regression;smoke`). `status`: `draft` khi viết, đổi thành `approved` sau HITL #2.
-- `notes`: bug đã biết ghi BUG id ở **câu đầu** (RTM chỉ đọc câu đầu, PW-17). `screen`: như `viewpoint.csv`.
+Khuôn `test-cases.csv` (cột, giá trị `status`, `type`, `notes`, `screen`, cách ngăn nhiều giá trị): `docs/qa-kit/tooling-<topic>.md` mục 5, dòng tiêu đề phải trùng từng chữ. `status`: `draft` khi viết, đổi thành `approved` sau HITL #2. `notes`: bug đã biết ghi BUG id ở **câu đầu** (RTM chỉ đọc câu đầu, PW-17).
 - TC đi **qua trang của feature khác** (vd từ Tổng quan bấm sang trang chi tiết): tra bug đã biết của trang đó **theo từng tài khoản** (`known-issues.md` / `defects.md` của feature gốc). Oracle "0 lỗi console / 0 request báo lỗi" chỉ tính trên trang của feature đang test; bug của trang kia ghi ở **câu sau** của `notes` để tham khảo (PW-15, LPW-10).
-- `type`: `functional` | `negative` | `data` | `flow` | `non-functional`
-- `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`. Không phải `automatable` thì ghi lý do vào `notes` theo mã M1–M7 của `executor-playwright.md` (vd "M2: cần mắt người đọc PDF"); executor-playwright sẽ làm tay phần đó
+- `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`. Không phải `automatable` thì ghi lý do vào `notes` theo mã lý do làm tay của agent chạy test của topic (topic web: M1–M7 của executor-playwright; vd "M2: cần mắt người đọc PDF"); agent chạy test sẽ làm tay phần đó
 - `expected_result` phải **cụ thể**: ghi đúng text thông báo, URL đích, trạng thái. Không ghi kiểu "hiển thị lỗi phù hợp".
 - Expected chép **nguyên văn** câu trả lời Q&A đã duyệt, không hẹp hơn (vd Q&A cho "400 hoặc `[]`" thì TC nhận cả hai) (C-09, C-10, LC-16).
 - Mỗi TC giữ lại có rủi ro riêng hoặc phân vùng / chuyển trạng thái mới; không nêu được điểm mới thì gộp (C-46). (Khuyến nghị)
@@ -106,4 +98,5 @@ Format `test-data.md`:
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
 - Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
+- Sửa ở v0.2 (cụm 8-0): khuôn `test-cases.csv` chỉ trỏ tooling mục 5, mã M1–M7 trỏ agent chạy test của topic (hướng dẫn PM v0.2 mục 3.7).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).

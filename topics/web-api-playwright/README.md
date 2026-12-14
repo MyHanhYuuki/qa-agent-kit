@@ -2,7 +2,7 @@
 
 Tài liệu và code mẫu của topic test web và REST API bằng Playwright + TypeScript với đội AI agent.
 
-- **Pipeline**: bước `[0]` → `[9]`, 3 cổng HITL và cổng commit / push
+- **Pipeline**: bước `[0a]`, `[0]` → `[9]`, HITL #0 → #3 và cổng commit / push
 - **Mã**: `PW-01` → `PW-38` (quy tắc), `LPW-01` → `LPW-15` (bài học)
 - **Đích khi copy**: file md vào `docs/qa-kit/` giữ tên; README này thành `readme-web-api-playwright.md`; `starter/` vào gốc repo
 - **Đã kiểm chứng**: đồ án mẫu, 5 feature (3 web, 2 API), 231 test case, 57 bug
@@ -16,13 +16,14 @@ Tài liệu và code mẫu của topic test web và REST API bằng Playwright +
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
-| `pipeline-web-api-playwright.md` | Bước [0] → [9], 3 sơ đồ luồng, bảng vai (agent phải copy), HITL, phân loại kết quả, chạy tiếp, test lại, hoàn tất, định nghĩa xong | Mở đồ án (chọn agent); mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
+| `pipeline-web-api-playwright.md` | Bước [0a], [0] → [9], thẻ bước (gồm phần riêng của topic cho agent chung), 3 sơ đồ luồng, bảng vai (agent phải copy), bảng cổng HITL #0 → #3, phân loại kết quả, chạy tiếp, test lại, hoàn tất, định nghĩa xong | Mở đồ án (chọn agent); mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
+| `checklist-web-api-playwright.md` | Họ checklist riêng của qa-reviewer: `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API`; lệnh máy kiểm và chạy thử của reviewer | Mỗi lượt soát bước 3 → 7 | qa-reviewer | Người giữ kit |
 | `rules-web-api-playwright.md` | Quy tắc `PW-01` → `PW-38` (§8 là Khuyến nghị từ nguồn ngoài) | Viết, soát code test; chạy, phân loại | script-gen-playwright, executor-playwright, healer-playwright, qa-reviewer | Người giữ kit |
 | `lessons-learned-web-api-playwright.md` | Bài học `LPW-01` → `LPW-15`, cột "Lần sau soi chỗ nào" | Trước mỗi lượt soát; trước khi viết code test | qa-reviewer, script-gen-playwright, executor-playwright, healer-playwright | Người giữ kit, sau mỗi đồ án |
-| `setup-env-web-api-playwright.md` | Phiếu môi trường: hệ thống, phạm vi, tài khoản, ngân sách request, người duyệt, repo | Trước bước 0 (CK-KICKOFF-02 → 06) | AI mở đồ án | Chủ đồ án điền ở bản copy |
+| `setup-env-web-api-playwright.md` | Phiếu môi trường, điền trước từ `intake.md`: hệ thống, danh sách đích được phép, phạm vi, tài khoản, ngân sách request, người duyệt, repo | Trước bước 0 (CK-KICKOFF-02 → 06) | AI mở đồ án | Chủ đồ án điền ở bản copy |
 | `tooling-web-api-playwright.md` | Công nghệ, cây thư mục, lệnh, hợp đồng script, khuôn CSV duy nhất, việc cần chỉnh ở code mẫu | Bước 0; khi agent đọc / ghi CSV; khi đổi script | Mọi agent, người dựng dự án | Người giữ kit |
 | `guide-automation-web-api-playwright.md` | Cách dựng, chạy, mở rộng bộ test: Page Object, fixture, luồng chạy, CI, lỗi hay gặp, cách làm cho các khuyến nghị | Viết test mới; debug; CI | script-gen-playwright, healer-playwright, người làm cùng | Người giữ kit |
-| `mcp-web-api-playwright.md` | MCP server `playwright-test`, công cụ được cấp cho từng agent (khớp dòng `tools:`), giới hạn, an toàn | Cài MCP; đổi `tools:` của agent | Người dựng dự án, qa-reviewer | Người giữ kit (sửa cùng commit với agent) |
+| `mcp-web-api-playwright.md` | MCP server `playwright-test`, công cụ được cấp cho từng agent (lớp công cụ ghép vào `tools:` của agent chung lúc copy), giới hạn, an toàn | Cài MCP; đổi `tools:` của agent | Người dựng dự án, qa-reviewer | Người giữ kit (sửa cùng commit với agent) |
 | `glossary-web-api-playwright.md` | Thuật ngữ Automation và Playwright, API và máy chủ dùng chung | Gặp thuật ngữ lạ | Mọi người | Người giữ kit |
 | `template-requirement-web-api-playwright.md` | Khung `requirement.md` của một feature, AC dạng `- **AC-n**: …` | Viết requirement của feature (CK-KICKOFF-16) | test-design, người viết ticket | Đồ án điền; kit giữ khung |
 | `example-test-plan-web-api-playwright.md` | Kế hoạch kiểm thử đã điền của đồ án mẫu | Viết kế hoạch từ `template-test-plan-core.md` | Orchestrator, người duyệt | Người giữ kit (ví dụ, không sửa theo đồ án mới) |
@@ -86,8 +87,8 @@ Thứ tự đọc dạng danh sách:
 
 - Sau khi copy: file md của topic, file core và các `readme-*.md` nằm chung `docs/qa-kit/`; agent ở `.claude/agents/`, lệnh ở `.claude/commands/`; nội dung `starter/` ở gốc repo (`package.json`, `scripts/`, `tests/`). Tên `core/`, `agents/`, `commands/`, `starter/` dưới đây là thư mục của repo kit.
 - `core/`: file cùng loại đọc trước (`rules-core.md`, `pipeline-principles-core.md`, `lessons-learned-core.md`, `glossary-core.md`); khung kế hoạch và báo cáo hoàn tất là `template-*-core.md`.
-- `agents/`: 7 agent trong bảng vai của pipeline mục 3, copy vào `.claude/agents/`; bảng đọc / ghi của từng agent ở `readme-agents.md`.
-- `commands/`: `/qa-orchestrator` thực thi pipeline này (bước, chạy tiếp mục 8.2).
+- `agents/`: `intake` và 7 agent trong bảng vai của pipeline mục 3, copy vào `.claude/agents/` (agent chung ghép công cụ theo `mcp-web-api-playwright.md` mục 3); bảng đọc / ghi của từng agent ở `readme-agents.md`.
+- `commands/`: `qa-orchestrator-web-api-playwright.md` (copy thành `/qa-orchestrator`) thực thi pipeline này (bước, chạy tiếp mục 8.2).
 - `starter/`: code mẫu; việc cần chỉnh ở [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6.
 
 ## Nguồn

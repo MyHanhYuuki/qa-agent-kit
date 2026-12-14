@@ -42,7 +42,11 @@ Các thành phần đi kèm:
 - **Agent**: dự án **không** dùng 3 agent mặc định (planner / generator / healer) do `init-agents` sinh ra, mà thay bằng 6 agent riêng + qa-reviewer, chỉ **mượn công cụ MCP** gắn vào agent cần trình duyệt. Quyết định ghi ở `docs/ai-log.md` của đồ án mẫu: "giữ khung QA của v1, chỉ lấy công cụ Playwright MCP gắn vào các agent cần trình duyệt".
 
 ## 3. Agent nào được dùng công cụ nào (quyền tối thiểu)
-Lấy từ dòng `tools:` trong phần đầu của từng file `.claude/agents/*.md` (tên công cụ bỏ tiền tố `mcp__playwright-test__`):
+Tên công cụ bỏ tiền tố `mcp__playwright-test__`. Bảng này là **lớp công cụ của topic** (CK-KICKOFF-21):
+
+- agent gắn công cụ (`-playwright`): bảng khớp dòng `tools:` của agent trong kit;
+- agent chung (test-design, qa-reviewer, bug-reporter, test-impl): kit giữ `tools:` gốc không có MCP; lúc copy, công cụ ở bảng (thêm tiền tố) ghép vào cuối dòng `tools:` của `.claude/agents/<tên>.md`. Ở repo kit, `tools/kickoff-copy.mjs` đọc bảng này để ghép (chỉ ở kit); máy kiểm của kit so bản copy (K21).
+
 
 | Agent | Công cụ MCP | Dùng để |
 |---|---|---|
@@ -59,7 +63,7 @@ Lấy từ dòng `tools:` trong phần đầu của từng file `.claude/agents/
 - **Quyền tối thiểu** (least privilege): agent nào không cần trình duyệt thì không được cấp công cụ trình duyệt; mỗi agent chỉ có công cụ đúng việc của mình.
 - **healer-playwright** là agent duy nhất được chạy / debug test qua MCP (`test_run`, `test_debug`). executor-playwright chạy test bằng CLI, không qua MCP; công cụ trình duyệt của nó chỉ dùng cho test tay.
 - `browser_evaluate` (chạy JavaScript bất kỳ trong trang) chỉ cấp cho 3 agent cần đọc trạng thái mà cây accessibility không có: healer-playwright, qa-reviewer, bug-reporter.
-- Bảng này phải khớp dòng `tools:` của 7 agent; đổi `tools:` thì sửa bảng trong cùng commit (C-31).
+- Bảng này khớp dòng `tools:` của 7 agent sau khi copy; đổi `tools:` hay bảng thì sửa cả hai trong cùng commit (C-31).
 
 ## 4. Đã dùng để làm gì, kết quả (đồ án mẫu)
 | Việc | Agent | Bằng chứng | Ghi chú |

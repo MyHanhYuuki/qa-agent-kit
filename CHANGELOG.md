@@ -19,7 +19,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ### Cụm 8-0 phần A: core (2026-12-14)
 
-Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm) làm sau, cập nhật bảng số liệu dưới khi xong.
+Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B"; bảng số liệu dưới tính cả hai phần.
 
 - **Quyết định áp**: 24 → 32 (30 → 32 chủ kit chốt 2026-12-14 theo đề xuất tiếp nhận của PM)
 - **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy); 4 repo A cho v0.2
@@ -34,6 +34,12 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
 | Sơ đồ Mermaid | 19 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2) |
+| Mục checklist của qa-reviewer | 94 | +7 (`CK-INT-01` → `07`); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Họ mã checklist của qa-reviewer | 15 | +1 (`CK-INT`) |
+| Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
+| Agent | 9 | +2 (`intake`, `project-manager`) |
+| Lệnh điều phối | 1 | `commands/qa-orchestrator-web-api-playwright.md`, copy thành `/qa-orchestrator` |
+| File trong kit | 84 | +4 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`) |
 
 **Thêm**
 
@@ -57,6 +63,26 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 - LC-17, LPW-15: dòng **Lặp lại** từ nguồn B (ai-log #8, #4).
 - `AGENTS.md`: mục 1 tiếp nhận là việc đầu khi người dùng nói "test màn hình X"; mục 5 "một đợt topic tăng số phụ" (quyết định 28); mục 7 cấm request trước HITL #0.
 - BL-10, BL-11 nhận một phần theo quyết định 26.
+
+### Cụm 8-0 phần B: agent và lệnh (2026-12-14)
+
+Tách phần Playwright khỏi agent chung, thêm agent tiếp nhận và project-manager, mỗi topic một lệnh điều phối mỏng, script copy kit (quyết định 24, 26, 30; hướng dẫn PM v0.2 mục 3.1, 3.2, 3.7, 3.8; G-13).
+
+**Thêm**
+
+- `agents/intake.md` (bước `[0a]`, chỉ đọc tài liệu, không chạm hệ thống; trỏ `pipeline-principles-core.md` mục 3.2 và `template-intake-core.md`), `agents/project-manager.md` (từ nguồn B `bbdc77a`, khung kit, mức phát hiện của kit).
+- `topics/web-api-playwright/checklist-web-api-playwright.md`: họ `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển nguyên văn từ qa-reviewer, mã giữ nguyên; lệnh máy kiểm và chạy thử của reviewer. Họ chung mới `CK-INT` ở qa-reviewer.
+- `tools/kickoff-copy.mjs`: copy theo bảng copy một topic (agent `intake` + "Agent tham gia", ghép lớp công cụ vào `tools:` của agent chung, lệnh đổi tên, README thành `readme-*.md`, điền khung bản đồ, topic nền, code mẫu gồm file ẩn), `--dry-run`, dừng khi file đã có trừ `--force`; đóng BL-19. Chạy thử: 53 file, `check-kit --project` Lỗi 0 (2 Cảnh báo K21 ở `sources-core.md` dòng quyết định 23, 28 nhắc `BACKLOG.md`, `CHANGELOG.md`).
+- Pipeline web: thẻ "Bước 0a", HITL #0 ở sơ đồ 2.1, bảng vai, bảng cổng mục 5.1 (thêm cột vị trí, loại theo G-05; dòng luật trước lần chạy chính thức, luật đích), mẫu tin nhắn HITL #0, hai dòng `[0a]` ở bảng chạy tiếp 8.2. Phiếu setup-env: ô danh sách đích được phép, người duyệt HITL #0, điền trước từ `intake.md`.
+- BL-32 (chặn host ngoài danh sách bằng máy ở code mẫu, máy kiểm đọc `intake.md`), BL-33 (dòng `PW-` còn trong họ chung).
+
+**Sửa**
+
+- Đổi tên `commands/qa-orchestrator.md` thành `commands/qa-orchestrator-web-api-playwright.md`, rút thân bài 230 → 90 dòng: trỏ `pipeline-principles-core.md` mục 12 cho giao thức chung, thẻ bước, mẫu tin nhắn HITL và bảng chạy tiếp chỉ ở pipeline (bỏ bảng chạy tiếp chép hai nơi); khuôn trạng thái trùng core, `hitl_pending` có `"HITL #0"`.
+- Agent chung bỏ công cụ MCP khỏi `tools:` (ghép lúc copy theo `mcp-web-api-playwright.md` mục 3): test-design, qa-reviewer, bug-reporter. Thân bài: test-design 132 → 118, test-impl 79 → 71, bug-reporter 132 → 131, qa-reviewer 289 → 254 dòng. Phần web chuyển nguyên văn sang thẻ bước 1, 6 của pipeline; khuôn CSV chỉ trỏ tooling mục 5; câu trỏ `pipeline-<topic>.md`, `rules-<topic>.md`.
+- script-gen-playwright, executor-playwright, healer-playwright: chỉ đổi câu trỏ checklist.
+- `check-kit.mjs`: đích copy của lệnh theo topic; `intake` luôn copy; K9 agent chung không có `mcp__`, không chép dòng tiêu đề CSV, dòng bảng công cụ của agent chung là lớp công cụ; K11 trần 150 dòng cho agent, lệnh không có bản P; K15 danh sách bước review có `intake`, luật lượt 2 chỉ kiểm ở core; K21 kiểm `tools:` của bản copy = gốc + lớp topic. Đọc mã topic từ pipeline, K8 theo topic, K16 checklist, K17 topic nền, K22, K23: phần C.
+- README của `agents/`, `commands/`, `tools/`, topic web và README của kit (9 agent, luồng mở đồ án bắt đầu bằng tiếp nhận); `reviews/decisions-v0.2.md` thêm quyết định 30 → 32.
 
 ## v0.1.0 (2026-12-13)
 

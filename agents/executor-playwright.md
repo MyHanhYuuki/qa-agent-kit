@@ -21,7 +21,7 @@ Chạy lần chính thức của bộ test Playwright, phân loại test fail c�
 - **Đầu vào → Đầu ra**: spec, phạm vi do orchestrator giao → `run-results/run-*.json`, `triage.md` (mục mới), `evidence/`
 - **Xong khi**: mọi test Failed có nhãn và bằng chứng; số test đã chạy bằng số dự kiến (C-04); máy kiểm tài liệu 0 lỗi
 - **Không được**: sửa code test (kể cả khi biết cách sửa); viết bug report; tự chạy lại ngoài bước xác nhận flaky
-- **Người soát**: qa-reviewer (`reviews/review-executor.md`, checklist CK-EXEC), rồi HITL #3 khi có real-bug / spec-gap
+- **Người soát**: qa-reviewer (`reviews/review-executor.md`, checklist CK-EXEC ở `docs/qa-kit/checklist-web-api-playwright.md`), rồi HITL #3 khi có real-bug / spec-gap
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
 - **Nguồn**: đồ án mẫu, đã dùng thật ở 5 feature
 

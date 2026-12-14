@@ -21,14 +21,14 @@ Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn CSV v
 
 ## 2. Cấu trúc thư mục
 
-- `.claude/agents/`: 6 agent (test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter) + `qa-reviewer` (soát sau mỗi bước). `.claude/commands/qa-orchestrator.md`: điều phối.
+- `.claude/agents/`: `intake` (tiếp nhận `[0a]`), 6 agent (test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter) + `qa-reviewer` (soát sau mỗi bước). `.claude/commands/qa-orchestrator.md`: điều phối.
 - `qa-runs/<feature>/`: tài liệu QA từng chức năng (requirement → spec-review → viewpoint → test case → triage → defects → RTM). Mọi file review của qa-reviewer nằm chung trong `qa-runs/<feature>/reviews/`; review cấp repo (README, báo cáo tổng kết, không thuộc feature nào) nằm ở `reviews/` (gốc repo).
 - `tests/`: `pages/` (Page Object), `specs/`, `data/`, `fixtures/` (`index.ts` web, `api.ts` API: không mở trình duyệt), `api/` (client API: đếm request, che token / mật khẩu, sổ lần chạy, kiểm đặt lại dữ liệu 3 dấu hiệu, dọn dẹp, evidence API, teardown), `seed.spec.ts` (seed cho Playwright MCP + smoke check).
 - `docs/qa-kit/`: tài liệu kit đã copy. `docs/ai-log.md`: nhật ký dùng AI. Đồ án có ghi chú học thì thêm `docs/learning/NN-*.md` (C-34).
 
 ```
 .claude/agents/        test-design, test-impl, script-gen-playwright, executor-playwright,
-                       healer-playwright, bug-reporter, qa-reviewer
+                       healer-playwright, bug-reporter, qa-reviewer, intake
 .claude/commands/      qa-orchestrator.md (điều phối)
 qa-runs/<feature>/     tài liệu QA của từng chức năng (pipeline mục 4)
 tests/
@@ -286,14 +286,15 @@ Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learn
 
 ## 7. Agent và orchestrator
 
-- Vai, đầu vào, đầu ra và việc cấm của từng agent: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 3; nội dung đầy đủ trong file agent.
-- `/qa-orchestrator <feature>`: gọi agent theo thứ tự các bước, gọi `qa-reviewer` sau mỗi bước, dừng ở 3 HITL (lưu trạng thái vào `qa-runs/<feature>/.qa-state.json`, không commit), đếm vòng healer, cuối cùng in tóm tắt (số TC, Passed/Failed, số bug, % AC đạt) và đề xuất commit.
+- Vai, đầu vào, đầu ra và việc cấm của từng agent: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 3; nội dung đầy đủ trong file agent; phần riêng của topic cho agent chung ở thẻ bước (mục 4 của pipeline).
+- Lớp công cụ ghép vào `tools:` của agent chung lúc copy: [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3; checklist riêng của qa-reviewer: [checklist-web-api-playwright.md](checklist-web-api-playwright.md).
+- `/qa-orchestrator <feature>`: gọi agent theo thứ tự các bước, gọi `qa-reviewer` sau mỗi bước, dừng ở 4 HITL, #0 → #3 (lưu trạng thái vào `qa-runs/<feature>/.qa-state.json`, không commit), đếm vòng healer, cuối cùng in tóm tắt (số TC, Passed/Failed, số bug, % AC đạt) và đề xuất commit.
 - Mẫu báo cáo review của qa-reviewer theo mục (A Phát hiện mới · B Thiếu sót · C Không nhất quán · D Sai kỹ thuật · E Quy trình), mỗi mục là bảng `# · Vấn đề · Bằng chứng · Mức · Đề xuất`; mức viết bằng chữ ([doc-standard-core.md](doc-standard-core.md) mục 13).
 
 ## 8. Khi nâng phiên bản Playwright
 
 - Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp; topic dùng agent tự viết nên không tạo lại được.
-- Mỗi lần nâng `@playwright/test`: đối chiếu dòng `tools:` của 6 agent có công cụ trình duyệt với danh sách công cụ của server MCP mới (gõ `/mcp`), sửa tên công cụ đã đổi, cập nhật bảng ở [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3 trong cùng commit (C-31).
+- Mỗi lần nâng `@playwright/test`: đối chiếu bảng công cụ của 6 agent có công cụ trình duyệt (dòng `tools:` của agent `-playwright`, lớp công cụ của agent chung) với danh sách công cụ của server MCP mới (gõ `/mcp`), sửa tên công cụ đã đổi, cập nhật bảng ở [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3 trong cùng commit (C-31).
 - Chạy lại `npm run typecheck`, `npm run lint`, `npm run test:smoke` và một lần chạy chính thức của một feature trước khi gộp; gói mới theo C-43.
 - (Khuyến nghị; K soát QA v0.1, F-42; O https://playwright.dev/docs/test-agents)
 

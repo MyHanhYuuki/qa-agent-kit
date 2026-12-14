@@ -1,33 +1,34 @@
 # Lệnh điều phối (commands)
 
-Lệnh slash của Claude Code điều phối pipeline QA: gọi agent theo bước, gọi qa-reviewer sau mỗi bước, dừng ở cổng của người và chạy tiếp từ file kết quả.
+Lệnh slash điều phối pipeline QA: mỗi topic một lệnh mỏng gọi agent theo thẻ bước và qa-reviewer, dừng ở cổng của người, chạy tiếp từ file kết quả.
 
-- **Lệnh**: 1 (`/qa-orchestrator`)
-- **Đích khi copy**: `.claude/commands/qa-orchestrator.md`; README này thành `docs/qa-kit/readme-commands.md`
-- **Pipeline thực thi**: `pipeline-web-api-playwright.md`, bước [1] → [9]
-- **Luật chung**: `pipeline-principles-core.md`; orchestrator là nơi thực thi, lệch thì sửa cả hai cùng commit (C-31)
+- **Lệnh**: 1 lệnh theo topic (`qa-orchestrator-web-api-playwright.md`); người dùng gõ `/qa-orchestrator`
+- **Đích khi copy**: lệnh của topic thành `.claude/commands/qa-orchestrator.md`; README này thành `docs/qa-kit/readme-commands.md`
+- **Giao thức chung**: `pipeline-principles-core.md` mục 12; lệnh chỉ giữ phần riêng của topic (mục 12.7)
+- **Luật chung**: lệch với pipeline thì sửa cả hai cùng commit (C-31)
 
 ## Mục tiêu
 
-- Một chỗ thực thi luật vận hành: thứ tự bước, luật lượt 2, luật trước lần chạy chính thức, vòng healer, cổng HITL và cổng commit / push, trạng thái `.qa-state.json`, chạy tiếp (Resume).
+- Mỗi topic có pipeline thẳng, không nhánh theo topic trong một file; topic mới thêm lệnh mới, không sửa lệnh của topic cũ (hướng dẫn PM v0.2 mục 3.2).
+- Luật vận hành chung (vòng soát, lượt 2, luật trước lần chạy chính thức, phiếu HITL, vòng sửa testware, chạy tiếp, trạng thái `.qa-state.json`) nằm một chỗ ở core; lệnh trích số mục.
 - Quy ước link: README này được copy sang `docs/qa-kit/`, còn file lệnh nằm ở `.claude/commands/`, nên tên file ghi trong dấu `…`, không làm link.
 
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
-| `qa-orchestrator.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]`: pipeline, review sau mỗi bước, HITL #1 → #3, vòng healer, bước 6 → 9, test lại, Resume | Bắt đầu hay chạy tiếp một feature; test lại sau khi bug được sửa | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-<topic>.md` cùng commit (C-31) |
+| `qa-orchestrator-web-api-playwright.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic web-api-playwright: bảng bước trỏ thẻ bước, tiếp nhận `[0a]` và HITL #0, khuôn trạng thái, lệnh máy kiểm, chạy chính thức, chạy thử | Người dùng đưa yêu cầu test; bắt đầu hay chạy tiếp một feature; test lại sau khi bug được sửa | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-web-api-playwright.md` cùng commit (C-31) |
 
 ## Liên hệ với thư mục khác
 
-- Sau khi copy: lệnh này nằm ở `.claude/commands/qa-orchestrator.md`, README này là `docs/qa-kit/readme-commands.md`. Orchestrator là lệnh, không phải file agent.
-- Gọi các agent ở `agents/` (sau khi copy: `.claude/agents/`) theo bảng vai ở `pipeline-<topic>.md` mục 3.
-- Đọc `docs/qa-kit/pipeline-<topic>.md` (bước, bảng chạy tiếp mục 8.2, test lại mục 9, hoàn tất mục 10) và `docs/qa-kit/pipeline-principles-core.md` (luật soát, tạm dừng).
-- Ghi `qa-runs/<feature>/.qa-state.json` (không commit), câu trả lời HITL và mốc `Chốt HITL #1` vào `q-and-a.md`, mục "Quyết định HITL #3" vào `triage.md`, `session-notes.md` trước khi nén ngữ cảnh, RTM bằng script của topic; trình danh sách commit cho người dùng (C-35).
+- Sau khi copy: đồ án chỉ có lệnh của topic mình, ở `.claude/commands/qa-orchestrator.md`; README này là `docs/qa-kit/readme-commands.md`. Orchestrator là lệnh, không phải file agent.
+- Gọi các agent ở `agents/` (sau khi copy: `.claude/agents/`) theo bảng vai và thẻ bước ở `pipeline-<topic>.md` mục 3, 4.
+- Đọc `docs/qa-kit/pipeline-<topic>.md` (thẻ bước, bảng cổng mục 5.1, bảng chạy tiếp mục 8.2, test lại mục 9, hoàn tất mục 10) và `docs/qa-kit/pipeline-principles-core.md` (giao thức mục 12, luật soát, trạng thái, tạm dừng).
+- Ghi `.qa-state.json` (không commit), câu trả lời HITL và mốc cổng (`Chốt HITL #0` ở `intake.md`, `Chốt HITL #1` ở `q-and-a.md`, mục "Quyết định HITL #3" ở `triage.md`), `session-notes.md` trước khi nén ngữ cảnh, RTM bằng script của topic; trình danh sách commit cho người dùng (C-35).
 - Khi lệch với `pipeline-<topic>.md` hay `rules-*`: file đó thắng, sửa lệnh này cùng commit (thứ tự hiệu lực ở `rules-core.md` mục 1).
 - Sơ đồ bước và agent: `readme-agents.md` (README của `agents/`); sơ đồ đầy đủ: `pipeline-<topic>.md` mục 2.
 
 ## Nguồn
 
-- Bảng file: phần mở đầu và các mục của `qa-orchestrator.md` (kit v0.1).
-- Quy ước README và tên khi copy: quyết định chủ kit 22.
+- Bảng file: phần mở đầu và các mục của lệnh của topic (kit v0.2, cụm 8-0).
+- Một lệnh mỏng mỗi topic, đổi tên khi copy: quyết định chủ kit 24; hướng dẫn PM v0.2 mục 3.2. Quy ước README và tên khi copy: quyết định chủ kit 22.

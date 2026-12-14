@@ -2,13 +2,14 @@
 
 Phiếu người dùng điền trước khi mở một đồ án test web / API bằng Playwright, và việc AI làm sau khi phiếu đã điền.
 
-- **Ai điền**: chủ đồ án, trước bước 0 của pipeline
+- **Ai điền**: AI điền trước từ `intake.md`, chủ đồ án xác nhận trước bước 0
 - **Ô bắt buộc**: cột "Bắt buộc" ghi Có; ô trống thì AI hỏi, gom một lần (C-19)
 - **Bí mật**: chỉ ghi tên biến môi trường, giá trị để trong `.env` (C-39)
 - **Danh sách kiểm**: CK-KICKOFF-01 → 06 ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 1)
 
 ## Cách điền
 
+- Giá trị đọc được từ tài liệu đã có ở mục "Nháp setup-env" của `qa-runs/<feature>/intake.md` (khung: [template-intake-core.md](template-intake-core.md)); chỉ hỏi ô còn `Thiếu`.
 - Điền cột **Giá trị** ngay trong file này (đã copy vào `docs/qa-kit/` của đồ án), hoặc trả lời AI trong chat để AI ghi vào.
 - Cột **Ví dụ (đồ án mẫu)** là giá trị của đồ án đầu tiên của topic (SauceDemo, Restful Booker); không chép sang đồ án mới nếu hệ thống khác.
 - Cột **Dùng ở đâu** cho biết ô ảnh hưởng tới file hay quy tắc nào; ô "dùng chung hay riêng" quyết định có áp mục 6 của [rules-web-api-playwright.md](rules-web-api-playwright.md) hay không.
@@ -18,6 +19,7 @@ Phiếu người dùng điền trước khi mở một đồ án test web / API 
 | Ô | Giá trị | Bắt buộc | Ví dụ (đồ án mẫu) | Dùng ở đâu |
 |---|---|---|---|---|
 | Trang web cần test (URL môi trường test, không dùng production nếu có thể) | | Có (khi test web) | `https://www.saucedemo.com` | `BASE_URL`, `playwright.config.ts` |
+| Danh sách đích được phép: host được tác động, kèm vai trò; production, bên thứ ba ghi "không" | | Có | `www.saucedemo.com`, `restful-booker.herokuapp.com` (đích test); bên thứ ba: không | chép từ mục "Đích được phép" của `intake.md` sau HITL #0; khám phá và chạy chỉ tới host này (C-47, CK-KICKOFF-20) |
 | Base URL của API | | Có (khi test API) | `https://restful-booker.herokuapp.com` | biến base URL của project `api` |
 | Hệ thống **dùng chung** (nhiều người cùng ghi dữ liệu) hay **riêng** (chỉ đồ án dùng) | | Có | Dùng chung, công khai | PW-23 → PW-26; ngân sách ở mục 4 |
 | Có bản chạy cục bộ (Docker, môi trường riêng) không | | Không | API có ảnh Docker; dùng cho smoke trên CI | CI (PW-27); thử đồng thời (PW-38) |
@@ -60,6 +62,7 @@ Bỏ qua mục này khi mục 1 ghi hệ thống **riêng**.
 
 | Ô | Giá trị | Bắt buộc | Ví dụ (đồ án mẫu) | Dùng ở đâu |
 |---|---|---|---|---|
+| Người duyệt HITL #0 (phạm vi, đích được phép, quyền test) | | Có | Chủ đồ án | [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.1 |
 | Người duyệt HITL #1 (trả lời câu hỏi requirement: PO, BA) | | Có | Chủ đồ án đóng vai QA lead và PO giả định | [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.1 |
 | Người duyệt HITL #2, #3 (QA lead) | | Có | Chủ đồ án | như trên |
 | Người quyết priority (PO thật hay giả định) | | Có | Giả định: priority ghi "đề xuất, PO chốt" | C-16, CK-KICKOFF-05 |
@@ -79,7 +82,7 @@ Bỏ qua mục này khi mục 1 ghi hệ thống **riêng**.
 
 ## 7. Sau khi phiếu điền xong
 
-AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27):
+AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mục này: tiếp nhận `[0a]` và HITL #0 đã chốt (CK-KICKOFF-18 → 20; thẻ "Bước 0a" của [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md)).
 
 1. Kiểm phiếu: mọi ô Bắt buộc có giá trị, phiếu không chứa mật khẩu hay token (CK-KICKOFF-02, 03). Ô còn trống thì gom thành một lần hỏi, mỗi câu có đề xuất.
 2. Xác nhận loại repo và người duyệt (CK-KICKOFF-04, 05); hệ thống dùng chung thì nhắc lại ngân sách ở mục 4 cho người dùng chốt (CK-KICKOFF-06).
@@ -97,5 +100,6 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27):
   - ô của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 0 (commit `bfdb6e8`): trang web, chức năng, tài liệu yêu cầu, tài khoản test, repo đích, người duyệt, ngôn ngữ tài liệu, trình duyệt, phạm vi ngoài lề (câu giữ nguyên văn trong cột Ô);
   - thêm biến môi trường và ngân sách request của P `CLAUDE.md` mục "Lệnh" (commit `867d71c`); ô "dùng chung hay riêng" theo hướng dẫn hợp nhất PM mục 3.11;
   - ô múi giờ, tiếp cận, đăng nhập nhanh theo PW-28, PW-29, PW-32.
+- Sửa ở v0.2 (cụm 8-0): ô danh sách đích được phép, người duyệt HITL #0, phiếu điền trước từ `intake.md` (quyết định chủ kit 30; C-47).
 - Mục 7: bước mở đồ án của [kickoff-checklist-core.md](kickoff-checklist-core.md); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 2 (dùng lại khung có sẵn) và mục 5 "Bước 0".
 - Chuyển đi so với bản gom: "Vai trò và mục tiêu" (L mục 1) sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 1; "Dùng lại khung có sẵn" (L mục 2) sang [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3 và [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6.

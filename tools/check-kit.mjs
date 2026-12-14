@@ -95,6 +95,11 @@ const isDir = (d) => d === '.' || DIRS.some((x) => x === d || x.startsWith(d + '
 const TOPICS = DIRS.filter((d) => /^topics\/[^/]+$/.test(d)).map((d) => d.split('/')[1]);
 const AGENT_FILES = ALL.filter((f) => /^agents\/[^/]+\.md$/.test(f) && !f.endsWith('/README.md'));
 const AGENTS = AGENT_FILES.map((f) => path.posix.basename(f, '.md'));
+// Shared agents (not bound to a tool, decision 7, 21): no mcp__ in tools: at the kit, the topic tool layer is merged at
+// copy (CK-KICKOFF-21, tools/kickoff-copy.mjs). intake is copied for every topic (decision 30).
+const SHARED_AGENTS = ['intake', 'project-manager', 'test-design', 'test-impl', 'bug-reporter', 'qa-reviewer'];
+const ALWAYS_COPIED = ['intake'];
+const ORCH_FILES = ALL.filter((f) => /^commands\/qa-orchestrator-[^/]+\.md$/.test(f));
 
 // Fence mask: true for lines inside ``` / ~~~ blocks (fence lines included).
 function fenceMask(lines) {
@@ -182,6 +187,8 @@ function copyDest(f, t) {
   if (f === 'agents/README.md') return 'docs/qa-kit/readme-agents.md';
   if ((m = f.match(/^agents\/([^/]+\.md)$/))) return `.claude/agents/${m[1]}`;
   if (f === 'commands/README.md') return 'docs/qa-kit/readme-commands.md';
+  // One orchestrator command per topic, renamed at copy so every project types /qa-orchestrator (owner decision 24).
+  if ((m = f.match(/^commands\/qa-orchestrator-([^/]+)\.md$/))) return m[1] === t ? '.claude/commands/qa-orchestrator.md' : null;
   if ((m = f.match(/^commands\/([^/]+\.md)$/))) return `.claude/commands/${m[1]}`;
   if (f === 'core/README.md') return 'docs/qa-kit/readme-core.md';
   if (f === 'core/template-qa-kit-map-core.md') return 'docs/qa-kit/README.md';
@@ -408,6 +415,22 @@ if (raw.has('CHANGELOG.md')) {
   }
 }
 
+// Topic tool layer (CK-KICKOFF-21): table "Agent | Công cụ MCP" of mcp-<topic>.md section 3, or tooling-<topic>.md section 7;
+// short names get the prefix written in that section (`mcp__<server>__`). Same parsing as tools/kickoff-copy.mjs.
+function toolLayer(t) {
+  for (const [f, h] of [[`topics/${t}/mcp-${t}.md`, '## 3.'], [`topics/${t}/tooling-${t}.md`, '## 7.']]) {
+    if (!raw.has(f)) continue;
+    const s = section(f, h);
+    const tb = s && tables(f).find((x) => x.start > s.from && x.start < s.to && x.header[0] === 'Agent');
+    if (!tb) continue;
+    const prefix = (s.text.match(/`(mcp__[A-Za-z0-9_-]+?__)`/) ?? [])[1] ?? '';
+    const tools = {};
+    for (const r of tb.rows) tools[r.cells[0]] = r.cells[1] === 'Không có' ? [] : [...r.cells[1].matchAll(/`([^`]+)`/g)].map((x) => (x[1].startsWith('mcp__') ? x[1] : prefix + x[1]));
+    return { file: f, prefix, tools };
+  }
+  return { file: null, prefix: '', tools: {} };
+}
+
 // ======================= K9 agents =======================
 function frontmatter(f) {
   const lines = linesOf(f);
@@ -425,6 +448,8 @@ for (const f of AGENT_FILES) {
   if (!fm.description) err('K9', f, 'thiếu description');
   if (!fm.tools) err('K9', f, 'thiếu tools');
   agentTools[name] = (fm.tools ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (SHARED_AGENTS.includes(name) && agentTools[name].some((x) => x.startsWith('mcp__'))) err('K9', f, 'agent chung không được có công cụ mcp__ ở kit (ghép lúc copy, CK-KICKOFF-21)');
+  if (SHARED_AGENTS.includes(name)) linesOf(f).forEach((l, i) => { if (/^(viewpoint_id|tc_id),/.test(l)) err('K9', loc(f, i), 'agent chung không chép dòng tiêu đề CSV; trỏ tooling-<topic>.md mục 5'); });
 }
 for (const t of TOPICS) {
   const pf = `topics/${t}/pipeline-${t}.md`;
@@ -445,6 +470,7 @@ for (const t of TOPICS) {
     const table = r.cells[1] === 'Không có' ? [] : [...r.cells[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]);
     const real = (agentTools[a] ?? []).filter((x) => x.startsWith('mcp__')).map((x) => x.replace(/^mcp__[^_]+(?:-[^_]+)*__/, ''));
     if (!agentTools[a]) { err('K9', loc(mf, r.i), `agent "${a}" không có trong agents/`); continue; }
+    if (SHARED_AGENTS.includes(a)) continue; // the row is the tool layer merged at copy (checked on a real copy by K21)
     const miss = real.filter((x) => !table.includes(x)), extra = table.filter((x) => !real.includes(x));
     if (miss.length || extra.length) err('K9', loc(mf, r.i), `${a}: bảng lệch dòng tools: (thiếu ${miss.join(', ') || '–'}; thừa ${extra.join(', ') || '–'})`);
   }
@@ -488,9 +514,24 @@ const P_LINES = { 'healer-playwright': 50, 'test-impl': 70, 'test-design': 112, 
 // Approved ceilings (kit v0.1.0 review; reason in reviews/response-kit-v0.1.md): above +20% is accepted up to this many
 // body lines; any further growth warns again.
 const APPROVED = { 'executor-playwright': 191, 'qa-orchestrator': 230, 'healer-playwright': 63, 'qa-reviewer': 289 };
-for (const f of [...AGENT_FILES, 'commands/qa-orchestrator.md']) {
-  const n = path.posix.basename(f, '.md');
-  if (!raw.has(f) || !P_LINES[n]) continue;
+// Agents and commands without a P source (new in v0.2: intake, project-manager, per-topic commands): absolute ceiling
+// (guide PM v0.2 section 1.8, 3.8; pipeline-principles-core.md section 12.7).
+const NO_P_MAX = 150;
+const P_OF = (f) => (f === 'commands/qa-orchestrator-web-api-playwright.md' ? 'qa-orchestrator' : path.posix.basename(f, '.md'));
+for (const f of [...AGENT_FILES, ...ORCH_FILES]) {
+  const n = P_OF(f);
+  if (!raw.has(f)) continue;
+  if (!P_LINES[n]) {
+    const lines = linesOf(f);
+    const start = f.startsWith('agents/') ? lines.findIndex((l) => l.startsWith('## Vai trò')) : lines.findIndex((l) => /^## /.test(l));
+    let end = lines.findIndex((l) => /^## Nguồn\b/.test(l));
+    if (end < 0) end = lines.length;
+    if (start < 0) { warn('K11', f, 'không thấy mục bắt đầu thân bài (`## Vai trò`)'); continue; }
+    if (end - start > NO_P_MAX) warn('K11', f, `thân bài ${end - start} dòng, trần ${NO_P_MAX} cho file không có bản P`);
+    else info('K11', `${f}: thân bài ${end - start} dòng (không có bản P, trần ${NO_P_MAX})`);
+    if (start > 32) warn('K11', f, `khối đầu ${start} dòng (ngưỡng ~30)`);
+    continue;
+  }
   const lines = linesOf(f);
   const start = f.startsWith('agents/') ? lines.findIndex((l) => l.startsWith('## Vai trò')) : lines.findIndex((l) => /^## /.test(l));
   let end = lines.findIndex((l) => /^## Nguồn\b/.test(l));
@@ -578,13 +619,13 @@ else info('K14', 'chỉ kiểm classDef và loại sơ đồ; thêm --mermaid=<n
 
 // ======================= K15 finding levels =======================
 {
-  const qr = 'agents/qa-reviewer.md', orch = 'commands/qa-orchestrator.md', ppc = 'core/pipeline-principles-core.md';
+  const qr = 'agents/qa-reviewer.md', ppc = 'core/pipeline-principles-core.md';
   if (raw.has(qr)) {
     const lv = linesOf(qr).findIndex((l) => l.startsWith('Mức: '));
     if (lv < 0) err('K15', qr, 'mẫu báo cáo mục 7 thiếu dòng "Mức:"');
     else for (const w of ['Nghiêm trọng', 'Lớn', 'Nhỏ', 'Nghi ngờ']) if (!linesOf(qr)[lv].includes(`**${w}**`)) err('K15', loc(qr, lv), `dòng "Mức" thiếu ${w}`);
   }
-  for (const f of [qr, orch].filter((x) => raw.has(x))) {
+  for (const f of [qr, ...ORCH_FILES].filter((x) => raw.has(x))) {
     linesOf(f).forEach((l, i) => {
       if (/\b(Major|Minor)\b/.test(l)) err('K15', loc(f, i), 'Major / Minor dùng làm nhãn mức phát hiện');
       if (/\bCritical\b/.test(l) && !/Critical \/ High/.test(l)) err('K15', loc(f, i), 'Critical dùng ngoài thang severity của bug');
@@ -592,11 +633,12 @@ else info('K14', 'chỉ kiểm classDef và loại sơ đồ; thêm --mermaid=<n
   }
   // Review step names used by orchestrator and pipeline (hand-off of cluster 3): healer, final, completion.
   if (raw.has(qr)) {
-    const steps = linesOf(qr).find((l) => /review-<bước>\.md/.test(l) && /bước: `test-design`/.test(l));
+    const steps = linesOf(qr).find((l) => /review-<bước>\.md/.test(l) && /bước: (`intake`, )?`test-design`/.test(l));
     if (!steps) err('K15', qr, 'mẫu báo cáo mục 7 thiếu danh sách tên bước review');
-    else for (const st of ['healer', 'final', 'completion']) if (!steps.includes(`\`${st}\``)) err('K15', qr, `danh sách bước review thiếu \`${st}\``);
+    else for (const st of ['intake', 'healer', 'final', 'completion']) if (!steps.includes(`\`${st}\``)) err('K15', qr, `danh sách bước review thiếu \`${st}\``);
   }
-  for (const f of [orch, ppc].filter((x) => raw.has(x))) {
+  // The rule lives once in the core (per-topic commands cite section 4.2, decision 24).
+  for (const f of [ppc].filter((x) => raw.has(x))) {
     const l = linesOf(f).find((x) => /Lượt 2 chỉ chạy khi/.test(x));
     if (!l) err('K15', f, 'thiếu câu luật lượt 2');
     else if (!(l.includes('Nghiêm trọng') && l.includes('Lớn'))) err('K15', f, 'câu luật lượt 2 thiếu "Nghiêm trọng" hoặc "Lớn"');
@@ -740,13 +782,25 @@ if (PROJECT) {
     for (const t of topics) {
       const lab = linesOf(`topics/${t}/pipeline-${t}.md`).find((l) => l.startsWith('- **Agent tham gia**:')) ?? '';
       const agentsOfTopic = lab.replace(/^- \*\*Agent tham gia\*\*:/, '').split('+')[0].split(',').map((x) => x.trim()).filter(Boolean);
-      const expected = ALL.map((f) => [f, copyDest(f, t)]).filter(([f, d]) => d && (!f.startsWith('agents/') || f === 'agents/README.md' || agentsOfTopic.includes(path.posix.basename(f, '.md'))));
+      const copiedAgents = [...ALWAYS_COPIED, ...agentsOfTopic];
+      const expected = ALL.map((f) => [f, copyDest(f, t)]).filter(([f, d]) => d && (!f.startsWith('agents/') || f === 'agents/README.md' || copiedAgents.includes(path.posix.basename(f, '.md'))));
       for (const [f, d] of expected) {
         if (!has.has(d)) { err('K21', d, `thiếu (bảng copy: ${f})`); continue; }
         // Kit docs must stay as copied (decision: do not edit the kit inside a project); starter code is adjusted at step 0.
         if (d.startsWith('docs/qa-kit/') && d !== 'docs/qa-kit/README.md' && raw.has(f) && fs.readFileSync(path.join(PROJECT, d), 'utf8').replace(/\r/g, '') !== raw.get(f).replace(/\r/g, '')) warn('K21', d, `khác bản ${f} của kit (sửa tài liệu kit trong đồ án?)`);
       }
-      for (const x of pAll.filter((y) => /^\.claude\/agents\/[^/]+\.md$/.test(y))) if (!agentsOfTopic.includes(path.posix.basename(x, '.md'))) err('K21', x, 'agent ngoài danh sách "Agent tham gia" của topic');
+      for (const x of pAll.filter((y) => /^\.claude\/agents\/[^/]+\.md$/.test(y))) if (!copiedAgents.includes(path.posix.basename(x, '.md'))) err('K21', x, 'agent ngoài danh sách "Agent tham gia" của topic');
+      // tools: of each copied agent = kit tools + topic tool layer for shared agents (CK-KICKOFF-21).
+      const layer = toolLayer(t);
+      for (const a of copiedAgents) {
+        const d = `.claude/agents/${a}.md`;
+        if (!has.has(d) || !agentTools[a]) continue;
+        const m = fs.readFileSync(path.join(PROJECT, d), 'utf8').replace(/\r/g, '').match(/^tools:\s*(.*)$/m);
+        const got = (m?.[1] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+        const want = [...agentTools[a], ...(SHARED_AGENTS.includes(a) ? (layer.tools[a] ?? []).filter((x) => !agentTools[a].includes(x)) : [])];
+        const miss = want.filter((x) => !got.includes(x)), extra = got.filter((x) => !want.includes(x));
+        if (miss.length || extra.length) err('K21', d, `dòng tools: khác gốc + lớp công cụ của topic (thiếu ${miss.join(', ') || '–'}; thừa ${extra.join(', ') || '–'})`);
+      }
       for (const x of pAll.filter((y) => /^\.claude\/.*README\.md$/i.test(y))) err('K21', x, 'README không được đặt trong .claude/');
       if (has.has('docs/qa-kit/README.md') && /<vX\.Y\.Z>|<topic>|<số agent>/.test(fs.readFileSync(path.join(PROJECT, 'docs/qa-kit/README.md'), 'utf8'))) err('K21', 'docs/qa-kit/README.md', 'bản đồ còn ô <…> chưa điền');
       if (has.has('docs/qa-kit/template-qa-kit-map-core.md')) warn('K21', 'docs/qa-kit/template-qa-kit-map-core.md', 'khung bản đồ không copy giữ tên');

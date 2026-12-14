@@ -4,7 +4,7 @@ Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, đ
 
 - **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
 - **Topic**: `web-api-playwright`; 5 topic dự kiến ở v0.2
-- **Agent**: 7, cùng lệnh điều phối `/qa-orchestrator`
+- **Agent**: 9, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
@@ -59,12 +59,12 @@ flowchart LR
 | Thư mục, file | Nội dung | README |
 |---|---|---|
 | `AGENTS.md` | Cửa vào cho AI: thứ tự đọc, chọn topic, bảng copy, thêm topic, đưa bài học về kit | |
-| `agents/` | Kho agent chung: 6 agent theo bước + qa-reviewer | [agents/README.md](agents/README.md) |
-| `commands/` | Lệnh `/qa-orchestrator` điều phối pipeline | [commands/README.md](commands/README.md) |
+| `agents/` | Kho agent: intake (tiếp nhận), 6 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
+| `commands/` | Mỗi topic một lệnh điều phối, copy thành `/qa-orchestrator` | [commands/README.md](commands/README.md) |
 | `core/` | Quy tắc `C-nn`, nguyên tắc pipeline, bài học `LC-nn`, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu | [core/README.md](core/README.md) |
 | `topics/` | Mỗi thư mục con một topic | [topics/README.md](topics/README.md) |
-| `topics/web-api-playwright/` | Pipeline `[0]` → `[9]`, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
-| `tools/` | Máy kiểm của kit | [tools/README.md](tools/README.md) |
+| `topics/web-api-playwright/` | Pipeline `[0a]`, `[0]` → `[9]`, checklist riêng của qa-reviewer, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
+| `tools/` | Máy kiểm của kit, script copy kit sang đồ án | [tools/README.md](tools/README.md) |
 | `reviews/` | Biên bản soát kit theo phiên bản | [reviews/README.md](reviews/README.md) |
 | `CHANGELOG.md`, `BACKLOG.md`, `CLAUDE.md` | Lịch sử phiên bản; việc hoãn, bác; quy ước khi sửa kit | |
 
@@ -83,8 +83,8 @@ Quy ước tên topic, khuôn file của một topic và thứ tự nguồn khi 
 
 ## Mở một đồ án mới
 
-1. Mở repo đồ án mới, đưa cho AI: "Đọc `AGENTS.md` của qa-agent-kit và mở đồ án theo topic `<topic>`".
-2. Điền phiếu `setup-env-<topic>.md`; AI copy kit theo bảng ở [AGENTS.md](AGENTS.md) mục 3 và làm danh sách kiểm `CK-KICKOFF-01` → `17` ([core/kickoff-checklist-core.md](core/kickoff-checklist-core.md)).
+1. Đưa yêu cầu cho AI ở repo kit, vd "Test màn hình X ở `<URL>`, tài liệu ở `<thư mục>`". AI tiếp nhận `[0a]` theo `agents/intake.md`, ghi `intake.md`, rồi dừng ở HITL #0: người duyệt chốt phạm vi, danh sách đích được phép, câu hỏi. Chưa có request nào tới hệ thống trước bước này.
+2. AI copy kit bằng `node tools/kickoff-copy.mjs --topic=<topic> --to=<thư mục đồ án>` (bảng ở [AGENTS.md](AGENTS.md) mục 3), điền phiếu `setup-env-<topic>.md` từ `intake.md`, làm danh sách kiểm `CK-KICKOFF-01` → `21` ([core/kickoff-checklist-core.md](core/kickoff-checklist-core.md)).
 3. Duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho từng feature.
 4. Hết đợt test: báo cáo hoàn tất và danh sách `CK-CLOSE-01` → `08`.
 

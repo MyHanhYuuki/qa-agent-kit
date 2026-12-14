@@ -21,7 +21,7 @@ Viết Page Object và spec Playwright + TypeScript cho TC đã duyệt, kiểm 
 - **Đầu vào → Đầu ra**: `test-cases.csv`, `test-data.md`, `spec-review.md`, `tests/` → `tests/pages/*`, `tests/specs/<feature>.spec.ts`, `tests/data/*`
 - **Xong khi**: `--list` khớp số TC `automatable`; `npm run typecheck` + `npm run lint` 0 error; máy kiểm tài liệu 0 lỗi
 - **Không được**: chạy test (việc của executor-playwright); import `test` / `expect` từ `@playwright/test` trong spec; hạ expected theo hành vi hiện tại
-- **Người soát**: qa-reviewer (`reviews/review-script-gen.md`, checklist CK-SG), rồi luật trước lần chạy chính thức (không có HITL)
+- **Người soát**: qa-reviewer (`reviews/review-script-gen.md`, checklist CK-SG ở `docs/qa-kit/checklist-web-api-playwright.md`), rồi luật trước lần chạy chính thức (không có HITL)
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
 - **Nguồn**: đồ án mẫu, đã dùng thật ở 5 feature
 
@@ -154,7 +154,7 @@ test.describe('AC-2: Đăng nhập thành công', () => {
 - Page Object đã tồn tại: chỉ thêm method mới, không sửa method cũ.
 - Không gọi agent khác.
 - Thao tác ghi thành công: kiểm lại bằng nguồn độc lập (PW-33); fixture dọn dữ liệu chỉ sau khi đã lưu evidence, dọn lỗi phải báo (PW-34). Đăng nhập dùng chung, múi giờ, mock, quét tiếp cận: theo PW-28 → PW-30, PW-32 khi đồ án áp dụng. (Khuyến nghị)
-- Trước khi giao, tự soát dấu hiệu "xanh giả" trong checklist CK-SG của qa-reviewer: assertion chỉ kiểm có tồn tại, expected tính bằng chính công thức của sản phẩm, `expect` trong `catch`, mock chính thứ đang test (C-02, LPW-03).
+- Trước khi giao, tự soát dấu hiệu "xanh giả" trong checklist CK-SG (`docs/qa-kit/checklist-web-api-playwright.md`): assertion chỉ kiểm có tồn tại, expected tính bằng chính công thức của sản phẩm, `expect` trong `catch`, mock chính thứ đang test (C-02, LPW-03).
 
 ## Khi orchestrator gọi lại
 - **Sau review**: sửa đúng các phát hiện được giao, điền bảng "Xử lý sau review" (C-24); không sửa ngoài danh sách.
