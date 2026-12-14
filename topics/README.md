@@ -31,33 +31,39 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 
 - Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → repo cùng chủ đề của nguồn A (chỉ lấy ý, viết lại) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).
 - Topic viết như bình thường, không gắn nhãn nháp; hiệu lực của từng quy tắc vẫn theo nguồn (Bắt buộc / Khuyến nghị).
-- Mã của topic mới: 2–3 chữ ghi trong pipeline của topic (vd `SEC-nn`, `LSEC-nn`), theo [doc-standard-core.md](../core/doc-standard-core.md) mục 9.
+- Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline.
 
 ## Khuôn file của một topic
 
-Theo topic có sẵn; năm file đầu và README là bắt buộc, các file còn lại khi topic cần.
+Theo topic có sẵn; README và sáu file kế tiếp là bắt buộc, các file còn lại khi topic cần.
 
 | File trong `topics/<topic>/` | Nội dung | Bắt buộc |
 |---|---|---|
 | `README.md` | Thứ tự đọc, bảng file, sơ đồ file nào dẫn tới file nào (copy thành `readme-<topic>.md`) | Có |
-| `pipeline-<topic>.md` | Bước, agent tham gia (danh sách copy), HITL, phân loại kết quả, chạy tiếp, định nghĩa xong | Có |
+| `pipeline-<topic>.md` | Nhãn **Agent tham gia** (danh sách copy), **Mã topic**, **Topic nền** (khi có); thẻ bước theo khung `[0]` → `[9]`; bảng cổng mục 5.1; nhãn kết quả theo nhóm chung mục 6.1; bảng chạy tiếp mục 8.2 (nơi duy nhất); định nghĩa xong (luật chung: `pipeline-principles-core.md` mục 3, 10 → 12) | Có |
 | `rules-<topic>.md` | Quy tắc riêng có mã, khối Quy tắc / Vì sao / Kiểm bằng / Hiệu lực / Nguồn | Có |
 | `lessons-learned-<topic>.md` | Bài học riêng có mã, theo quy ước của `lessons-learned-core.md` | Có |
 | `setup-env-<topic>.md` | Phiếu người dùng điền trước bước 0 | Có |
-| `tooling-<topic>.md` | Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn file mà script đọc | Có |
+| `tooling-<topic>.md` | Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn file mà script đọc; bảng công cụ của agent khi topic không có `mcp-<topic>.md` | Có |
+| `checklist-<topic>.md` | Họ checklist riêng của topic mà qa-reviewer đọc sau họ chung | Có |
 | `glossary-<topic>.md` | Thuật ngữ riêng của topic | Khi có thuật ngữ riêng |
 | `guide-automation-<topic>.md` | Cách dựng, chạy, mở rộng bộ test | Khi có code test |
 | `mcp-<topic>.md` | MCP server, công cụ được cấp cho từng agent | Khi agent dùng MCP |
 | `template-requirement-<topic>.md` | Khung đầu vào của bước 1 | Khi đầu vào có dạng máy đọc |
+| `template-<loại>-<topic>.md` | Khung riêng của topic (vd quy tắc tham gia RoE, mô hình tải) | Khi topic cần |
 | `example-test-plan-<topic>.md` | Kế hoạch kiểm thử đã điền | Khi có đồ án mẫu |
 | `starter/` | Code mẫu copy vào gốc repo đồ án, có `README.md` | Khi có code mẫu |
+
+Ngoài thư mục topic, mỗi topic có: lệnh `commands/qa-orchestrator-<topic>.md` (copy thành `.claude/commands/qa-orchestrator.md`; giao thức chung ở `pipeline-principles-core.md` mục 12); agent mới của topic trong `agents/`; một dòng ở bảng lộ trình của file này, `AGENTS.md` mục 2 và `README.md` của kit. Topic có nhãn **Topic nền** nhận thêm file và code mẫu của topic nền lúc copy (bảng copy ở [kickoff-checklist-core.md](../core/kickoff-checklist-core.md) mục 2).
 
 ## Liên hệ với thư mục khác
 
 - `core/`: mỗi file `<loại>-<topic>.md` đọc sau file `<loại>-core.md` cùng loại ([core/README.md](../core/README.md)).
-- `agents/`: bảng "Agent tham gia" của `pipeline-<topic>.md` quyết định agent nào được copy; agent gắn công cụ mang hậu tố công cụ.
+- `agents/`: bảng "Agent tham gia" của `pipeline-<topic>.md` quyết định agent nào được copy (agent `intake` luôn copy); agent gắn công cụ mang hậu tố công cụ; agent chung nhận công cụ của topic lúc copy.
+- `commands/`: một lệnh điều phối mỗi topic.
 - `tools/check-kit.mjs`: kiểm mỗi topic có pipeline, README; bảng công cụ MCP khớp agent; đích copy không trùng.
 
 ## Nguồn
 
 - Tên và lộ trình topic: quyết định chủ kit 17, 18, 19 (nguồn K); khuôn file: bản gom `AGENTS.md` mục 2 (pipeline, rules, lessons, setup-env, tooling) và các file của topic `web-api-playwright`.
+- v0.2 (cụm 8-0): `checklist-<topic>.md`, lệnh theo topic, topic nền, `template-<loại>-<topic>.md` theo hướng dẫn PM v0.2 mục 1.1, 1.5, 3.2 và quyết định chủ kit 24; tiền tố và họ checklist theo G-01, G-13.

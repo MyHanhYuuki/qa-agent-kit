@@ -2,7 +2,7 @@
 
 Tài liệu đúng với mọi kiểu test: quy tắc, nguyên tắc pipeline, bài học, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu.
 
-- **File**: 10 file `*-core.md`
+- **File**: 11 file `*-core.md`
 - **Đích khi copy**: `docs/qa-kit/` giữ tên; README này thành `readme-core.md`, khung bản đồ thành `README.md`
 - **Mã**: `C-nn` (quy tắc), `LC-nn` (bài học), `CK-KICKOFF-nn`, `CK-CLOSE-nn` (danh sách kiểm)
 - **Cặp với topic**: mỗi file `<loại>-core.md` có thể có `<loại>-<topic>.md` ở topic; quy tắc topic thắng khi trái nhau
@@ -16,13 +16,14 @@ Tài liệu đúng với mọi kiểu test: quy tắc, nguyên tắc pipeline, b
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
-| `rules-core.md` | 12 lời dặn và quy tắc `C-01` → `C-46`, mỗi khối có Hiệu lực, Nguồn | Mọi bước; trước khi làm | Orchestrator, mọi agent, người làm cùng | Người giữ kit (quy tắc mới đi qua vòng bài học) |
-| `pipeline-principles-core.md` | Vai, luật vận hành, cổng HITL, vòng của một bước, luật lượt 2, chạy thử, trạng thái, tạm dừng, hoàn tất | Viết hay đọc pipeline của topic; khi luật soát không rõ | Orchestrator, mọi agent | Người giữ kit |
-| `lessons-learned-core.md` | Bài học `LC-01` → `LC-19` và vòng đưa bài học về kit (mục 3, có sơ đồ) | qa-reviewer đọc cột "Lần sau soi chỗ nào" trước mỗi lượt; đóng đồ án | qa-reviewer, mọi agent | Người giữ kit, sau mỗi đồ án |
+| `rules-core.md` | 12 lời dặn và quy tắc `C-01` → `C-50`, mỗi khối có Hiệu lực, Nguồn | Mọi bước; trước khi làm | Orchestrator, mọi agent, người làm cùng | Người giữ kit (quy tắc mới đi qua vòng bài học) |
+| `pipeline-principles-core.md` | Vai, luật vận hành, cổng HITL (gồm HITL #0 tiếp nhận), vòng của một bước, luật lượt 2, chạy thử, trạng thái, tạm dừng, hoàn tất, khung bước `[0]` → `[9]`, nhóm nhãn kết quả, giao thức điều phối | Viết hay đọc pipeline, lệnh điều phối của topic; khi luật soát không rõ | Orchestrator, mọi agent | Người giữ kit |
+| `lessons-learned-core.md` | Bài học `LC-01` → `LC-24` và vòng đưa bài học về kit (mục 3, có sơ đồ) | qa-reviewer đọc cột "Lần sau soi chỗ nào" trước mỗi lượt; đóng đồ án | qa-reviewer, mọi agent | Người giữ kit, sau mỗi đồ án |
 | `doc-standard-core.md` | Chuẩn trình bày md: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, README thư mục | Viết hay sửa bất kỳ file md nào | Mọi agent viết tài liệu, qa-reviewer | Người giữ kit |
 | `glossary-core.md` | Thuật ngữ chung theo 6 nhóm | Gặp thuật ngữ lạ | Mọi người | Người giữ kit |
-| `sources-core.md` | Mã nguồn P, L, A, O, K; mục nguồn đã đi đâu; sổ xung đột; nội dung không đưa vào; giấy phép; quyết định chủ kit 1–22 (mục 6); mã soát và đề xuất F, ADD, SQ, SP, ST… (mục 7) | Tra gốc một quy tắc, bài học; giải xung đột; tra "quyết định chủ kit n" hay một mã soát | Người giữ kit, qa-reviewer | Người giữ kit |
-| `kickoff-checklist-core.md` | `CK-KICKOFF-01` → `17`, `CK-CLOSE-01` → `08`; bảng copy; khung `CLAUDE.md`, `docs/ai-log.md` của đồ án | Mở đồ án, đóng đồ án hay kết thúc đợt test | AI mở đồ án, người duyệt | Người giữ kit |
+| `sources-core.md` | Mã nguồn P, L, A, O, K; mục nguồn đã đi đâu; sổ xung đột; nội dung không đưa vào; giấy phép; quyết định chủ kit 1–32 (mục 6); mã soát và đề xuất F, ADD, SQ, SP, ST… (mục 7) | Tra gốc một quy tắc, bài học; giải xung đột; tra "quyết định chủ kit n" hay một mã soát | Người giữ kit, qa-reviewer | Người giữ kit |
+| `kickoff-checklist-core.md` | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08`; bảng copy; khung `CLAUDE.md`, `docs/ai-log.md` của đồ án | Nhận yêu cầu test, mở đồ án, đóng đồ án hay kết thúc đợt test | AI mở đồ án, người duyệt | Người giữ kit |
+| `template-intake-core.md` | Khung trống `intake.md`: yêu cầu, nguồn, phạm vi, đích được phép, `RN-nn`, xung đột, nguồn spec | Bước tiếp nhận `[0a]`, trước HITL #0 (CK-KICKOFF-18) | Agent `intake`, người duyệt | Đồ án điền mỗi feature; kit giữ khung |
 | `template-test-plan-core.md` | Khung trống kế hoạch kiểm thử (ISO/IEC/IEEE 29119-3 rút gọn) | Mở đồ án, trước feature đầu tiên (CK-KICKOFF-14) | Orchestrator, người duyệt | Đồ án điền bản của mình; kit giữ khung |
 | `template-test-completion-report-core.md` | Khung trống báo cáo hoàn tất kiểm thử (ISTQB CTFL v4.0.1 mục 5.3.2) | Hết đợt test (CK-CLOSE-05) | Orchestrator lập, qa-reviewer soát | Đồ án điền; kit giữ khung |
 | `template-qa-kit-map-core.md` | Khung bản đồ `docs/qa-kit/README.md` của đồ án: sơ đồ quan hệ file, bảng "Tra nhanh" theo chủ đề, thứ tự hiệu lực. Ở đồ án không có file tên này: bản đã điền là `docs/qa-kit/README.md` | Ngay sau khi copy kit (CK-KICKOFF-07) | AI mở đồ án | Đồ án điền một lần; kit giữ khung |
@@ -40,7 +41,7 @@ flowchart LR
         LC[/"lessons-learned-core<br/>LC-nn, vòng bài học"/]
         DS[/"doc-standard-core<br/>chuẩn md, mã, sơ đồ"/]
         SC[/"sources-core<br/>nguồn, sổ xung đột"/]
-        TM[/"template-*-core<br/>kế hoạch, báo cáo, bản đồ"/]
+        TM[/"template-*-core<br/>tiếp nhận, kế hoạch, báo cáo, bản đồ"/]
     end
     subgraph TOP["topic"]
         RT[/"rules-topic<br/>PW-nn"/]
@@ -88,3 +89,4 @@ Thứ tự đọc khi mở đồ án: [kickoff-checklist-core.md](kickoff-checkl
 
 - Bảng file: phần mở đầu của từng file core (kit v0.1); quan hệ core / topic: `rules-core.md` mục 1, `doc-standard-core.md` mục 9, 11.
 - Quy ước README và tên khi copy: quyết định chủ kit 22.
+- v0.2 (cụm 8-0): `template-intake-core.md` mới (quyết định chủ kit 30, 32).

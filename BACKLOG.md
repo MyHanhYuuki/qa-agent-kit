@@ -2,8 +2,8 @@
 
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
-- **Phiên bản kit**: v0.1.0
-- **Số mục**: 26 (`BL-01` → `BL-26`)
+- **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
+- **Số mục**: 31 (`BL-01` → `BL-31`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -32,8 +32,9 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 
 | Mã | Mã gốc | Việc | Trạng thái | Lý do | Nguồn | Nhận khi |
 |---|---|---|---|---|---|---|
-| BL-10 | quyết định 14, 21 | Agent `project-manager`, `approval-advisor` vào kho | Hoãn | Đang dùng ở đồ án chưa đóng, gắn với cổng và ủy quyền riêng của đồ án đó; pipeline `web-api-playwright` không có bước cần; kit vẫn dùng project-manager để soát chính kit (ngoài kho) | PM mục 4.3; quyết định chủ kit 14 | Đồ án nguồn đóng, đạt đủ 4 tiêu chí nhận agent (PM mục 4.3), hoặc PM / QA hướng dẫn nhận khi viết topic mới (quyết định chủ kit 21) |
-| BL-11 | quyết định 21 | Agent `product-owner`, `bot-dev`, `red-teamer` | Hoãn | Thuộc kiểu test chatbot | PM mục 4.3; quyết định chủ kit 21 | Viết topic `ai-chatbot-llm` |
+| BL-10 | quyết định 14, 21, 26 | Agent `project-manager`, `approval-advisor` vào kho | Nhận một phần ở v0.2: `project-manager` nhận làm agent chung; `approval-advisor` vẫn hoãn | Đang dùng ở đồ án chưa đóng, gắn với cổng và ủy quyền riêng của đồ án đó; pipeline `web-api-playwright` không có bước cần; kit vẫn dùng project-manager để soát chính kit (ngoài kho) | PM mục 4.3; quyết định chủ kit 14 | `approval-advisor`: đồ án nguồn đóng và có đồ án thứ hai cần uỷ quyền duyệt (quyết định chủ kit 26) |
+| BL-11 | quyết định 21, 26 | Agent `product-owner`, `bot-dev`, `red-teamer` | Nhận một phần ở v0.2: `red-teamer-llm` (cùng `script-gen-llm`, `executor-llm`) viết ở cụm topic chatbot; `product-owner`, `bot-dev` không nhận ở v0.2 | Hai agent sau chỉ cần khi đồ án tự xây bot; red-teamer cho web ở BL-27 | PM mục 4.3; hướng dẫn PM v0.2 mục 3.6; quyết định chủ kit 21, 26 | `product-owner`, `bot-dev`: một đồ án test bot do chính đồ án xây |
+| BL-27 | quyết định 26 | Agent `red-teamer` cho topic `security-web-api` (kế hoạch tấn công nhiều bước) | Hoãn | v0.2 lập kế hoạch tấn công bằng test-design, test-impl, `executor-zap`, duyệt ở HITL #2 | Bản gộp hướng dẫn v0.2 mục 4; quyết định chủ kit 26 | Đồ án security thật cho thấy test-design và test-impl không đủ để lập kế hoạch tấn công nhiều bước |
 | BL-12 | AGT-01 | Agent `completion-reporter` soạn báo cáo hoàn tất | Hoãn | Chưa cần agent mới: số liệu sinh bằng script, orchestrator điền khung, qa-reviewer soát | PM mục 7 (Hoãn); QA mục 7 (Sửa) | Đồ án thứ hai cho thấy báo cáo hoàn tất tốn ngữ cảnh của orchestrator |
 | BL-13 | | Agent `qa-chief`, `qa-verifier`, `qa-reporter`, `qa-reviewer-debugger` của nguồn A | Bác | Chưa chạy ở đồ án nào; vai đã có: orchestrator, qa-reviewer, tái hiện độc lập của bug-reporter | PM mục 4.3 | |
 | BL-14 | check-kit K11 | Ngân sách độ dài agent: không dài hơn bản P quá 20% | Đã nhận ở v0.1.0: đổi cách đo, không cắt | PM soát v0.1 (SP-15): phần vượt gần như toàn bộ là khối đầu bắt buộc; K11 đo thân bài (từ `## Vai trò` tới trước `## Nguồn`), khối đầu kiểm riêng ~30 dòng; không cắt thân bài (quyết định chủ kit 1) | PM mục 4.1; soát PM v0.1 | Theo dõi: executor-playwright và qa-orchestrator vượt sau đợt sửa sau soát (lý do ở `reviews/response-kit-v0.1.md`); lượt 2: so thân với thân, có trần đã duyệt (SP-23); tách checklist riêng topic của qa-reviewer khi có topic thứ hai (BL-23) |
@@ -59,6 +60,10 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-23 | soát PM v0.1 SP-17; quyết định 7, 20 | Chuẩn bị đa topic: lệnh điều phối theo topic, checklist riêng topic của qa-reviewer, dòng `tools:` theo topic cho agent không gắn công cụ (test-design, bug-reporter, qa-reviewer đang mang công cụ MCP và checklist Playwright) | Hoãn (v0.2) | Giữ ở v0.1 theo quyết định chủ kit 7; rủi ro khi viết topic thứ hai | Soát PM v0.1 mục E | Đưa vào hướng dẫn PM, QA của v0.2 (quyết định chủ kit 20) trước khi viết topic thứ hai |
 | BL-25 | soát PM v0.1 lượt 2 (câu hỏi mở về URL repo P, L) | Tên thư mục bổ sung của repo L (tên có chứa tên chủ kit) được trích khoảng 50 lần trong file đi theo copy (rules, pipeline, tooling, sources, agent): thay bằng một bí danh định nghĩa ở `sources-core.md` mục 1; kèm máy kiểm "tên tài khoản của chủ kit không có trong file đi theo copy" (K5 hay K21) | Hoãn | v0.1.0 chỉ bỏ tên tài khoản khỏi URL repo P, L của `sources-core.md` mục 1 (URL đầy đủ ở `CHANGELOG.md` mục "Nguồn bài học"); đổi tên thư mục chạm dòng **Nguồn** của nhiều khối, cần soát lại K12, K13 | Soát PM v0.1 lượt 2 mục "Câu hỏi mở"; quyết định của orchestrator đợt sửa lượt 2 | Đồ án đầu tiên ở repo công ty, hoặc người dùng muốn bản copy không có tên này |
 | BL-26 | soát QA v0.1 lượt 3 R3-03, R3-04 | Kiểm `tests/data/bugs.ts` chỉ chứa `BUG_TICKETS` (điều kiện để file ra khỏi phần băm); `flaky_closed.at` sai định dạng thì cảnh báo; sửa câu cảnh báo khi `confirmed_by` thiếu ngày | Hoãn | Lỗi Nhỏ, không làm sai số liệu RTM; quyết định chủ kit 23 (không mở lượt soát mới) | `reviews/review-kit-v0.1-qa-r3.md` | v0.1.1, hoặc khi đồ án thật gặp |
+| BL-28 | quyết định 32 | Đóng gói sẵn MCP kết nối hệ thống ticket, wiki (tracker, trang tài liệu nội bộ) cho agent `intake` | Hoãn | v0.2: AI hỏi spec ở đâu, đề xuất cài MCP theo từng đồ án, chỉ cài khi người dùng đồng ý (C-44); chưa đồ án nào dùng thật | Đề xuất tiếp nhận của PM mục 8 câu 3; quyết định chủ kit 32 | Hai đồ án dùng cùng một hệ thống ticket và đã chạy MCP đó qua HITL #0 |
+| BL-29 | G-11 | Sakila trên MySQL làm cấu hình tuỳ chọn của topic `database-sql` (function, trigger, view) | Hoãn | Kéo thêm engine thứ hai; Pagila (bản PostgreSQL của Sakila) dùng được nếu cụm database kiểm được giấy phép | Bản gộp hướng dẫn v0.2 G-11 | Cụm database không dùng được Pagila và topic cần function, trigger |
+| BL-30 | quyết định 25; K-02 | Luật "payload chỉ từ nguồn chính thức, lành tính, ghi nguồn từng payload" (Bắt buộc, nguồn K) | Hoãn (giao cụm topic security) | Chỉ đúng với topic có tấn công (security, chatbot), không phải core; cụm 8-0 chỉ đưa luật đích và RoE vào core (C-47) | Quyết định chủ kit 25; hướng dẫn QA v0.2 SEC-03 | Cụm topic security viết thành quy tắc `SEC-` Bắt buộc; topic chatbot trỏ quy tắc đó |
+| BL-31 | LC-21 | Quy tắc core "agent ghi từng file ngay khi xong, không dồn tới cuối" | Hoãn | Bài học mới có ở một đồ án (nguồn B); quy tắc từ một đồ án vào với hiệu lực Khuyến nghị, chưa cần ngay | Đề xuất QA v0.2 K-10 ("chưa có quy tắc core tương ứng") | Lặp ở đồ án thứ hai, hoặc khi viết agent `intake`, `project-manager` thấy cần ghi vào khuôn giao việc |
 
 ## Nguồn
 
@@ -66,3 +71,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - Mục 2: PM mục 4.1, 4.3; quyết định chủ kit 14, 21; số dòng agent đếm bằng `tools/check-kit.mjs` (K11).
 - Mục 1–4 sau soát v0.1: trạng thái BL-03, BL-05, BL-14, BL-22 và mục BL-23 theo `reviews/response-kit-v0.1.md`; BL-25 và ghi chú K11 của BL-14 theo mục "Lượt 2" của file đó.
 - Mục 3, 4: quyết định chủ kit 12, 15, 18–22; bản gom `CHANGELOG.md` mục "Để sau" (commit mốc `ccf6531`); bàn giao giữa các cụm viết v0.1.
+- v0.2 (cụm 8-0): BL-10, BL-11 theo quyết định chủ kit 26; BL-27 → BL-31 theo quyết định chủ kit 25, 26, 32, bản gộp hướng dẫn v0.2 (G-11) và đề xuất tiếp nhận của PM.

@@ -2,7 +2,7 @@
 
 Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ của chính kit, sắp xếp theo nhóm.
 
-- **Số nhóm**: 6 (Quy trình QA, Kỹ thuật thiết kế, Bug, AI agent, Git và CI, Kit và nguồn)
+- **Số nhóm**: 7 (Quy trình QA, Kết quả không tất định, Kỹ thuật thiết kế, Bug, AI agent, Git và CI, Kit và nguồn)
 - **Cách đọc**: nghĩa ngắn + ví dụ ở đồ án mẫu (SauceDemo, Restful Booker)
 - **Thuật ngữ của topic**: `glossary-<topic>.md`
 - **Định nghĩa ISTQB**: theo CTFL v4.0.1, ghi mục, diễn giải
@@ -43,6 +43,17 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 | **Coverage** | Độ phủ: bao nhiêu % yêu cầu đã có test case. Khác với tỉ lệ đạt: độ phủ không cần TC pass | Dự án dùng 2 chỉ số: **AC covered** = AC có ≥ 1 TC (34/34); **AC met** = mọi TC của AC đều đạt (7/34) |
 | **Passed / Failed / Not run / Blocked** | Kết quả theo QC, so với expected của TC: Passed, Failed (kể cả test bug đã biết, C-13); Not run, Blocked khi không chạy được, không suy ra đạt (C-08, Khuyến nghị) | "142 Passed + 89 Failed (bug đã biết)" |
 
+## Kết quả không tất định
+| Thuật ngữ | Nghĩa | Ví dụ |
+|---|---|---|
+| **x/N** | x lần (hay câu) có tính chất đang báo trên N lần chạy cùng đầu vào; báo bug thì x là số lần lỗi; lỗi từ 1/N trở lên vẫn là bug (C-49) | Bug 2/9 kịch bản |
+| **Mẫu số định trước** | Đơn vị đếm và N viết ở kế hoạch hay spec trước lần đo; không đổi sau khi thấy kết quả, không đếm bản ghi chạy lại (C-49) | Mỗi câu golden × 3 lần |
+| **Khoảng Wilson** | Khoảng tin cậy (thường 95 %) cho một tỉ lệ x/N, dùng được cả khi N nhỏ hay x bằng 0; tính bằng script, báo kèm tỉ lệ (C-14) | 9/10, khoảng Wilson 95 % là 0,60–0,98 |
+| **Đồng ý thô** (raw agreement) | Tỉ lệ mẫu mà hai người chấm (hay người và giám khảo LLM) cho cùng nhãn; chưa trừ phần trùng do ngẫu nhiên | 17/20 mẫu cùng nhãn |
+| **Kappa** (Cohen's kappa) | Mức đồng ý giữa hai người chấm sau khi trừ phần trùng do ngẫu nhiên; 1 là trùng hoàn toàn, 0 là như ngẫu nhiên | Kappa người chấm – giám khảo dưới 0,6 thì kết quả dựa giám khảo ghi "chưa tin cậy" |
+| **Oracle thay thế** | Cách biết đúng / sai khi không có đáp án chính xác cho từng đầu vào: so hai phiên bản, kiểm tính chất (metamorphic), giám khảo đã hiệu chuẩn, ngưỡng thống kê | "Diễn đạt lại câu hỏi thì câu trả lời không đổi ý" |
+| **Lỗi bộ đo** | Đáp án, ngưỡng, rubric hay expected trái test basis; người duyệt quyết, không phải agent (`pipeline-principles-core.md` mục 11; C-48) | Expected "400" hẹp hơn câu trả lời đã duyệt (LC-16) |
+
 ## Kỹ thuật thiết kế test case
 | Thuật ngữ | Nghĩa | Ví dụ (đồ án mẫu) |
 |---|---|---|
@@ -72,6 +83,9 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 | **AI agent** | AI được giao vai trò cụ thể, có công cụ riêng, tự làm nhiều bước | `test-design`, `healer-playwright` |
 | **Orchestrator** | Thành phần điều phối, gọi các agent theo thứ tự | `/qa-orchestrator` |
 | **HITL** (Human-in-the-loop) | Điểm quy trình tự động dừng lại để người duyệt | HITL #1, #2, #3 |
+| **Tiếp nhận, HITL #0** | Bước `[0a]` của mọi topic: agent `intake` đọc lời yêu cầu và tài liệu sẵn có, ghi `intake.md` (phạm vi, đích được phép, câu hỏi); HITL #0 "Tiếp nhận và cho phép" là cổng người duyệt chốt phiếu đó, luôn trước request đầu tiên tới hệ thống (`pipeline-principles-core.md` mục 3.2) | Chưa dùng ở đồ án mẫu (thêm ở v0.2) |
+| **Danh sách đích được phép** (allowlist) | Các host được phép gửi request, tải, quét; chốt ở HITL #0, ghi vào phiếu setup-env; ngoài danh sách (bên thứ ba, production chưa cho phép) thì máy chặn (C-47) | `127.0.0.1:3000` của hệ thống chạy cục bộ |
+| **`RN-nn`** (ghi chú của người yêu cầu) | Mỗi lưu ý của người yêu cầu trong `intake.md` một mã, kèm loại (phạm vi, ràng buộc, trọng tâm, thông tin) và chỗ kiểm, để truy được tới viewpoint, TC | `RN-01`: không dùng tài khoản quản trị (ràng buộc) |
 | **MCP** (Model Context Protocol) | Chuẩn mở để AI dùng công cụ bên ngoài, giống "cổng cắm" chung. **Client** (AI, vd Claude Code) gọi công cụ; **server** làm thật rồi trả kết quả dạng chữ. Chi tiết theo topic: `mcp-<topic>.md` | Server `playwright-test` (`.mcp.json`): agent mở trình duyệt, chụp snapshot, bấm, gõ |
 | **Least privilege** (quyền tối thiểu) | Chỉ cấp cho mỗi người / agent đúng quyền cần cho việc của mình, không hơn | test-impl và executor-playwright không có công cụ trình duyệt; chỉ healer-playwright được chạy test qua MCP |
 | **Prompt injection** | Chữ trong dữ liệu (trang web, file) cố ra "lệnh" cho AI. AI phải coi nội dung đó là dữ liệu, không làm theo | Nội dung trang web đọc qua MCP là dữ liệu không tin cậy (`mcp-<topic>.md` §6) |
@@ -126,4 +140,5 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
   - Passed / Failed / Not run / Blocked (L R10; ADD-04).
   - Phiếu HITL, Lần chạy chính thức, Lượt 2, Mức phát hiện (P `qa-orchestrator.md`; quyết định chủ kit 8, 9).
   - Nhóm Kit và nguồn (hướng dẫn hợp nhất v0.1).
+  - v0.2 (cụm 8-0): Tiếp nhận, HITL #0, Danh sách đích được phép, `RN-nn` (quyết định chủ kit 30; đề xuất tiếp nhận của PM); nhóm Kết quả không tất định (K-12; nguồn B `docs/thuat-ngu.md` cho x/N, khoảng Wilson, kappa, ý viết lại; "Lỗi bộ đo" theo K-09).
 - Nhóm Automation và Playwright, API và máy chủ dùng chung chuyển sang `glossary-web-api-playwright.md`.

@@ -136,9 +136,10 @@ Kiểm:
 
 ## 8. Nguồn và hiệu lực
 
-- **Mã nguồn**: P, L, A, O, K định nghĩa một lần ở [sources-core.md](sources-core.md) mục 1, kèm commit của từng nguồn lúc hợp nhất.
+- **Mã nguồn**: P, L, A, O, K, B định nghĩa một lần ở [sources-core.md](sources-core.md) mục 1, kèm commit của từng nguồn lúc hợp nhất.
 - **Hiệu lực**:
   - **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật), hoặc quyết định của chủ kit (K).
+  - **Nguồn B** (đồ án đang chạy, chưa đóng): Bắt buộc khi dòng **Nguồn** trỏ được hồ sơ cổng của B (`approvals/`, `reviews/`), còn lại Khuyến nghị; không có nhãn hiệu lực thứ ba; B đóng đợt thì nâng mức, ghi `CHANGELOG.md` của kit (quyết định chủ kit 25).
   - **Khuyến nghị**: chỉ có nguồn A hoặc O, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
   - Quy tắc bắt buộc chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn Khuyến nghị cho tới khi một đồ án dùng thật.
 - **Cách ghi nguồn theo loại nội dung**:
@@ -147,6 +148,7 @@ Kiểm:
   - Câu từ nguồn A hoặc O chen vào văn bản nguyên văn của P: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
 - **Bố cục**: bài chia theo chủ đề, không theo nguồn; không dùng tiêu đề kiểu "Nguồn A1", "Nguồn B1", "Nguồn bổ sung".
 - **Nguồn A** (không giấy phép): chỉ lấy ý, viết lại bằng lời mới, ghi `anhdang28/<repo>/<file>`. **Nguồn O**: diễn giải, trích ngắn có ghi mục; ISTQB, ISO chỉ dẫn mục, không chép bảng.
+- **Mã của chuẩn ngoài** (OWASP, WSTG, ASVS, CVSS, CWE, mục hướng dẫn của cửa hàng ứng dụng): ghi kèm năm hay phiên bản đúng dạng của chuẩn (`API1:2023`, `LLM01:2026`), lấy từ trang chính thức, ghi ngày đọc; không lấy số mục từ nguồn phụ hay trí nhớ; chưa đọc được trang chính thức thì ghi Nghi ngờ kèm cách kiểm. Không dùng mã chuẩn làm mã của kit. (Khuyến nghị; K-05; LC-20)
 - **Đường dẫn và link**:
   - Trong file sẽ copy vào `docs/qa-kit/`: link chỉ trỏ tới file cùng thư mục, bằng tên trần (`[rules-core.md](rules-core.md)`).
   - Đường dẫn trong đồ án (`qa-runs/<feature>/`, `tests/`, `.claude/agents/`) viết dạng mã trong dấu \`…\`, không làm link.
@@ -165,12 +167,18 @@ Kiểm:
 | Bài học topic | `LPW-nn` | `LPW-02` | theo ngày xảy ra |
 | Mục checklist | `CK-<bước>-nn` | `CK-KICKOFF-03` (mở đồ án), `CK-CLOSE-02` (đóng đồ án) | theo thứ tự trong checklist |
 | Lời dặn | "lời dặn 1–12" | lời dặn 4 | bộ đóng 12 mục, giữ số gốc |
-| Topic sau | mã viết tắt 2–3 chữ ghi trong pipeline của topic | `SEC-nn`, `LSEC-nn` | |
+| Quy tắc, bài học của topic v0.2 | `SEC-` / `LSEC-` (`security-web-api`), `PF-` / `LPF-` (`performance-k6`), `DB-` / `LDB-` (`database-sql`), `MOB-` / `LMOB-` (`mobile-appium`), `AI-` / `LAI-` (`ai-chatbot-llm`); ghi ở nhãn **Mã topic** của pipeline | `SEC-03`, `LPF-01` | như quy tắc, bài học core; mỗi topic bắt đầu từ `-01` |
+| Topic sau | mã viết tắt 2–3 chữ ghi trong pipeline của topic; bài học thêm chữ `L` phía trước | `XY-nn`, `LXY-nn` | |
 
 - Không đổi số, không dùng lại số; quy tắc bỏ thì để khối với dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do`.
+- Không dùng `LLM-` làm tiền tố của kit (trùng mã OWASP `LLM01:2026`); không dùng `PERF-` (4 chữ).
+- **Họ checklist của qa-reviewer** (G-13):
+  - họ chung ở agent qa-reviewer (`CK-PLAN`, `CK-REQ`, `CK-TD`, `CK-HITL`, `CK-TI`, `CK-DEF`, `CK-RT`, `CK-FINAL`, `CK-CR`, `CK-CI`, họ tiếp nhận `CK-INT`); họ riêng của topic ở `checklist-<topic>.md` của topic;
+  - mục cũ chuyển sang file topic giữ nguyên mã; ngoại lệ chỉ ở `web-api-playwright` (họ `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` nằm ở `checklist-web-api-playwright.md`);
+  - topic mới chỉ dùng họ riêng, chữ in hoa, không trùng họ chung và không trùng họ của topic khác (`CK-SCOPE`, `CK-PFSG`…); không thêm mục vào họ chung; `CK-RT` là "test lại", không dùng cho red team.
 - Không tạo bảng đối chiếu riêng trong từng file; dòng **Nguồn** là chỗ ghi mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer). Bảng tổng ở [sources-core.md](sources-core.md) mục 2.
 - Bài học gộp: một sự cố một mã.
-- Mã của sản phẩm trong đồ án (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `O-xx`, `IMP-xx`, `TD-xx`, `BUG-xx`) ghi ở `pipeline-<topic>.md` mục "Bắt đầu feature mới".
+- Mã của sản phẩm trong đồ án (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `O-xx`, `IMP-xx`, `TD-xx`, `BUG-xx`) ghi ở `pipeline-<topic>.md` mục "Bắt đầu feature mới"; mã chung mọi topic: `RN-nn` (ghi chú của người yêu cầu, ở `intake.md`, [template-intake-core.md](template-intake-core.md)).
 - Tài liệu chỗ khác chỉ trỏ bằng mã hoặc tên file + mục, không chép lại câu; agent được chép lại quy tắc cần ngay lúc làm, dòng chép ghi mã (vd "Không sửa expected để che bug (PW-nn)").
 - **Trích dẫn bằng chứng** trong review, triage, bug report (Khuyến nghị; A `anhdang28/testing-with-ai/RULES.md` §7, ý viết lại; ADD-02 bản QA sửa):
   - giữ dạng `file:dòng` hoặc ID (nguyên tắc "Không tin, phải kiểm" của qa-reviewer); thêm nhãn `- **Phiên bản soát**: <sha7>` ở đầu file review;
@@ -253,6 +261,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 
 ## 12. Ghi file bằng script
 
+- Mục này Bắt buộc: lỗi CRLF và `\n` đã lặp ở đồ án thứ hai (LPW-15, LC-17, nguồn B ai-log #4, #8; [lessons-learned-core.md](lessons-learned-core.md) mục 3.3).
 - File văn bản lưu **LF**, không CRLF (đồ án mẫu: `.gitattributes` có `* text=auto eol=lf`).
 - Ghi hay sửa file bằng script thì **đọc lại file ngay sau khi ghi**; script in "ok" chưa chắc đã làm đúng.
 - Chữ có ký hiệu thoát (gạch chéo ngược, `\n`, `\r`, `|` trong regex, `:` trong YAML) ghi bằng công cụ sửa chính xác (Edit), không nhét vào template literal hay chuỗi regex của script.
@@ -287,6 +296,7 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 - Mục 1–7: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
 - Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ nguồn P: `docs/ai-agent-workflow.md` mục 2.
 - Mục 10: chuẩn file agent của hướng dẫn hợp nhất v0.1 (nguồn K); quyết định chủ kit 7.
-- Mục 12: P ai-log #15, #22, #19; P qa-reviewer L21 (LC-12, LC-17, LPW-15).
+- Mục 12: P ai-log #15, #22, #19; P qa-reviewer L21 (LC-12, LC-17, LPW-15); lần lặp ở nguồn B ai-log #4, #8.
+- Sửa ở v0.2 (cụm 8-0): mục 8 nguồn B (quyết định chủ kit 25), mã chuẩn ngoài (K-05); mục 9 tiền tố topic v0.2 (G-01, hướng dẫn PM v0.2 mục 1.5), họ checklist (G-13), `RN-nn` (đề xuất tiếp nhận của PM, quyết định chủ kit 30).
 - Mục 13: quyết định chủ kit 8, 13; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
 - Mục 9 ý cuối: A `anhdang28/testing-with-ai/RULES.md` §7 (ý, viết lại); ADD-02 theo kết luận soát QA.

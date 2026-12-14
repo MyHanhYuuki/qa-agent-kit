@@ -2,9 +2,9 @@
 
 Danh sách việc phải xong khi mở một đồ án test từ kit và khi đóng đồ án, mỗi việc một mã `CK-KICKOFF-nn` hoặc `CK-CLOSE-nn`.
 
-- **Dùng khi**: mở đồ án (mục 1–6), đóng đồ án hoặc kết thúc đợt test (mục 7)
+- **Dùng khi**: người dùng đưa yêu cầu test và mở đồ án (mục 1–6), đóng đồ án hoặc kết thúc đợt test (mục 7)
 - **Người làm**: AI mở đồ án làm; người dùng duyệt mục ghi "người duyệt"
-- **Mã**: `CK-KICKOFF-01` → `17`, `CK-CLOSE-01` → `08`
+- **Mã**: `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08`
 
 ## Quy ước
 
@@ -14,25 +14,32 @@ Danh sách việc phải xong khi mở một đồ án test từ kit và khi đ�
 
 ## Luồng mở đồ án
 
-Sơ đồ cho thấy các bước mở một đồ án từ lúc chọn topic tới khi chạy feature đầu tiên. Hình khối: chữ nhật = việc của AI, bo tròn = máy kiểm, hình thoi = người duyệt hoặc rẽ nhánh, hình bình hành = file.
+Sơ đồ cho thấy các bước mở một đồ án từ lời yêu cầu test tới khi chạy feature đầu tiên. Hình khối: chữ nhật = việc của AI, lục giác = rẽ nhánh do AI, bo tròn = máy kiểm, hình thoi = người, hình bình hành = file.
 
 ```mermaid
 flowchart TD
-    ST{"Có topic cho<br/>kiểu test này?"}
+    RQ{"Người dùng<br/>test màn hình X"}
+    IN["[0a] intake<br/>intake.md, chọn topic"]
+    ST{{"Có topic cho<br/>kiểu test này?"}}
     NT[/"Báo người dùng:<br/>viết topic mới trước"/]
-    SE[/"setup-env-topic.md<br/>đã điền"/]
-    CP["Copy kit vào đồ án<br/>.claude/, docs/qa-kit/"]
+    H0{"HITL #0<br/>phạm vi, đích được phép"}
+    CP["Copy kit vào đồ án<br/>ghép tools: của topic"]
     MK(["Kiểm bản copy<br/>file, link"])
+    SE[/"setup-env-topic.md<br/>điền từ intake.md"/]
     B0["Bước 0: dựng dự án<br/>smoke fail được, CI xanh"]
     CL[/"CLAUDE.md<br/>docs/ai-log.md mục đầu"/]
     TP[/"Kế hoạch test<br/>template-test-plan-core.md"/]
     HP{"Người duyệt<br/>duyệt kế hoạch"}
     F1["/qa-orchestrator<br/>feature đầu tiên"]
+    RQ --> IN
+    IN --> ST
     ST -- "không" --> NT
-    ST -- "có" --> SE
-    SE --> CP
+    ST -- "có" --> H0
+    H0 -- "cần sửa" --> IN
+    H0 -- "duyệt" --> CP
     CP --> MK
-    MK --> B0
+    MK --> SE
+    SE --> B0
     B0 --> CL
     CL --> TP
     TP --> HP
@@ -43,15 +50,16 @@ flowchart TD
     classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
     classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
     classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
-    class CP,B0,F1 agent
+    class IN,ST,CP,B0,F1 agent
     class MK review
-    class ST,HP human
+    class RQ,H0,HP human
     class NT,SE,CL,TP file
 ```
 
 Đọc sơ đồ:
 
-- Không có topic phù hợp thì dừng ngay, không tự chế pipeline.
+- Tiếp nhận chạy trước mọi request tới hệ thống; không có topic phù hợp thì dừng ngay, không tự chế pipeline.
+- Copy kit và bước 0 chỉ sau khi HITL #0 duyệt; luật của cổng ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2.
 - Bước 0 làm một lần cho cả repo, trước mọi feature.
 - Kế hoạch test được người duyệt chốt trước feature đầu tiên; đồ án mẫu viết kế hoạch sau khi đã test (hồi cứu), đó là thiếu sót quy trình đã ghi nhận.
 
@@ -59,8 +67,11 @@ flowchart TD
 
 | Mã | Việc | Xong khi | Hiệu lực |
 |---|---|---|---|
-| CK-KICKOFF-01 | Chọn topic theo kiểu test người dùng cần (bảng dưới). Kiểu test chưa có topic: không tự chế pipeline, báo người dùng, đề xuất viết topic mới trước | Topic ghi được vào nhãn đầu `CLAUDE.md` | Bắt buộc |
-| CK-KICKOFF-02 | Người dùng điền phiếu `setup-env-<topic>.md`; ô còn trống thì hỏi, gom một lần (C-19) | Mọi ô Bắt buộc của phiếu có giá trị | Bắt buộc |
+| CK-KICKOFF-18 | Người dùng đưa yêu cầu test: chạy tiếp nhận `[0a]` trước mọi request tới hệ thống, ghi `intake.md` theo [template-intake-core.md](template-intake-core.md), câu hỏi vào `q-and-a.md` mục "Tiếp nhận" | Mọi ô của `intake.md` có nguồn hoặc nhãn `Giả định` / `Thiếu`; qa-reviewer đã soát | Bắt buộc |
+| CK-KICKOFF-01 | Chọn topic theo kiểu test người dùng cần, lấy từ ô "Topic" của `intake.md` (bảng dưới). Kiểu test chưa có topic: không tự chế pipeline, báo người dùng, đề xuất viết topic mới trước | Topic ghi được vào nhãn đầu `CLAUDE.md` | Bắt buộc |
+| CK-KICKOFF-19 | Người duyệt duyệt HITL #0: phạm vi, danh sách đích được phép, quyền test, câu hỏi blocking; RoE, cho phép tải khi topic cần ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2) | `intake.md` có dòng `Chốt HITL #0` | Bắt buộc |
+| CK-KICKOFF-20 | Danh sách đích được phép (allowlist) chép vào phiếu setup-env; production mặc định không, bên thứ ba không; có cách chặn host ngoài danh sách theo topic (C-47) | Ô danh sách đích của phiếu có giá trị; lần chạy thử tới host ngoài danh sách bị chặn | Bắt buộc |
+| CK-KICKOFF-02 | Phiếu `setup-env-<topic>.md` điền trước từ mục "Nháp setup-env" của `intake.md`; ô còn trống thì hỏi người dùng, gom một lần (C-19) | Mọi ô Bắt buộc của phiếu có giá trị | Bắt buộc |
 | CK-KICKOFF-03 | Mật khẩu, token chỉ để trong biến môi trường (`.env`), không ghi vào file nào (C-39) | `.env` có trong `.gitignore`; phiếu chỉ ghi tên biến | Bắt buộc |
 | CK-KICKOFF-04 | Hệ thống của công ty: repo đích **private**, không gửi dữ liệu thật ra dịch vụ ngoài (C-41) | Người dùng xác nhận loại repo | Bắt buộc |
 | CK-KICKOFF-05 | Xác định người duyệt ở các cổng HITL và người quyết priority (PO thật hay giả định) | Tên / vai ghi trong phiếu setup-env | Bắt buộc |
@@ -77,27 +88,30 @@ flowchart TD
 
 | Từ kit | Tới đồ án |
 |---|---|
-| `agents/<tên>.md`: chỉ agent của topic, theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md` |
+| `agents/<tên>.md`: agent `intake` (mọi topic) và agent của topic theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md`; dòng `tools:` của agent chung ghép công cụ của topic theo `mcp-<topic>.md` mục 3 (hoặc `tooling-<topic>.md` mục 7) (CK-KICKOFF-21) |
 | `agents/README.md` | `docs/qa-kit/readme-agents.md` |
-| `commands/qa-orchestrator.md` (orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` |
+| `commands/qa-orchestrator-<topic>.md` (lệnh điều phối của topic; orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` (đổi tên khi copy; người dùng vẫn gõ `/qa-orchestrator`) |
 | `commands/README.md` | `docs/qa-kit/readme-commands.md` |
 | `core/*.md` (trừ `README.md`, `template-qa-kit-map-core.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `core/README.md` | `docs/qa-kit/readme-core.md` |
 | `core/template-qa-kit-map-core.md` | `docs/qa-kit/README.md`: chỉ lấy phần trong khối khung, thay mọi `<…>`; bỏ phần "Cách dùng", "Nguồn" của file mẫu, không giữ tên mẫu |
-| `topics/<topic>/*.md` (trừ `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| `topics/<topic>/*.md` (trừ `README.md`; gồm `checklist-<topic>.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
 | `topics/<topic>/README.md` | `docs/qa-kit/readme-<topic>.md` |
 | `topics/<topic>/starter/README.md` | `docs/qa-kit/readme-starter-<topic>.md` |
 | `topics/<topic>/starter/` (trừ `README.md`) | gốc repo đồ án, copy nguyên cả cây thư mục, gồm thư mục con và file ẩn (`.gitignore`); chỉnh ở bước 0 (CK-KICKOFF-11) theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh" |
+| Chỉ khi `pipeline-<topic>.md` có nhãn **Topic nền**: `topics/<topic nền>/*.md` (trừ `pipeline-`, `setup-env-`, `example-`, `README.md`) | `docs/qa-kit/` (giữ nguyên tên file) |
+| Chỉ khi có **Topic nền**: `topics/<topic nền>/starter/` (trừ `README.md`) | gốc repo đồ án, copy trước code mẫu của topic; code mẫu của topic chép đè, file trùng tên ghi ở `tooling-<topic>.md` mục 6 |
 | `topics/README.md`, `tools/`, `reviews/`, file ở gốc kit | không copy (chỉ dùng ở repo kit) |
 
 - README của thư mục đổi tên khi copy để không trùng nhau và không bị hiểu là agent; không đặt README trong `.claude/agents/` hay `.claude/commands/` (quyết định chủ kit 22; [doc-standard-core.md](doc-standard-core.md) mục 14).
 
 | Mã | Việc | Xong khi | Hiệu lực |
 |---|---|---|---|
-| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên; điền bản đồ `docs/qa-kit/README.md` từ khung `template-qa-kit-map-core.md`. Khi còn mở được repo kit: chạy `node tools/check-kit.mjs --project=<thư mục đồ án>` ở repo kit (kiểm file thiếu, thừa, link) | Mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic, các `readme-*.md` và bản đồ có trong `docs/qa-kit/` | Bắt buộc |
-| CK-KICKOFF-08 | Không copy agent ngoài danh sách của topic (agent không liên quan có thể bị gọi nhầm) | `.claude/agents/` không có file thừa | Bắt buộc |
+| CK-KICKOFF-07 | Đối chiếu danh sách file đã copy với bảng trên; điền bản đồ `docs/qa-kit/README.md` từ khung `template-qa-kit-map-core.md`. Khi còn mở được repo kit: chạy `node tools/check-kit.mjs --project=<thư mục đồ án>` ở repo kit (kiểm file thiếu, thừa, link) | Agent `intake` và mọi agent trong "Agent tham gia" có file trong `.claude/agents/`; mọi file core và topic, các `readme-*.md` và bản đồ có trong `docs/qa-kit/` | Bắt buộc |
+| CK-KICKOFF-08 | Không copy agent ngoài danh sách của topic và `intake` (agent không liên quan có thể bị gọi nhầm) | `.claude/agents/` không có file thừa | Bắt buộc |
 | CK-KICKOFF-09 | Link trong `docs/qa-kit/` mở được: chỉ trỏ tên file cùng thư mục | Máy kiểm tài liệu của topic không báo link hỏng | Bắt buộc |
 | CK-KICKOFF-10 | Đồ án không link tới kit (kit có thể private) | Tìm đường dẫn repo kit trong đồ án ra 0 kết quả | Bắt buộc |
+| CK-KICKOFF-21 | Dòng `tools:` của agent chung (không gắn công cụ) ghép công cụ của topic lúc copy, theo bảng công cụ của topic; agent gắn công cụ giữ `tools:` như trong kit | Mỗi agent trong `.claude/agents/` có đúng công cụ gốc cộng lớp của topic; kiểm bằng `node tools/check-kit.mjs --project=<thư mục đồ án>` khi còn mở được repo kit | Bắt buộc |
 
 ## 3. Bước 0: dựng dự án
 
@@ -141,6 +155,7 @@ Hai file nói khác nhau: theo thứ tự hiệu lực ở `docs/qa-kit/rules-co
 <lệnh chạy, lần chạy chính thức, chạy thử, máy kiểm tài liệu, kiểm kiểu, lint, RTM>
 
 ## Bắt đầu chức năng mới
+- Yêu cầu test mới: chạy tiếp nhận `[0a]` trước; không gửi request tới hệ thống khi `intake.md` chưa có `Chốt HITL #0` (`docs/qa-kit/pipeline-principles-core.md` mục 3.2).
 - Đặt tên `<feature>` theo `pipeline-<topic>.md`.
 - Số `BUG-xx` trống tiếp theo: <BUG-01>.
 - <quy ước riêng của đồ án>
@@ -205,7 +220,7 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 | 10 → 17 phút | Rủi ro và chiến lược theo tính năng | Bảng mục 3 có mức rủi ro và kỹ thuật |
 | 17 → 21 phút | Môi trường và dữ liệu | Dữ liệu mẫu, biến môi trường, ngân sách request |
 | 21 → 25 phút | Tiêu chí bắt đầu / kết thúc | Requirement có AC; tiêu chí chập chờn |
-| 25 → 28 phút | Vai trò và điểm duyệt | Xác nhận RACI, 3 HITL |
+| 25 → 28 phút | Vai trò và điểm duyệt | Xác nhận RACI, các cổng HITL (HITL #0 đã chốt, #1 → #3, cổng riêng của topic) |
 | 28 → 30 phút | Câu hỏi mở, việc cần làm | Bảng quyết định và bảng việc cần làm |
 
 ## 7. Đóng đồ án hoặc kết thúc đợt test
@@ -235,4 +250,5 @@ Hoạt động hoàn tất theo ISTQB CTFL v4.0.1 mục 1.4.1; đầu ra theo m�
 - Mục 6: nguồn P: `docs/ke-hoach-kiem-thu.md` (khung mục 1–12; phụ lục "biên bản họp khởi động mẫu", chương trình giữ nguyên thời lượng, đổi chữ riêng của The Internet thành chung); dạng AC từ P `CLAUDE.md` mục "Bắt đầu chức năng mới".
 - Sửa sau soát v0.1: bảng copy liệt kê agent của topic, nói orchestrator là lệnh, chỉ lấy phần trong khung bản đồ, chỉnh code mẫu ở bước 0 (ST-08, ST-11, ST-12); CK-KICKOFF-11 bỏ vế `CLAUDE.md` (SP-10); khung `CLAUDE.md` nhắc bản đồ và thứ tự hiệu lực (SP-04, ST-13); nơi lưu báo cáo, review hoàn tất (SP-11); mở đầu bỏ nhãn Nguồn (SP-12).
 - Sửa sau soát v0.1 lượt 2: CK-KICKOFF-17 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13); bảng copy nói rõ code mẫu copy cả thư mục con, file ẩn (ST-26).
+- Sửa ở v0.2 (cụm 8-0): tiếp nhận và HITL #0 (CK-KICKOFF-18 → 20; CK-KICKOFF-01, 02 lấy giá trị từ `intake.md`), sơ đồ luồng mở đồ án, chương trình họp: quyết định chủ kit 25, 30. Bảng copy: lệnh điều phối theo topic, ghép `tools:` (CK-KICKOFF-21), agent `intake` luôn copy, topic nền: hướng dẫn PM v0.2 mục 1.7, 3.1, quyết định chủ kit 24, 30.
 - Mục 7: O ISTQB CTFL v4.0.1 mục 1.4.1, 1.4.3 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf); ADD-07, ADD-06 (phần môi trường), ADD-12, AGT-01 theo kết luận soát QA; người duyệt báo cáo và cổng commit cuối do soát QA thêm; CK-CLOSE-07, 08 theo bản gom `AGENTS.md` mục 5 (chỉ ở kit).

@@ -77,7 +77,7 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 - **Theo từng feature**: điểm trong / ngoài phạm vi chi tiết ở tài liệu phân tích yêu cầu và viewpoint của feature.
 
 ## 5. Cách tiếp cận
-- **Quy trình**: <các bước của pipeline topic, qa-reviewer soát sau mỗi bước, 3 điểm HITL; tham chiếu `pipeline-<topic>.md`, không vẽ lại>
+- **Quy trình**: <các bước của pipeline topic, qa-reviewer soát sau mỗi bước, các cổng HITL (#0 → #3 và cổng riêng của topic); tham chiếu `pipeline-<topic>.md`, không vẽ lại>
 - **Mức test (test level)**: <…>
 - **Loại test**: <…>
 - **Kỹ thuật thiết kế**: <…>; trước khi viết test case, khám phá hệ thống thật và ghi quan sát `O-xx`.
@@ -105,6 +105,11 @@ Cách dùng:
 - Chỉ đổi priority khi bảng trên nói rõ; mỗi lần đổi ghi một lý do ngắn ở bug report và ở mục "Lịch sử thay đổi" của `defects.md`.
 - Biến thể bug cũ giữ priority của ticket gốc, trừ khi ghi rõ khác.
 
+### 5.2 Cỡ mẫu và số lần lặp
+- **Kết quả không tất định**: <có / không; nếu có: đơn vị đếm, N mỗi nhóm, cách tính khoảng tin cậy (C-49)>
+- **Số lần lặp của phép đo**: <số lần chạy mỗi kết luận, cách báo độ dao động (C-07)>
+- **Nhãn chập chờn**: <topic cho dùng hay không; không dùng thì lỗi 1/N là bug>
+
 ## 6. Môi trường và dữ liệu test
 | Môi trường | Địa chỉ / cách chạy | Dùng cho | Lưu ý |
 |---|---|---|---|
@@ -115,6 +120,12 @@ Cách dùng:
 - <dữ liệu riêng mỗi lần chạy, kiểm chủ sở hữu, dọn dẹp>
 - **Ngân sách**: <request / lần đăng nhập sai mỗi kỳ; nhóm tốn tài nguyên mặc định bị bỏ>
 - Không dùng mật khẩu thật; không commit `.env`, token, đường dẫn máy.
+
+### 6.1 Giới hạn tác động lên hệ thống được test
+- **Đích được phép**: <danh sách host đã chốt ở HITL #0, `intake.md` mục 6; production, bên thứ ba: không, trừ khi ghi rõ ai cho phép (C-47)>
+- **Giới hạn**: <RoE (security), cho phép tải và pre-flight (performance), số request, giờ được chạy, tiêu chí dừng khẩn>
+- **Ngân sách**: <request, tải, token giám khảo, giờ thiết bị mỗi kỳ>
+- **Công cụ tự gửi dữ liệu ra ngoài**: <đã tắt / người duyệt cho phép (C-42)>
 
 ## 7. Tiêu chí bắt đầu, kết thúc, tạm dừng
 **Tiêu chí bắt đầu (entry)**
@@ -160,6 +171,7 @@ Cách dùng:
 ## 10. Giao tiếp và điểm duyệt (HITL)
 | Điểm duyệt | Sau bước | Người duyệt nhận | Người quyết | Đầu ra |
 |---|---|---|---|---|
+| HITL #0 | <tiếp nhận `[0a]`> | <`intake.md`, câu hỏi mục "Tiếp nhận"> | <…> | <phạm vi, đích được phép> |
 | HITL #1 | <…> | <…> | <…> | <…> |
 | HITL #2 | <…> | <…> | <…> | <…> |
 | HITL #3 | <…> | <…> | <…> | <…> |
@@ -203,7 +215,9 @@ Quy tắc giao tiếp:
 | 4 | Ghi cả phần ngoài phạm vi để biết đã cân nhắc | Hiệu năng, bảo mật chuyên sâu, mobile thật: chỉ ghi quan sát | |
 | 5 | Oracle, bug đã biết, tái hiện độc lập, CI, lịch chạy | PR chạy kiểm kiểu + lint + `@smoke`; nhánh chính chạy đủ bộ web; API đầy đủ hằng tuần | C-09, C-13 |
 | 5.1 | Bảng tiêu chí severity / priority của đồ án | Critical = sai tiền với mọi người dùng ở luồng chính, hoặc vào chức năng cần bảo vệ không cần mật khẩu; bảng P1 / P2 / P3 ở C-16 | C-16 |
+| 5.2 | Kết quả không tất định thì ghi N và đơn vị trước lần đo; topic không có thì ghi "Không áp dụng" | Không áp dụng (web, test tất định; nhãn `flaky` theo PW-21) | C-49, C-07 |
 | 6 | Môi trường dùng chung hay riêng, ngân sách, cách dọn | 30 lần đăng nhập sai mỗi ngày UTC; khoảng 1000 request cho lần chạy thỉnh thoảng | C-39, C-45 |
+| 6.1 | Đích, giới hạn tác động, ngân sách; lấy từ `intake.md` đã chốt ở HITL #0 | Chỉ host của hệ thống test công khai, 30 lần đăng nhập sai mỗi ngày UTC | C-47, C-42 |
 | 7 | Tiêu chí bắt đầu theo ISTQB: đủ tài nguyên, có testware, chất lượng ban đầu đạt (vd smoke pass); tiêu chí kết thúc 2 nhóm; tạm dừng, chạy lại | Nhóm 1 đạt, nhóm 2 không đạt (3 Critical + 16 High còn Open) | C-08, `pipeline-principles-core.md` mục 8 |
 | 8 | Mốc theo đợt, sản phẩm bàn giao từng mốc | Theo bài học 1 → 11 | |
 | 9 | Vai và RACI; PO / dev giả định thì ghi rõ | Severity do QA chốt; priority ghi "đề xuất, PO chốt" | `pipeline-principles-core.md` mục 1.1 |
@@ -222,3 +236,4 @@ Quy tắc giao tiếp:
 - Mục 7 tiêu chí bắt đầu theo ISTQB, tiêu chí thoát theo thời gian / ngân sách: O ISTQB CTFL v4.0.1 mục 5.1.3, đã đọc trong đợt soát QA.
 - Ý ghi lý do cho ngoài phạm vi và biện pháp cho rủi ro: A `anhdang28/qa-testing-templates/01-planning-and-strategy/test-plan.md` (không giấy phép, chỉ lấy ý).
 - Sửa sau soát v0.1 lượt 2: "Cách dùng" ý 5 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13).
+- Sửa ở v0.2 (cụm 8-0): mục 5.2 "Cỡ mẫu và số lần lặp", 6.1 "Giới hạn tác động lên hệ thống được test" (K-12; mục con để giữ số mục 1–12 của P); dòng HITL #0 ở mục 10 (quyết định chủ kit 30).

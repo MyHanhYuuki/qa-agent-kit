@@ -177,12 +177,14 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Xử lý**: đổi sang LF; thêm `scripts/check-docs.mjs` (`npm run check:docs`: CRLF, link, cột CSV, TC id, AC, BUG id, đọc trạng thái bug theo đúng luật của `build-rtm.mjs`, riêng tư) để agent chạy **trước** khi nộp review (một lượt review tốn khoảng 150–350 nghìn token); bài học L20.
 - **Bài học**: công cụ tổng hợp im lặng bỏ qua dữ liệu đọc không được là dạng lỗi nguy hiểm nhất. Máy kiểm trước (thứ đo được), người soát sau (thứ cần phán đoán).
 - **Lỗi đã lọt (L20 (phần 1) của qa-reviewer)**: File mới lưu **CRLF** làm RTM đọc 0/4 trạng thái bug (RB-101 `defects.md`)
-- **Quy tắc liên quan**: chưa có mã; luật vận hành 2 (máy kiểm trước, người soát sau, `pipeline-principles-core.md` mục 2); chuẩn tài liệu mục 12 (file LF)
-- **Nguồn**: P ai-log #19; P qa-reviewer L20 (phần 1)
+- **Quy tắc liên quan**: chưa có mã; luật vận hành 2 (máy kiểm trước, người soát sau, `pipeline-principles-core.md` mục 2); chuẩn tài liệu mục 12 (file LF; Bắt buộc từ lần lặp dưới đây)
+- **Lặp lại**: đồ án thứ hai (nguồn B ai-log #4, 2026-12-08): sửa hàng loạt tài liệu bằng `write_text` của Python trên Windows, file chuyển sang CRLF mà không báo; xử lý: thêm `.gitattributes` (`eol=lf`) và kiểm CRLF trong máy kiểm tài liệu. Sự cố không dùng Playwright nên bài học đúng cho mọi topic; mã giữ ở đây (một sự cố một mã), core trỏ từ `doc-standard-core.md` mục 12.
+- **Nguồn**: P ai-log #19; P qa-reviewer L20 (phần 1); B ai-log #4
 
 ## Nguồn
 
 - Mục 1, 2: nguồn P: `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; nguồn P: `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào".
+- Dòng **Lặp lại** của LPW-15: nguồn B: `docs/ai-log.md` #4 (commit `bbdc77a`), viết gọn (đề xuất QA v0.2 K-10, G-08).
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
 - LPW-13: thêm tóm tắt nguồn P: `docs/audit-test-fail-l18.md` mục 1, 2, 4 (số liệu và mẫu 5 bước giữ nguyên văn).
 - Gộp cặp ai-log và L: #9 với L2, L3; #10 với L4, L5; #14 với L15; #19 với L20 (phần CRLF). Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.

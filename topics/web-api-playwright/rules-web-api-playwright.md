@@ -66,6 +66,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Kiểm bằng**: máy: lint `playwright/no-skipped-test` với `disallowFixme: true` (thiếu tùy chọn này thì `test.fixme()` lọt; đã thử với eslint-plugin-playwright 2.12.2, soát QA v0.1 SQ-D04); reviewer ở review script-gen và review sau vòng healer.
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 7; L R21
+- **Quy tắc core**: C-48 (v0.2 nâng ý "không nới oracle để xanh" lên core cho mọi topic); khối này giữ cách làm riêng của Playwright
 
 ### PW-08. Page Object giữ locator và thao tác, spec giữ assertion
 - **Quy tắc**:

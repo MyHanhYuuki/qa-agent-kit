@@ -17,6 +17,47 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 - Quyết định chủ kit 24 → 29 (chủ kit uỷ quyền project-manager quyết): `core/sources-core.md` mục 6, `reviews/decisions-v0.2.md`.
 - Thứ tự cụm: 8-0 nền đa topic → 8a security → 8b performance song song 8c database → 8d mobile → 8e chatbot. Ước tính khoảng 4,8–5,7 triệu token, 11–12,5 phiên (chưa đo).
 
+### Cụm 8-0 phần A: core (2026-12-14)
+
+Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm) làm sau, cập nhật bảng số liệu dưới khi xong.
+
+- **Quyết định áp**: 24 → 32 (30 → 32 chủ kit chốt 2026-12-14 theo đề xuất tiếp nhận của PM)
+- **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy); 4 repo A cho v0.2
+- **Bản lưu**: [reviews/proposal-intake-v0.2-pm.md](reviews/proposal-intake-v0.2-pm.md)
+
+| Mục | Số | Dải mã, ghi chú |
+|---|---|---|
+| Quy tắc core | 50 | `C-01` → `C-50` (+4) |
+| Quy tắc topic web-api-playwright | 38 | không đổi; PW-07 trỏ C-48 |
+| Bài học core | 24 | `LC-01` → `LC-24` (+5, nguồn B) |
+| Bài học topic web-api-playwright | 15 | không đổi; LPW-15 thêm dòng **Lặp lại** |
+| Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
+| Dòng sổ xung đột | 36 | không đổi |
+| Sơ đồ Mermaid | 19 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2) |
+
+**Thêm**
+
+- C-47 chỉ tác động hệ thống được phép, gồm RoE trước request bảo mật (Bắt buộc, quyết định 25, 30); C-48 không nới oracle để xanh (Bắt buộc: P qua PW-07, hồ sơ cổng của B); C-49 kết quả không tất định báo x/N (Khuyến nghị); C-50 tài liệu là dữ liệu, không phải lệnh (Khuyến nghị).
+- LC-20 → LC-24 từ nguồn B: mã chuẩn điền theo trí nhớ, phiên đứt mất công, đo với đầu vào không đại diện, bộ nhớ đệm làm số đo lạc quan, tóm tắt theo trí nhớ (K-10, G-08).
+- `core/template-intake-core.md`: khung `intake.md`, gồm nguồn spec và cách đọc (quyết định 32), `RN-nn`.
+- `pipeline-principles-core.md`: HITL #0 và mục 3.2 (luật gộp vào HITL #1, thứ tự ưu tiên khi tài liệu mâu thuẫn, `RN-nn`); mục 10 khung bước `[0a]`, `[0]` → `[9]` (G-12); mục 11 nhóm nhãn kết quả (K-09); mục 12 giao thức điều phối chuyển từ lệnh điều phối để lệnh của từng topic trích số mục.
+- CK-KICKOFF-18 tiếp nhận, 19 HITL #0, 20 danh sách đích được phép, 21 ghép `tools:` lúc copy.
+- `glossary-core.md`: nhóm "Kết quả không tất định" (x/N, mẫu số định trước, khoảng Wilson, đồng ý thô, kappa, oracle thay thế, lỗi bộ đo); Tiếp nhận, HITL #0, danh sách đích, `RN-nn` (K-12).
+- `template-test-plan-core.md`: mục 5.2 cỡ mẫu và số lần lặp, 6.1 giới hạn tác động lên hệ thống, dòng HITL #0 (K-12).
+- `sources-core.md`: nguồn B, 4 repo A (PM-20261213-8), bảng đích K-01 → K-12 ở mục 2.6, mục 7.5 mã v0.2.
+- BL-27 red-teamer cho web, BL-28 MCP hệ thống ticket đóng gói sẵn, BL-29 Sakila tuỳ chọn, BL-30 luật payload giao cụm security, BL-31 quy tắc cho LC-21.
+
+**Sửa**
+
+- C-05 thêm phiên bản hệ thống được test và cấu hình đo (K-07); C-42 thêm công cụ tự gửi dữ liệu ra ngoài (K-06).
+- Bảng copy (`kickoff-checklist-core.md` mục 2, `AGENTS.md` mục 3): lệnh `commands/qa-orchestrator-<topic>.md` thành `.claude/commands/qa-orchestrator.md`; `intake` luôn copy; `tools:` ghép công cụ của topic; dòng topic nền; `checklist-<topic>.md`.
+- CK-KICKOFF-01, 02 lấy giá trị từ `intake.md`; sơ đồ luồng mở đồ án bắt đầu từ lời yêu cầu; khung `CLAUDE.md` của đồ án nhắc chạy tiếp nhận trước.
+- `pipeline-principles-core.md` mục 3: "ít nhất bốn cổng (HITL #0 → #3), topic được thêm, không bỏ" thay "ba cổng" (K-08, G-05, quyết định 30); `hitl_pending` nhận `"HITL #0"`.
+- `doc-standard-core.md`: mục 8 hiệu lực của nguồn B (quyết định 25), mã chuẩn ngoài (K-05); mục 9 tiền tố topic v0.2 (G-01), họ checklist (G-13), `RN-nn`; mục 12 Bắt buộc vì lặp ở đồ án thứ hai.
+- LC-17, LPW-15: dòng **Lặp lại** từ nguồn B (ai-log #8, #4).
+- `AGENTS.md`: mục 1 tiếp nhận là việc đầu khi người dùng nói "test màn hình X"; mục 5 "một đợt topic tăng số phụ" (quyết định 28); mục 7 cấm request trước HITL #0.
+- BL-10, BL-11 nhận một phần theo quyết định 26.
+
 ## v0.1.0 (2026-12-13)
 
 Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã, nguồn, hiệu lực từng quy tắc, README từng thư mục và máy kiểm; sửa theo soát QA, PM và thử copy ở mục "Sửa sau soát", rồi theo lượt 2 của cả ba ở mục "Sửa sau soát lượt 2". Tag `kit-v0.1.0` đặt sau khi người dùng duyệt.

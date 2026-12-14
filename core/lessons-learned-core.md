@@ -2,10 +2,10 @@
 
 Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với mọi kiểu test, giữ nguyên văn nhật ký gốc, mỗi sự cố một mã `LC-nn`.
 
-- **Số mục**: 19 (`LC-01` → `LC-19`), theo ngày xảy ra
+- **Số mục**: 24 (`LC-01` → `LC-24`), theo ngày xảy ra
 - **Phân loại**: còn đúng khi không dùng công cụ của topic thì vào đây; còn lại vào `lessons-learned-<topic>.md`
 - **Dùng khi**: qa-reviewer đọc cột "Lần sau soi chỗ nào" trước mỗi lượt review
-- **Nguồn**: nguồn P: `docs/ai-log.md` #1–#24, bảng L1–L21 của qa-reviewer
+- **Nguồn**: P ai-log, bảng L1–L21 của qa-reviewer; B ai-log
 
 ## Quy ước
 
@@ -15,6 +15,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - Một sự cố một mã: mục ai-log và dòng L của qa-reviewer nói cùng một sự cố thì gộp, dòng **Nguồn** ghi đủ cả hai mã gốc.
 - Cột "AI đóng góp", "Kiểm soát của người" giữ như nhật ký gốc; mục chỉ có ở bảng của qa-reviewer ghi "–" hoặc "(không ghi)".
 - Tên riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-xx`, `TC-xxx`, ngày người dùng chốt) giữ nguyên: đó là bằng chứng bài học đã qua thực tế.
+- Bài học từ đồ án thứ hai (nguồn B, đồ án chatbot, chưa đóng) theo cùng khuôn; sự cố lặp bài học đã có thì không cấp mã mới, ghi dòng **Lặp lại** ở mã cũ (LC-17; LPW-15 ở file của topic `web-api-playwright`).
 - Mỗi chi tiết có dòng **Quy tắc liên quan** trỏ mã quy tắc sinh ra từ sự cố; "chưa" là bài học chưa thành quy tắc. Quy tắc chưa có mã (luật vận hành của `pipeline-principles-core.md` mục 2, mục của `doc-standard-core.md`) trích như lời dặn: tên file + mục, vd "luật vận hành 2", "`doc-standard-core.md` mục 12". (soát PM v0.1 SP-08)
 
 ## 1. Tổng hợp
@@ -40,6 +41,11 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 | LC-17 | 2026-11-29 | Ghi tài liệu bằng script Node (xử lý review cuối Bài 10, Bài 11) | Sửa hàng loạt chỗ trong tài liệu, điền bảng "Xử lý sau review" | Ký hiệu `\n` / `\r` thành xuống dòng thật (dòng bảng ai-log #19 bị cắt); regex trong chuỗi mất `\` nên chèn chữ lên **đầu** file `review-final.md`; tên bước có dấu `:` làm hỏng YAML của workflow | qa-reviewer bắt lỗi #19; orchestrator đọc lại sau khi ghi, gỡ phần chèn, điền lại bằng Edit; kiểm YAML bằng thư viện trước khi push; bài học L21 (`qa-reviewer.md`) | Chữ có `\n`, `\r`, `\|` ghi bằng Edit, **đọc lại** sau khi ghi; review tài liệu: tìm dòng bảng bị cắt và số dấu `` ` `` lẻ |
 | LC-18 | 2026-11-29 | Cài ESLint (Bài 11) | Chọn gói, viết `eslint.config.mjs` 13 luật kèm lý do | Lệnh cài đầu tiên lấy bản **mới nhất** (chưa đủ 2 tuần); hạ xuống bản cũ hơn thì `npm audit` báo lỗ hổng mức trung bình (minimatch, qua `typescript-eslint` 8.72.2) | Orchestrator so 2 rủi ro, chọn `typescript-eslint` 8.74.0 (ngoại lệ có ghi lý do, `npm audit` 0 lỗ hổng); `eslint` 10.15.0 và plugin 2.12.2 giữ quy tắc ≥ 2 tuần (bài 11 của đồ án mẫu) | Chọn phiên bản gói: tuổi bản phát hành và lỗ hổng đã biết; ngoại lệ phải ghi lý do (C-43) |
 | LC-19 | 2026-12-03 | Chấm severity / priority của 64 bug report | Đề xuất severity / priority cho từng bug (bug-reporter, Bài 4 → 10) | **Priority gần như chép từ severity** (61/64 report theo cặp High → P1, Medium → P2, Low → P3); mỗi feature một quy tắc priority riêng; BUG-29 sai tổng tiền chỉ High trong khi BUG-14 sai giá là Critical; BUG-35 có đơn trùng có tiền mà P2 | Review QC lead phát hiện; chủ dự án duyệt quyết định B1: BUG-29 → Critical, BUG-35 → P1, một bộ tiêu chí P1 / P2 / P3 chung; 10 report đổi priority, nay 13/64 khác cặp mặc định; 2026-12-04 QA quyết theo uỷ quyền: BUG-02 → Critical, BUG-40 giữ Medium | Cặp severity / priority: đếm số report khác cặp mặc định; priority theo bảng tiêu chí viết sẵn (C-16) |
+| LC-20 | 2026-12-08 | Lấy danh sách OWASP LLM 2026 (đồ án chatbot) | Đọc trang chính thức, lập `docs/owasp-llm-2026.md` | Hai đường dẫn trong quy trình không chứa danh sách; dễ điền từ trí nhớ bản 2025 | Chỉ ghi tên nguyên văn từ trang danh sách 2026; điểm chưa xác nhận (LLM08 thay mục nào của 2025) ghi rõ là chưa xác nhận | Mã chuẩn ngoài: có năm hay phiên bản, lấy từ trang chính thức, ghi ngày đọc (`doc-standard-core.md` mục 8) |
+| LC-21 | 2026-12-08 | Agent `product-owner` làm lại G0 lần 2 (đồ án chatbot) | Sửa 3 file theo 29 việc | Phiên làm việc đứt giữa chừng, agent dừng trước khi ghi file, mất toàn bộ công | Chạy lại, yêu cầu ghi từng file ngay khi sửa xong | Giao agent sửa nhiều file: ghi từng file ngay khi xong, không dồn tới cuối |
+| LC-22 | 2026-12-08 | Đo độ trễ model (đồ án chatbot) | Lần thử đầu đo 1 câu ngắn không ngữ cảnh: khoảng 4,2 giây | **Con số không đại diện**: prompt cỡ thật mất 55,8 giây, gấp khoảng 13 lần (chi tiết LC-22) | `project-manager` bắt; viết script đo với prompt cỡ thật | Đầu vào của phép đo có cỡ thật không; số dùng để lập lịch phải đo trên kịch bản thật (C-07) |
+| LC-23 | 2026-12-08 | Đo độ trễ để đóng một điều kiện (đồ án chatbot) | Đo lượt có tool và nhiều lượt, báo p50 15,0 và 10,5 giây | Mọi lần đo gửi cùng một prompt nên **bộ nhớ đệm** làm số đẹp; số thật gấp khoảng 4–7 lần (chi tiết LC-23) | `qa-reviewer` nghi ngờ; thêm mã ngẫu nhiên đầu prompt, in thời gian xử lý prompt | Có bộ nhớ đệm nào làm số đo lạc quan; chứng minh bằng số (C-07) |
+| LC-24 | 2026-12-08 | Báo tiến độ, liệt kê 7 mặc định của một điều kiện cho người dùng (đồ án chatbot) | Tóm tắt các mặc định từ hồ sơ cổng | **Tóm tắt theo trí nhớ** ghi sai một mặc định, lỗi lặp ở nhiều lần báo (chi tiết LC-24) | Kiểm lại bằng grep hồ sơ gốc, báo đính chính | Tóm tắt quyết định, mặc định: trích từ hồ sơ gốc, không viết lại theo trí nhớ (C-10) |
 
 ## 2. Chi tiết
 
@@ -203,8 +209,9 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - **Xử lý**: nối lại dòng, gỡ phần chèn và điền bảng bằng công cụ Edit; đổi tên bước; thêm bài học L21 cho qa-reviewer; Bài 11 backlog: mở rộng `check:docs` sang `docs/`, README và kiểm dòng bảng bị cắt.
 - **Bài học**: chữ có ký hiệu thoát (gạch chéo ngược, `|`, `:` trong YAML) ghi bằng công cụ sửa chính xác, và **đọc lại sau khi ghi**. Công cụ "im lặng ghi sai" nguy hiểm hơn công cụ báo lỗi.
 - **Lỗi đã lọt (L21 của qa-reviewer)**: Ghi tài liệu bằng script (template literal, regex trong chuỗi): `` `\n` ``, `` `\r` `` thành xuống dòng thật làm dòng bảng `ai-log.md` #19 bị cắt; regex mất `\` trước `|` nên chèn chữ lên đầu file review. `check:docs` không bắt được (review cuối Bài 10 A1)
-- **Quy tắc liên quan**: `doc-standard-core.md` mục 12
-- **Nguồn**: P ai-log #22; P qa-reviewer L21
+- **Quy tắc liên quan**: `doc-standard-core.md` mục 12 (Bắt buộc từ lần lặp dưới đây)
+- **Lặp lại**: đồ án thứ hai (nguồn B ai-log #8, 2026-12-08): thêm quy tắc vào `CLAUDE.md` bằng script Python, chuỗi có `\n` trong heredoc thành xuống dòng thật, cắt đôi một dòng quy tắc; máy kiểm tài liệu không bắt vì dòng không phải dòng bảng; xử lý: đọc lại sau khi ghi, sửa bằng Edit. Theo mục 3.3 ý 2, quy tắc liên quan thành Bắt buộc.
+- **Nguồn**: P ai-log #22; P qa-reviewer L21; B ai-log #8
 
 ### LC-18. Chọn phiên bản gói khi cài ESLint
 
@@ -234,6 +241,56 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
    - Tổng mới: 5 Critical · 18 High · 21 Medium · 20 Low (57 bug riêng: 3 / 16 / 20 / 18); priority không đổi (23 P1 · 23 P2 · 18 P3, vẫn 13/64 khác cặp mặc định).
 - **Quy tắc liên quan**: C-16, C-14
 - **Nguồn**: P ai-log #24
+
+### LC-20. Mã chuẩn ngoài dễ điền từ trí nhớ
+
+- **Việc**: Lấy danh sách OWASP LLM 2026
+- **AI đóng góp**: Đọc trang chính thức, lập `docs/owasp-llm-2026.md`
+- **Sai sót / rủi ro phát hiện**: Hai đường dẫn trong quy trình không chứa danh sách; dễ điền từ trí nhớ bản 2025
+- **Kiểm soát của người**: Chỉ ghi tên nguyên văn từ trang danh sách 2026; điểm chưa xác nhận (LLM08 thay mục nào của 2025) ghi rõ là chưa xác nhận
+- **Bài học**: mã của chuẩn đổi theo năm (bản 2025 và 2026 khác nhau ở phần lớn vị trí); số mục phải lấy từ trang chính thức của đúng phiên bản, kèm ngày đọc.
+- **Quy tắc liên quan**: `doc-standard-core.md` mục 8 (mã của chuẩn ngoài)
+- **Nguồn**: B ai-log #1
+
+### LC-21. Phiên đứt giữa chừng, agent chưa ghi file nên mất toàn bộ công
+
+- **Việc**: Agent `product-owner` làm lại G0 lần 2
+- **AI đóng góp**: Sửa 3 file theo 29 việc
+- **Sai sót / rủi ro phát hiện**: Phiên làm việc đứt giữa chừng, agent dừng trước khi ghi file, mất toàn bộ công
+- **Kiểm soát của người**: Chạy lại, yêu cầu ghi từng file ngay khi sửa xong
+- **Bài học**: việc dài chia theo file; ghi xuống đĩa ngay khi xong mỗi file để phiên đứt chỉ mất phần đang làm.
+- **Quy tắc liên quan**: chưa
+- **Nguồn**: B ai-log #5
+
+### LC-22. Đo độ trễ với đầu vào không đại diện
+
+- **Việc**: Đo độ trễ model
+- **AI đóng góp**: Lần thử đầu đo 1 câu ngắn không ngữ cảnh: khoảng 4,2 giây
+- **Sai sót / rủi ro phát hiện**: Con số không đại diện: với prompt cỡ thật (khoảng 1.900 token) `qwen2.5:7b` mất 55,8 giây, gấp khoảng 13 lần; nếu dùng số đầu để chốt N thì lịch đo vỡ
+- **Kiểm soát của người**: `project-manager` bắt (PM-20261208-2); viết `scripts/probe_latency.py` đo với prompt cỡ thật, có chế độ lượt có tool và nhiều lượt; chuyển `qwen2.5:3b` theo Q-03
+- **Bài học**: phép đo dùng để lập lịch hay chốt cỡ mẫu phải chạy trên đầu vào cỡ thật; cùng họ với LC-02, LC-05 (đo sai thứ).
+- **Quy tắc liên quan**: C-07
+- **Nguồn**: B ai-log #7
+
+### LC-23. Bộ nhớ đệm làm số đo độ trễ lạc quan
+
+- **Việc**: Đo độ trễ để đóng DK-G0-09
+- **AI đóng góp**: Đo lượt có tool và nhiều lượt, báo p50 15,0 và 10,5 giây
+- **Sai sót / rủi ro phát hiện**: Mọi lần đo gửi cùng một prompt nên Ollama dùng lại bộ nhớ đệm; số đo thật trên CPU là 68,5–76,4 giây, gấp khoảng 4–7 lần
+- **Kiểm soát của người**: `qa-reviewer` nghi ngờ (G0DK-02); thêm mã ngẫu nhiên đầu prompt và in thời gian xử lý prompt; bật GPU tích hợp (`OLLAMA_IGPU_ENABLE=1`) đưa `qwen2.5:3b` về p50 12,3–18,2 giây
+- **Bài học**: lặp lại cùng đầu vào có thể chỉ đo bộ nhớ đệm; mỗi lần đo phải khác đầu vào hoặc có số chứng minh đệm không tham gia.
+- **Quy tắc liên quan**: C-07
+- **Nguồn**: B ai-log #9
+
+### LC-24. Tóm tắt mặc định theo trí nhớ ghi sai, lặp ở nhiều lần báo
+
+- **Việc**: Báo tiến độ, liệt kê 7 mặc định DK-G1-04 cho người dùng
+- **AI đóng góp**: Tóm tắt các mặc định từ hồ sơ G1
+- **Sai sót / rủi ro phát hiện**: Ghi sai mặc định G1-1-15 là "thêm `sku` vào đầu vào `reason-from-customer`", trong khi hồ sơ G1 ghi mặc định là không thêm; lỗi lặp lại ở nhiều lần báo
+- **Kiểm soát của người**: `approval-advisor` đọc hồ sơ gốc khi duyệt Q-16 nên quyết đúng; orchestrator kiểm lại bằng `grep G1-1-15 approvals/dot-0/G1-20261208-1.md` và báo đính chính; tóm tắt mặc định phải trích từ hồ sơ, không viết lại theo trí nhớ
+- **Bài học**: tóm tắt cho người quyết là nơi sai dễ lan nhất; trích từ hồ sơ gốc, kèm mã mục để người đọc tự kiểm.
+- **Quy tắc liên quan**: C-10
+- **Nguồn**: B ai-log #10
 
 ## 3. Đưa bài học về kit
 
@@ -313,3 +370,4 @@ flowchart LR
 - Gộp cặp ai-log và L: #8 với L1, L7; #13 với L12; #16 với L19; #18 với L20 (phần mong đợi); #22 với L21. Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
 - Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức từ A `anhdang28/testing-with-ai/RULES.md` §9 (viết lại).
 - Phân loại core / topic giữ như bản gom (#12, #23 ở core); sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
+- LC-20 → LC-24, dòng **Lặp lại** của LC-17: nguồn B: `docs/ai-log.md` (commit `bbdc77a`) phần "Tổng hợp", nguyên văn ở khối chi tiết; ngày đổi sang `yyyy-mm-dd`; dòng tổng hợp rút gọn để ô bảng ngắn; phân loại core theo đề xuất QA v0.2 K-10 và G-08 (mã tạm LSEC-03, LAI-16, LPF-01, LPF-02, LAI-15 thành LC-20 → LC-24).
