@@ -1,6 +1,9 @@
 // Documentation-consistency checker: catches defects that can be found mechanically, so an agent runs it
 // BEFORE handing work to the qa-reviewer (a manual review costs 150-350k tokens).
-// Usage: npm run check:docs [-- <feature> | --repo]   (default: every folder in qa-runs/ + repo-level docs)
+// Usage: npm run check:docs [-- <feature> | --repo] [--step=<n>]   (default: every folder in qa-runs/ + repo-level docs)
+//   --step=<n>: the pipeline step the feature is at (0 = [0a], 1 test-design, 2 test-impl, 3+ code). Without it the step is
+//   read from the files present (spec -> 3, test-cases.csv -> 2, viewpoint.csv -> 1, else 0). Files of a LATER step are not
+//   required (no error), so the checker is green at the step it gates.
 //   --repo: only repo-level docs (README.md, CLAUDE.md, docs/**, reviews/**, .claude/**): checks 1, 2, 8, 9, 10, 11
 // Inputs: qa-runs/<feature>/**, tests/specs/<feature>.spec.ts, tests/repro/<feature>.repro.ts (optional), tests/data/bugs.ts
 // Checks (each prints ✅ / ❌ ERROR / ⚠️ WARN with file:line, exit code 1 if any ERROR):
@@ -10,7 +13,9 @@
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
 //   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines
 //   12 intake.md of step [0a] (template-intake-core.md): file present; "Chốt HITL #0" mark filled once later steps exist;
-//      "Đích được phép" lists at least one host; unfilled <…> cells (WARN)
+//      "Đích được phép" lists at least one target; unfilled <…> cells (WARN); q-and-a.md tables use the one header
+//   Check 8 allows e-mails of reserved test domains (RFC 2606 / 6761: example.com/.net/.org, .test, .invalid, .example,
+//   .localhost), of approved targets and of the "allowedEmails" list of qa-targets.json (public demo accounts).
 //   Check 3 also compares the CSV header with the one template of tooling-web-api-playwright.md section 5.
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
@@ -20,7 +25,9 @@ import { bugStatusOf, BUG_STATUSES } from './lib/run-summary.mjs';
 const root = path.resolve('qa-runs');
 const MAX_SHOWN = 15; // lines printed per check (the rest is counted)
 
-const arg = process.argv[2];
+const stepArg = process.argv.find((a) => a.startsWith('--step='));
+const forcedStep = stepArg ? Number(stepArg.slice('--step='.length)) : null;
+const arg = process.argv.slice(2).find((a) => !a.startsWith('--step='));
 const repoOnly = arg === '--repo';
 const features = repoOnly
   ? []
@@ -64,6 +71,9 @@ function checkFeature(feature) {
     files: walk(dir),
   };
   ctx.spec = ctx.specPath ? fs.readFileSync(ctx.specPath, 'utf8') : '';
+  const has = (x) => fs.existsSync(path.join(dir, x));
+  ctx.step = forcedStep ?? (ctx.specPath ? 3 : has('test-cases.csv') ? 2 : has('viewpoint.csv') ? 1 : 0);
+  console.log(`   ℹ️ ${feature}: kiểm theo bước ${ctx.step}${forcedStep === null ? ' (suy từ file đang có)' : ''}; file của bước sau chưa bắt buộc`);
   runChecks(feature, ctx, [
     ['1. Line endings (không có CRLF)', checkLineEndings],
     ['2. Link tương đối trong .md (có đích, trong đồ án)', checkLinks],
@@ -76,7 +86,7 @@ function checkFeature(feature) {
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
     ['11. Trình bày thân bài (chỉ cảnh báo)', checkLayout],
-    ['12. intake.md (bước [0a], HITL #0)', checkIntake],
+    ['12. intake.md và q-and-a.md (bước [0a], HITL #0)', checkIntake],
   ]);
 }
 
@@ -205,9 +215,9 @@ const CSV_HEADER = {
 };
 function checkCsvColumns(c) {
   const out = [];
-  for (const name of ['test-cases.csv', 'viewpoint.csv']) {
+  for (const [name, step] of [['test-cases.csv', 2], ['viewpoint.csv', 1]]) {
     const f = path.join(c.dir, name);
-    if (!fs.existsSync(f)) { out.push(err(c.rel(f), 'thiếu file')); continue; }
+    if (!fs.existsSync(f)) { if (c.step >= step) out.push(err(c.rel(f), `thiếu file (việc của bước ${step})`)); continue; }
     const rows = parseCsv(fs.readFileSync(f, 'utf8'));
     const head = rows[0].cells.map((x) => x.trim()).join(',');
     if (head !== CSV_HEADER[name]) out.push(err(`${c.rel(f)}:1`, `dòng tiêu đề khác khuôn: cần "${CSV_HEADER[name]}" (RTM đọc theo tên cột)`));
@@ -221,7 +231,8 @@ function checkCsvColumns(c) {
 function checkTcIds(c) {
   const out = [];
   const csvFile = path.join(c.dir, 'test-cases.csv');
-  if (!c.specPath) return [err(`tests/specs/${c.feature}.spec.ts`, 'không có spec')];
+  if (!c.specPath) return c.step >= 3 ? [err(`tests/specs/${c.feature}.spec.ts`, 'không có spec')] : [];
+  if (!fs.existsSync(csvFile)) return [err(c.rel(csvFile), 'có spec nhưng không có test-cases.csv')];
   const tcs = csvObjects(fs.readFileSync(csvFile, 'utf8'));
   const tests = [...c.spec.matchAll(/\btest(?:\.\w+)?\(\s*(['"`])(TC-\d+)\b/g)].map((m) => ({ id: m[2], line: lineOf(c.spec, m.index) }));
   const inSpec = (id) => tests.filter((t) => t.id === id);
@@ -252,9 +263,18 @@ function checkAcTrace(c) {
     }
   }
   const tcFile = path.join(c.dir, 'test-cases.csv');
-  const tcs = csvObjects(fs.readFileSync(tcFile, 'utf8'));
-  const vpText = readIf(path.join(c.dir, 'viewpoint.csv'));
+  const vpFile = path.join(c.dir, 'viewpoint.csv');
+  const vpText = readIf(vpFile);
   const vps = vpText ? csvObjects(vpText) : [];
+  if (!fs.existsSync(tcFile)) {
+    // Step 1: every AC has at least one viewpoint; every linked_ac of a viewpoint exists in the requirement.
+    if (!vpText) return out;
+    // "-" / "–": no AC (an out-of-scope viewpoint from a requester note or an observation)
+    for (const v of vps) for (const ac of split(v.linked_ac).filter((x) => !/^[-–]$/.test(x))) if (!acs.has(ac)) out.push(err(`${c.rel(vpFile)}:${v.line}`, `${v.viewpoint_id} linked_ac ${ac} không có trong requirement/*.md`));
+    for (const ac of acs) if (!vps.some((v) => split(v.linked_ac).includes(ac))) out.push(warn(c.rel(reqDir), `${ac} chưa có viewpoint nào`));
+    return out;
+  }
+  const tcs = csvObjects(fs.readFileSync(tcFile, 'utf8'));
   const linked = new Set();
   for (const tc of tcs) {
     for (const ac of split(tc.linked_ac)) {
@@ -290,7 +310,7 @@ function checkBugIds(c) {
   const inDefects = new Set([...defects.matchAll(/^#{2,4} \[?(BUG-\d+)\]?/gm)].map((m) => m[1]));
   for (const id of inDefects) add(id, c.rel(defFile));
   const tcFile = path.join(c.dir, 'test-cases.csv');
-  const inCsv = new Set(csvObjects(fs.readFileSync(tcFile, 'utf8')).flatMap((tc) => bugsOfNotes(tc.notes)));
+  const inCsv = new Set(fs.existsSync(tcFile) ? csvObjects(fs.readFileSync(tcFile, 'utf8')).flatMap((tc) => bugsOfNotes(tc.notes)) : []);
   const inSpec = new Set([...c.spec.matchAll(/@(BUG-\d+)/g)].map((m) => m[1]));
   const bugsTs = readIf(path.resolve('tests/data/bugs.ts'));
   const inBugsTs = new Set([...bugsTs.matchAll(/^\s*'(BUG-\d+)'\s*:/gm)].map((m) => m[1]));
@@ -298,9 +318,10 @@ function checkBugIds(c) {
   for (const id of inSpec) add(id, c.specPath ? c.rel(c.specPath) : 'spec');
   for (const [id, where] of [...ids].sort()) {
     const missing = [];
-    if (!inBugsTs.has(id)) missing.push('tests/data/bugs.ts');
-    if (!inSpec.has(id)) missing.push('tag @BUG trong spec');
-    if (!inCsv.has(id)) missing.push('câu đầu cột notes của test-cases.csv');
+    // Each place is required from the step that writes it: test-cases.csv at step 2, spec and bugs.ts at step 3.
+    if (c.step >= 3 && !inBugsTs.has(id)) missing.push('tests/data/bugs.ts');
+    if (c.step >= 3 && !inSpec.has(id)) missing.push('tag @BUG trong spec');
+    if (c.step >= 2 && !inCsv.has(id)) missing.push('câu đầu cột notes của test-cases.csv');
     if (hasDefects && !inDefects.has(id)) missing.push('defects.md');
     if (missing.length) out.push(err(where, `${id} thiếu ở: ${missing.join(', ')}`));
   }
@@ -366,24 +387,6 @@ function checkForbidden(c) {
 // ---------- 11. body layout (WARN) ----------
 // docs/qa-kit/doc-standard-core.md section 7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
 // Scope: hand-written docs only. Skipped: reviews/ (dated records), evidence/ and rtm.md (generated), .claude/ (agent rules).
-// Step [0a] writes qa-runs/<feature>/intake.md; later steps run only after the "Chốt HITL #0" mark (C-47).
-function checkIntake(c) {
-  const f = path.join(c.dir, 'intake.md');
-  if (!fs.existsSync(f)) return [err(c.rel(c.dir), 'thiếu intake.md (bước [0a] chưa chạy)')];
-  const text = fs.readFileSync(f, 'utf8').replace(/\r/g, '');
-  const issues = [];
-  const mark = text.match(/^- \*\*Chốt HITL #0\*\*:\s*(.*)$/m);
-  const later = ['viewpoint.csv', 'test-cases.csv'].some((x) => fs.existsSync(path.join(c.dir, x)));
-  if (!mark) issues.push(err(c.rel(f), 'thiếu dòng "- **Chốt HITL #0**:"'));
-  else if (later && (!mark[1].trim() || /</.test(mark[1]))) issues.push(err(c.rel(f), 'đã có bước sau [0a] nhưng mốc Chốt HITL #0 chưa điền'));
-  const sec = text.split(/^## /m).find((x) => /^\d+\.\s*Đích được phép/.test(x)) ?? '';
-  const hosts = sec.split('\n').filter((l) => /^\|/.test(l) && !/^\|[\s:|-]+\|$/.test(l)).slice(1).map((l) => l.split('|')[1].trim()).filter((h) => h && !/^</.test(h));
-  if (!hosts.length) issues.push(err(c.rel(f), 'mục "Đích được phép" chưa có host nào'));
-  const open = (text.match(/<[^>\n]+>/g) ?? []).length;
-  if (open) issues.push(warn(c.rel(f), `${open} ô còn <…> chưa điền (ghi giá trị, Giả định hoặc Thiếu)`));
-  return issues;
-}
-
 const LAYOUT_MAX = 400; // visible chars of one prose line (outside tables / code; link targets not counted)
 function checkLayout(c) {
   const out = [];
@@ -410,6 +413,47 @@ function checkLayout(c) {
   return out;
 }
 
+// ---------- 12. intake.md + q-and-a.md ----------
+const QA_HEADER = '| # | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |';
+// Step [0a] writes qa-runs/<feature>/intake.md; later steps run only after the "Chốt HITL #0" mark (C-47).
+function checkIntake(c) {
+  const f = path.join(c.dir, 'intake.md');
+  if (!fs.existsSync(f)) return [err(c.rel(c.dir), 'thiếu intake.md (bước [0a] chưa chạy)')];
+  const text = fs.readFileSync(f, 'utf8').replace(/\r/g, '');
+  const issues = [];
+  const mark = text.match(/^- \*\*Chốt HITL #0\*\*:\s*(.*)$/m);
+  const later = ['viewpoint.csv', 'test-cases.csv'].some((x) => fs.existsSync(path.join(c.dir, x)));
+  if (!mark) issues.push(err(c.rel(f), 'thiếu dòng "- **Chốt HITL #0**:"'));
+  else if (later && (!mark[1].trim() || /</.test(mark[1]))) issues.push(err(c.rel(f), 'đã có bước sau [0a] nhưng mốc Chốt HITL #0 chưa điền'));
+  const sec = text.split(/^## /m).find((x) => /^\d+\.\s*Đích được phép/.test(x)) ?? '';
+  const hosts = sec.split('\n').filter((l) => /^\|/.test(l) && !/^\|[\s:|-]+\|$/.test(l)).slice(1).map((l) => l.split('|')[1].trim()).filter((h) => h && !/^</.test(h));
+  if (!hosts.length) issues.push(err(c.rel(f), 'mục "Đích được phép" chưa có đích nào (scheme://host:cổng)'));
+  const open = (text.match(/<[^>\n]+>/g) ?? []).length;
+  if (open) issues.push(warn(c.rel(f), `${open} ô còn <…> chưa điền (ghi giá trị, Giả định hoặc Thiếu)`));
+  // q-and-a.md: one sheet, one table header in every section (template-intake-core.md "Khung q-and-a.md", C-19)
+  const qa = path.join(c.dir, 'q-and-a.md');
+  if (fs.existsSync(qa)) {
+    fs.readFileSync(qa, 'utf8').replace(/\r/g, '').split('\n').forEach((l, i) => {
+      if (/^\|\s*#\s*\|/.test(l) && l.replace(/\s+/g, ' ').trim() !== QA_HEADER) issues.push(err(`${c.rel(qa)}:${i + 1}`, `tiêu đề bảng khác khuôn: cần "${QA_HEADER}"`));
+    });
+  }
+  return issues;
+}
+
+// E-mails allowed in docs: GitHub noreply, reserved test domains (RFC 2606 / 6761), hosts of approved targets, and the
+// "allowedEmails" list of qa-targets.json (public demo accounts approved at HITL #0: `user@host` or `@domain`).
+const targetsJson = (() => { try { return JSON.parse(fs.readFileSync('qa-targets.json', 'utf8')); } catch { return {}; } })();
+const ALLOWED_EMAILS = (targetsJson.allowedEmails ?? []).map((x) => String(x).toLowerCase());
+const TARGET_HOSTS = (targetsJson.targets ?? []).map((t) => { try { return new URL(t.origin).hostname.toLowerCase(); } catch { return ''; } }).filter(Boolean);
+function emailAllowed(s) {
+  const e = s.toLowerCase();
+  const domain = e.slice(e.indexOf('@') + 1);
+  if (domain === 'users.noreply.github.com') return true;
+  if (/(^|\.)example\.(com|net|org)$/.test(domain) || /\.(test|invalid|example|localhost)$/.test(domain)) return true;
+  if (TARGET_HOSTS.some((h) => domain === h || domain.endsWith(`.${h}`))) return true;
+  return ALLOWED_EMAILS.some((a) => (a.startsWith('@') ? domain === a.slice(1) || domain.endsWith(`.${a.slice(1)}`) : e === a));
+}
+
 // ---------- 8. privacy ----------
 function checkPrivacy(c) {
   const out = [];
@@ -419,7 +463,7 @@ function checkPrivacy(c) {
     // allow: the user segment is a placeholder (<user>, …, ***, …) = a documented example, not a real path
     [/[A-Za-z]:\\{1,2}Users\\{1,2}[^\s"'`)]*/g, 'đường dẫn Windows tuyệt đối', (s) => s.replace(/(Users\\{1,2})[^\\\s]+/, '$1***'), (s) => /Users\\{1,2}(<[^>]*>|…|\*{3}|\.{3})(\\|$)/.test(s)],
     [/(?<![\w.])\/(?:Users|home)\/[^\s"'`)]*/g, 'đường dẫn home tuyệt đối', (s) => s.replace(/^(\/(?:Users|home)\/)[^/\s]+/, '$1***'), (s) => /^\/(?:Users|home)\/(<[^>]*>|…|\*{3}|\.{3})(\/|$)/.test(s)],
-    [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, 'e-mail', (s) => s.replace(/^[^@]+/, '***'), (s) => /@users\.noreply\.github\.com$/i.test(s)],
+    [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, 'e-mail (tài khoản demo công khai đã duyệt: thêm vào allowedEmails của qa-targets.json)', (s) => s.replace(/^[^@]+/, '***'), emailAllowed],
     // Unmasked token value right after token= or "token": (masked = ***, placeholders contain < > . etc. so do not match)
     [/(?:token=|\\?"token\\?"\s*:\s*\\?")[A-Za-z0-9+/_=-]{12,}/g, 'giá trị token chưa che (dùng ***)', (s) => s.replace(/[A-Za-z0-9+/_=-]{12,}$/, '***'), (s) => /wrong|invalid|fake|dummy|sample|example|expired/i.test(s)],
   ];

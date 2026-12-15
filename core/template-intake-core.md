@@ -1,6 +1,6 @@
 # Khung phiếu tiếp nhận (template-intake-core)
 
-Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc, phạm vi, đích được phép, ghi chú của người yêu cầu, xung đột, câu hỏi, để người duyệt chốt ở HITL #0.
+Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời yêu cầu, tài liệu đã đọc, phạm vi, đích được phép, ghi chú, xung đột, câu hỏi, để người duyệt chốt ở HITL #0.
 
 - **Ai điền**: agent `intake` ở bước `[0a]`; người duyệt chốt ở HITL #0
 - **Nơi lưu**: thư mục kết quả của feature (topic `web-api-playwright`: `qa-runs/<feature>/intake.md`)
@@ -11,9 +11,10 @@ Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc,
 
 1. Copy khối "Khung" vào `intake.md` của feature; mở đầu file theo [doc-standard-core.md](doc-standard-core.md) mục 1; bỏ dấu `<…>` khi điền.
 2. Mọi ô có nguồn (file + mục hoặc dòng, hay "lời yêu cầu") hoặc nhãn `Giả định` (kèm đề xuất) hay `Thiếu`; không tự trả lời thay người (C-18).
-3. Câu hỏi không ở file này: ghi vào `q-and-a.md` mục "Tiếp nhận"; bước `[1]` ghi tiếp vào cùng phiếu (C-19).
-4. Tài khoản chỉ ghi tên và vai; mật khẩu, token chỉ ở `.env` (C-39). Tài liệu nguồn có bí mật: không chép, ghi "file + mục có bí mật", đề xuất tên biến.
-5. Một yêu cầu trải nhiều topic: mỗi topic một `intake.md`, người duyệt chọn thứ tự.
+3. Câu hỏi không ở file này: ghi vào `q-and-a.md` mục "Tiếp nhận" theo "Khung q-and-a.md" dưới đây; bước `[1]` ghi tiếp vào cùng phiếu, cùng cột (C-19).
+4. Tài khoản chỉ ghi tên và vai; mật khẩu, token chỉ ở `.env` (C-39). Tên tài khoản có thể là email demo công khai; email đó vào danh sách email được phép của đồ án để máy kiểm riêng tư không chặn (topic `web-api-playwright`: `allowedEmails` của `qa-targets.json`).
+5. Tài liệu nguồn có bí mật: không chép, ghi "file + mục có bí mật", đề xuất tên biến; ghi vào rủi ro dự án là bí mật đã lộ, đề xuất thu hồi hoặc đổi, nêu trong phiếu HITL #0 ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2).
+6. Một yêu cầu trải nhiều topic: mỗi topic một `intake.md`, người duyệt chọn thứ tự.
 
 ## Khung
 
@@ -28,7 +29,7 @@ Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc,
 - **Chốt HITL #0**: <ngày>, <người duyệt> (gộp: "gộp HITL #1, <ngày>, <người duyệt>")
 
 ## 1. Yêu cầu nguyên văn
-> <lời yêu cầu, chép nguyên văn>
+> <lời yêu cầu, chép nguyên văn; đường dẫn máy, email riêng thay bằng `<…>` kèm "(đã che)">
 
 ## 2. Nguồn đã kiểm kê
 | File / link | Loại | Ngày sửa | Liên quan | Mức đọc | Lý do |
@@ -38,7 +39,7 @@ Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc,
 ## 3. Tóm tắt
 | Ô | Giá trị | Nguồn | Trạng thái |
 |---|---|---|---|
-| Feature | <tên theo quy ước của `pipeline-<topic>.md`> | <…> | <Xác nhận / Giả định / Thiếu> |
+| Feature | <tên theo quy ước của `pipeline-<topic>.md`> | <…> | <Xác nhận / Giả định (AI đặt theo quy ước) / Thiếu> |
 | Topic | <topic>; lý do: <công cụ, loại đích> | <…> | <…> |
 | Công cụ | <…> | <…> | <…> |
 | URL môi trường | <URL>; loại <test / staging / production>; <dùng chung / riêng> | <…> | <…> |
@@ -56,9 +57,12 @@ Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc,
 | Ngoài | <…> | <…> |
 
 ## 6. Đích được phép
-| Host | Vai trò | Được tác động | Bằng chứng cho phép |
+| Đích (scheme://host:cổng) | Vai trò | Được tác động | Bằng chứng cho phép |
 |---|---|---|---|
-| <host> | <đích test / bên thứ ba / production> | <có / không> | <ai, ở đâu, ngày> |
+| <http://127.0.0.1:4200> | <đích test / bên thứ ba / production> | <có / không> | <ai, ở đâu, ngày> |
+
+- Bí danh loopback (khi có đích cục bộ): <`localhost`, `127.0.0.1`, `::1` cùng cổng là một đích: có / không>
+- Ngân sách request khám phá: <số, đề xuất>
 
 ## 7. Ghi chú của người yêu cầu
 | Mã | Nguyên văn | Loại | Kiểm ở đâu |
@@ -92,16 +96,53 @@ Khung trống của `intake.md`: lời yêu cầu test, tài liệu đã đọc,
 | Mục | Điền gì | Quy tắc liên quan |
 |---|---|---|
 | 2 | Kiểm kê trước, đọc sau; đọc kỹ khoảng 8 file liên quan nhất, phần còn lại tìm theo từ khoá; ghi mức đọc để người duyệt thấy độ phủ | C-50 |
-| 3 | Topic suy từ công cụ và loại đích; công cụ chưa có topic thì đề xuất topic gần nhất và ghi rõ, không tự chế pipeline | CK-KICKOFF-01 |
+| 1 | Chép nguyên văn; chỉ che đường dẫn máy, email riêng bằng `<…>` kèm "(đã che)" | `doc-standard-core.md`; máy kiểm riêng tư của topic |
+| 3 | Topic suy từ công cụ và loại đích; công cụ chưa có topic thì đề xuất topic gần nhất và ghi rõ, không tự chế pipeline. Tên feature: tên trong tài liệu → tiêu đề trang (sau HITL #0) → AI đặt, nhãn `Giả định (AI đặt theo quy ước)` | CK-KICKOFF-01; `pipeline-<topic>.md` mục 7 |
 | 4 | Hỏi người dùng spec ở đâu, định dạng hay hệ thống nào; đề xuất cách đọc được toàn bộ spec; cài thêm (MCP, công cụ) chỉ sau khi người dùng đồng ý; không tự đăng nhập link riêng tư | C-44; quyết định chủ kit 32 |
-| 6 | Production mặc định "không"; bên thứ ba luôn "không"; danh sách đã chốt chép vào phiếu setup-env | C-47 |
+| 6 | Mỗi đích một dòng `scheme://host:cổng`; production mặc định "không"; bên thứ ba luôn "không"; đích cục bộ thì hỏi bí danh loopback; ngân sách khám phá đề xuất kèm lý do; danh sách đã chốt chép vào phiếu setup-env | C-47; `pipeline-principles-core.md` mục 3.2 |
 | 7 | Mỗi ghi chú một mã `RN-nn`, nguyên văn; cột "Kiểm ở đâu" theo loại | `pipeline-principles-core.md` mục 3.2 |
 | 8 | Thứ tự ưu tiên tạm khi mâu thuẫn và khi nào là blocking | `pipeline-principles-core.md` mục 3.2 |
 | 11 | Chỉ ô đọc được từ tài liệu; ô khác ghi `Thiếu`, hỏi một lần ở HITL #0 | C-19 |
 
 - Con số "khoảng 8 file" là Khuyến nghị, chỉnh sau lần chạy thử của kit. (Khuyến nghị; đề xuất tiếp nhận của PM mục 2.3)
 
+## Khung q-and-a.md
+
+Một phiếu câu hỏi cho cả feature (C-19); mọi mục dùng cùng một bảng, `Qn` đánh liên tục cả phiếu; máy kiểm tài liệu của topic so dòng tiêu đề bảng.
+
+````markdown
+# Q&A sheet: <feature>
+
+Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời ở HITL #0, mục "Bước 1" ở HITL #1.
+
+- **Chốt HITL #0**: <ngày>, <người duyệt>
+- **Chốt HITL #1**: <ngày>, <người duyệt>
+- **Tổng hợp**: N câu (blocking: <Qn>) · Answered a · Open b
+
+## Tiếp nhận (HITL #0)
+
+### Câu hỏi blocking
+| # | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |
+|---|---|---|---|---|---|---|
+| Q1 | <…> | <intake.md mục, file + mục> | <…> | – | Open | <phạm vi / đích / oracle> |
+
+### Câu hỏi non-blocking
+(cùng bảng)
+
+## Bước 1 (HITL #1)
+
+### Câu hỏi blocking
+(cùng bảng; Context là `O-xx`, `AC-n`)
+
+### Câu hỏi non-blocking
+(cùng bảng)
+````
+
+- Agent `intake` ghi mục "Tiếp nhận"; test-design ghi mục "Bước 1"; câu mới sau HITL #1 (`spec-gap`) thêm mục "Sau HITL #1" cùng bảng.
+- Người tạo câu điền Câu hỏi, Context, Đề xuất, Ảnh hưởng, để `Open`; người duyệt điền Trả lời, đổi sang `Answered`.
+
 ## Nguồn
 
 - Khung và hướng dẫn điền: đề xuất tiếp nhận của project-manager mục 2.2 → 2.5, 4 (bản lưu `reviews/proposal-intake-v0.2-pm.md`, chỉ ở kit); quyết định chủ kit 30 (cổng HITL #0, agent `intake`), 32 (nguồn spec, cách đọc, cài thêm phải được đồng ý).
 - Mục 6, 12: quyết định chủ kit 25, 30 (RoE, cho phép tải là mục của phiếu HITL #0).
+- Sửa sau chạy thử cụm 8-0: đích `scheme://host:cổng`, bí danh loopback, ngân sách khám phá (mục 6), che phần riêng tư trong nguyên văn (mục 1), nhãn tên do AI đặt (mục 3), bí mật lộ, email demo, khung `q-and-a.md` gộp mục "Tiếp nhận" với bước 1: soát cụm 8-0 R8-01, R8-07, R8-09, R8-12, R8-15 → R8-17 (`reviews/review-kit-v0.2-8-0.md`, chỉ ở kit).

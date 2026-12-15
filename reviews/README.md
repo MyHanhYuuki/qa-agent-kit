@@ -36,8 +36,10 @@ Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản 
 | `review-guide-merge-v0.2-pm.md` | Bản lưu lượt soát duy nhất của bản gộp v0.2 (project-manager), mã `PM-M-nn`; bản gộp đã sửa đủ, bảng đối chiếu ở cuối bản gộp | Tra lý do của một dòng trong bản gộp | Người giữ kit, người soát | project-manager (bản gốc) |
 | `decisions-v0.2.md` | Bản lưu quyết định 24 → 29 của đợt v0.2 (chủ kit uỷ quyền project-manager quyết) | Tra lý do gốc của "quyết định chủ kit n" từ 24 (tóm tắt ở `core/sources-core.md` mục 6) | Người giữ kit, người soát | project-manager (bản gốc) |
 | `proposal-intake-v0.2-pm.md` | Bản lưu đề xuất bước tiếp nhận `[0a]`, agent `intake`, HITL #0 của project-manager (chủ kit chốt ở quyết định 30 → 32) | Tra lý do gốc của HITL #0, `template-intake-core.md`, C-50 | Người giữ kit, người viết cụm v0.2 | project-manager (bản gốc) |
+| `review-kit-v0.2-8-0.md` | Bản lưu lượt soát duy nhất của cụm 8-0 (project-manager và qa-reviewer, một lượt), mã `R8-01` → `R8-23`, đối chiếu KIT-GAP của lần chạy thử; bảng "Xử lý sau review" của vòng sửa duy nhất ở cuối | Tra lý do của chặn đích `scheme://host:cổng`, HITL #0 bổ sung, ngân sách khám phá, K25 | Người giữ kit, người viết cụm v0.2 | project-manager, qa-reviewer (bản gốc); người giữ kit (bảng xử lý) |
+| `trial-kickoff-v0.2-8-0.md` | Bản lưu rút gọn lần chạy thử kickoff của cụm 8-0 trên Toolshop cục bộ tới HITL #1: các bước, hai lần dừng, 4 bẫy cài sẵn, số request, KIT-GAP | Bằng chứng của `review-kit-v0.2-8-0.md`; khi viết kịch bản chạy thử của cụm sau | Người giữ kit, người viết cụm v0.2 | Agent mới chưa đọc kit (bản gốc); người giữ kit (rút gọn) |
 
-- Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; lượt 2 thêm `-r2` (`review-kit-v0.1-qa-r2.md`, `trial-kickoff-v0.1-r2.md`); bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
+- Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; lượt 2 thêm `-r2` (`review-kit-v0.1-qa-r2.md`, `trial-kickoff-v0.1-r2.md`); soát chung hai vai của một cụm: `review-kit-<phiên bản>-<cụm>.md`, chạy thử của cụm: `trial-kickoff-<phiên bản>-<cụm>.md`; bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
 
 ## Liên hệ với thư mục khác
 

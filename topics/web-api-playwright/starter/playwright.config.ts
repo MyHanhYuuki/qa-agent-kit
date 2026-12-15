@@ -1,16 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
-import { assertTargets } from './tests/utils/target-guard';
+import { assertTargets, loadTargets } from './tests/utils/target-guard';
 
 /*
- * Restful Booker API run id (RB-101 TD-17, RB-102 TD-02): set ONCE here, in the main process, before workers start.
- * Workers inherit the env, so every test (and a worker restarted after a failure) shares the same run id.
- */
-process.env.RB_RUN_AT ??= new Date().toISOString();
-process.env.RB_RUN_NONCE ??= Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-
-/*
- * Local .env (README: passwords go in .env or GitHub Secrets). Node's built-in loader, no dotenv dependency.
- * No .env file → nothing to load (defaults in tests/data apply). Variables already set in the shell win.
+ * Local .env (secrets only, optional: C-39). Node's built-in loader, no dotenv dependency.
+ * No .env file → nothing to load; tests that need a password skip with a reason. Variables already set in the shell win.
  */
 try {
   process.loadEnvFile();
@@ -19,10 +12,18 @@ try {
   if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
 }
 
-const WEB_BASE_URL = process.env.BASE_URL ?? 'https://www.saucedemo.com';
-const API_BASE_URL = (process.env.RB_BASE_URL || 'https://restful-booker.herokuapp.com').replace(/\/+$/, '');
-/* C-47: no run starts when a base URL is outside QA_ALLOWED_HOSTS (tests/utils/target-guard.ts) */
-assertTargets([WEB_BASE_URL, API_BASE_URL]);
+/*
+ * C-47: approved targets come from qa-targets.json (committed; QA_ALLOWED_TARGETS overrides on CI).
+ * Base URLs: BASE_URL / API_BASE_URL, else the first / second approved target. No run starts when a base URL is outside
+ * the list or the list is empty. Unit tests of the guard (--project=unit) need no target and skip this check.
+ */
+const targets = loadTargets().targets;
+const WEB_BASE_URL = process.env.BASE_URL || targets[0];
+const API_BASE_URL = (process.env.API_BASE_URL || targets[1] || targets[0] || '').replace(/\/+$/, '') || undefined;
+// Main process: read the CLI; workers re-load this file without the CLI and inherit the flag. The fixture guard blocks
+// off-list requests in every project anyway; this only skips the fail-fast check of base URLs.
+if (process.argv.some((a, i, all) => a === '--project=unit' || (a === '--project' && all[i + 1] === 'unit'))) process.env.QA_UNIT_ONLY = '1';
+if (process.env.QA_UNIT_ONLY !== '1') assertTargets([WEB_BASE_URL, API_BASE_URL]);
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -45,8 +46,8 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: WEB_BASE_URL,
 
-    /* SauceDemo marks elements with data-test="..." → page.getByTestId('...') */
-    testIdAttribute: 'data-test',
+    /* Test id attribute of the system under test (setup-env row "Thuộc tính test id"), used by page.getByTestId('...') */
+    testIdAttribute: 'data-testid',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -62,24 +63,25 @@ export default defineConfig({
 
   /*
    * Projects. Web and API are separated by FILE NAME:
-   *   chromium      = web (SauceDemo) specs, everything except *-api.spec.ts
-   *   api           = Restful Booker API specs (*-api.spec.ts): no browser, public shared server
-   *   api-teardown  = final sweep of the API run ledgers (runs after `api`)
+   *   chromium      = web specs, everything except *-api.spec.ts and unit tests
+   *   api           = API specs (*-api.spec.ts): no browser
+   *   api-teardown  = final sweep of the API run ledgers (runs after `api`; tests/api/*.teardown.ts, when the project has one)
+   *   unit          = unit tests of shared code (tests/unit/*.unit.ts): no browser, no target
    * `npm test` / `npm run test:smoke` / the CI web job pass --project=chromium; API runs only when asked:
    * `npm run test:api`, `npm run test:run -- <feature>-api`, or the CI api job (.github/workflows/playwright.yml).
    */
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['**/*-api.spec.ts', '**/api/**'],
+      testIgnore: ['**/*-api.spec.ts', '**/api/**', '**/unit/**'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'api',
       testMatch: '**/*-api.spec.ts',
-      /* HITL #2 item 9: no retries for the API (reset strategy TD-26 redoes the setup inside the test instead) */
+      /* No retries for the API: a retry repeats writes on the target (PW-24); reset the data inside the test instead */
       retries: 0,
-      /* Sequential on the shared public server (TD-26, TD-27 bad-login budget): one worker, file order */
+      /* Sequential on a shared server (request budget, PW-24): one worker, file order */
       workers: 1,
       fullyParallel: false,
       timeout: 60_000,
@@ -96,6 +98,12 @@ export default defineConfig({
       testMatch: '**/api/*.teardown.ts',
       retries: 0,
       workers: 1,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    {
+      name: 'unit',
+      testMatch: '**/unit/*.unit.ts',
+      retries: 0,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
 

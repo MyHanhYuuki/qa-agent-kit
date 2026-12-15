@@ -41,11 +41,13 @@ tests/
   api/                 client API, sổ lần chạy, teardown (khi có feature -api)
   utils/evidence.ts    ảnh khoanh đỏ + ghi chú + video
   utils/known-bug.ts   CORRECT, gateThenFail() (PW-18)
-  utils/target-guard.ts  chặn host ngoài QA_ALLOWED_HOSTS (C-47)
+  utils/target-guard.ts  chặn đích ngoài qa-targets.json (C-47)
+  unit/                test đơn vị không mở trình duyệt (npm run test:unit)
   repro/               repro-kit.ts + <feature>.repro.ts (tái hiện độc lập)
   seed.spec.ts         smoke check (mở web, kiểm tra tiêu đề) + seed cho MCP
 scripts/               run-tests.mjs, run-evidence.mjs, run-stability.mjs, build-rtm.mjs,
                        check-docs.mjs, lib/csv.mjs, lib/run-summary.mjs
+qa-targets.json        danh sách đích được phép (có commit), ngân sách khám phá, email được phép
 knowledge-base/        quy tắc rút ra từ Q&A, dùng lại cho chức năng sau
 docs/qa-kit/           tài liệu kit (core + topic)
 docs/ai-log.md         nhật ký: AI sai ở đâu, người kiểm soát thế nào
@@ -83,8 +85,9 @@ npm run test:stability -- <feature> --official [N] [--cpu 4]  # chạy lặp N l
 npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature; exit 1 khi chưa có lần chạy full hoặc code test đã đổi
 npm run report         # mở báo cáo HTML
 npm run typecheck      # kiểm tra kiểu TypeScript (Playwright không tự kiểm)
+npm run test:unit      # test đơn vị của code dùng chung (chặn đích C-47): không mở trình duyệt, không cần danh sách đích
 npm run lint           # ESLint (eslint.config.mjs): thiếu await, chờ cứng, force, networkidle, test bị skip / only
-npm run check:docs -- <feature>     # máy kiểm tài liệu: 11 kiểm tra (mục 4), chạy trước mỗi lượt review; đồ án chưa có qa-runs/ thì chỉ kiểm tài liệu cấp repo
+npm run check:docs -- <feature>     # máy kiểm tài liệu: 12 kiểm tra (mục 4), chạy trước mỗi lượt review; suy bước từ file đang có (--step=<n> để ép); đồ án chưa có qa-runs/ thì chỉ kiểm tài liệu cấp repo
 npm run repro -- <feature>          # tái hiện độc lập các bug (tests/repro/<feature>.repro.ts) → evidence/bugs/*/manual/
 ```
 
@@ -260,28 +263,36 @@ TC-002,TVP-005,"...","...","...","...",TD-02,high,negative,EP,automatable,AC-3,r
 
 ## 6. Code mẫu: việc cần chỉnh
 
-Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web và API). Copy nguyên những gì dùng chung, chỉnh phần gắn với hệ thống cũ, tự viết phần riêng của hệ thống mới.
+Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web và API) và trung tính: bản copy mới chạy được `npm ci`, `npm run typecheck`, `npm run lint`, `npm run test:unit` ngay, không cần viết thêm file giữ chỗ (máy kiểm của kit K25). Copy nguyên những gì dùng chung, điền ô giữ chỗ, tự viết phần riêng của hệ thống mới.
+
+- **Tên hệ thống cũ**: `saucedemo`, `sauce demo`, `restful-booker`, `restful booker`, `herokuapp`, `heroku`, `standard_user`, `RB_`, `RB-10`, `SD-10` (không còn trong code mẫu, trừ README; K25 kiểm)
 
 | File | Chỉnh gì | Vì sao |
 |---|---|---|
-| `package.json` | `name` (`<ten-do-an>`); tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile, đổi theo C-43 |
-| `playwright.config.ts` | `baseURL` mặc định (đồ án mẫu: SauceDemo; host phải có trong `QA_ALLOWED_HOSTS`); `testIdAttribute` (đồ án mẫu: `data-test`); `baseURL` và tên biến của project `api` (đồ án mẫu: `RB_BASE_URL`, Restful Booker); biến mã lần chạy `RB_RUN_AT`, `RB_RUN_NONCE`; chú thích nhắc hệ thống cũ | Giá trị của hệ thống cũ; `testIdAttribute` đặt trong `use` (PW-12) |
+| `package.json`, `package-lock.json` | `name` (`<ten-do-an>`, sửa ở cả hai file); tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile đã kiểm, `npm ci` cài đúng bản; đổi theo C-43 |
+| `qa-targets.json` | Điền từ phiếu setup-env sau HITL #0: `targets` (mỗi đích `{ "origin": "scheme://host:cổng", "role": "…" }`), `loopbackAliases`, `explorationBudget`, `allowedEmails`; có commit, soát như file test | Danh sách đích không phải bí mật, phải soát được (C-47); `QA_ALLOWED_TARGETS` chỉ ghi đè ở CI |
+| `playwright.config.ts` | `testIdAttribute` (mặc định `data-testid`; đồ án mẫu: `data-test`); base URL lấy từ `BASE_URL` / `API_BASE_URL`, không có thì lấy đích thứ nhất / thứ hai của `qa-targets.json` | `testIdAttribute` đặt trong `use` (PW-12) |
 | `playwright.repro.config.ts` | `baseURL` (đang là `<BASE_URL>`) | Ô giữ chỗ |
-| `tests/fixtures/index.ts` | Import Page Object và tài khoản của hệ thống cũ (`LoginPage` … `CheckoutCompletePage`, `users`); fixture `loggedInPage`, `loginAs`, `otherSession`, hàm `login()` (chờ 15 giây cho tài khoản chậm của đồ án mẫu) | Chỉ fixture `evidence` và làm chậm CPU là dùng chung |
-| `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh; cần `tests/data/bugs.ts` (export `BUG_TICKETS`) | Dùng chung |
+| `tests/fixtures/index.ts` | Thêm Page Object, tài khoản, fixture điều kiện trước (đã đăng nhập) của hệ thống mới; giữ fixture `context`, `request`, `newContext` (chặn đích), `evidence`, làm chậm CPU | Phần dùng chung đã chạy thật; phần đăng nhập riêng từng hệ thống |
+| `tests/seed.spec.ts` | Thêm kiểm một phần tử riêng của trang chủ hệ thống mới | Seed hiện chỉ kiểm trang trả mã 2xx; C-02 cần đổi `BASE_URL` sai thì fail |
+| `tests/data/bugs.ts` | Thêm dòng `BUG-xx` → mã ticket sau HITL #3 | Bản rỗng cho `evidence.ts`, `known-bug.ts`, `repro-kit.ts` biên dịch được |
+| `tests/utils/target-guard.ts`, `tests/unit/target-guard.unit.ts` | Không chỉnh | Chặn đích C-47 và test đơn vị của nó |
+| `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh | Dùng chung |
 | `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api` | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
 | `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |
 | `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
 Phải tự tạo (không có trong `starter/`; `.gitignore` có sẵn):
 
-- `tests/pages/`, `tests/specs/`, `tests/data/` (`users.ts`, `messages.ts`, `bugs.ts`), `tests/seed.spec.ts` (smoke "web còn sống" + seed cho MCP).
+- `tests/pages/`, `tests/specs/`, `tests/data/users.ts`, `tests/data/messages.ts`.
 - `tests/fixtures/api.ts`, `tests/api/` khi có feature API (ý tưởng của client: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 4).
-- `.env.example` (chỉ tên biến, không giá trị; tên theo phiếu setup-env; ví dụ đồ án mẫu: `BASE_URL`, `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`; mọi đồ án: `QA_ALLOWED_HOSTS`).
-- `QA_ALLOWED_HOSTS` trong `.env` và biến CI: host của ô "Danh sách đích được phép" của phiếu setup-env (chép từ `intake.md` sau HITL #0), ngăn bằng dấu phẩy, khớp đúng tên host (C-47). `tests/utils/target-guard.ts` dùng biến này ở ba chỗ:
-  - `playwright.config.ts` dừng trước mọi lần chạy khi base URL ngoài danh sách hay danh sách trống;
-  - fixture `page` chặn chuyển trang và request ghi (khác `GET`, `HEAD`) tới host khác;
-  - client API tự viết (`tests/api/`) gọi `isAllowedUrl()` trước request tới URL tuyệt đối.
+- `.env.example` (chỉ tên biến, không giá trị; tên theo phiếu setup-env; ví dụ đồ án mẫu: `BASE_URL`, `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`). `.env` không bắt buộc: chưa có thì test cần mật khẩu gọi `test.skip(!process.env.<BIẾN>, '<lý do>')`, smoke vẫn chạy.
+- Chặn đích (`tests/utils/target-guard.ts`, C-47): đơn vị đích `scheme://host:cổng`, cổng mặc định 80 / 443; `localhost`, `127.0.0.1`, `::1` cùng cổng là một đích khi `loopbackAliases` bật; `ws://` theo `http://`, `wss://` theo `https://`. Dùng ở:
+  - `playwright.config.ts`: dừng trước mọi lần chạy khi base URL ngoài danh sách hay danh sách trống;
+  - fixture `context`: chặn mọi request (mọi phương thức, gồm tài nguyên trang của bên thứ ba) và WebSocket tới đích khác, áp cho mọi trang của context; fixture `newContext` cho phiên thứ hai (ESLint chặn `browser.newContext()` trực tiếp);
+  - fixture `request` và client API tự viết (`tests/api/`): `guardRequest()` / `assertAllowedUrl()` từ chối URL tuyệt đối ngoài danh sách trước khi gửi;
+  - script khám phá: `guardContext()`, in `requestCounter` (request đã gửi / bị chặn) để so với ngân sách khám phá.
+- Chưa kiểm chứng: trang mở bằng `browser_navigate` của MCP ngoài `planner_setup_page` có đi qua chặn đích của fixture không (BACKLOG của kit, chỉ ở kit); khám phá qua MCP chỉ dùng trang của seed.
 - `.gitignore` đã có trong `starter/` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.env.*` trừ `.env.example`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`): copy cùng code mẫu, thêm dòng khi đồ án có thư mục riêng cần bỏ. (ST-24)
 - `.gitattributes` (`* text=auto eol=lf`, file nhị phân `binary`).
 - `.mcp.json` (server `playwright-test`; Windows `cmd /c npx playwright run-test-mcp-server`, macOS / Linux `npx`; [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 2).

@@ -74,9 +74,12 @@ Mỗi bước: đọc thẻ bước ở `pipeline-web-api-playwright.md` mục 4
 
 1. Gọi agent `intake` với lời yêu cầu nguyên văn và nơi để tài liệu; agent ghi `qa-runs/<feature>/intake.md` và mục "Tiếp nhận" của `qa-runs/<feature>/q-and-a.md`.
 2. Kiểm: mọi ô của `intake.md` có nguồn hoặc nhãn `Giả định` / `Thiếu`; mục "Đích được phép" có ít nhất một host; không có chuỗi giống mật khẩu, token (C-39).
-3. Gọi `qa-reviewer` (intake) → `reviews/review-intake.md`, checklist CK-INT.
+3. Gọi `qa-reviewer` (intake) → `reviews/review-intake.md`, checklist CK-INT; không gọi được thì tự soát theo core mục 4.1.
 4. Đích mới, production, bên thứ ba hoặc có câu blocking: đặt `hitl_pending = "HITL #0"`, gửi phiếu theo core mục 12.3 kèm danh sách đích để xác nhận. Không thì ghi **Trạng thái** "gộp HITL #1" ở `intake.md`, tóm tắt intake đi kèm phiếu HITL #1.
-5. Duyệt: ghi mốc `Chốt HITL #0` ở đầu `intake.md`, chép danh sách đích vào phiếu `setup-env-web-api-playwright.md`, đặt `hitl_pending = null`; lần đầu thì copy kit và làm bước `[0]` (`kickoff-checklist-core.md`); rồi viết `requirement/requirement.md` theo thẻ `[0a]`.
+5. Duyệt: ghi mốc `Chốt HITL #0` ở đầu `intake.md`, chép danh sách đích vào phiếu `setup-env-web-api-playwright.md` và `qa-targets.json`, đặt `hitl_pending = null`.
+6. Lần đầu, đúng thứ tự của `kickoff-checklist-core.md`: copy kit (CK-KICKOFF-07 → 10, 21), phiếu setup-env (CK-KICKOFF-02 → 06), bước `[0]` (CK-KICKOFF-11), `CLAUDE.md` và `docs/ai-log.md` (CK-KICKOFF-12, 13), kế hoạch test, họp khởi động, requirement (CK-KICKOFF-14 → 16), soát kế hoạch (CK-KICKOFF-17); feature sau: viết `requirement/requirement.md` theo thẻ `[0a]`.
+7. Phiếu HITL #1 của feature đầu kèm duyệt kế hoạch test (CK-KICKOFF-17); chưa duyệt thì không sang bước `[2]`.
+8. Khám phá hay chạy gặp đích ngoài danh sách: dừng, đặt `hitl_pending = "HITL #0"`, gửi phiếu HITL #0 bổ sung (core mục 3.2).
 
 ## Lệnh của topic
 

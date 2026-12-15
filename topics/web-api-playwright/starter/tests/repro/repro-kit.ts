@@ -8,6 +8,7 @@ import { test, type Page, type Browser } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUG_TICKETS } from '../data/bugs';
+import { guardContext } from '../utils/target-guard';
 
 export type Row = { action: string; result: string; shot?: string };
 export type Ctx = { page: Page; shots: boolean; bug: string };
@@ -46,7 +47,9 @@ export function reproKit(feature: string, scriptFile: string) {
     for (const shots of [false, true]) {
       const contexts: Awaited<ReturnType<Browser['newContext']>>[] = [];
       const open = async (s: boolean) => {
-        const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 720 } });
+        // C-47: reproduction reaches only approved targets, like the tests
+        // eslint-disable-next-line no-restricted-properties -- guard attached on the next line
+        const ctx = await guardContext(await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 720 } }));
         contexts.push(ctx);
         return { page: await ctx.newPage(), shots: s, bug };
       };

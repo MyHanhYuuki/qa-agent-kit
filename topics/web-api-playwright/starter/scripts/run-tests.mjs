@@ -1,8 +1,8 @@
 // Run the tests of ONE feature and save a summary for triage + RTM.
 // Usage: npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1] [other playwright args]
 // Project: a feature named *-api runs in the `api` project (no browser, + api-teardown sweep), others in `chromium`.
-// API features: test:run is THE run that includes the @bad-login group (once per session, RB-101 TD-27).
-//   The @full group (e.g. RB-102 TC-013, TC-067) is excluded unless --include-full is given or -g picks TCs (HITL #2 item 11).
+// API features: test:run is THE run that includes the @bad-login group (once per session: bad-login budget of the shared server, PW-24).
+//   The @full group (TCs that cost many requests) is excluded unless --include-full is given or -g picks TCs (PW-24).
 // Output: qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json (UTC; schema: tooling-web-api-playwright.md section 4,
 //   with commit, code_hash (shared test code) and spec_hashes (per spec file) so build-rtm.mjs can prove each result
 //   still matches the current test code, C-05)
@@ -81,7 +81,7 @@ const s = summary.summary;
 if (s.env_error) console.warn(`⚠️  ${s.env_error} test lỗi môi trường (mạng, máy chủ ngủ, hết ngân sách): RTM ghi Blocked, không phải Failed; tạm dừng theo pipeline-principles-core.md mục 8.`);
 // test.fail() turns EVERY error into "expected", including errors of the test code itself.
 // Flag known-bug tests whose errors look like a script problem, so they are not reported as the bug (executor-playwright: script-issue).
-// API: EnvError = Heroku 503 / network (environment, not a bug); "Hết ngân sách" = bad-login budget used up (TD-27).
+// API: EnvError = server 503 / network (environment, not a bug); "Hết ngân sách" = bad-login budget used up (PW-24).
 const SCRIPT_ERROR = /Test timeout of|Target page.*closed|ReferenceError|TypeError|SyntaxError|strict mode violation|EnvError|Hết ngân sách/;
 // Scan the FULL text: with expect.soft(x, 'name') the first line is only the name.
 for (const t of tests.filter((x) => x.expected_status === 'failed' && x.error_details.some((e) => SCRIPT_ERROR.test(e)))) {

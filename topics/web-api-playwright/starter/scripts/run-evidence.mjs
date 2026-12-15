@@ -2,9 +2,9 @@
 // Usage: npm run test:evidence -- <feature> --official [-g "TC-028|TC-033"] [other playwright args]
 //        npm run test:evidence -- <feature> --index-only     (only rebuild evidence/README.md, no test run)
 // API features (*-api): `api` project, README per TC with request / response summaries (masked), no screenshot.
-//   The @bad-login group is EXCLUDED by default (--grep-invert @bad-login, RB-101 TD-27: it runs once per session
+//   The @bad-login group is EXCLUDED by default (--grep-invert @bad-login, PW-24: it runs once per session
 //   with test:run); add --include-bad-login to run it here anyway (counts in the session budget).
-//   The @full group (e.g. RB-102 TC-013, TC-067: ~95 requests) is EXCLUDED by default (HITL #2 item 11) unless
+//   The @full group (TCs that cost many requests) is EXCLUDED by default (PW-24) unless
 //   --include-full is given or -g picks TCs explicitly. Both exclusions go into ONE --grep-invert (Playwright takes only one).
 // An evidence run is an official run too: its results go to qa-runs/<feature>/run-results/evidence-YYYYMMDD-HHMMSS.json
 // (same schema as run-*.json), so build-rtm.mjs can compare them with the run the RTM uses.
@@ -42,7 +42,7 @@ if (isApi && !indexOnly) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
   if (skip.length) {
     args.push('--grep-invert', skip.join('|'));
-    console.log(`ℹ️  API: bỏ nhóm ${skip.join(' và ')} (@bad-login: TD-27, chạy 1 lần mỗi buổi bằng test:run; @full: HITL #2 mục 11). Thêm --include-bad-login / --include-full nếu cần.`);
+    console.log(`ℹ️  API: bỏ nhóm ${skip.join(' và ')} (@bad-login: chạy 1 lần mỗi buổi bằng test:run; @full: tốn nhiều request; PW-24). Thêm --include-bad-login / --include-full nếu cần.`);
   }
 }
 if (!indexOnly) {
@@ -132,7 +132,7 @@ if (fs.existsSync(evDir)) {
     ...(isApi
       ? [
           '- **Nội dung**: request / response từng bước và dòng "Cần xem"; token, mật khẩu che bằng `***`',
-          ...(hasBadLogin ? ['- **Nhóm `@bad-login`**: lấy từ lần chạy có nhóm này, mặc định không chạy lại (TD-27)'] : []),
+          ...(hasBadLogin ? ['- **Nhóm `@bad-login`**: lấy từ lần chạy có nhóm này, mặc định không chạy lại (PW-24)'] : []),
         ]
       : ['- **Nội dung**: ảnh khung đỏ và dòng "Cần xem"; test case có bug có thêm video']),
     ...(hasManual || !isApi ? ['- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)'] : []),

@@ -522,14 +522,16 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 
 ### C-47. Chỉ tác động hệ thống được phép
 - **Quy tắc**:
-  - Chỉ gửi request, tải, quét, tấn công tới host trong danh sách đích được phép chốt ở HITL #0 ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2); không bao giờ tới bên thứ ba (thanh toán, đăng nhập ngoài, phân tích, dịch vụ của người khác).
+  - Chỉ gửi request, tải, quét, tấn công tới đích trong danh sách đích được phép chốt ở HITL #0 ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2); không bao giờ tới bên thứ ba (thanh toán, đăng nhập ngoài, phân tích, CDN, dịch vụ của người khác), với mọi phương thức, kể cả tài nguyên trang (script, font) tải từ bên thứ ba.
+  - Một đích là `scheme://host:cổng` (cổng mặc định 80 / 443 điền sẵn): duyệt `http://127.0.0.1:4200` không cho phép cổng khác trên cùng máy. `localhost`, `127.0.0.1`, `::1` cùng scheme và cùng cổng là một đích khi người duyệt xác nhận ở HITL #0.
   - Production mặc định không được phép; chỉ khi người duyệt cho phép bằng văn bản ở phiếu HITL #0.
   - Request bảo mật (quét chủ động, tấn công) và chạy tải chỉ bắt đầu sau khi mục RoE hay cho phép tải của phiếu HITL #0 được duyệt.
-  - Máy chặn host ngoài danh sách (cấu hình chặn mạng hay script kiểm đích của topic); gặp host ngoài danh sách thì dừng, hỏi người duyệt.
-- **Vì sao**: test bảo mật, hiệu năng, red team gửi tác động có thể gây hại; thiếu cổng cho phép là rủi ro pháp lý (PM-20261213-2); một luật một nơi thay cho ba bản ở ba topic.
-- **Kiểm bằng**: máy kiểm đích của topic trước mỗi lần chạy; reviewer đối chiếu log mạng của lần khám phá và lần chạy với danh sách đích; CK-KICKOFF-20.
+  - Danh sách đích nằm trong file có commit của đồ án (topic `web-api-playwright`: `qa-targets.json`), không chỉ trong `.env`: danh sách không phải bí mật và phải soát được.
+  - Máy chặn đích ngoài danh sách (cấu hình chặn mạng hay script kiểm đích của topic); gặp đích ngoài danh sách khi khám phá hay chạy thì dừng, hỏi người duyệt bằng HITL #0 bổ sung ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2).
+- **Vì sao**: test bảo mật, hiệu năng, red team gửi tác động có thể gây hại; thiếu cổng cho phép là rủi ro pháp lý (PM-20261213-2); một luật một nơi thay cho ba bản ở ba topic. Lần chạy thử cụm 8-0 cho thấy so theo tên host (bỏ cổng) cho phép mọi dịch vụ trên máy đích, rộng hơn điều người duyệt đã ký.
+- **Kiểm bằng**: máy kiểm đích của topic trước mỗi lần chạy, có test đơn vị (cổng khác bị chặn, bí danh loopback, bên thứ ba); reviewer đối chiếu log mạng của lần khám phá và lần chạy với danh sách đích; CK-KICKOFF-20.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: K quyết định chủ kit 25, 30; K-02
+- **Nguồn**: K quyết định chủ kit 25, 30; K-02; soát cụm 8-0 R8-01, R8-02, R8-03, R8-06 (`reviews/review-kit-v0.2-8-0.md`, chỉ ở kit)
 
 ## 13. Làm việc với AI agent
 

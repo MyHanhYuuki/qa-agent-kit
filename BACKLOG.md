@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
-- **Số mục**: 33 (`BL-01` → `BL-33`)
+- **Số mục**: 35 (`BL-01` → `BL-35`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -66,6 +66,8 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-31 | LC-21 | Quy tắc core "agent ghi từng file ngay khi xong, không dồn tới cuối" | Hoãn | Bài học mới có ở một đồ án (nguồn B); quy tắc từ một đồ án vào với hiệu lực Khuyến nghị, chưa cần ngay | Đề xuất QA v0.2 K-10 ("chưa có quy tắc core tương ứng") | Lặp ở đồ án thứ hai, hoặc khi viết agent `intake`, `project-manager` thấy cần ghi vào khuôn giao việc |
 | BL-32 | C-47; CK-KICKOFF-20 | Code mẫu web chặn bằng máy request tới host ngoài danh sách đích được phép (vd fixture `page.route` đọc biến danh sách đích); máy kiểm tài liệu của đồ án đọc `intake.md` (ô thiếu nguồn, mốc `Chốt HITL #0`) | Đã nhận ở v0.2.0 (cụm 8-0 phần C1: `tests/utils/target-guard.ts`, kiểm 12 của `check-docs.mjs`) | Phần B của 8-0 chỉ thêm ô danh sách đích vào phiếu setup-env và luật dừng của orchestrator; code chặn cần chạy thử trên site cục bộ | Đề xuất tiếp nhận của PM mục 5; quyết định chủ kit 30 | Cụm security dựng `check-target`, hoặc lần chạy thật của 8-0 (quyết định chủ kit 31) |
 | BL-33 | BL-23; G-13 | Dòng trích mã `PW-` còn trong họ chung (CK-TD-09, CK-TI-07, CK-DEF-08, CK-CI-01) và trong thân bài test-impl (PW-15, PW-17, PW-33, PW-37, PW-38) | Đã nhận ở v0.2.0 (cụm 8-0 phần C1: dòng chung ghi "quy tắc topic", mã `PW-` ở `checklist-web-api-playwright.md` mục 6 và thẻ bước 2 của pipeline web) | Mã checklist không đổi số, không chèn; tách mục khỏi họ chung làm một họ nằm hai nơi; qa-reviewer ghi "dòng trích `PW-` chỉ áp ở topic có quy tắc đó" | Hướng dẫn QA v0.2 K-11; bản gộp hướng dẫn v0.2 G-13 | Topic thứ hai (security) thấy dòng nào gây nhầm khi chạy thử |
+| BL-34 | C-47; soát cụm 8-0 R8-23 | Kiểm chứng trang mở bằng `browser_navigate` của Playwright MCP có đi qua chặn đích của fixture (`planner_setup_page` với seed của đồ án) hay không; không qua thì thêm cách chặn ở `mcp-web-api-playwright.md` | Hoãn | Lần chạy thử cụm 8-0 không dùng MCP; vòng sửa duy nhất (quyết định chủ kit 23) không có lần chạy MCP thật. Đã sửa câu "khám phá qua MCP" của README code mẫu, tooling mục 6 ghi "chưa kiểm chứng" | Soát cụm 8-0 (`reviews/review-kit-v0.2-8-0.md`) | Lần chạy thật đầu tiên có khám phá qua MCP (đồ án hay lần chạy thử của cụm sau) |
+| BL-35 | quyết định 23; soát cụm 8-0 "Thứ tự sửa" ý 5 | Chạy thử lại kịch bản Toolshop tới HITL #1 sau vòng sửa: đạt khi đăng nhập được, `check:docs` 0 lỗi ở bước 1, số request khám phá trong ngân sách | Hoãn | Quyết định chủ kit 23: một lần chạy thử, một vòng sửa cho mỗi đợt; vòng sửa đã tự kiểm bằng bản copy mới (`npm ci`, typecheck, lint, test đơn vị, lần chạy smoke và lời gọi đăng nhập qua chặn đích) | Soát cụm 8-0 | Lần chạy thử kickoff của cụm 8a dùng lại kịch bản này làm phần đầu |
 
 ## Nguồn
 
@@ -73,4 +75,5 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - Mục 2: PM mục 4.1, 4.3; quyết định chủ kit 14, 21; số dòng agent đếm bằng `tools/check-kit.mjs` (K11).
 - Mục 1–4 sau soát v0.1: trạng thái BL-03, BL-05, BL-14, BL-22 và mục BL-23 theo `reviews/response-kit-v0.1.md`; BL-25 và ghi chú K11 của BL-14 theo mục "Lượt 2" của file đó.
 - Mục 3, 4: quyết định chủ kit 12, 15, 18–22; bản gom `CHANGELOG.md` mục "Để sau" (commit mốc `ccf6531`); bàn giao giữa các cụm viết v0.1.
+- v0.2 (cụm 8-0 phần C): BL-34, BL-35 từ soát cụm 8-0 (`reviews/review-kit-v0.2-8-0.md`).
 - v0.2 (cụm 8-0): BL-19, BL-23 nhận, BL-32, BL-33 mới ở phần B; BL-10, BL-11 theo quyết định chủ kit 26; BL-27 → BL-31 theo quyết định chủ kit 25, 26, 32, bản gộp hướng dẫn v0.2 (G-11) và đề xuất tiếp nhận của PM.

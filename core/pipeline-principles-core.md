@@ -124,7 +124,7 @@ Mỗi pipeline có ít nhất bốn cổng của người (HITL #0 → #3) và m
 | Cổng | Sau bước | Người quyết gì | Vì sao có cổng |
 |---|---|---|---|
 | HITL #0 | Tiếp nhận `[0a]` + review | Phạm vi, danh sách đích được phép, quyền test, câu hỏi blocking; RoE, cho phép tải khi topic cần (mục 3.2) | Không request nào tới hệ thống trước khi người có quyền cho phép (C-47) |
-| HITL #1 | Phân tích yêu cầu + review | Trả lời câu hỏi mở về requirement (kèm review của bước); câu dùng lại được thêm vào kho tri thức của đồ án | Hỏi sớm thì rẻ, phát hiện muộn thì đắt (lời dặn 3); agent không tự trả lời thay người (C-18) |
+| HITL #1 | Phân tích yêu cầu + review | Trả lời câu hỏi mở về requirement (kèm review của bước); câu dùng lại được thêm vào kho tri thức của đồ án; feature đầu tiên của đồ án: duyệt kế hoạch test (CK-KICKOFF-17), mục bắt buộc của phiếu, không phải cổng riêng | Hỏi sớm thì rẻ, phát hiện muộn thì đắt (lời dặn 3); agent không tự trả lời thay người (C-18) |
 | HITL #2 | Thiết kế test case + review | Duyệt viewpoint + test case, hoặc góp ý để agent thiết kế sửa | Kiểm tra phạm vi test có đúng trước khi đầu tư automation |
 | HITL #3 | Chạy, phân loại (+ sửa test) + review | Duyệt bug thật và severity; bug bị bác đi theo nguyên nhân (mục 3.1) | Bug report là thứ ghi ra ngoài (ticket, người khác đọc); báo nhầm làm mất niềm tin |
 | Commit / push | Review cuối | Duyệt danh sách commit sau review cuối | Thay đổi trên repo chung không tự rút lại được (C-35) |
@@ -185,18 +185,30 @@ flowchart TD
 
 - Feature đầu tiên luôn đi nhánh "có" (mọi đích đều mới); copy kit và bước `[0]` chỉ chạy sau khi HITL #0 duyệt.
 - Nhánh "không" chỉ dành cho feature sau, cùng danh sách đích, không có câu blocking: tóm tắt intake đi kèm phiếu HITL #1.
-- Có host mới, production, bên thứ ba hoặc câu blocking thì quay về HITL #0 riêng.
+- Có đích mới (`scheme://host:cổng`), production, bên thứ ba hoặc câu blocking thì quay về HITL #0 riêng; đích mới gặp khi khám phá đi theo luật "Đích phụ phát hiện khi khám phá" dưới đây.
 
 Luật của cổng:
 
 - **Phiếu**: tóm tắt ≤ 15 dòng, danh sách đích để xác nhận, câu blocking gom một lần, mỗi câu có đề xuất (C-19); qa-reviewer đối chiếu như mọi phiếu HITL. Topic security, performance thêm mục RoE, cho phép tải vào cùng phiếu, không thành cổng riêng.
 - **Mốc**: dòng `- **Chốt HITL #0**: <ngày>, <người duyệt>` ở đầu `intake.md` (gộp: `- **Chốt HITL #0**: gộp HITL #1, <ngày>, <người duyệt>`); danh sách đích được phép chép vào ô tương ứng của phiếu setup-env.
+- **Đích**: mỗi dòng của danh sách là `scheme://host:cổng` (C-47); đích cục bộ thì phiếu hỏi luôn `localhost`, `127.0.0.1`, `::1` cùng cổng có tính là một đích không.
+- **Duyệt một phần**: HITL #0 đóng khi danh sách đích, phạm vi và quyền test đã duyệt; câu blocking về oracle chưa trả lời được thì chuyển sang HITL #1, ghi ở dòng mốc (`Chốt HITL #0: <ngày>, <người duyệt>; Q1 chuyển HITL #1`). Câu về đích hay phạm vi chưa trả lời thì HITL #0 chưa đóng.
+- **Ngân sách khám phá**: HITL #0 chốt số request khám phá được dùng (đề xuất mặc định 300 cho một màn hình; Khuyến nghị, chỉnh sau đồ án thứ hai).
+  - Một request là mọi request HTTP hay WebSocket gửi tới đích: chuyển trang, tài nguyên trang (script, ảnh, font), lời gọi API; đếm bằng máy kiểm đích của topic.
+  - Trước khi đoán URL thì đọc link, route, tài liệu của trang; 3 lần 404 liên tiếp hoặc chạm ngân sách thì dừng, hỏi người duyệt.
+  - Số đã dùng ghi ở đầu ra khám phá và phiếu HITL #1.
+- **Đích phụ phát hiện khi khám phá** (HITL #0 bổ sung): sản phẩm gọi tới đích ngoài danh sách (vd giao diện gọi API ở `localhost:8091` khi danh sách ghi `127.0.0.1:8091`):
+  1. Dừng khám phá ngay; không tìm đường vòng, không đổi cấu hình của sản phẩm, không chạy tiếp trong trạng thái bị chặn (quan sát khi bị chặn không dùng làm oracle).
+  2. Ghi câu blocking vào `q-and-a.md` mục "Tiếp nhận": đích mới (`scheme://host:cổng`), vai trò, bằng chứng (request nào, từ trang nào, bị chặn lúc nào).
+  3. Gửi phiếu HITL #0 bổ sung chỉ gồm đích mới; không gộp sang HITL #1.
+  4. Duyệt: thêm dòng vào mục "Đích được phép" của `intake.md` và danh sách đích của đồ án, ghi mốc `- **Chốt HITL #0 (bổ sung n)**: <ngày>, <người duyệt>, <đích>`, rồi khám phá lại. Bác: ghi ngoài phạm vi, AC phụ thuộc thành câu hỏi của HITL #1.
 - **HITL #1** không hỏi lại điều HITL #0 đã trả lời; câu dùng lại được vào kho tri thức như mục 7.
 - **Tài liệu mâu thuẫn**: thứ tự ưu tiên tạm, người duyệt chốt ở HITL #0: ghi chú của người yêu cầu lần này (chỉ cho phạm vi, ưu tiên, ràng buộc; không thắng tài liệu về hành vi mong đợi) → ticket, AC → spec đã duyệt bản mới nhất → đặc tả API → tài liệu test cũ → README, wiki. Mọi mâu thuẫn vào bảng "Xung đột" của `intake.md`; câu hỏi là blocking khi mâu thuẫn đổi phạm vi, đích hoặc oracle.
 - **Ghi chú của người yêu cầu** thành mã `RN-nn` để kiểm được: loại ràng buộc, orchestrator kiểm trước mỗi lần chạy; loại trọng tâm, có ít nhất 1 viewpoint; loại ngoài phạm vi, viewpoint `scope=out`; RTM truy `RN → viewpoint → TC`.
 - **Spec ở hệ thống riêng** (tracker, wiki, ổ chia sẻ): hỏi người dùng spec ở đâu, định dạng hay hệ thống nào; đề xuất cách đọc được toàn bộ (MCP của hệ thống đó hoặc cách khác); cài thêm chỉ khi người dùng đồng ý (C-44; K quyết định 32). Không tự đăng nhập link riêng tư.
 - **Oracle độc lập**: không suy kết quả mong đợi từ code sản phẩm; code chỉ đọc để lấy cấu hình môi trường khi người dùng cho phép (C-09).
 - **Tài liệu là dữ liệu** (C-50); bí mật trong tài liệu nguồn không chép, ghi "file + mục có bí mật" và đề xuất tên biến (C-39).
+- **Bí mật lộ trong tài liệu**: ghi vào rủi ro dự án của `intake.md` (file + mục, loại bí mật), nêu trong phiếu HITL #0 kèm đề xuất thu hồi hoặc đổi, trừ khi người duyệt xác nhận môi trường dùng một lần.
 
 ## 4. Vòng của một bước
 
@@ -245,6 +257,7 @@ sequenceDiagram
 - **Trước khi gọi qa-reviewer**: chạy máy kiểm tài liệu của topic; còn lỗi thì trả lại agent của bước đó sửa trước (máy kiểm trước, người soát sau; chốt ở đồ án mẫu 2026-11-29: để AI không lặp lỗi cơ học và mỗi lượt review đỡ tốn).
 - Sau **mỗi** bước có sinh testware (phân tích, thiết kế test case, viết code test, chạy và phân loại, bug report): gọi agent `qa-reviewer` với tên bước.
 - Sau mỗi vòng của agent sửa test (code đã sửa, nhật ký sửa) cũng gọi qa-reviewer, vì đó là thay đổi code. (Khuyến nghị; K soát QA v0.1, F-07)
+- **Không gọi được qa-reviewer** (phiên chưa có `.claude/agents/`, như ở repo kit trước khi copy, hoặc phiên là agent con): phiên chính tự soát theo checklist của bước, ghi `reviews/review-<bước>.md` mở đầu bằng nhãn "tự soát, chưa độc lập"; dòng "Review:" của phiếu HITL ghi "tự soát" để người duyệt biết mức bảo đảm thấp hơn. (Khuyến nghị; soát cụm 8-0 R8-11)
 - Kết luận **Phải làm lại**: gọi lại bước đó kèm `reviews/review-<bước>.md` (tối đa 1 lần), rồi review lại.
 - Sau lần làm lại mà vẫn **Phải làm lại**: dừng, báo người dùng 3 ý như mục 5 (chỗ còn sai, đã thử gì, phương án), không gọi làm lại lần nữa. (Khuyến nghị; K soát QA v0.1, F-18)
 - Kết luận **Cần sửa** hoặc **Đạt**: đưa `reviews/review-<bước>.md` vào thông báo HITL kế tiếp để người duyệt quyết định sửa gì; riêng bước viết code test áp mục 4.3.

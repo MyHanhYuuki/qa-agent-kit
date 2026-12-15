@@ -218,14 +218,14 @@ Mỗi bước là một thẻ cùng khung. Sau **mỗi** bước có sinh testwa
 | Điều kiện vào | Người dùng đưa yêu cầu test, hoặc feature chưa có `intake.md` mang mốc `Chốt HITL #0` |
 | Đầu vào | Lời yêu cầu nguyên văn, nơi để tài liệu, link ticket người dùng chỉ |
 | Đầu ra | `qa-runs/<feature>/intake.md`, mục "Tiếp nhận" của `qa-runs/<feature>/q-and-a.md` |
-| Orchestrator kiểm | Mọi ô có nguồn hoặc nhãn `Giả định` / `Thiếu`; mục "Đích được phép" có ít nhất một host; không có chuỗi giống mật khẩu, token |
+| Orchestrator kiểm | Mọi ô có nguồn hoặc nhãn `Giả định` / `Thiếu`; mục "Đích được phép" có ít nhất một đích `scheme://host:cổng`; không có chuỗi giống mật khẩu, token |
 | Review | `reviews/review-intake.md` (checklist CK-INT) |
 | Cổng | HITL #0 (mục 5.1); feature sau, cùng danh sách đích, không câu blocking: gộp vào HITL #1 |
 | Xong khi | `intake.md` có dòng mốc `Chốt HITL #0`; danh sách đích đã chép vào phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) |
 
-- Lần đầu (chưa có đồ án): tạo thư mục đồ án và `qa-runs/<feature>/` trước, ghi `intake.md` vào đó; ở repo kit phiên chính làm theo `agents/intake.md` và soát theo họ CK-INT của `agents/qa-reviewer.md`. Copy kit (CK-KICKOFF-07) và bước 0 chỉ chạy sau HITL #0.
+- Lần đầu (chưa có đồ án): trước HITL #0 chỉ tạo thư mục đồ án và `qa-runs/<feature>/` (`intake.md`, `q-and-a.md`, `reviews/review-intake.md`); `git init`, `CLAUDE.md` làm sau khi copy. Ở repo kit phiên chính làm theo `agents/intake.md` và tự soát theo họ CK-INT của `agents/qa-reviewer.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 4.1). Copy kit (CK-KICKOFF-07) và bước 0 chỉ chạy sau HITL #0.
 - Sau HITL #0: orchestrator viết `requirement/requirement.md` theo [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md) từ nguồn đã chốt ở `intake.md`; không có tài liệu thì bản nháp ghi rõ "nháp", điểm chưa rõ thành câu hỏi cho HITL #1. (Khuyến nghị; đề xuất tiếp nhận của PM mục 3)
-- Mọi lần khám phá, chạy về sau chỉ tới host trong danh sách đích được phép; gặp host ngoài danh sách thì dừng, báo người dùng (C-47).
+- Mọi lần khám phá, chạy về sau chỉ tới đích (`scheme://host:cổng`) trong danh sách đích được phép; gặp đích ngoài danh sách thì dừng khám phá và gửi HITL #0 bổ sung ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2; C-47).
 
 ### Bước 0: Dựng dự án (một lần cho cả repo)
 
@@ -233,8 +233,8 @@ Mỗi bước là một thẻ cùng khung. Sau **mỗi** bước có sinh testwa
 |---|---|
 | Người làm | AI mở đồ án; người dùng duyệt |
 | Điều kiện vào | HITL #0 đã duyệt; phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) đã điền (CK-KICKOFF-02 → 06) |
-| Việc | Theo [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3 (CK-KICKOFF-11): dựng từ code mẫu đã copy nguyên, chỉnh ở bước này theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 (baseURL, test id, Page Object, `tests/data/bugs.ts`) |
-| Lệnh | `npm ci`, `npx playwright install chromium`, `npm run typecheck`, `npm run lint`, `npm run test:smoke` |
+| Việc | CK-KICKOFF-11: dựng từ code mẫu đã copy nguyên (có lockfile), ghi `qa-targets.json` từ phiếu setup-env, chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 (test id, seed, Page Object) |
+| Lệnh | `npm ci`, `npx playwright install chromium`, `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke` |
 | Xong khi | `npx playwright test --project=chromium` chạy seed pass, đổi `BASE_URL` sai thì seed fail (C-02), CI xanh; `CLAUDE.md` của đồ án viết ngay sau bước này (CK-KICKOFF-12) |
 
 ### Bước 1: test-design → HITL #1
@@ -246,8 +246,8 @@ Mỗi bước là một thẻ cùng khung. Sau **mỗi** bước có sinh testwa
 | Điều kiện vào | `qa-runs/<feature>/requirement/requirement.md` có AC viết dạng `- **AC-n**: …` (mẫu: [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md)) |
 | Đầu vào | `requirement/`, `knowledge-base/q-and-a-archive.md` |
 | Đầu ra | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` (bảng dưới) |
-| Máy kiểm | `npm run check:docs -- <feature>` 0 lỗi |
-| Orchestrator kiểm | `spec-review.md` có nội dung, `viewpoint.csv` có ≥1 dòng, `q-and-a.md` tồn tại, mỗi AC có ≥1 viewpoint |
+| Máy kiểm | `npm run check:docs -- <feature>` 0 lỗi (máy kiểm suy bước từ file đang có; file của bước 2, 3 chưa bắt buộc) |
+| Orchestrator kiểm | Số request khám phá trong ngân sách chốt ở HITL #0; `spec-review.md` có nội dung, `viewpoint.csv` có ≥1 dòng, `q-and-a.md` tồn tại, mỗi AC có ≥1 viewpoint |
 | Review | `reviews/review-test-design.md` |
 | Cổng | HITL #1 (mục 5.1) |
 | Vòng lặp | Review kết luận Phải làm lại: làm lại tối đa 1 lần |
@@ -259,26 +259,28 @@ Khám phá web theo PW-09, rồi tạo:
 |---|---|
 | `spec-review.md` | Bảng AC (testable? ghi chú), Business Rules, bảng **quan sát** `O-xx` (thao tác, kết quả, ghi chú, quan sát mọi phần tử bị ảnh hưởng: C-06), phạm vi |
 | `viewpoint.csv` | Khuôn cột ở [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 5. 4 trục: functional, data, flow, non-functional. Ghi cả viewpoint `scope=out` kèm nguồn quyết định |
-| `q-and-a.md` | Phiếu duy nhất (C-19): blocking / non-blocking, cột context, đề xuất, trả lời, trạng thái `Open/Answered`, ảnh hưởng tới test |
+| `q-and-a.md` | Phiếu duy nhất (C-19), ghi vào mục "Bước 1 (HITL #1)": blocking / non-blocking, cột context, đề xuất, trả lời, trạng thái `Open/Answered`, ảnh hưởng tới test; khuôn: [template-intake-core.md](template-intake-core.md) mục "Khung q-and-a.md" |
 | `known-issues.md` | Bug thấy ngay khi phân tích: `BUG-xx`, mô tả, bằng chứng (O-xx), mức dự kiến, **TC phải bắt**, trạng thái. Kèm lưu ý cho các bước sau |
 | `improvements.md` | Không phải bug theo AC nhưng nên cải thiện: `IMP-xx` |
 
 Bắt buộc soát: luồng chuyển trạng thái (vào → thoát → vào lại, lỗi → thử lại, tải lại trang, nút Back), kiểm soát truy cập (mọi loại trang bên trong, **phiên giả mạo**: cookie, URL, token), dữ liệu biên, thông báo nguyên văn. Thao tác tạo dữ liệu: thêm 4 cách thử của PW-14.
 
-**Khám phá web (khi requirement thiếu chi tiết UI)**, chỉ trong danh sách đích được phép của `intake.md` (C-47). Web demo thường không có tài liệu đặc tả đầy đủ. Khi đó (test-design làm, thẻ này thắng phần chung của agent khi khác):
+**Khám phá web (khi requirement thiếu chi tiết UI)**, chỉ trong danh sách đích được phép của `intake.md` (C-47) và trong ngân sách request khám phá chốt ở HITL #0 (định nghĩa request, luật dừng, đích phụ: [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2). Web demo thường không có tài liệu đặc tả đầy đủ. Khi đó (test-design làm, thẻ này thắng phần chung của agent khi khác):
 
 1. Gọi `planner_setup_page` với seed `tests/seed.spec.ts` để mở trình duyệt.
 2. `browser_navigate` tới URL trong requirement, dùng `browser_snapshot` để đọc cấu trúc trang. Thử các luồng chính và các input sai.
 3. Ghi lại **hành vi quan sát được** (thông báo lỗi chính xác, điều hướng, trạng thái) vào mục "Quan sát thực tế" của `spec-review.md`.
 4. **Quan sát ≠ yêu cầu.** Nếu hành vi đáng ngờ (có thể là bug) hoặc không rõ là cố ý, đưa vào `q-and-a.md`. Không tự coi đó là đúng. Mục Business Rules chỉ ghi điều rút ra từ requirement; hành vi hiện tại chưa được xác nhận thì ghi riêng "chờ Qn".
 5. **Script khám phá:** mỗi tình huống một phiên trình duyệt sạch (PW-09). Sau mỗi lần chuyển trang phải chờ **phần tử riêng của trang đích**, không chỉ chờ URL. Quan sát lạ chạy lại ≥ 2 lần trước khi ghi.
-6. **Ma trận tài khoản × trang × thao tác:** với mọi tài khoản / vai trò, thử **mọi thao tác trên mọi trang** của feature (kể cả chỗ không nghi ngờ), ghi bảng ma trận trong `spec-review.md`. Không khám phá theo triệu chứng.
-7. **Không gian kết hợp nhỏ thì thử hết** (vd mọi kiểu giỏ từ 6 sản phẩm = 63, mọi tài khoản) bằng script, không chọn tay vài trường hợp. **Thao tác tạo / gửi dữ liệu** (Finish, Submit): thử 2 tab, Back rồi gửi lại, bấm 2 lần, gửi khi dữ liệu nguồn đã đổi (LC-13, PW-14).
-8. **Bash chỉ để chạy script khám phá và request khám phá API** (Khuyến nghị; soát QA v0.1 SQ-C02):
+6. Trước khi mở một URL chưa thấy: đọc link, route, tài liệu của trang; không đoán đường dẫn hàng loạt (lần chạy thử cụm 8-0 tốn khoảng 400 request vì đoán đường dẫn). Ý 7, 8 dưới đây làm trong ngân sách; không đủ thì chọn theo rủi ro và hỏi ở HITL #1.
+7. **Ma trận tài khoản × trang × thao tác:** với mọi tài khoản / vai trò, thử **mọi thao tác trên mọi trang** của feature (kể cả chỗ không nghi ngờ), ghi bảng ma trận trong `spec-review.md`. Không khám phá theo triệu chứng.
+8. **Không gian kết hợp nhỏ thì thử hết** (vd mọi kiểu giỏ từ 6 sản phẩm = 63, mọi tài khoản) bằng script, không chọn tay vài trường hợp. **Thao tác tạo / gửi dữ liệu** (Finish, Submit): thử 2 tab, Back rồi gửi lại, bấm 2 lần, gửi khi dữ liệu nguồn đã đổi (LC-13, PW-14).
+9. **Bash chỉ để chạy script khám phá và request khám phá API** (Khuyến nghị; soát QA v0.1 SQ-C02):
    - script và kết quả để ở thư mục nháp (`<scratchpad>/<feature>-design/`), chạy bằng `node` hay `npx playwright test <script> -g …` của lần chạy thử;
    - không chạy `npm run test:run` / `test:evidence` / `test:stability`, không ghi vào `tests/`, `run-results/`, `evidence/`;
-   - request tới hệ thống dùng chung tính vào ngân sách (PW-24). Quan sát chép sang `spec-review.md` kèm lệnh đã chạy.
-9. Đóng trình duyệt (`browser_close`) khi khám phá xong.
+   - script khám phá dùng `test` của `tests/fixtures` (chặn đích gắn sẵn) hoặc gọi `guardContext()` / `guardRequest()` của `tests/utils/target-guard.ts` cho context, client tự tạo; cuối mỗi lần chạy in `requestCounter`;
+   - mọi request tới đích tính vào ngân sách khám phá; hệ thống dùng chung tính thêm vào ngân sách PW-24. Quan sát chép sang `spec-review.md` kèm lệnh đã chạy và số request đã dùng / ngân sách.
+10. Đóng trình duyệt (`browser_close`) khi khám phá xong.
 
 - Requirement có phân quyền: thêm viewpoint quyền theo đối tượng, thuộc tính, chức năng (PW-37); mục không test ghi `scope=out` kèm lý do. (Khuyến nghị)
 - Feature có trang bên trong thì **luôn có dòng kiểm soát truy cập** (chưa đăng nhập, phiên giả mạo): `scope=in`, hoặc `scope=out` kèm nguồn là TC đã có ở feature khác.
@@ -473,11 +475,11 @@ Cột theo bảng cổng của bản gộp hướng dẫn v0.2 (G-05): vị trí
 
 | Điểm | Vị trí | Người quyết | Loại | Người quyết gì | Lựa chọn | Kết quả ghi vào |
 |---|---|---|---|---|---|---|
-| HITL #0 | Sau `[0a]` + review; trước request đầu tiên tới hệ thống | Chủ đồ án | Cổng của người | Phạm vi, danh sách đích được phép, quyền test, câu hỏi blocking ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2) | Duyệt / sửa; gộp vào HITL #1 khi feature sau cùng đích, không câu blocking | dòng mốc `Chốt HITL #0` của `intake.md`; danh sách đích vào phiếu setup-env |
-| HITL #1 | Sau `[1]` + review | Người duyệt requirement (PO / BA; không có đội thật thì QA lead đóng vai) | Cổng của người | Trả lời câu hỏi mở về requirement (kèm review test-design) | Trả lời từng câu; "theo đề xuất" phải xác nhận cho câu nào (C-18) | cột Trả lời của `q-and-a.md`; câu dùng lại được thêm vào `knowledge-base/q-and-a-archive.md` |
+| HITL #0 | Sau `[0a]` + review; trước request đầu tiên tới hệ thống; bổ sung khi khám phá gặp đích mới | Chủ đồ án | Cổng của người | Phạm vi, danh sách đích được phép, quyền test, ngân sách request khám phá, câu hỏi blocking ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2) | Duyệt / sửa / duyệt một phần (câu oracle chuyển HITL #1); gộp vào HITL #1 khi feature sau cùng đích, không câu blocking | dòng mốc `Chốt HITL #0` (bổ sung: `Chốt HITL #0 (bổ sung n)`) của `intake.md`; danh sách đích vào phiếu setup-env và `qa-targets.json` |
+| HITL #1 | Sau `[1]` + review | Người duyệt requirement (PO / BA; không có đội thật thì QA lead đóng vai) | Cổng của người | Trả lời câu hỏi mở về requirement (kèm review test-design); feature đầu tiên: duyệt kế hoạch test (CK-KICKOFF-17) | Trả lời từng câu; "theo đề xuất" phải xác nhận cho câu nào (C-18) | cột Trả lời của `q-and-a.md`; câu dùng lại được thêm vào `knowledge-base/q-and-a-archive.md` |
 | HITL #2 | Sau `[2]` + review | QA lead | Cổng của người | Duyệt viewpoint + test case, hoặc góp ý để test-impl sửa | Duyệt / góp ý | cột `status` của `test-cases.csv` |
 | Luật trước lần chạy chính thức | Sau `[3]` + review | orchestrator | Luật | Còn Nghiêm trọng / Lớn thì chưa chạy (mục 5.2) | không | bảng "Xử lý sau review" của `reviews/review-script-gen.md` |
-| Luật đích | Mọi lần khám phá, chạy | orchestrator | Luật | Chỉ host trong danh sách đích được phép (C-47) | Host ngoài danh sách: dừng, báo người dùng | ghi ở phần "Cần người dùng quyết" (C-27) |
+| Luật đích | Mọi lần khám phá, chạy | orchestrator | Luật | Chỉ đích `scheme://host:cổng` trong danh sách được phép (C-47) | Đích ngoài danh sách: dừng, HITL #0 bổ sung | `q-and-a.md` mục "Tiếp nhận", mốc bổ sung ở `intake.md` |
 | HITL #3 | Sau `[4]` + review, khi có bug cần duyệt | QA lead (severity); priority là đề xuất, PO chốt | Cổng của người | Duyệt bug thật và severity (gồm bug đã biết chưa có report); bug bị bác đi theo nguyên nhân (mục 5.3); xác nhận kết quả test tay M2, M7; xem danh sách flaky | Duyệt tất cả / duyệt một số TC / bác kèm lý do / hoãn kèm lý do | mục "Quyết định HITL #3" của `triage.md` (mọi TC cần duyệt có một dòng); danh sách bug chuyển cho bug-reporter |
 | Commit / push | Sau `[8]` | Chủ repo | Cổng của người | Duyệt danh sách commit sau review cuối | Đồng ý / sửa | lịch sử git |
 
@@ -488,19 +490,33 @@ Thông báo của orchestrator ở từng cổng (dừng pipeline, đặt `hitl_
 
 ```
 HITL #0: tiếp nhận đã xong.
-Review: [kết luận + số phát hiện trong reviews/review-intake.md]
+Review: [kết luận + số phát hiện trong reviews/review-intake.md; không gọi được qa-reviewer: "tự soát, chưa độc lập"]
 Tóm tắt (≤ 15 dòng): [feature, topic, URL môi trường, phạm vi trong / ngoài, RN-nn]
-Đích được phép: [host | vai trò | được tác động] để xác nhận
+Đích được phép: [scheme://host:cổng | vai trò | được tác động] để xác nhận; đích cục bộ: localhost / 127.0.0.1 / ::1 cùng cổng là một đích?
+Ngân sách request khám phá: [đề xuất]
+Bí mật trong tài liệu (khi có): [file + mục; đề xuất thu hồi / đổi]
 Câu hỏi blocking: [từ q-and-a.md mục "Tiếp nhận", kèm "Đề xuất"]
+Gõ "HITL #0 approved" hoặc "HITL #0 feedback: <ý kiến>"
+```
+
+```
+HITL #0 (bổ sung n): khám phá gặp đích ngoài danh sách, đã dừng.
+Đích mới: [scheme://host:cổng | vai trò | bằng chứng: request nào, từ trang nào]
+Request khám phá đã dùng / ngân sách: [x / y]
 Gõ "HITL #0 approved" hoặc "HITL #0 feedback: <ý kiến>"
 ```
 
 ```
 HITL #1: test-design đã xong.
 Review: [kết luận + số phát hiện trong reviews/review-test-design.md]
+Tiếp nhận (khi gộp HITL #0): [tóm tắt intake, danh sách đích]
+Khám phá: [request đã dùng / ngân sách]
+Kế hoạch test (feature đầu tiên): [file kế hoạch, review-test-plan.md] để duyệt (CK-KICKOFF-17)
 Câu hỏi Open: [liệt kê từ q-and-a.md, kèm "Đề xuất"]
 Trả lời trong chat (mình ghi vào cột Trả lời) hoặc tự sửa file, rồi gõ: "HITL #1 done"
 ```
+
+- Dòng "Tiếp nhận", "Kế hoạch test" chỉ có khi áp dụng; chưa có tác giả commit thì mỗi phiếu nhắc lại (phiếu setup-env mục 6).
 
 ```
 HITL #2: test-impl đã xong.
@@ -582,6 +598,7 @@ Hai nhãn `env-issue`, `spec-gap` chỉ dùng khi có bằng chứng; agent exec
 Làm mẫu theo feature tốt nhất đã qua review cuối của đồ án (đồ án mẫu: `qa-runs/saucedemo-login-screen/`, đã qua review cuối `reviews/review-final.md`).
 
 1. Đặt tên `<feature>` theo màn hình, **kết thúc bằng `-screen`**, vd `saucedemo-login-screen`, `saucedemo-products-cart-screen`, `saucedemo-checkout-screen` (ví dụ của đồ án mẫu).
+   - Tên web lấy theo thứ tự: tên hệ thống trong tài liệu hay lời yêu cầu → tiêu đề trang (chỉ sau HITL #0) → AI đặt; tên do AI đặt ghi `Giả định (AI đặt theo quy ước)` ở `intake.md`, người duyệt chốt ở HITL #0.
    - Feature **API** (không có màn hình) kết thúc bằng **`-api`**, mỗi nhóm endpoint một feature, vd `restful-booker-auth-api` (RB-101), `restful-booker-booking-api` (RB-102) (chốt ở đồ án mẫu 2026-11-26).
    - **Tên này dùng chung** cho thư mục `qa-runs/<feature>/` và file `tests/specs/<feature>.spec.ts` (evidence lấy thư mục theo tên spec; script chọn project theo đuôi `-api`).
 2. Tiếp nhận `[0a]` và HITL #0 (thẻ "Bước 0a"), rồi tạo `qa-runs/<feature>/requirement/requirement.md` theo [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md). AC **phải** viết dạng `- **AC-n**: …` (RTM đọc theo dạng này).

@@ -117,18 +117,7 @@ Khám phá có mục tiêu thì ghi trước charter và ghi chép phiên vào m
 ---
 
 ## Format q-and-a.md (Q&A sheet: một file duy nhất cho cả câu hỏi và câu trả lời, C-19)
-```markdown
-# Q&A sheet: [Feature]
-**Tổng hợp**: N câu (x blocking, y non-blocking) · Answered a · Open b
-
-## Câu hỏi blocking
-| # | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |
-|---|---|---|---|---|---|---|
-| Q1 | ... | O-xx | ... | – | Open | TVP-xxx |
-
-## Câu hỏi non-blocking
-(cùng bảng)
-```
+Khuôn đủ (đầu file, mục "Tiếp nhận" của intake, mục "Bước 1"): `docs/qa-kit/template-intake-core.md` mục "Khung q-and-a.md". test-design ghi mục `## Bước 1 (HITL #1)`, hai bảng blocking / non-blocking cùng cột với mục "Tiếp nhận"; `Qn` nối tiếp số lớn nhất đã có trong phiếu.
 - test-design chỉ điền các cột **Câu hỏi, Context, Đề xuất, Ảnh hưởng**, để `Trạng thái = Open`.
 - Người duyệt (HITL #1) điền **Trả lời**, đổi sang `Answered`.
 - Chạy lại cho chức năng đã có Q&A: **giữ nguyên câu đã Answered**, chỉ thêm câu mới với số tiếp theo.
@@ -146,5 +135,6 @@ Khám phá có mục tiêu thì ghi trước charter và ghi chép phiên vào m
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/test-design.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; câu dẫn khuôn `viewpoint.csv` trỏ tooling mục 5; mã bài học cũ của qa-reviewer (L13, L14) đổi sang LC-13, PW-14; thêm mã PW-09, C-19.
 - Thêm: `priority` theo rủi ro (soát QA mục 3.2); viewpoint phân quyền PW-37 (O OWASP API Security Top 10 2023; ADD-31); mục "Khám phá theo phiên" (O ISTQB CTFL v4.0.1 mục 4.4.2, ý viết lại; ADD-34, TPL-02; khuôn giữ trong agent, không có file mẫu riêng, quyết định chủ kit 15).
+- Sửa sau chạy thử cụm 8-0: khuôn `q-and-a.md` chuyển sang `template-intake-core.md`, một khuôn cho cả mục "Tiếp nhận" và bước 1 (soát cụm 8-0 R8-12).
 - Sửa ở v0.2 (cụm 8-0): `tools:` bỏ công cụ MCP, ghép lúc copy theo `mcp-<topic>.md` mục 3 (CK-KICKOFF-21); mục "Khám phá web", dòng kiểm soát truy cập, PW-37, câu đóng trình duyệt chuyển nguyên văn sang thẻ bước 1 của `pipeline-web-api-playwright.md`; khuôn `viewpoint.csv` chỉ trỏ tooling mục 5 (hướng dẫn PM v0.2 mục 3.7); chỉ khám phá trong danh sách đích (C-47).
 - Không lấy: nguồn L: `.claude/agents/test-design.md` mục "Dependencies" (P đã có).

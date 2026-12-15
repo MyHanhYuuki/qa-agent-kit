@@ -39,6 +39,8 @@ export default tseslint.config(
       // waitForSelector: dùng locator + expect
       'playwright/no-wait-for-selector': 'error',
       'playwright/valid-expect': 'error',
+      // C-47: a context made with browser.newContext() has no target guard; use the newContext fixture (tests/fixtures)
+      'no-restricted-properties': ['error', { object: 'browser', property: 'newContext', message: 'Dùng fixture newContext (đã gắn chặn đích C-47).' }],
     },
   },
 );

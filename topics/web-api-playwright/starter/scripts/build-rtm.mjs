@@ -128,7 +128,7 @@ function build(dir, feature) {
   );
   const split = (s) => (s ?? '').split(';').map((x) => x.trim()).filter(Boolean);
   // Only the FIRST sentence of notes names the bug(s) the TC catches ("Bug đã biết BUG-08 …").
-  // BUG ids later in the notes are references only (e.g. SD-102 TC-033 "… vì giá sai (BUG-14, TC-013)").
+  // BUG ids later in the notes are references only (e.g. TC-033 "… vì giá sai (BUG-14, TC-013)").
   const bugsOf = (tc) => [...new Set((tc.notes ?? '').split(/\.\s/)[0].match(/BUG-\d+/g) ?? [])];
   const evidence = (id) => (fs.existsSync(path.join(dir, 'evidence', 'all-cases', id)) ? `evidence/all-cases/${id}/README.md` : null);
   const anchor = (b) => (bugTitle[b] ? `defects.md#${slug(`${b}: ${bugTitle[b]}`)}` : null);

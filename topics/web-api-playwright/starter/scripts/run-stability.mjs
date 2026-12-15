@@ -3,8 +3,8 @@
 //   --cpu 4: slow the test page's CPU down 4x (Chromium) to reproduce races of a slow CI machine (fixture `page`, CPU_THROTTLE).
 // Output: qa-runs/<feature>/run-results/stability-YYYYMMDD-HHMMSS.json (UTC, same clock as run-*.json; only counts per TC:
 //   no machine paths). Traces of failed repeats are kept (--trace=retain-on-failure) to compare fail and pass (PW-21).
-// API features (*-api): `api` project; the @bad-login group is EXCLUDED (--grep-invert @bad-login, RB-101 TD-27 /
-//   HITL #1 Q12: never repeated) unless --include-bad-login is given. --cpu does not apply (no browser).
+// API features (*-api): `api` project; the @bad-login group is EXCLUDED (--grep-invert @bad-login, PW-24:
+//   never repeated) unless --include-bad-login is given. --cpu does not apply (no browser).
 //   The @full group is also EXCLUDED unless --include-full is given or -g picks TCs; both go into ONE --grep-invert.
 // It proves the tests are STABLE (same outcome every time). It does not store error text: the bug evidence is the official run (test:run).
 import { spawnSync } from 'node:child_process';

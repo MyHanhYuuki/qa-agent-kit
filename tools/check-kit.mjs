@@ -2,7 +2,7 @@
 // Kit checker for qa-agent-kit (no dependencies).
 // Usage:
 //   node tools/check-kit.mjs --help          print this usage and exit
-//   node tools/check-kit.mjs                 run K1-K20, K22-K24, print a compact summary, exit 1 on any error (Lỗi)
+//   node tools/check-kit.mjs                 run K1-K20, K22-K25, print a compact summary, exit 1 on any error (Lỗi)
 //   node tools/check-kit.mjs --stats         also print the counts (rules, lessons, CK items, conflicts, agents, diagrams;
 //                                            one row per topic for rules, lessons, agents, checklist families, diagrams)
 //   node tools/check-kit.mjs --verbose       print every warning (default: first 10 per rule)
@@ -11,17 +11,19 @@
 //   node tools/check-kit.mjs --source-p=<dir> K13: compare bullets / table rows of source P with the kit (warnings)
 //   node tools/check-kit.mjs --project=<dir>  check a REAL project made from the kit: ONLY K21 runs (files copied per the
 //                                            copy table, links inside the project, machine paths, kit-only references);
-//                                            K1-K20, K22-K24 are not run in this mode; <dir> = project root
+//                                            K1-K20, K22-K25 are not run in this mode; <dir> = project root
 //   --source-p and --project need a value (--name=<dir>); without one the checker stops with exit 2
 // Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22;
 // K19-K21 come from the v0.1 reviews (codes and decisions defined, project doc layout, real copy check); K22, K23 and the
 // multi-topic reading come from the PM guide of v0.2 (section 1.8); K24 (voice and removed sources: errors on the name
 // of a removed outside source, its repo names and known chat quotes, in every md/mjs/js/ts file incl. reviews/) comes
-// from the pre-publication edit of v0.2.0 (CLAUDE.md "Văn phong").
+// from the pre-publication edit of v0.2.0 (CLAUDE.md "Văn phong"); K25 (starter runs right after the copy: lockfile,
+// relative imports resolve, no name of the old sample system) comes from the trial kickoff of cluster 8-0 (R8-04, R8-05).
 // Per-topic facts are read from each topic, never hard-coded, so a new topic needs no edit here:
 //   pipeline-<topic>.md labels **Mã topic** (`XX-nn` rules, `LXX-nn` lessons), **Topic nền**, **Agent tham gia**,
 //   **Tác động lên đích** ("có …" turns K22 on); tooling-<topic>.md section 2 label **Thư mục bỏ qua** (K21),
-//   section 5 code blocks (machine-readable frames, K9), section 6 (files the topic starter overwrites, K17).
+//   section 5 code blocks (machine-readable frames, K9), section 6 (files the topic starter overwrites, K17; label
+//   **Tên hệ thống cũ**, names that must not stay in the starter, K25).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -77,6 +79,7 @@ const RULES = {
   K22: 'Topic tác động lên đích: URL mặc định cục bộ, check-target',
   K23: 'Mã chuẩn ngoài có năm, tiền tố kit khác mã chuẩn',
   K24: 'Văn phong và nguồn cấm',
+  K25: 'Code mẫu chạy được sau copy: lockfile, import, tên cũ',
 };
 const out = Object.fromEntries(Object.keys(RULES).map((k) => [k, { err: [], warn: [], info: [] }]));
 const err = (k, where, msg) => out[k].err.push(`${where}: ${msg}`);
@@ -121,6 +124,8 @@ const TOPIC = Object.fromEntries(TOPICS.map((t) => {
   const pf = `topics/${t}/pipeline-${t}.md`, tf = `topics/${t}/tooling-${t}.md`;
   const prefixes = [...(label(pf, 'Mã topic') ?? '').matchAll(/`([A-Z]+)-nn`/g)].map((m) => m[1]);
   const s2 = raw.has(tf) && section(tf, '## 2.');
+  const s6 = raw.has(tf) && section(tf, '## 6.');
+  const oldNames = s6 ? [...((s6.text.match(/^- \*\*Tên hệ thống cũ\*\*:(.*)$/m) ?? [])[1] ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1]) : [];
   const skip = s2 ? [...((s2.text.match(/^- \*\*Thư mục bỏ qua\*\*:(.*)$/m) ?? [])[1] ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/\/$/, '')) : [];
   return [t, {
     pipeline: pf, tooling: tf,
@@ -128,7 +133,7 @@ const TOPIC = Object.fromEntries(TOPICS.map((t) => {
     base: ((label(pf, 'Topic nền') ?? '').match(/`([^`]+)`/) ?? [])[1] ?? null,
     agents: (label(pf, 'Agent tham gia') ?? '').split('+')[0].split(',').map((x) => x.trim()).filter(Boolean),
     impact: /^có(?!\p{L})/iu.test(label(pf, 'Tác động lên đích') ?? ''),
-    skip,
+    skip, oldNames,
   }];
 }));
 
@@ -930,6 +935,41 @@ for (const t of TOPICS) {
   });
 }
 
+// ======================= K25 starter runs right after the copy =======================
+// A fresh copy must install with `npm ci` and typecheck without hand-written stubs (trial kickoff of cluster 8-0):
+// package.json comes with package-lock.json; every relative import of the starter (and base starter) points to a file of
+// the starter; no name of the old sample system (label **Tên hệ thống cũ** of tooling-<topic>.md section 6) stays in
+// starter code or config (README excepted: it may explain the history). Typechecking itself is too heavy for this script.
+{
+  for (const t of TOPICS) {
+    const dirs = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
+    const files = ALL.filter((f) => dirs.some((d) => f.startsWith(d)));
+    if (!files.length) continue;
+    const own = `topics/${t}/starter/`;
+    if (raw.has(`${own}package.json`) && !ALL.includes(`${own}package-lock.json`)) err('K25', `${own}package.json`, 'thiếu package-lock.json (npm ci của bước 0 cần lockfile)');
+    const inStarter = (rel) => dirs.some((d) => ALL.includes(d + rel));
+    const EXT = ['', '.ts', '.mts', '.js', '.mjs', '.json', '/index.ts', '/index.js'];
+    for (const f of files.filter((x) => /\.(ts|mts|js|mjs)$/.test(x) && raw.has(x))) {
+      const base = dirs.find((d) => f.startsWith(d));
+      const relDir = path.posix.dirname(f.slice(base.length));
+      linesOf(f).forEach((l, i) => {
+        for (const m of l.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+          const rel = path.posix.normalize(path.posix.join(relDir, m[1]));
+          if (!EXT.some((e) => inStarter(rel + e))) err('K25', loc(f, i), `import "${m[1]}" trỏ tới file không có trong code mẫu`);
+        }
+      });
+    }
+    const names = TOPIC[t].oldNames;
+    if (names.length) {
+      const re = new RegExp(names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+      for (const f of files.filter((x) => raw.has(x) && !/(^|\/)(README\.md|package-lock\.json)$/.test(x))) linesOf(f).forEach((l, i) => {
+        const m = l.match(re);
+        if (m) err('K25', loc(f, i), `còn tên hệ thống cũ "${m[0]}" (tooling-${t}.md mục 6, nhãn Tên hệ thống cũ)`);
+      });
+    }
+  }
+}
+
 // ======================= K21 real project copy (--project) =======================
 if (PROJECT) {
   for (const k of Object.keys(out)) if (k !== 'K21') out[k] = { err: [], warn: [], info: [] };
@@ -990,7 +1030,7 @@ if (PROJECT) {
 // ======================= report =======================
 let nErr = 0, nWarn = 0;
 console.log(`check-kit: ${ALL.length} file, ${MD.length} md, ${AGENTS.length} agent, ${mermaidBlocks.length} sơ đồ Mermaid, topic ${TOPICS.join(', ')}`);
-if (PROJECT) console.log('K1–K20, K22 → K24: không chạy ở chế độ --project (chỉ K21 kiểm bản copy)');
+if (PROJECT) console.log('K1–K20, K22 → K25: không chạy ở chế độ --project (chỉ K21 kiểm bản copy)');
 for (const [k, r] of Object.entries(out)) {
   nErr += r.err.length; nWarn += r.warn.length;
   if (PROJECT && k !== 'K21') continue;

@@ -12,6 +12,9 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 
 **Người dùng nói "test màn hình X" (hay đưa URL, tài liệu, ticket)**: việc đầu tiên là tiếp nhận `[0a]` theo `agents/intake.md` (ở repo kit: phiên chính làm theo file đó), ghi `intake.md` theo [core/template-intake-core.md](core/template-intake-core.md), rồi dừng ở HITL #0. Chưa mở trình duyệt, chưa gửi request nào tới hệ thống trước `Chốt HITL #0` (C-47; luật cổng: [core/pipeline-principles-core.md](core/pipeline-principles-core.md) mục 3.2).
 
+- Trước HITL #0 chỉ tạo thư mục đồ án và `qa-runs/<feature>/` (`intake.md`, `q-and-a.md`, `reviews/review-intake.md`); `git init`, `CLAUDE.md` làm sau khi copy.
+- Ở repo kit chưa có `.claude/agents/` nên không gọi được qa-reviewer: phiên chính tự soát theo họ CK-INT của `agents/qa-reviewer.md`, ghi `review-intake.md` có nhãn "tự soát, chưa độc lập", dòng "Review:" của phiếu ghi "tự soát" ([core/pipeline-principles-core.md](core/pipeline-principles-core.md) mục 4.1).
+
 Ở repo kit, khi mở đồ án:
 
 1. `AGENTS.md` (file này).
@@ -43,7 +46,14 @@ Topic đề xuất ghi ở ô "Topic" của `intake.md`, kèm lý do; người d
 
 ## 3. Copy sang đồ án mới
 
-Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private). Bảng dưới chép nguyên từ [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 2 (bảng đó đi theo bản copy); `tools/check-kit.mjs` K17 so hai bảng từng dòng và giả lập đích copy; `--project=<thư mục đồ án>` kiểm một bản copy thật.
+Copy bằng script, không copy tay (CK-KICKOFF-07):
+
+```bash
+node tools/kickoff-copy.mjs --topic=<topic> --to=<thư mục đồ án>   # theo bảng dưới, ghép tools:, điền khung bản đồ
+node tools/check-kit.mjs --project=<thư mục đồ án>                  # kiểm bản copy (K21)
+```
+
+Đồ án phải **tự chứa đủ**: sau khi copy, đồ án không trỏ ngược về kit (kit có thể private). Bảng dưới là tham chiếu của script, chép nguyên từ [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 2 (bảng đó đi theo bản copy); `tools/check-kit.mjs` K17 so hai bảng từng dòng và giả lập đích copy; `--project=<thư mục đồ án>` kiểm một bản copy thật.
 
 Sơ đồ cho thấy thư mục nào của kit đi tới chỗ nào trong đồ án. Hình khối: hình bình hành = file, thư mục; nhãn mũi tên ghi cách copy khi không giữ tên.
 
@@ -110,12 +120,12 @@ Làm theo [kickoff-checklist-core.md](core/kickoff-checklist-core.md), mỗi vi�
 
 Trước khi copy đã có `intake.md` chốt ở HITL #0 và danh sách đích được phép (CK-KICKOFF-18 → 20).
 
-1. Phiếu `docs/qa-kit/setup-env-<topic>.md` điền từ `intake.md`, đủ ô bắt buộc; ô trống thì hỏi người dùng, gom một lần (C-19); bí mật chỉ ở `.env` (CK-KICKOFF-02 → 06).
+1. Phiếu `docs/qa-kit/setup-env-<topic>.md` điền từ `intake.md`, đủ ô bắt buộc; ô trống thì hỏi người dùng, gom một lần (C-19); danh sách đích vào file có commit của topic; bí mật chỉ ở `.env`, `.env` không bắt buộc (CK-KICKOFF-02 → 06, 20).
 2. Đối chiếu file đã copy với bảng ở mục 3, ghép `tools:` của agent chung, điền bản đồ `docs/qa-kit/README.md`, kiểm link (CK-KICKOFF-07 → 10, 21).
 3. Bước 0 của pipeline: dựng dự án từ code mẫu, chỉnh code mẫu theo `tooling-<topic>.md` mục "Code mẫu: việc cần chỉnh", smoke test fail được, CI xanh (CK-KICKOFF-11).
 4. Viết `CLAUDE.md` của đồ án theo khung, ghi phiên bản kit (CK-KICKOFF-12); mục #1 của `docs/ai-log.md` (CK-KICKOFF-13).
-5. Kế hoạch test, họp khởi động, requirement của feature đầu tiên, người duyệt duyệt kế hoạch (CK-KICKOFF-14 → 17).
-6. Chạy `/qa-orchestrator <feature>` cho feature đầu tiên.
+5. Kế hoạch test, họp khởi động, requirement của feature đầu tiên, qa-reviewer soát kế hoạch (CK-KICKOFF-14 → 17).
+6. Chạy `/qa-orchestrator <feature>` cho feature đầu tiên; người duyệt duyệt kế hoạch test ở phiếu HITL #1 của feature đó (CK-KICKOFF-17).
 
 ## 5. Thêm topic mới
 

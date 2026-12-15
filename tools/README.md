@@ -5,7 +5,7 @@ Script của repo kit: máy kiểm chạy trước mỗi commit và script copy 
 - **Script**: `check-kit.mjs`, `kickoff-copy.mjs` (Node, không cần cài gói)
 - **Chạy**: `node tools/check-kit.mjs` trước mỗi commit; còn Lỗi thì không commit
 - **Chỉ ở kit**: thư mục này không copy sang đồ án; đồ án dùng máy kiểm tài liệu của topic
-- **Mã kiểm**: K1 → K24 (bảng dưới); việc riêng từng topic đọc từ nhãn của topic, thêm topic không sửa script
+- **Mã kiểm**: K1 → K25 (bảng dưới); việc riêng từng topic đọc từ nhãn của topic, thêm topic không sửa script
 
 ## Mục tiêu
 
@@ -23,7 +23,7 @@ Script của repo kit: máy kiểm chạy trước mỗi commit và script copy 
 
 ```bash
 node tools/check-kit.mjs --help               # in cách dùng
-node tools/check-kit.mjs                      # kiểm K1 → K20, K22 → K24
+node tools/check-kit.mjs                      # kiểm K1 → K20, K22 → K25
 node tools/check-kit.mjs --stats              # in thêm số đếm: quy tắc, bài học, agent, họ checklist, sơ đồ theo từng topic; mục checklist theo họ, sổ xung đột
 node tools/check-kit.mjs --verbose            # in mọi cảnh báo (mặc định 10 cảnh báo đầu mỗi mã)
 node tools/check-kit.mjs --mermaid=<node_modules>   # phân tích cú pháp mọi khối Mermaid (cần gói mermaid và jsdom)
@@ -56,7 +56,7 @@ Nhãn và mục máy kiểm đọc ở mỗi topic:
 | `pipeline-<topic>.md` nhãn **Tác động lên đích** | `có …`: bật K22 | K22 |
 | `tooling-<topic>.md` mục 2 nhãn **Thư mục bỏ qua** | Thư mục kết quả chạy bỏ qua ở bản copy | K21 |
 | `tooling-<topic>.md` mục 5 | Dòng đầu có dấu phẩy của mỗi khối code: tiêu đề khuôn máy đọc | K9 |
-| `tooling-<topic>.md` mục 6 | File code mẫu của topic chép đè code mẫu của topic nền | K17 |
+| `tooling-<topic>.md` mục 6 | File code mẫu của topic chép đè code mẫu của topic nền; nhãn **Tên hệ thống cũ** (tên không được còn trong code mẫu) | K17, K25 |
 | `mcp-<topic>.md` mục 3, hoặc `tooling-<topic>.md` mục 7 | Bảng `Agent` / công cụ | K9, K21 |
 
 ## Các mã kiểm
@@ -87,6 +87,7 @@ Nhãn và mục máy kiểm đọc ở mỗi topic:
 | K22 | Topic có `- **Tác động lên đích**: có …`: URL đích trong code mẫu (của topic và topic nền, trừ dòng chú thích) và ở dòng URL / đích / host của phiếu setup-env là `localhost`, `127.0.0.1`, `::1`, tên dịch vụ Docker hay ô giữ chỗ; code mẫu có `check-target.*` | Lỗi |
 | K23 | Tiền tố của kit trùng mã chuẩn ngoài (`LLM`, `API`, `ASI`, `WSTG`, `ASVS`, `MASVS`, `MASTG`, `CWE`, `CAPEC`): Lỗi; `LLM0n`, `ASI0n` không kèm năm (`:2026`) trên dòng không ghi năm: Cảnh báo | Lỗi / Cảnh báo |
 | K24 | Văn phong và nguồn cấm, ở mọi file md, mjs, js, ts của kit kể cả `reviews/` (trừ chính `check-kit.mjs`): tên một nguồn ngoài đã gỡ và tên repo của nguồn đó, mã nguồn cũ trong thứ tự ưu tiên, các câu trích lời trò chuyện hay kể lại trao đổi đã biết | Lỗi |
+| K25 | Code mẫu chạy được ngay sau copy (gồm topic nền): `package.json` có `package-lock.json`; import tương đối trong `.ts`, `.mjs`, `.js` trỏ tới file có trong code mẫu; không còn tên của nhãn **Tên hệ thống cũ** (`tooling-<topic>.md` mục 6), trừ README và lockfile | Lỗi |
 
 ## Liên hệ với thư mục khác
 

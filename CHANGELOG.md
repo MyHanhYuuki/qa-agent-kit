@@ -19,7 +19,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ### Cụm 8-0 phần A: core (2026-12-14)
 
-Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B", phần C1 ở mục "Cụm 8-0 phần C1"; bảng số liệu dưới tính cả ba phần.
+Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B", phần C1 ở mục "Cụm 8-0 phần C1", chạy thử và vòng sửa ở mục "Cụm 8-0 phần C"; bảng số liệu dưới tính cả bốn phần.
 
 - **Quyết định áp**: 24 → 32 (30 → 32 chủ kit chốt 2026-12-14 theo đề xuất tiếp nhận của PM)
 - **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy)
@@ -42,7 +42,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 9 | +2 (`intake`, `project-manager`) |
 | Lệnh điều phối | 1 | `commands/qa-orchestrator-web-api-playwright.md`, copy thành `/qa-orchestrator` |
-| File trong kit | 85 | +5 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`) |
+| File trong kit | 92 | +12 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`) |
 
 **Thêm**
 
@@ -112,6 +112,34 @@ Máy kiểm đọc mọi việc riêng của topic từ nhãn và mục của to
 - BL-33: CK-TD-09, CK-TI-07, CK-DEF-08, CK-CI-01 (họ chung) và thân bài test-impl không trích `PW-`, ghi "quy tắc topic"; mã `PW-`, `LPW-` sang `checklist-web-api-playwright.md` mục 6 và thẻ bước 2 của pipeline web; mã checklist không đổi.
 - `pipeline-principles-core.md` mục 7: bảng "có file nào thì bước nào xong" gọi là "Chạy tiếp" như mục 8.2 của pipeline web, bỏ tên "Resume".
 - `tools/README.md` (bảng mã kiểm, bảng nhãn máy đọc), `topics/README.md` (nhãn **Tác động lên đích**, dạng **Mã topic**), README code mẫu, tooling mục 2, 6, phiếu setup-env (biến `QA_ALLOWED_HOSTS`).
+
+### Cụm 8-0 phần C: chạy thử và sửa (2026-12-15)
+
+Một lần chạy thử kickoff thật trên Toolshop cục bộ tới HITL #1, một lượt soát hai vai (project-manager và qa-reviewer), một vòng sửa (quyết định chủ kit 23, 31).
+
+- **Bản lưu**: [reviews/review-kit-v0.2-8-0.md](reviews/review-kit-v0.2-8-0.md) (R8-01 → R8-23, bảng "Xử lý sau review"), [reviews/trial-kickoff-v0.2-8-0.md](reviews/trial-kickoff-v0.2-8-0.md)
+- **Kết quả soát**: Cần sửa; Nghiêm trọng 1, Lớn 12, Nhỏ 8, Nghi ngờ 2; 22 / 23 đã sửa hoặc giải quyết, R8-23 vào BL-34; chạy thử lại vào BL-35
+- **Tự kiểm**: bản copy mới chạy `npm ci`, typecheck, lint, 15 test đơn vị của chặn đích, `playwright test --list` không cần file giữ chỗ; smoke trên Toolshop cục bộ xanh
+
+**Thêm**
+
+- Chặn đích theo `scheme://host:cổng` (cổng mặc định điền sẵn), bí danh loopback `localhost` / `127.0.0.1` / `::1` chỉ khi cùng scheme và cổng; chặn mọi phương thức, tài nguyên bên thứ ba, WebSocket; fixture `context`, `request`, `newContext`; bộ đếm request (R8-01, R8-03, R8-07).
+- Code mẫu: `qa-targets.json` (danh sách đích có commit, ngân sách khám phá, email demo được phép; `QA_ALLOWED_TARGETS` chỉ ghi đè ở CI), `package-lock.json`, `tests/data/bugs.ts` rỗng, seed trung tính, `tests/unit/target-guard.unit.ts` và lệnh `npm run test:unit` (project `unit`, không mở trình duyệt) (R8-04 → R8-06).
+- `pipeline-principles-core.md` mục 3.2: đích phụ phát hiện khi khám phá (HITL #0 bổ sung), ngân sách khám phá và định nghĩa request, duyệt một phần ở HITL #0, bí mật lộ trong tài liệu; mục 4.1: tự soát khi không gọi được qa-reviewer (R8-02, R8-07, R8-11, R8-17, R8-18).
+- `template-intake-core.md` mục "Khung q-and-a.md": một khuôn cho mục Tiếp nhận và bước 1 (R8-12).
+- `check-kit.mjs` K25: code mẫu có lockfile, import tương đối trỏ tới file có thật, không còn tên hệ thống cũ (nhãn **Tên hệ thống cũ** ở tooling mục 6).
+- BL-34 (kiểm chứng chặn đích khi khám phá qua MCP), BL-35 (chạy thử lại kịch bản Toolshop).
+
+**Sửa**
+
+- C-47: đơn vị đích, bên thứ ba với mọi phương thức, danh sách trong file có commit, HITL #0 bổ sung (R8-01 → R8-03, R8-06).
+- Duyệt kế hoạch test là mục bắt buộc của phiếu HITL #1 ở feature đầu, không thêm cổng: `pipeline-principles-core.md` mục 3, CK-KICKOFF-17 và sơ đồ mở đồ án, pipeline web mục 5.1, lệnh điều phối `[0a]` theo đúng thứ tự CK-KICKOFF-02 → 17, `AGENTS.md` mục 4, setup-env mục 7 (R8-10).
+- `AGENTS.md` mục 1 (trước HITL #0 chỉ có `qa-runs/<feature>/`; tự soát ở kit), mục 3 (copy bằng `kickoff-copy.mjs`); CK-KICKOFF-03 (`.env` không bắt buộc), 07, 20 (R8-06, R8-11, R8-13, R8-14).
+- Pipeline web: thẻ `[0a]`, bước 0 (`npm ci`, `test:unit`), bước 1 (máy kiểm theo bước, khám phá trong ngân sách, đọc trước khi đoán URL), mục 5.1 (khuôn HITL #0, HITL #0 bổ sung, HITL #1 có dòng tiếp nhận, khám phá, kế hoạch), mục 7 (nguồn tên web) (R8-08, R8-15, R8-20).
+- `check-docs.mjs`: suy bước từ file đang có, `--step=<n>`; kiểm riêng tư cho qua domain dành riêng, domain của đích, `allowedEmails`; kiểm 12 so tiêu đề bảng `q-and-a.md`, chuyển xuống sau kiểm 11 (R8-08, R8-09, R8-12, R8-21).
+- Code mẫu: bỏ Page Object, tài khoản, URL, biến `RB_*` và mã ticket của hệ thống cũ khỏi fixture, cấu hình, chú thích script; `testIdAttribute` mặc định `data-testid`; ESLint chặn `browser.newContext()` trực tiếp; repro-kit gắn chặn đích (R8-03, R8-05).
+- Agent: `intake` (đích, tên feature, che nguyên văn, bí mật lộ, khuôn câu hỏi), `test-design` (khuôn `q-and-a.md` trỏ core), `project-manager` ("Dùng khi" ở đồ án chỉ khi topic liệt kê, R8-22).
+- Phiếu setup-env: đích `scheme://host:cổng`, bí danh loopback, ngân sách khám phá, email demo, thiếu tác giả commit (R8-19); tooling mục 2, 3, 6; README code mẫu (câu "khám phá qua MCP" ghi chưa kiểm chứng, R8-23); `tools/README.md` (K25); `reviews/README.md`.
 
 ## v0.1.0 (2026-12-13)
 

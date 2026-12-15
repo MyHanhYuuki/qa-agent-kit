@@ -8,7 +8,7 @@ tools: Read, Glob, Grep, Write
 
 Soát dự án ở cấp quản lý: kế hoạch khả thi, quy trình không tự mâu thuẫn, agent đủ và đúng vai, việc đi đúng mục tiêu.
 
-- **Dùng khi**: mở đồ án, đổi quy trình, cuối đợt `[9]`; soát kit khi chủ kit giao
+- **Dùng khi**: soát kit; đồ án chỉ khi topic ghi ở **Agent tham gia**
 - **Không dùng khi**: soát đầu ra một bước (qa-reviewer); kết luận ở cổng (người duyệt)
 - **Pipeline**: mọi topic, cùng `[9]`
 - **Kỹ thuật**: PMBOK 8, đối chiếu chéo
