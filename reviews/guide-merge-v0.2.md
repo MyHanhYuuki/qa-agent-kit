@@ -28,7 +28,7 @@ Bản này đã sửa theo lượt soát duy nhất của PM (`review-guide-merg
 | Không chép nhãn `flaky` và PW-21 sang chatbot | Bảng không chép | K-04: 1/N là bug, kết quả x/N kèm khoảng Wilson | Quy tắc core K-04; chatbot cấm `flaky` |
 | Nhãn `flaky` ở mobile | 2.4 (e), (j): cho phép theo PW-21 | Q-13: cho phép theo PW-21 | Mobile được dùng; nguyên nhân phía thiết bị chưa loại trừ thì ghi `real-bug` x/N |
 | Không dùng `LLM-` làm tiền tố | Có | Có | Tiền tố chatbot là `AI-` / `LAI-` |
-| Nguồn A thêm 4–5 repo, vẫn chỉ lấy ý | PM-20261213-8 | K-01 | Thêm commit vào dòng A ở `sources-core.md` §1 |
+| Tài liệu tham khảo mới chỉ lấy ý, không trích | PM-20261213-8 | K-01 | Không ghi vào bảng nguồn ở `sources-core.md` §1 |
 
 ## 2. Hai bản nói khác, đã chốt
 
@@ -94,7 +94,7 @@ Không cần chủ kit quyết: đọc PDF giáo trình ISTQB bằng `pypdf` nh�
 | 8d | API level tối thiểu của UiAutomator2 bản 10.x và Appium 4 so với máy thật (không đạt thì dùng emulator); trang WebdriverIO; hướng dẫn chất lượng Android; WCAG 2.2; trang Google Play Console Help và chính sách Google Play; MCP cho Appium; nội dung giáo trình CT-MAT |
 | 8e | Ngày công bố OWASP LLM Top 10 2026 (B ghi 03/08/2026, trang OWASP ghi 1–2/09/2026); ngày phát hành CT-AI v2.0 (B ghi 17/04/2026, trang không ghi); chi tiết promptfoo; nội dung giáo trình CT-AI |
 
-Đã giải nhờ bản kia kiểm: Appium 4.1.0, MASVS v2.1.0 và MASTG v2.0.0, Chinook MIT. Lỗi nguồn A đã thấy: `multi-platform-and-store-testing` xếp yêu cầu IPv6 của Apple vào 2.1; mục đúng là 2.5.5.
+Đã giải nhờ bản kia kiểm: Appium 4.1.0, MASVS v2.1.0 và MASTG v2.0.0, Chinook MIT. Lỗi đã thấy ở tài liệu tham khảo: yêu cầu IPv6 của Apple bị xếp vào 2.1; mục đúng là 2.5.5.
 
 ## 6. Bước tiếp
 

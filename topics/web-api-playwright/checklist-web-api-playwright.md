@@ -18,7 +18,7 @@ Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwr
 - **Không ghi vào `qa-runs/` khi chạy thử.** Chỉ executor-playwright được dùng `npm run test:run`, `npm run test:evidence`, `EVIDENCE=1` (ghi vào `run-results/`, `evidence/`).
   - Script đã chặn bằng máy: thiếu cờ `--official` thì `test:run` / `test:evidence` / `test:stability` từ chối chạy.
   - Bạn chạy lại để kiểm: `npx playwright test <spec> -g "<TC>" --reporter=json`, kết quả ghi ra thư mục nháp (xem `qa-orchestrator.md`).
-- **Máy kiểm trước, người soát sau** (người dùng chốt 2026-11-29). Trước khi review, chạy `npm run check:docs -- <feature>`:
+- **Máy kiểm trước, người soát sau** (chốt ở đồ án mẫu 2026-11-29). Trước khi review, chạy `npm run check:docs -- <feature>`:
   - máy bắt: ký tự xuống dòng CRLF, link hỏng, CSV lệch cột, TC / AC / BUG id lệch giữa CSV, spec, `known-issues.md`, `bugs.ts`, `defects.md`, trạng thái bug RTM đọc được, thông tin cá nhân;
   - lỗi script đã báo thì ghi gộp 1 dòng, **không** tốn công dò lại bằng tay; dành thời gian cho phần máy không bắt được: oracle, biến thể, mong đợi so với Q&A **nguyên văn**, severity.
 - Kiểm chứng trên web thật bằng công cụ trình duyệt (MCP) của qa-reviewer, ghép lúc copy theo [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3; đóng trình duyệt khi xong.

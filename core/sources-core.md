@@ -2,7 +2,7 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, A, O, K, B (mục 1)
+- **Mã nguồn**: P, L, O, K, B (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
@@ -14,16 +14,14 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 |---|---|---|---|---|
 | `P` | playwright-ai-qa-portfolio (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit) | `867d71c` | Đã chạy thật: 5 feature, 231 TC, 57 bug riêng (64 bug report) | Nguyên văn tối đa; ưu tiên 1 |
 | `L` | learn-ai-automation-test (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit): `CLAUDE.md`, `MyHanhThem/`, `.claude/`, `kb/`, `README.md` | `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây | Được trích nguyên văn cả thư mục gốc (quyết định chủ kit 3); ưu tiên 2 |
-| `A` | Repo công khai của tài khoản anhdang28: `testing-with-ai` (`56e8787`), `AI-testing` (`44b9644`), `api-testing` (`8e6b074`), `playwright-automation-testing` (`4995cde`), `github-workflow-for-qa` (`025b8d1`), `qa-testing-templates` (`a963216`); 4 repo thêm cho v0.2 ở ý dưới bảng | như cột trước | Không giấy phép, phần lớn sinh bằng AI; chưa chạy ở đồ án nào | Chỉ lấy ý, viết lại bằng lời mình, ghi `anhdang28/<repo>/<file>`; hiệu lực Khuyến nghị; ưu tiên 3 |
-| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 4 |
-| `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt: Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8") hoặc mã phát hiện (vd "F-18", "SQ-A01") |
+| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
+| `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
 - Đường dẫn trong dòng nguồn (vd "nguồn P: `.claude/agents/executor.md`", "nguồn L: `.claude/agents/healer.md`") là file của repo nguồn ở commit ghi trong bảng, không phải file của đồ án; agent của kit đã đổi tên (quyết định chủ kit 7). (ST-32)
 - ISTQB chỉ dùng các mục đã đọc trực tiếp trong PDF ở đợt soát QA: 1.2.3, 1.4.1, 1.4.3, 1.4.4, 2.2.3, 3.2.2, 4.4.2, 5.1.3, 5.3.1, 5.3.2, 5.5.
 - ISO/IEC/IEEE 29119-3: chưa đọc bản chuẩn; chỉ nhắc tên khung như kế hoạch kiểm thử của P đã ghi.
-- Nguồn A thêm cho v0.2 (commit lúc đọc, 2026-12-13; vẫn không giấy phép, chỉ lấy ý): `security-testing-for-qa` (`5794937`), `performance-testing-k6` (`42937b9`), `database-testing` (`2a1b90a`), `multi-platform-and-store-testing` (`f09e1cb`).
 - Nguồn B nâng mức khi đồ án đóng đợt: đổi dòng B ở bảng trên (commit, trạng thái), nâng hiệu lực các khối trích B, ghi `CHANGELOG.md` của kit.
 - Mã đề xuất `ADD-nn`, `TPL-nn`, `AGT-nn` là của danh sách 41 đề xuất bổ sung trong đợt hợp nhất; mục nhận vào kit ghi mã ở dòng **Nguồn**; nghĩa và trạng thái từng mã ở mục 7; mục hoãn có mã `BL-nn` của `BACKLOG.md` (chỉ ở kit).
 - **Bản gom**: bản gom nguyên văn các nguồn trước khi hợp nhất, commit mốc `ccf6531` của repo kit (chỉ ở kit); "bản gom `AGENTS.md`" là file `AGENTS.md` của bản gom đó.
@@ -174,13 +172,12 @@ Mục có đích ở topic hoặc agent:
 | ADD-34, TPL-02 | agent test-design mục "Khám phá theo phiên (charter)"; CK-TD-10 | Khuyến nghị |
 | ADD-35 | agent bug-reporter (bug API) | Khuyến nghị |
 | TPL-03 | CK-CI-01; `guide-automation-web-api-playwright.md` §13.5 | Khuyến nghị |
-| A `anhdang28/playwright-automation-testing` `05-debug-ci`, `06-review`; `anhdang28/api-testing` README §1.2 (ý) | `guide-automation-web-api-playwright.md` §13.6, §13.7, §13.8 | Khuyến nghị |
 
 Đề xuất core của hướng dẫn QA v0.2 (`K-01` → `K-12`, nghĩa ở mục 7.5), nhận theo quyết định chủ kit 24; cụm 8-0 phần A làm, trừ K-11 (phần B):
 
 | Mã | Đích | Hiệu lực |
 |---|---|---|
-| K-01 | mục 1: dòng B, 4 repo A mới; nguồn O của từng topic do cụm topic ghi khi trích | K |
+| K-01 | mục 1: dòng B; nguồn O của từng topic do cụm topic ghi khi trích | K |
 | K-02 | C-47 (gồm luật RoE trước request bảo mật, theo quyết định 25, 30); luật payload: quy tắc của topic `security-web-api` (`BACKLOG.md` của kit) | Bắt buộc |
 | K-03 | C-48; PW-07 trỏ C-48 | Bắt buộc |
 | K-04 | C-49 | Khuyến nghị |
@@ -200,7 +197,7 @@ Mục có đích ở topic hoặc agent:
 
 ## 3. Sổ xung đột đã giải
 
-Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được chọn, lý do. Thứ tự ưu tiên P → L → A → O; quyết định chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core.
+Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được chọn, lý do. Thứ tự ưu tiên P → L → O; quyết định chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core.
 
 | # | Chủ đề | Bên 1 | Bên 2 | Chọn | Lý do |
 |---|---|---|---|---|---|
@@ -220,7 +217,7 @@ Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được 
 | 14 | Bug bị bác ở HITL #3 | nguồn P: `docs/ai-agent-workflow.md:90`, `qa-orchestrator.md:151`: chuyển thành script-issue cho healer | nguồn L: `.claude/commands/qa-orchestrator.md:193`: "loại bỏ false positive" | Theo nguyên nhân | Code test sai → healer (P); expected sai → test-impl + duyệt lại TC (K quyết định 11); hành vi ngoài requirement → `q-and-a.md` (Khuyến nghị, F-06) |
 | 15 | Ký hiệu mức phát hiện | nguồn P: `.claude/agents/qa-reviewer.md:214`, `:26`; `qa-orchestrator.md:73,84`: ký hiệu màu đỏ, cam, vàng và dấu hỏi; chữ Critical / Major / Minor | K quyết định 8 | K | Chữ: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ; "Đã kiểm chứng" thay ký hiệu cặp; severity của bug giữ nguyên |
 | 16 | Ký hiệu báo tiến độ | P `CLAUDE.md:91-94`, L R30: biểu tượng trước 4 phần | nguồn P: `docs/ke-hoach-kiem-thu.md:218`: nhãn chữ; K quyết định 13 | K | Không emoji trang trí; giữ nguyên chữ của 4 phần (C-27) |
-| 17 | Khi nào chạy lượt 2 | P `qa-orchestrator.md:75`: kiểm lại lượt 2 "tới khi ✅" | P `qa-orchestrator.md:84`: lượt 2 chỉ khi lượt 1 còn mức nghiêm trọng hoặc lớn | K quyết định 9 | Câu sau (người dùng chốt 2026-11-27) cụ thể hơn; viết thành luật lượt 2 ở `pipeline-principles-core.md` mục 4.2 |
+| 17 | Khi nào chạy lượt 2 | P `qa-orchestrator.md:75`: kiểm lại lượt 2 "tới khi ✅" | P `qa-orchestrator.md:84`: lượt 2 chỉ khi lượt 1 còn mức nghiêm trọng hoặc lớn | K quyết định 9 | Câu sau (chốt ở đồ án mẫu 2026-11-27) cụ thể hơn; viết thành luật lượt 2 ở `pipeline-principles-core.md` mục 4.2 |
 | 18 | Phát hiện Lớn của review code test trước lần chạy chính thức | P `qa-orchestrator.md:74`: kết luận cần sửa đưa vào HITL kế tiếp (tức sau lần chạy chính thức) | K quyết định 10 | K | Luật trước lần chạy chính thức (`pipeline-principles-core.md` mục 4.3) |
 | 19 | Định nghĩa xong: test bug đã biết | L `yeu-cau…md:254`: "Toàn bộ test chạy pass (bug đã biết dùng `test.fail()`)" | L R10 `yeu-cau…md:60`; nguồn P: `docs/ke-hoach-kiem-thu.md:152`: pass, hoặc fail kèm bug report đã duyệt | P | Câu P đúng với R10 (C-13; khung kế hoạch mục 7) |
 | 20 | Quy tắc mới trong lúc làm đồ án | L `yeu-cau…md:259`: bổ sung ngay vào mục 3 của file yêu cầu | Bản gom `AGENTS.md` mục 5, 6: ghi vào đồ án, cuối đồ án mới đưa về kit | Kit | Không sửa kit khi đang làm đồ án (`lessons-learned-core.md` mục 3) |
@@ -228,14 +225,14 @@ Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được 
 | 22 | Phân loại bài học #12, #23 | Hướng dẫn PM: giữ như bản gom (core) | Hướng dẫn QA F-04: chuyển về topic | PM | Quyết định chủ kit 16: cấu trúc file theo PM; bài học của hai mục đúng với mọi công cụ, chi tiết Playwright là ví dụ |
 | 23 | Nhóm thuật ngữ Git và CI | Hướng dẫn PM 3.5: ở core | Hướng dẫn QA 2.9: ở topic | PM | Quyết định chủ kit 16 |
 | 24 | Định nghĩa Bug / Defect | nguồn P: `docs/thuat-ngu.md:49`: "Hệ thống hoạt động khác với yêu cầu" | O ISTQB CTFL v4.0.1 mục 1.2.3: defect nằm trong sản phẩm công việc (code, tài liệu, script test); failure là biểu hiện khi chạy | O (sửa sự thật) | Câu P là nghĩa của failure (soát QA F-34); câu P giữ trong cùng ô làm nghĩa của failure |
-| 25 | Thư mục gốc repo L | Hướng dẫn PM-11: xử lý như nguồn A | K quyết định 3 | K | Người dùng cho lấy hết repo L, trích nguyên văn |
+| 25 | Thư mục gốc repo L | Hướng dẫn PM-11: chỉ lấy ý, viết lại (như tài liệu chưa rõ giấy phép) | K quyết định 3 | K | Repo L thuộc chủ kit, được dùng toàn bộ và trích nguyên văn |
 | 26 | Tên model | L `CLAUDE.md:64-72`: ghi số phiên bản model | P `qa-orchestrator.md:85`: "model Sonnet" | Bí danh | Tên model đổi theo thời gian; dùng `sonnet` / `opus`, không ghi vào frontmatter (`pipeline-principles-core.md` mục 1.2) |
 | 27 | Mốc hoàn tất khi Resume | P `qa-orchestrator.md:188`, L `qa-orchestrator.md:262`: có `rtm-report.html` → hoàn tất | P `qa-orchestrator.md:45`: sau RTM còn review defects, review cuối, người duyệt commit | Khuyến nghị | Mốc hoàn tất sau review cuối và cổng commit (soát QA F-08) |
 | 28 | Tái hiện bug trước hay sau HITL #3 | L `yeu-cau…md:168`: tái hiện bằng tay trong bước executor | nguồn P: `docs/ai-agent-workflow.md` mục 3, 5 (luật 4): bug-reporter tái hiện độc lập sau HITL #3 | P | Áp ở file topic |
 | 29 | Lệnh chạy chính thức | L `yeu-cau…md:162-163`: không cờ, `--repeat-each=2` | P `CLAUDE.md:19,24`: `--official`, `test:stability` | P | Lệnh của L bị script từ chối; áp ở file topic |
 | 30 | Số cột `test-cases.csv` | L `yeu-cau…md:144`: 15 cột | nguồn P: `.claude/agents/test-impl.md:32`: 16 cột có `screen` | P | RTM đọc cột `screen`; khuôn chốt một nơi ở `tooling-web-api-playwright.md` mục 5, agent test-design, test-impl chép trùng từng chữ (quyết định chủ kit 15; soát QA F-02) |
 | 31 | Chuẩn bị code trong lúc chờ HITL | L `yeu-cau…md:245`: chuẩn bị Page Object trong lúc chờ | P `qa-orchestrator.md`: viết code chỉ sau HITL #2 | Gộp | Được chuẩn bị phần không phụ thuộc câu trả lời, chỉ ở thư mục nháp (`pipeline-principles-core.md` mục 6) |
-| 32 | Trích dẫn bằng chứng | nguồn P: `.claude/agents/qa-reviewer.md:22,193`: `file:dòng` | A `anhdang28/testing-with-ai/RULES.md` §7: mốc bền, không số dòng trơn | P + A | Giữ `file:dòng`, thêm phiên bản soát và mốc bền (Khuyến nghị; ADD-02 bản QA sửa) |
+| 32 | Trích dẫn bằng chứng | nguồn P: `.claude/agents/qa-reviewer.md:22,193`: `file:dòng` | ADD-02: mốc bền, không số dòng trơn | P + ADD-02 | Giữ `file:dòng`, thêm phiên bản soát và mốc bền (Khuyến nghị; ADD-02 bản QA sửa) |
 | 33 | Đề xuất bổ sung nhận vào | Hướng dẫn PM mục 7: giữ 18 | Hướng dẫn QA mục 7: nhận hoặc sửa khoảng 39 | QA | Quyết định chủ kit 6; mục chưa kiểm chứng hiệu lực Khuyến nghị |
 | 34 | Giữ ký hiệu mức ở v0.1 | Hướng dẫn PM mục 2.7: giữ tới v0.2 | K quyết định 8 | K | Đổi sang chữ ngay ở v0.1 |
 | 35 | Bản HTML của sơ đồ | P `CLAUDE.md:106`: cập nhật md + HTML cùng commit | K quyết định 12 | K | Bỏ HTML; Mermaid trong md là nguồn chuẩn duy nhất (C-31) |
@@ -263,7 +260,7 @@ Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được 
 ## 5. Giấy phép và cách dùng
 
 - **P, L**: repo của chủ kit; trích nguyên văn, ghi commit ở mục 1.
-- **A**: không có file giấy phép (đã kiểm 6 repo ở mục 1); chỉ lấy ý, viết lại bằng lời mình, ghi `anhdang28/<repo>/<file>`; không chép câu, không chép bảng, không chép số minh họa.
+- **Tài liệu ngoài không có giấy phép rõ ràng**: chỉ lấy ý, viết lại hoàn toàn bằng lời của kit, không trích dẫn, không ghi tên tác giả hay repo; không chép câu, bảng, số minh họa; phần viết lại là ý của kit (K), hiệu lực Khuyến nghị.
 - **O, ISTQB và ISO**: giữ bản quyền; chỉ dẫn mục, diễn giải ngắn, không chép bảng hay đoạn syllabus.
 - **O, Playwright, OWASP, GitHub Docs**: dẫn URL, diễn giải; đoạn trích ngắn đặt trong ngoặc kép kèm nguồn.
 - Kit không chứa đường dẫn máy, tên người dùng máy, email ngoài email noreply của GitHub; số liệu và tên hệ thống của đồ án mẫu là hệ thống demo công khai.
@@ -277,10 +274,10 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
-| 1 | Không tự viết lại: hợp nhất các nguồn hài hòa, đủ ý; "thà dư hơn thiếu"; không lặp ý | Câu P, L giữ nguyên văn; không cắt thân bài agent để đạt ngân sách độ dài | Mọi file; máy kiểm của kit K11, K13 (chỉ ở kit) |
-| 2 | Thứ tự ưu tiên khi trùng hoặc trái nhau: P → L → A → O; câu chữ P giữ nguyên văn tối đa | Sổ xung đột ở mục 3; chọn bên theo thứ tự này | `sources-core.md` mục 3; mọi file quy tắc |
+| 1 | Không tự viết lại: hợp nhất các nguồn hài hòa, đủ ý; khi phân vân thì giữ nội dung thay vì cắt, để không mất câu chữ đã chạy thật; không lặp ý | Câu P, L giữ nguyên văn; không cắt thân bài agent để đạt ngân sách độ dài | Mọi file; máy kiểm của kit K11, K13 (chỉ ở kit) |
+| 2 | Thứ tự ưu tiên khi trùng hoặc trái nhau: P → L → O; câu chữ P giữ nguyên văn tối đa | Sổ xung đột ở mục 3; chọn bên theo thứ tự này | `sources-core.md` mục 3; mọi file quy tắc |
 | 3 | Repo L được lấy hết, kể cả thư mục gốc, trích nguyên văn | L là nguồn nguyên văn như P (sổ xung đột dòng 25) | `sources-core.md` mục 1, 2.5 |
-| 4 | Repo A không có giấy phép: chỉ lấy ý, viết lại, ghi nguồn | Nguồn A hiệu lực Khuyến nghị, không chép câu, bảng, số | `sources-core.md` mục 5; dòng **Nguồn** của mọi khối |
+| 4 | Tài liệu ngoài không có giấy phép rõ ràng: chỉ lấy ý, viết lại bằng lời của kit | Phần viết lại là ý của kit, hiệu lực Khuyến nghị; không trích dẫn, không chép câu, bảng, số | `sources-core.md` mục 5; dòng **Nguồn** của mọi khối |
 | 5 | Hệ mã `C-`, `PW-`, `LC-`, `LPW-`, `CK-<bước>`; mã gốc ghi ở dòng **Nguồn**; không đổi, không dùng lại số | Mọi quy tắc, bài học, mục checklist có mã | `rules-*`, `lessons-learned-*`, `kickoff-checklist-core.md`, agent qa-reviewer |
 | 6 | Đề xuất bổ sung theo kết luận QA (Nhận, Sửa); mục chưa kiểm chứng là Khuyến nghị; mục hoãn, bác vào BACKLOG | ADD, TPL, AGT nhận vào kit với hiệu lực Khuyến nghị (mục 2.6, 7) | `sources-core.md` mục 2.6; BACKLOG của kit |
 | 7 | Agent gắn công cụ đổi tên ngay: `script-gen-playwright`, `executor-playwright`, `healer-playwright`; agent không gắn công cụ giữ tên | Tên file, `name:`, mọi chỗ gọi tên; thân bài giữ nguyên văn P | 3 agent `*-playwright`, pipeline, orchestrator; check-kit K18 |
@@ -295,7 +292,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 16 | PM và QA khác nhau: cấu trúc, quản trị, mã, sơ đồ theo PM; quy trình kiểm thử, checklist, phát hiện theo QA; quyết định chủ kit thắng cả hai | Cách chọn bên ở sổ xung đột dòng 22, 23, 33 | `sources-core.md` mục 3 |
 | 17 | Vòng đời kit: "template có trước → làm đồ án thật → rút kinh nghiệm, sửa template"; không gắn nhãn nháp cho topic | Hiệu lực từng quy tắc vẫn theo nguồn | `README.md` của kit; `doc-standard-core.md` mục 8 |
 | 18 | Tên topic theo `<đối tượng>-<công cụ>`: `web-api-playwright` và 5 topic dự kiến | Đổi tên topic, file `*-web-api-playwright.md` | `topics/`; check-kit K18 |
-| 19 | Nguồn của 5 topic mới theo thứ tự: topic `web-api-playwright` đã soát xong → đồ án của người dùng → repo A cùng chủ đề → nguồn uy tín | Topic mới lấy topic này làm khuôn | BACKLOG của kit (topic v0.2) |
+| 19 | Nguồn của 5 topic mới theo thứ tự: topic `web-api-playwright` đã soát xong → đồ án của chủ kit → tài liệu tham khảo cùng chủ đề (chỉ lấy ý, viết lại) → nguồn uy tín | Topic mới lấy topic này làm khuôn | BACKLOG của kit (topic v0.2) |
 | 20 | PM, QA hướng dẫn trước khi viết và soát sau khi viết; viết rõ, chia mục, dùng Mermaid khi giúp trực quan | Mọi topic mới qua hướng dẫn và soát | `reviews/` của kit; BACKLOG của kit |
 | 21 | Agent của topic mới vào kho chung; agent gắn công cụ mang hậu tố công cụ; agent của đồ án chatbot xét theo hướng dẫn PM, QA | Thay quyết định 14 về agent của topic mới | `agents/`; `AGENTS.md` mục 5 |
 | 22 | Mỗi thư mục của kit có README (mục tiêu, bảng file, liên hệ, sơ đồ); README copy sang đồ án đổi tên `readme-*.md`; `docs/qa-kit/README.md` là bản đồ sinh lúc mở đồ án | README thư mục, bảng copy, khung bản đồ | README thư mục; `kickoff-checklist-core.md` mục 2; `template-qa-kit-map-core.md`; check-kit K16, K17 |
@@ -518,7 +515,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 | ST-30 | Nguyên tắc pipeline mục 3.1 thiếu bước soát trước khi chạy lại | nhận |
 | ST-31 | "Tra nhanh" thiếu hiệu lực, không tái hiện được, ai thêm `test.fail()`, việc sau cổng, bảng bác bug | nhận |
 | ST-32 | Dòng nguồn trích đường dẫn của P, L trùng dạng đường dẫn đồ án | nhận: ghi "nguồn P:", "nguồn L:" trước đường dẫn |
-| ST-33 | Nhãn "Khi trái nhau: P → L → A → O" lẫn với thứ tự hiệu lực giữa file | nhận: nhãn "Ưu tiên nguồn" |
+| ST-33 | Nhãn "Khi trái nhau" (thứ tự ưu tiên nguồn) lẫn với thứ tự hiệu lực giữa file | nhận: nhãn "Ưu tiên nguồn" |
 | ST-34 | Tooling chốt khuôn CSV mà luật nói tooling không đặt luật | nhận (cùng R2-07) |
 
 ### 7.5 Hướng dẫn v0.2 và đề xuất tiếp nhận (cụm 8-0)
@@ -526,7 +523,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 | Mã | Nội dung | Trạng thái |
 |---|---|---|
 | PM-20261213-2 | Kit chưa có cổng "được phép test" và danh sách đích | nhận: HITL #0 ở core (quyết định chủ kit 30), C-47, CK-KICKOFF-19, 20 |
-| PM-20261213-8 | Dòng nguồn A thiếu 4 repo dùng cho v0.2 | nhận: mục 1 dòng A |
+| PM-20261213-8 | Bảng nguồn thiếu tài liệu tham khảo dùng cho v0.2 | đã bỏ: kit không ghi tài liệu chưa rõ giấy phép (mục 5) |
 | K-01 → K-12 | Đề xuất core của QA v0.2 | nhận (quyết định chủ kit 24); đích từng mã ở mục 2.6 |
 | G-01 | Tiền tố mobile `MOB-` / `LMOB-` | nhận: `doc-standard-core.md` mục 9 |
 | G-05 | Mô hình cổng: core giữ cổng chung, topic chỉ thêm; bảng cổng theo topic | nhận, sửa theo quyết định 30 (bốn cổng gồm HITL #0): `pipeline-principles-core.md` mục 3 |
@@ -537,7 +534,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 
 ## Nguồn
 
-- Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); 4 repo A mới theo hướng dẫn PM v0.2 (PM-20261213-8); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14).
+- Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14).
 - Mục 2, 3: hướng dẫn hợp nhất v0.1 (PM mục 2.1, 2.3, 3.7; QA mục 2.4–2.8, 6, 7) và quyết định chủ kit 1–16; file:dòng đã đối chiếu lại trên nguồn ở commit ghi ở mục 1.
 - Mục 4, 5: hướng dẫn PM mục 3.7; danh sách "đã xem nhưng không đề xuất" của đợt đề xuất bổ sung.
 - Mục 6: danh sách quyết định của chủ kit cho đợt hợp nhất v0.1 (bản lưu `reviews/decisions-v0.1.md`, chỉ ở kit), tóm tắt một dòng mỗi quyết định.

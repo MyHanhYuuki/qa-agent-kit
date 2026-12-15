@@ -29,7 +29,7 @@ Biên bản soát cấp dự án cho toàn bộ kit v0.1: cấu trúc, quản tr
 
 | # | Mục DoD | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| 1 | Mọi file mục 1.1, 1.2 làm theo quyết định; không còn `build-spec`, file HTML, tiêu đề "Nguồn A1/B1" | Đạt | Danh sách file của repo; K7 0 lỗi; tên topic, tên agent theo quyết định 7, 18 (K18 0 lỗi) |
+| 1 | Mọi file mục 1.1, 1.2 làm theo quyết định; không còn `build-spec`, file HTML, tiêu đề chia theo nguồn kiểu "Nguồn X1" | Đạt | Danh sách file của repo; K7 0 lỗi; tên topic, tên agent theo quyết định 7, 18 (K18 0 lỗi) |
 | 2 | check-kit không còn Lỗi; mọi cảnh báo K13 đã soát tay, ghi lý do | Đạt khi người dùng nhận bảng "Xử lý cảnh báo" của biên bản này | 0 Lỗi; trước biên bản này chưa nơi nào ghi lý do cảnh báo (phát hiện 3) |
 | 3 | Phủ nguồn K12 đạt 100 % | Đạt một phần | Phủ mã gốc đạt (R1–R31, 12 lời dặn, ai-log #1–#24, L1–L21); phủ tiêu đề mục hoãn ở `BACKLOG.md:47` (BL-17), chấp nhận hoãn; phần chưa kiểm ở phát hiện 19 |
 | 4 | Chạy thử copy; K4 trên bản copy; agent mới trả lời đúng 10 câu kiểm hiểu | Chưa đạt | K4, K17 đạt trên bản giả lập; lần copy thật của biên bản này: máy kiểm đồ án 0 lỗi; chưa có 10 câu kiểm hiểu (phát hiện 2) |
@@ -128,7 +128,7 @@ Có, ngay ở v0.1.
 Ý kiến PM:
 
 - Không cắt. Phần "vượt" gần như toàn bộ là khối đầu bắt buộc của chuẩn agent (`core/doc-standard-core.md` mục 10), giúp agent tự biết đọc gì, ghi gì, tra mã ở đâu; thân bài nằm trong ngân sách +20 %.
-- Cắt thân bài lúc này là bỏ câu nguyên văn P hoặc nội dung Khuyến nghị đã nhận, trái quyết định 1 ("thà dư hơn thiếu") và 2.
+- Cắt thân bài lúc này là bỏ câu nguyên văn P hoặc nội dung Khuyến nghị đã nhận, trái quyết định 1 (giữ đủ ý, không cắt nội dung đã chạy thật) và 2.
 - Đổi cách đo: K11 so thân bài với thân bài P (bỏ frontmatter của cả hai), ngưỡng +20 %; khối đầu kiểm riêng, tối đa khoảng 30 dòng. Sửa câu ở `core/doc-standard-core.md:227` cho khớp; BL-14 ghi "Đã nhận ở v0.1.0: đổi cách đo".
 - Theo dõi: qa-reviewer dài nhất (302 dòng); khi có topic thứ hai thì tách checklist riêng topic ra khỏi agent (phát hiện 17).
 
@@ -142,7 +142,7 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
 - **Áp dụng cho**: orchestrator, mọi agent, người làm cùng
 - **Mã**: `C-01` → `C-46`; lời dặn giữ số gốc 1–12 (mục 2)
 - **Hiệu lực**: Bắt buộc hoặc Khuyến nghị (mục 1)
-- **Khi trái nhau**: nguồn P → L → A → O; `rules-<topic>.md` thắng, lý do ghi ở quy tắc topic
+- **Khi trái nhau**: nguồn P → L → O; `rules-<topic>.md` thắng, lý do ghi ở quy tắc topic
 ```
 
 `core/kickoff-checklist-core.md` (khoảng 62 từ): bỏ nhãn **Nguồn** ở dòng 8; nguồn đã có đủ ở mục `## Nguồn` cuối file (dòng 224–231).

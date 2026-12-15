@@ -126,7 +126,7 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 | **Đồ án** | Một repo test một hệ thống cụ thể, dùng một bản kit | Đồ án mẫu: playwright-ai-qa-portfolio (5 feature, 231 TC, 57 bug) |
 | **Core / topic** | Core: tài liệu đúng với mọi kiểu test (`*-core.md`); topic: tài liệu riêng một kiểu test và công cụ (`*-<topic>.md`) | Topic `web-api-playwright` |
 | **Hiệu lực: Bắt buộc / Khuyến nghị** | Bắt buộc: đã dùng thật ở đồ án (nguồn P, L) hoặc chủ kit đã chốt; Khuyến nghị: nguồn ngoài chưa chạy thật, bỏ qua thì ghi lý do ([doc-standard-core.md](doc-standard-core.md) mục 8) | C-08 Khuyến nghị; C-02 Bắt buộc |
-| **Nguồn P / L / A / O / K** | Mã nguồn của nội dung kit: P đồ án mẫu đã chạy thật, L đồ án học trước đó, A repo tham khảo công khai (chỉ lấy ý), O tài liệu chính thức, K quyết định và soát của chủ kit ([sources-core.md](sources-core.md) mục 1) | `- **Nguồn**: P ai-log #18; P qa-reviewer L20` |
+| **Nguồn P / L / O / K / B** | Mã nguồn của nội dung kit: P đồ án mẫu đã chạy thật, L đồ án học trước đó, O tài liệu chính thức, K quyết định, soát và ý của kit, B đồ án chatbot đang chạy ([sources-core.md](sources-core.md) mục 1) | `- **Nguồn**: P ai-log #18; P qa-reviewer L20` |
 | **Mã quy tắc, bài học, checklist** | `C-nn`, `PW-nn` (quy tắc); `LC-nn`, `LPW-nn` (bài học); `CK-<bước>-nn` (checklist); không đổi số, không dùng lại ([doc-standard-core.md](doc-standard-core.md) mục 9) | C-24, LC-16, CK-CLOSE-02 |
 | **Mã gốc** | Mã ở nguồn trước khi hợp nhất: R1–R31 (L), lời dặn 1–12, ai-log #1–#24, L1–L21 (bảng bài học của qa-reviewer ở P) | R14 → C-19 |
 

@@ -224,7 +224,7 @@ tc_id,viewpoint_id,title,preconditions,steps,expected_result,test_data_ref,prior
 **Trạng thái: lệch nhỏ** (một chỗ trích bằng ngày; bản đầy đủ chỉ ở kit).
 
 - **Bắt buộc**: nguồn P hoặc L (đã dùng thật ở đồ án), hoặc quyết định của chủ kit (K).
-- **Khuyến nghị**: chỉ có nguồn A hoặc O, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi có điều kiện áp dụng; bỏ qua thì ghi lý do trong file đầu ra của bước.
+- **Khuyến nghị**: chỉ có nguồn O hoặc ý của kit chưa chạy thật, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi có điều kiện áp dụng; bỏ qua thì ghi lý do trong file đầu ra của bước.
 - Câu không gắn nhãn trong `pipeline` là Bắt buộc; câu Khuyến nghị gắn `(Khuyến nghị; <nguồn>)` ở cuối câu.
   - Vì vậy có trường hợp nhãn "K soát QA v0.1, F-07" vẫn là Khuyến nghị: đó là đề xuất soát, chưa phải quyết định. `sources-core.md` mục 1 dòng `K` có giải thích.
 - Tìm ở: `rules-core.md` mục 1 "Cách đọc"; `pipeline` mục "Quy ước"; `sources-core.md` mục 1 dòng `K`.
@@ -295,7 +295,7 @@ Có ghi rõ, ở bốn nơi trong bản copy, và các nơi khớp nhau:
 - `qa-orchestrator.md` nhãn **Khi lệch**.
 - `rules-web-api-playwright.md` nhãn **Khi trái quy tắc core**.
 
-Chỗ dễ nhầm: nhãn đầu của `rules-core.md` ghi "**Khi trái nhau**: nguồn P → L → A → O". Đó là thứ tự ưu tiên **nguồn** (dùng khi hợp nhất kit), khác thứ tự hiệu lực **giữa các file**, nhưng nhãn không nói rõ điều này.
+Chỗ dễ nhầm: nhãn đầu của `rules-core.md` ghi "**Khi trái nhau**: nguồn P → L → O". Đó là thứ tự ưu tiên **nguồn** (dùng khi hợp nhất kit), khác thứ tự hiệu lực **giữa các file**, nhưng nhãn không nói rõ điều này.
 
 Thêm một điểm: luật nói `tooling-*` "không đặt luật riêng", nhưng `tooling` mục 5 là nơi duy nhất chốt khuôn CSV (quyết định 15). Đây là khuôn dữ liệu chứ không phải luật hành vi, nên chưa thành xung đột; có thể ghi một câu ngoại lệ.
 
@@ -317,5 +317,5 @@ Mã `ST-nn` nối tiếp lượt 1 (ST-01 → ST-20), gán cho từng điểm c�
 | ST-30 | Câu 5: nguyên tắc pipeline mục 3.1 bỏ bước soát trước khi chạy lại |
 | ST-31 | Mục "Bản đồ và bảng Tra nhanh": thiếu dòng hiệu lực, không tái hiện được, ai thêm `test.fail()`, việc sau mỗi cổng, bảng bác bug mục 5.3 |
 | ST-32 | Mục "Tham chiếu treo", nhóm dễ gây nhầm: dòng nguồn trích đường dẫn của P, L trùng dạng đường dẫn đồ án |
-| ST-33 | Mục "Luật thứ tự hiệu lực": nhãn "Khi trái nhau: nguồn P → L → A → O" lẫn với thứ tự hiệu lực giữa file |
+| ST-33 | Mục "Luật thứ tự hiệu lực": nhãn "Khi trái nhau: nguồn P → L → O" lẫn với thứ tự hiệu lực giữa file |
 | ST-34 | Mục "Luật thứ tự hiệu lực" ý cuối: tooling chốt khuôn CSV mà luật nói tooling không đặt luật |

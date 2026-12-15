@@ -69,7 +69,7 @@ Bảng tra nhanh thuật ngữ riêng của topic `web-api-playwright`: automati
   - `locale`, `page.clock`: O https://playwright.dev/docs/emulation, https://playwright.dev/docs/clock (ADD-16).
   - Setup project, `storageState`: O https://playwright.dev/docs/auth (ADD-15).
   - Mock: O https://playwright.dev/docs/best-practices (ADD-17).
-  - Quarantine: A `anhdang28/testing-with-ai/skills/web-e2e-testing/references/flakiness-triage-guide.md` (ý, viết lại; ADD-18 bản QA sửa).
+  - Quarantine: ý của kit (K; ADD-18 bản QA sửa).
   - Accessibility scan: O https://playwright.dev/docs/accessibility-testing (ADD-19).
-  - Idempotency key: A `anhdang28/testing-with-ai/skills/api-testing/SKILL.md` (ý, viết lại; ADD-32).
+  - Idempotency key: ý của kit (K; ADD-32).
   - OWASP API Security Top 10: O https://api-security.owasp.org/editions/2023/en/0x11-t10 (ADD-31).

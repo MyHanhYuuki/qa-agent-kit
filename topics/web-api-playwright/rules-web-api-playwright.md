@@ -11,7 +11,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 ## 1. Cách đọc
 
 - Khối `### PW-nn. <tên>` có 5 nhãn như quy tắc core: **Quy tắc**, **Vì sao**, **Kiểm bằng**, **Hiệu lực**, **Nguồn** ([rules-core.md](rules-core.md) mục 1).
-- Mã nguồn P, L, A, O, K định nghĩa ở [sources-core.md](sources-core.md) mục 1; mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer) ghi ở dòng **Nguồn**.
+- Mã nguồn P, L, O, K, B định nghĩa ở [sources-core.md](sources-core.md) mục 1; mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer) ghi ở dòng **Nguồn**.
 - Lệnh, tên thư mục, tag của đồ án mẫu (`npm run …`, `qa-runs/<feature>/`, `@bad-login`, `@full`, `RB_*`) là ví dụ; đồ án mới đặt giá trị của mình ở phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) và `CLAUDE.md` của đồ án.
 - Không lặp quy tắc core: chỗ nào core đã nói thì khối ở đây chỉ thêm phần thao tác Playwright và trỏ mã `C-nn`.
 - Mã không đổi số, không dùng lại số; quy tắc bỏ thì giữ khối, thêm dòng **Trạng thái** và liệt kê ở mục 9.
@@ -279,7 +279,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: đăng nhập lại ở mọi test tốn thời gian; file trạng thái đăng nhập lọt vào git là lộ phiên. Đồ án mẫu đăng nhập qua giao diện ở fixture, chưa dùng `storageState`.
 - **Kiểm bằng**: reviewer khi PR thêm project `setup`; quét `.gitignore`.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://playwright.dev/docs/auth, https://playwright.dev/docs/api-testing; A `anhdang28/testing-with-ai/skills/web-e2e-testing/SKILL.md` §3 (ý, viết lại); ADD-15
+- **Nguồn**: O https://playwright.dev/docs/auth, https://playwright.dev/docs/api-testing; ADD-15
 
 ### PW-29. Cố định múi giờ, ngôn ngữ; test thời gian dùng đồng hồ giả
 - **Quy tắc**:
@@ -289,7 +289,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: test giờ giấc chỉ chạy ở UTC không bắt được lỗi lệch múi giờ (đồ án mẫu, Bài 9); chờ thật cho test thời gian vừa chậm vừa chập chờn.
 - **Kiểm bằng**: reviewer ở review test-impl (TC thời gian) và script-gen.
 - **Hiệu lực**: Bắt buộc (chạy với múi giờ khác UTC); Khuyến nghị (phần còn lại)
-- **Nguồn**: nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"; O https://playwright.dev/docs/emulation, https://playwright.dev/docs/clock; A `anhdang28/testing-with-ai/skills/web-e2e-testing/references/flakiness-triage-guide.md` (ý, viết lại); ADD-16
+- **Nguồn**: nguồn P: `docs/learning/09-luong-thanh-toan.md` "Lỗi hay gặp", "Checklist"; O https://playwright.dev/docs/emulation, https://playwright.dev/docs/clock; ADD-16
 
 ### PW-30. Mock chỉ cho thứ mình không kiểm soát
 - **Quy tắc**:
@@ -299,7 +299,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: mock che lỗi backend: giao diện xanh mà API đỏ. Script RTM của code mẫu chưa tự loại test `@mock`; tới khi script được sửa, reviewer kiểm tay ở review cuối.
 - **Kiểm bằng**: reviewer ở review script-gen và review cuối.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://playwright.dev/docs/best-practices; A `anhdang28/playwright-automation-testing/docs/05-debug-ci.md` (ý, viết lại); ADD-17
+- **Nguồn**: O https://playwright.dev/docs/best-practices; ADD-17
 
 ### PW-31. Cách ly test chập chờn chỉ khi người duyệt quyết, có hạn
 - **Quy tắc**:
@@ -310,7 +310,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: một test flaky chặn CI của cả đội mà chưa sửa được ngay; cách ly không kiểm soát là che lỗi.
 - **Kiểm bằng**: người duyệt (quyết cách ly); reviewer ở review cuối (danh sách test cách ly).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/testing-with-ai/skills/web-e2e-testing/references/flakiness-triage-guide.md` §3, `anhdang28/playwright-automation-testing/docs/05-debug-ci.md` (ý, viết lại); ADD-18 bản QA sửa
+- **Nguồn**: K (ý của kit); ADD-18 bản QA sửa
 
 ### PW-32. Quét tiếp cận tự động khi có AC tiếp cận
 - **Quy tắc**:
@@ -320,7 +320,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: không có cách làm thì test tiếp cận hoặc bị bỏ, hoặc `exclude()` tắt mọi luật của cả vùng.
 - **Kiểm bằng**: reviewer ở review script-gen.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://playwright.dev/docs/accessibility-testing; A `anhdang28/testing-with-ai/skills/web-e2e-testing/SKILL.md` §5 (ý, viết lại); ADD-19
+- **Nguồn**: O https://playwright.dev/docs/accessibility-testing; ADD-19
 
 ### PW-33. Thao tác ghi thành công cũng kiểm bằng nguồn độc lập
 - **Quy tắc**:
@@ -331,7 +331,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: mở rộng PW-16 sang chiều giao diện → API và sang mọi thao tác ghi thành công.
 - **Kiểm bằng**: reviewer ở review test-impl và script-gen (checklist API của qa-reviewer).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://playwright.dev/docs/api-testing; A `anhdang28/testing-with-ai/skills/api-testing/SKILL.md`, `anhdang28/api-testing/03-ai/review-playbook.md`, `anhdang28/playwright-automation-testing/docs/04-data-isolation.md` (ý, viết lại); ADD-20
+- **Nguồn**: O https://playwright.dev/docs/api-testing; ADD-20
 
 ### PW-34. Dọn dữ liệu sau khi đã lưu evidence, dọn lỗi phải báo
 - **Quy tắc**:
@@ -341,7 +341,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: dọn trước khi lưu bằng chứng làm mất evidence; dọn lỗi âm thầm làm đỏ dây chuyền ở lần chạy sau. Bổ sung PW-23.
 - **Kiểm bằng**: reviewer ở review script-gen (fixture dọn dẹp).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/playwright-automation-testing/docs/04-data-isolation.md`, `anhdang28/testing-with-ai/RULES.md` §7 (ý, viết lại); ADD-21 (gộp ADD-13)
+- **Nguồn**: K (ý của kit); ADD-21 (gộp ADD-13)
 
 ### PW-35. Chạy song song ở local để lộ lỗi phụ thuộc dữ liệu (project web)
 - **Quy tắc**:
@@ -351,7 +351,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: code mẫu đã có `fullyParallel` nhưng kit chưa ghi mục đích và chưa yêu cầu thử song song.
 - **Kiểm bằng**: người viết test chạy thử song song; reviewer hỏi ở review script-gen.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://playwright.dev/docs/ci; A `anhdang28/playwright-automation-testing/docs/04-data-isolation.md` (ý, viết lại); ADD-22 bản QA sửa
+- **Nguồn**: O https://playwright.dev/docs/ci; ADD-22 bản QA sửa
 
 ### PW-36. An toàn workflow CI
 - **Quy tắc**:
@@ -364,7 +364,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: code mẫu đã có quyền `contents: read`, ghim action theo SHA, `concurrency`; các mục trên chưa có. Che log của GitHub dựa vào khớp chuỗi chính xác nên secret gộp không được che đủ.
 - **Kiểm bằng**: reviewer khi PR sửa `.github/workflows/` (checklist ở [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 13.5).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://docs.github.com/en/actions/reference/security/secure-use, https://playwright.dev/docs/ci; A `anhdang28/github-workflow-for-qa/docs/03-security-and-secrets.md`, `04-artifacts-and-evidence.md`, `08-review-checklist.md` (ý, viết lại); ADD-23
+- **Nguồn**: O https://docs.github.com/en/actions/reference/security/secure-use, https://playwright.dev/docs/ci; ADD-23
 
 ### PW-37. Kiểm quyền theo thuộc tính và theo chức năng khi phạm vi có phân quyền
 - **Quy tắc**:
@@ -376,7 +376,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: checklist API của đồ án mẫu có quyền theo token, chưa có gửi trường thừa và quyền theo chức năng.
 - **Kiểm bằng**: reviewer ở review test-design và test-impl (checklist API của qa-reviewer).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://api-security.owasp.org/editions/2023/en/0x11-t10 (API9:2023 "Improper Inventory Management"); A `anhdang28/testing-with-ai/skills/api-testing/references/api-risk-checklist.md` (ý, viết lại); ADD-31 bản QA sửa; tên API9 theo soát QA v0.1 SQ-C09
+- **Nguồn**: O https://api-security.owasp.org/editions/2023/en/0x11-t10 (API9:2023 "Improper Inventory Management"); ADD-31 bản QA sửa; tên API9 theo soát QA v0.1 SQ-C09
 
 ### PW-38. Gửi đồng thời và khóa idempotency chỉ trên môi trường riêng
 - **Quy tắc**:
@@ -387,7 +387,7 @@ Quy tắc trong mục này chưa chạy ở đồ án thật. Agent làm theo kh
 - **Vì sao**: đồ án mẫu chỉ thử gửi lại tuần tự; lỗi race chỉ lộ khi gửi đồng thời.
 - **Kiểm bằng**: người duyệt (ngân sách, môi trường); reviewer ở review test-impl.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/testing-with-ai/skills/api-testing/SKILL.md`, `.../references/api-risk-checklist.md` §2, `anhdang28/playwright-automation-testing/docs/04-data-isolation.md` (ý, viết lại); ADD-32
+- **Nguồn**: K (ý của kit); ADD-32
 
 ## 9. Đã bỏ
 
@@ -396,7 +396,7 @@ Chưa có quy tắc nào bị bỏ ở v0.1.
 ## Nguồn
 
 - Mục 2–7: khối mã `PW-nn`, nguồn ghi ở từng khối. Câu chữ của P `CLAUDE.md` mục "Quy ước viết test" (7 ý), "Bắt đầu chức năng mới" ý 5, 6 và của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 3.3 (R18–R23) giữ nguyên văn; chi tiết của đồ án mẫu (`data-test`, `tests/data/bugs.ts`, `RB_*`, `@bad-login`, `@full`) chuyển thành "Ví dụ (đồ án mẫu)".
-- Mục 8: đề xuất bổ sung ADD-15 đến ADD-23, ADD-31, ADD-32 theo kết luận soát QA (quyết định chủ kit 6), lời văn từ danh sách đề xuất (đã viết lại, không chép nguồn A).
+- Mục 8: đề xuất bổ sung ADD-15 đến ADD-23, ADD-31, ADD-32 theo kết luận soát QA (quyết định chủ kit 6), lời văn của kit, viết từ danh sách đề xuất.
 - Bảng đối chiếu R2, R6, R18–R23, lời dặn 5–8 sang mã: [sources-core.md](sources-core.md) mục 2.
 - Không lặp ở đây: chạy thử lệnh (C-01), số liệu do script (C-14), tự làm việc tự kiểm được (C-17), gộp PR (C-38), cài thêm phải hỏi (C-44), test phải fail được (C-02), biến thể bug (C-06).
-- Đổi có chủ đích so với bản gom: bỏ khung "Nguồn A1 / B1"; mục "Tối ưu thời gian" của L chuyển sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 13; khối "Lệnh" chuyển sang [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3; "Bắt đầu chức năng mới" ý 1–4, 7 chuyển sang pipeline mục 7.
+- Đổi có chủ đích so với bản gom: bỏ khung chia theo nguồn (kiểu "Nguồn X1"); mục "Tối ưu thời gian" của L chuyển sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 13; khối "Lệnh" chuyển sang [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3; "Bắt đầu chức năng mới" ý 1–4, 7 chuyển sang pipeline mục 7.

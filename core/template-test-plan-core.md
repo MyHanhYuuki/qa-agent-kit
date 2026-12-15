@@ -227,13 +227,13 @@ Quy tắc giao tiếp:
 
 - Ví dụ đầy đủ đã điền: `example-test-plan-<topic>.md`.
 - Khi nào nên có tiêu chí thoát theo thời gian hay ngân sách: hết thời gian hay ngân sách cũng là tiêu chí kết thúc hợp lệ nếu người liên quan chấp nhận rủi ro (Khuyến nghị; O ISTQB CTFL v4.0.1 mục 5.1.3).
-- Ghi lý do cho mọi mục ngoài phạm vi và mọi giả định; liệt kê rủi ro kèm biện pháp, không chỉ liệt kê rủi ro (Khuyến nghị; A `anhdang28/qa-testing-templates/01-planning-and-strategy/test-plan.md`, ý viết lại).
+- Ghi lý do cho mọi mục ngoài phạm vi và mọi giả định; liệt kê rủi ro kèm biện pháp, không chỉ liệt kê rủi ro (Khuyến nghị; K).
 
 ## Nguồn
 
 - Khung: nguồn P: `docs/ke-hoach-kiem-thu.md` (commit `867d71c`), giữ nguyên tên và thứ tự mục 1–12, "Ghi chú", "Phụ lục"; câu chung giữ nguyên văn (thang chấm rủi ro, oracle, tiêu chí kết thúc 2 nhóm, tạm dừng, quy tắc giao tiếp, cách dùng bảng priority); giá trị của đồ án mẫu đổi thành ô `<…>` và đưa vào cột "Ví dụ (đồ án mẫu)".
 - Mục 5 dòng "Lịch chạy": soát QA v0.1 (bản đồ phủ ISTQB, hoạt động hiện thực).
 - Mục 7 tiêu chí bắt đầu theo ISTQB, tiêu chí thoát theo thời gian / ngân sách: O ISTQB CTFL v4.0.1 mục 5.1.3, đã đọc trong đợt soát QA.
-- Ý ghi lý do cho ngoài phạm vi và biện pháp cho rủi ro: A `anhdang28/qa-testing-templates/01-planning-and-strategy/test-plan.md` (không giấy phép, chỉ lấy ý).
+- Ý ghi lý do cho ngoài phạm vi và biện pháp cho rủi ro: ý của kit (K), Khuyến nghị.
 - Sửa sau soát v0.1 lượt 2: "Cách dùng" ý 5 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13).
 - Sửa ở v0.2 (cụm 8-0): mục 5.2 "Cỡ mẫu và số lần lặp", 6.1 "Giới hạn tác động lên hệ thống được test" (K-12; mục con để giữ số mục 1–12 của P); dòng HITL #0 ở mục 10 (quyết định chủ kit 30).

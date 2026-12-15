@@ -10,7 +10,7 @@ Cách bộ test Playwright + TypeScript được dựng, chạy và mở rộng,
 ## Quy ước
 
 - "Dự án" trong file này là đồ án mẫu: tên class, file, tài khoản, bug, số liệu là của đồ án đó và là bằng chứng cách làm đã chạy thật. Đồ án mới giữ cách làm, đổi chi tiết theo mục 11.
-- Câu từ nguồn A, O chưa chạy ở đồ án thật gắn nhãn `(Khuyến nghị; <nguồn>)`; mục 13 toàn bộ là Khuyến nghị.
+- Câu từ nguồn O hay ý của kit chưa chạy ở đồ án thật gắn nhãn `(Khuyến nghị; <nguồn>)`; mục 13 toàn bộ là Khuyến nghị.
 - Ý nào đã là quy tắc thì file này chỉ trỏ mã (`PW-nn`, `C-nn`), không chép lại câu quy tắc.
 - Tên agent theo kho v0.1 của kit: script-gen-playwright, executor-playwright, healer-playwright.
 - Tài liệu tra cứu, được dài; agent chỉ đọc mục cần.
@@ -868,7 +868,7 @@ Cách đội QA thật làm ở từng bước, gom từ ghi chú học của đ
 
 ## 13. Cách làm cho các khuyến nghị
 
-Toàn bộ mục này là Khuyến nghị: lấy từ tài liệu chính thức (O) hoặc ý của repo tham khảo (A, viết lại), chưa chạy ở đồ án thật. Quy tắc tương ứng ghi ở đầu mỗi mục; bỏ qua thì ghi lý do trong file đầu ra của bước.
+Toàn bộ mục này là Khuyến nghị: lấy từ tài liệu chính thức (O) hoặc ý của kit (K), chưa chạy ở đồ án thật. Quy tắc tương ứng ghi ở đầu mỗi mục; bỏ qua thì ghi lý do trong file đầu ra của bước.
 
 ### 13.1 Đăng nhập một lần bằng setup project (PW-28)
 
@@ -985,7 +985,7 @@ Checklist khi soát một PR có sửa `.github/workflows/` (mỗi câu trả l�
 - **Bằng chứng**: báo cáo và trace tìm được, mở được, có hạn lưu; flaky và retry thể hiện riêng; job bị bỏ qua có lý do.
 - **Vận hành**: `concurrency` không hủy lần chạy cần hoàn tất; chạy song song / chia máy có dữ liệu độc lập và gộp báo cáo; thời gian đo trước / sau khi tối ưu.
 
-Nguồn: https://docs.github.com/en/actions/reference/security/secure-use, https://playwright.dev/docs/ci; ý của `anhdang28/github-workflow-for-qa/docs/03-security-and-secrets.md`, `04-artifacts-and-evidence.md`, `05-scale-and-stability.md`, `08-review-checklist.md` (viết lại); ADD-23, TPL-03.
+Nguồn: https://docs.github.com/en/actions/reference/security/secure-use, https://playwright.dev/docs/ci; ADD-23, TPL-03.
 
 ### 13.6 Điều tra một lần fail theo thứ tự
 
@@ -999,7 +999,7 @@ Thứ tự giúp không kết luận vội; mỗi bước để lại bằng ch�
 6. Gán nhãn và ghi bằng chứng đã che token, dữ liệu cá nhân (C-42).
 7. Sau khi sửa: chạy lại TC fail và các TC cùng Page Object / helper / endpoint (luồng test lại, [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 9).
 
-Nguồn: ý của `anhdang28/playwright-automation-testing/docs/05-debug-ci.md` (viết lại); https://playwright.dev/docs/trace-viewer.
+Nguồn: https://playwright.dev/docs/trace-viewer; ý của kit (K).
 
 ### 13.7 Câu hỏi khi soát một PR automation
 
@@ -1015,7 +1015,7 @@ Người soát trả lời được các câu sau trong vài phút thì PR đủ
 - Kết quả trong mô tả PR là lần chạy thật, tách Passed / Failed / Blocked (C-08, C-13)?
 - Không có token, email thật, URL nội bộ trong code, ảnh, báo cáo (C-39)?
 
-Nguồn: ý của `anhdang28/playwright-automation-testing/docs/06-review.md`, `anhdang28/api-testing/03-ai/review-playbook.md` (viết lại).
+Nguồn: ý của kit (K).
 
 ### 13.8 Nhóm tình huống khi thiết kế test API
 
@@ -1034,7 +1034,7 @@ Chọn theo hợp đồng, rủi ro và loại endpoint, không áp máy móc ch
 | Gửi lại, đồng thời | Gửi 2 lần, gửi cùng lúc, khóa idempotency? | Đếm bản ghi thật (PW-33, PW-38) |
 | Dọn dữ liệu | Dọn sau khi lưu evidence, đúng id đã tạo? | So trước / sau (PW-23, PW-34) |
 
-Nguồn: ý của `anhdang28/api-testing/01-api-testing/README.md` mục 1.2 (viết lại).
+Nguồn: ý của kit (K).
 
 ## Nguồn
 
@@ -1050,4 +1050,4 @@ Nguồn: ý của `anhdang28/api-testing/01-api-testing/README.md` mục 1.2 (vi
   - câu chữ nguyên văn, thêm mã quy tắc; dòng trùng giữa các bài gộp một; cột "Hậu quả" của bảng không có cột này viết thêm ngắn;
   - mục checklist dạng tự học ("Giải thích được …", "Đã duyệt HITL #2 …") không đưa vào ([sources-core.md](sources-core.md) mục 4).
 - Mục 12: mục "Ngoài thực tế" của nguồn P: `docs/learning/02` → `11`, nguyên văn trừ "dự án này" đổi thành "đồ án mẫu" và câu trỏ "mục 3" đổi thành mã quy tắc.
-- Mục 13: O tài liệu Playwright, GitHub Docs (URL ở từng mục); A `anhdang28/playwright-automation-testing`, `anhdang28/api-testing`, `anhdang28/github-workflow-for-qa` (chỉ lấy ý, viết lại); ADD-15, ADD-16, ADD-19, ADD-22, ADD-23, TPL-03 theo kết luận soát QA. Code mẫu ở mục 13 viết mới, chưa chạy ở đồ án thật.
+- Mục 13: O tài liệu Playwright, GitHub Docs (URL ở từng mục); ý của kit (K); ADD-15, ADD-16, ADD-19, ADD-22, ADD-23, TPL-03 theo kết luận soát QA. Code mẫu ở mục 13 viết mới, chưa chạy ở đồ án thật.

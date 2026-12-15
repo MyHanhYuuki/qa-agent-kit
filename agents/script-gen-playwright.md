@@ -165,5 +165,5 @@ test.describe('AC-2: Đăng nhập thành công', () => {
 
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/script-gen.md` (`867d71c`), nguyên văn trừ: tên agent và số bước mới (quyết định chủ kit 7); mã bài học cũ L18 đổi sang PW-18; thêm mã PW / LPW ở cuối các câu đã có quy tắc tương ứng; SauceDemo ghi là đồ án mẫu.
-- Thêm: dòng PW-33, PW-34, PW-28 → PW-32 (ADD-15, 16, 17, 19, 20, 21; Khuyến nghị); dòng tự soát xanh giả (A `anhdang28/testing-with-ai/skills/pr-review-qa/SKILL.md`, ý; ADD-33); mục "Khi orchestrator gọi lại" theo pipeline bước 6, mục 5.3, mục 9 (quyết định chủ kit 11).
+- Thêm: dòng PW-33, PW-34, PW-28 → PW-32 (ADD-15, 16, 17, 19, 20, 21; Khuyến nghị); dòng tự soát xanh giả (ADD-33); mục "Khi orchestrator gọi lại" theo pipeline bước 6, mục 5.3, mục 9 (quyết định chủ kit 11).
 - Không lấy: nguồn L: `.claude/agents/script-gen.md` "kiểm Page Object có sẵn trước khi tạo mới" (P đã có ở "Đầu vào"); "không tự sửa locator dựa trên đoán mò" của L (P đã có cùng ý ở bước 2 và 4 của "Quy trình").

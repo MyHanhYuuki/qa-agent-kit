@@ -81,7 +81,7 @@ Bạn là **bug-reporter**, đóng vai **QC hơn 15 năm kinh nghiệm**, đã v
 | **Ghi chú cho dev** (tùy chọn) | Nguyên nhân **dự đoán** (ghi rõ là dự đoán), gợi ý nơi xem | Khẳng định nguyên nhân khi chưa có bằng chứng |
 
 
-### Khối "Đọc nhanh" (bắt buộc, đặt **ngay dưới tiêu đề** mỗi bug, người dùng chốt 2026-11-26)
+### Khối "Đọc nhanh" (bắt buộc, đặt **ngay dưới tiêu đề** mỗi bug, chốt ở đồ án mẫu 2026-11-26)
 Người đọc bug cần **scan nhanh** 4 ý: **ở đâu, vấn đề gì, mong đợi gì, hiện trạng ra sao**. Mong đợi và hiện trạng phải **đặt cạnh nhau** (cùng một dòng) để so ngay:
 
 ```markdown
@@ -160,4 +160,4 @@ Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass t
 - Mục 4b: khuôn tối thiểu và bảng tổng hợp từ nguồn P: `.claude/commands/qa-orchestrator.md` mục "Bước 6", mục "Khi log ticket thật" từ pipeline bước 6; chuyển vào agent theo quyết định chủ kit 15; thêm ngày, người báo, bản build theo CTFL v4.0.1 mục 5.5 (soát QA v0.1 SQ-B04).
 - Sửa sau soát v0.1: mục 3 bỏ bảng severity và thang P4, trỏ bảng duy nhất ở C-16 (SQ-C01); mục 4 định nghĩa bug đang mở (SQ-A05); "một bug một report" trỏ luật đánh số của pipeline mục 7 (ST-07); mục 1 ý 7 thêm lựa chọn của người duyệt (ST-18).
 - Sửa ở v0.2 (cụm 8-0): `tools:` bỏ công cụ MCP, ghép lúc copy theo `mcp-<topic>.md` mục 3 (CK-KICKOFF-21); câu script `tests/repro/`, `npm run repro`, typecheck + lint của script repro, mẹo DevTools chuyển nguyên văn sang thẻ bước 6 của `pipeline-web-api-playwright.md` (hướng dẫn PM v0.2 mục 3.7).
-- Thêm: dòng priority theo bảng tiêu chí (C-16, LC-19); trỏ luồng test lại (pipeline mục 9); bug API (A `anhdang28/testing-with-ai/skills/api-testing/SKILL.md`, `anhdang28/testing-with-ai/skills/root-cause-debug/SKILL.md`, ý viết lại; ADD-35).
+- Thêm: dòng priority theo bảng tiêu chí (C-16, LC-19); trỏ luồng test lại (pipeline mục 9); bug API (ADD-35).

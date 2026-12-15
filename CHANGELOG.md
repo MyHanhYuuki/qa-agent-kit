@@ -22,7 +22,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B", phần C1 ở mục "Cụm 8-0 phần C1"; bảng số liệu dưới tính cả ba phần.
 
 - **Quyết định áp**: 24 → 32 (30 → 32 chủ kit chốt 2026-12-14 theo đề xuất tiếp nhận của PM)
-- **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy); 4 repo A cho v0.2
+- **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy)
 - **Bản lưu**: [reviews/proposal-intake-v0.2-pm.md](reviews/proposal-intake-v0.2-pm.md)
 
 | Mục | Số | Dải mã, ghi chú |
@@ -53,7 +53,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 - CK-KICKOFF-18 tiếp nhận, 19 HITL #0, 20 danh sách đích được phép, 21 ghép `tools:` lúc copy.
 - `glossary-core.md`: nhóm "Kết quả không tất định" (x/N, mẫu số định trước, khoảng Wilson, đồng ý thô, kappa, oracle thay thế, lỗi bộ đo); Tiếp nhận, HITL #0, danh sách đích, `RN-nn` (K-12).
 - `template-test-plan-core.md`: mục 5.2 cỡ mẫu và số lần lặp, 6.1 giới hạn tác động lên hệ thống, dòng HITL #0 (K-12).
-- `sources-core.md`: nguồn B, 4 repo A (PM-20261213-8), bảng đích K-01 → K-12 ở mục 2.6, mục 7.5 mã v0.2.
+- `sources-core.md`: nguồn B, bảng đích K-01 → K-12 ở mục 2.6, mục 7.5 mã v0.2.
 - BL-27 red-teamer cho web, BL-28 MCP hệ thống ticket đóng gói sẵn, BL-29 Sakila tuỳ chọn, BL-30 luật payload giao cụm security, BL-31 quy tắc cho LC-21.
 
 **Sửa**
@@ -86,6 +86,14 @@ Tách phần Playwright khỏi agent chung, thêm agent tiếp nhận và projec
 - script-gen-playwright, executor-playwright, healer-playwright: chỉ đổi câu trỏ checklist.
 - `check-kit.mjs`: đích copy của lệnh theo topic; `intake` luôn copy; K9 agent chung không có `mcp__`, không chép dòng tiêu đề CSV, dòng bảng công cụ của agent chung là lớp công cụ; K11 trần 150 dòng cho agent, lệnh không có bản P; K15 danh sách bước review có `intake`, luật lượt 2 chỉ kiểm ở core; K21 kiểm `tools:` của bản copy = gốc + lớp topic. Đọc mã topic từ pipeline, K8 theo topic, K16 checklist, K17 topic nền, K22, K23: phần C.
 - README của `agents/`, `commands/`, `tools/`, topic web và README của kit (9 agent, luồng mở đồ án bắt đầu bằng tiếp nhận); `reviews/decisions-v0.2.md` thêm quyết định 30 → 32.
+
+### Biên tập trước khi công bố (2026-12-15)
+
+Đợt biên tập văn phong và nguồn trước khi đưa kit cho người khác dùng; không đổi mã, số quyết định, link hay sơ đồ.
+
+- **Chính sách nguồn**: tài liệu ngoài không có giấy phép rõ ràng không được trích dẫn; ý lấy từ đó viết lại hoàn toàn bằng lời của kit, ghi là ý của kit (K), hiệu lực Khuyến nghị. Bảng mã nguồn còn P, L, O, K, B; thứ tự ưu tiên P → L → O (`core/sources-core.md` mục 1, 3, 5; `CLAUDE.md` mục "Nguồn và mã").
+- **Văn phong**: viết cho nhiều người đọc, tiếng Việt kỹ thuật chuẩn, câu trung tính; không trích lời trao đổi với chủ kit, quyết định viết thành quy tắc kèm lý do (`CLAUDE.md` mục "Văn phong"). Áp cho mọi file, kể cả biên bản ở `reviews/`.
+- **Máy kiểm**: `check-kit.mjs` K24 "Văn phong và nguồn cấm" (Lỗi), mô tả ở `tools/README.md`.
 
 ### Cụm 8-0 phần C1: máy kiểm đa topic và dọn (2026-12-15)
 
@@ -156,7 +164,7 @@ Hợp nhất bản gom nguyên văn (commit mốc `ccf6531`) thành kit có mã,
 - **Tên**: topic đổi tên theo quy ước `<đối tượng>-<công cụ>` (tên cũ ghi ở `sources-core.md` sổ xung đột dòng 36); agent gắn công cụ đổi thành `script-gen-playwright`, `executor-playwright`, `healer-playwright` (quyết định chủ kit 7, 18).
 - **Mức phát hiện** viết bằng chữ: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ; kết luận review: Đạt, Cần sửa, Phải làm lại (quyết định chủ kit 8).
 - **Luật**: lượt review 2 chỉ khi còn Nghiêm trọng hoặc Lớn; luật trước lần chạy chính thức; bug bị bác ở HITL #3 vì expected sai đi qua test-impl và HITL #2 thu nhỏ (quyết định chủ kit 9, 10, 11).
-- **Hiệu lực**: mỗi quy tắc ghi Bắt buộc (nguồn P, L, K) hoặc Khuyến nghị (nguồn A, O, đề xuất chưa chốt).
+- **Hiệu lực**: mỗi quy tắc ghi Bắt buộc (nguồn P, L, K) hoặc Khuyến nghị (nguồn O, ý của kit, đề xuất chưa chốt).
 - **Thuật ngữ** tách hai tầng: core và topic.
 - **Link** viết theo bản copy (`docs/qa-kit/` phẳng; agent ghi `docs/qa-kit/<file>`, không làm link); `doc-standard-core.md` thêm mục 14 (README thư mục), lục giác cho rẽ nhánh do agent / script quyết.
 - **Code mẫu**: chú thích trỏ `executor-playwright` thay tên agent cũ.
@@ -199,7 +207,7 @@ Lượt cuối của v0.1 theo quyết định chủ kit 23 (tối đa 2 lượt
 
 - File `build-spec-<topic>.md` của bản gom (trùng nội dung 5 file; bảng "mục nguồn → file đích" chuyển sang `sources-core.md` mục 2).
 - File HTML của sơ đồ pipeline (quyết định chủ kit 12); Mermaid trong md là nguồn chuẩn duy nhất.
-- Bảng L1–L21 trong qa-reviewer (thành mã `LC-` / `LPW-`); tiêu đề khung "Nguồn A1 / B1"; emoji trang trí.
+- Bảng L1–L21 trong qa-reviewer (thành mã `LC-` / `LPW-`); tiêu đề khung chia theo nguồn (kiểu "Nguồn X1"); emoji trang trí.
 
 ### Nguồn bài học
 

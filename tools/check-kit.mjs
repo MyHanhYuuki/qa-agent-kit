@@ -2,7 +2,7 @@
 // Kit checker for qa-agent-kit (no dependencies).
 // Usage:
 //   node tools/check-kit.mjs --help          print this usage and exit
-//   node tools/check-kit.mjs                 run K1-K20, K22, K23, print a compact summary, exit 1 on any error (Lỗi)
+//   node tools/check-kit.mjs                 run K1-K20, K22-K24, print a compact summary, exit 1 on any error (Lỗi)
 //   node tools/check-kit.mjs --stats         also print the counts (rules, lessons, CK items, conflicts, agents, diagrams;
 //                                            one row per topic for rules, lessons, agents, checklist families, diagrams)
 //   node tools/check-kit.mjs --verbose       print every warning (default: first 10 per rule)
@@ -11,11 +11,13 @@
 //   node tools/check-kit.mjs --source-p=<dir> K13: compare bullets / table rows of source P with the kit (warnings)
 //   node tools/check-kit.mjs --project=<dir>  check a REAL project made from the kit: ONLY K21 runs (files copied per the
 //                                            copy table, links inside the project, machine paths, kit-only references);
-//                                            K1-K20, K22, K23 are not run in this mode; <dir> = project root
+//                                            K1-K20, K22-K24 are not run in this mode; <dir> = project root
 //   --source-p and --project need a value (--name=<dir>); without one the checker stops with exit 2
 // Rules K1-K15 follow the PM guide of v0.1 (section 6.3); K16-K18 come from owner decisions 18 and 22;
 // K19-K21 come from the v0.1 reviews (codes and decisions defined, project doc layout, real copy check); K22, K23 and the
-// multi-topic reading come from the PM guide of v0.2 (section 1.8).
+// multi-topic reading come from the PM guide of v0.2 (section 1.8); K24 (voice and removed sources: errors on the name
+// of a removed outside source, its repo names and known chat quotes, in every md/mjs/js/ts file incl. reviews/) comes
+// from the pre-publication edit of v0.2.0 (CLAUDE.md "Văn phong").
 // Per-topic facts are read from each topic, never hard-coded, so a new topic needs no edit here:
 //   pipeline-<topic>.md labels **Mã topic** (`XX-nn` rules, `LXX-nn` lessons), **Topic nền**, **Agent tham gia**,
 //   **Tác động lên đích** ("có …" turns K22 on); tooling-<topic>.md section 2 label **Thư mục bỏ qua** (K21),
@@ -74,6 +76,7 @@ const RULES = {
   K21: 'Bản copy thật của đồ án (--project)',
   K22: 'Topic tác động lên đích: URL mặc định cục bộ, check-target',
   K23: 'Mã chuẩn ngoài có năm, tiền tố kit khác mã chuẩn',
+  K24: 'Văn phong và nguồn cấm',
 };
 const out = Object.fromEntries(Object.keys(RULES).map((k) => [k, { err: [], warn: [], info: [] }]));
 const err = (k, where, msg) => out[k].err.push(`${where}: ${msg}`);
@@ -904,6 +907,29 @@ for (const t of TOPICS) {
   });
 }
 
+// ======================= K24 voice and removed sources =======================
+// Outside material without a clear licence is rewritten in the kit's words and never cited; owner chat is never quoted
+// (CLAUDE.md "Nguồn và mã", "Văn phong"). The strings are built from pieces so this file never matches itself; the file
+// is skipped anyway. Add a phrase here when a new one turns up.
+{
+  const j = (...p) => p.join('');
+  const BANNED = [
+    [new RegExp(j('anh', 'dang', '28'), 'i'), 'tên nguồn ngoài đã gỡ'],
+    [new RegExp(`\\b(?:${[j('testing', '-with-ai'), j('qa-testing', '-templates'), j('playwright-automation', '-testing'), j('github-workflow', '-for-qa'), j('security-testing', '-for-qa'), j('performance-testing', '-k6'), j('multi-platform', '-and-store-testing')].join('|')})\\b`, 'i'), 'tên repo của nguồn ngoài đã gỡ'],
+    [new RegExp(j('[Nn]guồn', ' A(?![\\p{L}\\d])'), 'u'), 'mã nguồn đã gỡ'],
+    [new RegExp(j('P → L', ' → A')), 'thứ tự nguồn cũ'],
+    [new RegExp(j('thà', ' dư hơn thiếu'), 'i'), 'trích lời trò chuyện'],
+    [new RegExp(j('đừng tự', ' viết'), 'i'), 'trích lời trò chuyện'],
+    [new RegExp(j('cả 6', ' ý'), 'i'), 'trích lời trò chuyện'],
+    [new RegExp(j('người dùng', ' (?:dặn|chốt)'), 'i'), 'kể lại trò chuyện (viết thành quy tắc kèm lý do)'],
+    [new RegExp(j('theo', ' lời (?:chủ kit|người dùng|bạn)'), 'i'), 'kể lại trò chuyện (viết thành quy tắc kèm lý do)'],
+  ];
+  const self = 'tools/check-kit.mjs';
+  for (const f of TEXT.filter((x) => /\.(md|mjs|js|ts)$/.test(x) && x !== self)) linesOf(f).forEach((l, i) => {
+    for (const [re, what] of BANNED) if (re.test(l)) err('K24', loc(f, i), what);
+  });
+}
+
 // ======================= K21 real project copy (--project) =======================
 if (PROJECT) {
   for (const k of Object.keys(out)) if (k !== 'K21') out[k] = { err: [], warn: [], info: [] };
@@ -964,7 +990,7 @@ if (PROJECT) {
 // ======================= report =======================
 let nErr = 0, nWarn = 0;
 console.log(`check-kit: ${ALL.length} file, ${MD.length} md, ${AGENTS.length} agent, ${mermaidBlocks.length} sơ đồ Mermaid, topic ${TOPICS.join(', ')}`);
-if (PROJECT) console.log('K1–K20, K22, K23: không chạy ở chế độ --project (chỉ K21 kiểm bản copy)');
+if (PROJECT) console.log('K1–K20, K22 → K24: không chạy ở chế độ --project (chỉ K21 kiểm bản copy)');
 for (const [k, r] of Object.entries(out)) {
   nErr += r.err.length; nWarn += r.warn.length;
   if (PROJECT && k !== 'K21') continue;

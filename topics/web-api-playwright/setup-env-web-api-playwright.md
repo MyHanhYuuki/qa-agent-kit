@@ -85,7 +85,7 @@ Bỏ qua mục này khi mục 1 ghi hệ thống **riêng**.
 AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mục này: tiếp nhận `[0a]` và HITL #0 đã chốt (CK-KICKOFF-18 → 20; thẻ "Bước 0a" của [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md)).
 
 1. Kiểm phiếu: mọi ô Bắt buộc có giá trị, phiếu không chứa mật khẩu hay token (CK-KICKOFF-02, 03). Ô còn trống thì gom thành một lần hỏi, mỗi câu có đề xuất.
-2. Xác nhận loại repo và người duyệt (CK-KICKOFF-04, 05); hệ thống dùng chung thì nhắc lại ngân sách ở mục 4 cho người dùng chốt (CK-KICKOFF-06).
+2. Xác nhận loại repo và người duyệt (CK-KICKOFF-04, 05); hệ thống dùng chung thì nhắc lại ngân sách ở mục 4 cho người duyệt chốt (CK-KICKOFF-06).
 3. Copy kit vào đồ án và kiểm bản copy ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2, CK-KICKOFF-07 → 10).
 4. Bước 0: dựng dự án từ code mẫu, chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 bằng giá trị của phiếu (`baseURL`, `testIdAttribute`, tên biến, tag ngân sách); tạo `.env.example` chỉ có tên biến; chạy `npm run typecheck`, `npm run lint`, `npm run test:smoke`; đổi `BASE_URL` sai thì seed phải fail; CI xanh (CK-KICKOFF-11).
 5. Viết `CLAUDE.md` của đồ án theo khung ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 4: lệnh của mục 3 tooling, tên feature, số `BUG-xx` bắt đầu, tác giả commit, người duyệt (CK-KICKOFF-12).

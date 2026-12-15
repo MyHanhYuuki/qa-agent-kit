@@ -11,7 +11,7 @@ Bản lưu hướng dẫn hợp nhất kit v0.1 từ góc nhìn quy trình kiể
 
 File này hướng dẫn cách viết lại các file và sơ đồ của qa-agent-kit thành một bản hợp nhất, xét từ góc nhìn quy trình kiểm thử, và liệt kê chỗ thiếu, chỗ mâu thuẫn trong bản gom hiện tại.
 
-- **Phạm vi soát**: `qa-agent-kit/` (28 file md/html, chưa có commit), đối chiếu `playwright-ai-qa-portfolio`, `learn-ai-automation-test`, repo tham khảo anhdang28, `additions-v0.1.md`
+- **Phạm vi soát**: `qa-agent-kit/` (28 file md/html, chưa có commit), đối chiếu `playwright-ai-qa-portfolio`, `learn-ai-automation-test`, `additions-v0.1.md`
 - **Vai soát**: qa-reviewer (QC Lead, ISTQB CTFL), chỉ đọc, chỉ ghi file này
 - **Nguồn chuẩn đã tự đọc**: ISTQB CTFL v4.0.1 (PDF tải từ istqb.org, trang 17–20, 30, 35–36, 44, 49, 54–57); playwright.dev/docs/test-agents
 - **Số phát hiện**: Nghiêm trọng 3 · Lớn 22 · Nhỏ 14 · Nghi ngờ 3 (mục 6); soát 41 mục đề xuất (mục 7)
@@ -20,7 +20,7 @@ File này hướng dẫn cách viết lại các file và sơ đồ của qa-age
 ## Quy ước
 
 - `file:dòng` không có tiền tố là đường dẫn trong `qa-agent-kit/`. `portfolio/…`, `learn/…` là hai repo nguồn trong thư mục làm việc của chủ kit.
-- "A" = playwright-ai-qa-portfolio (ưu tiên 1), "B" = learn-ai-automation-test (ưu tiên 2), "C" = anhdang28 (ưu tiên 3), "D" = nguồn uy tín (ưu tiên 4).
+- "A" = playwright-ai-qa-portfolio (ưu tiên 1), "B" = learn-ai-automation-test (ưu tiên 2), "C" = đề xuất bổ sung ở `additions-v0.1.md`, ý tự viết (ưu tiên 3), "D" = nguồn uy tín (ưu tiên 4).
 - Mức: Nghiêm trọng agent mới đọc kit sẽ làm sai phép đo hoặc không truy được quy tắc; Lớn sai sự thật, thiếu bước, hoặc mâu thuẫn bước sau phải đoán; Nhỏ trình bày, quy ước; Nghi ngờ nghi ngờ, cần chủ kit quyết.
 - Câu ISTQB trong file này đều đã đọc trực tiếp trong PDF CTFL v4.0.1; không có câu ISTQB nào lấy từ trí nhớ. ISO/IEC/IEEE 29119-3: chưa đọc bản chuẩn, chỉ dùng câu CTFL 5.3.2 và 5.5 nhắc tới chuẩn này.
 
@@ -54,7 +54,7 @@ Căn cứ: CTFL v4.0.1 mục 1.4.1 (trang 18–19) liệt kê 7 nhóm hoạt đ�
 
 ### 2.1 Nguyên tắc chung
 
-1. Bỏ cấu trúc "Nguồn A1 / A2 / B1 / Nguồn bổ sung". Thân file nhóm theo chủ đề; nguồn ghi ở từng quy tắc.
+1. Bỏ cấu trúc chia theo nguồn (kiểu "Nguồn X1", "Nguồn bổ sung"). Thân file nhóm theo chủ đề; nguồn ghi ở từng quy tắc.
 2. Mỗi ý chỉ xuất hiện một lần trong toàn kit. Chỗ khác chỉ trích mã (`xem C-12`), không chép lại câu.
 3. Khi hai nguồn trùng ý: giữ câu của nguồn ưu tiên cao hơn, bổ sung chi tiết của nguồn thấp hơn nếu không trái; ghi cả hai vào dòng Nguồn.
 4. Khi trái nhau: nguồn ưu tiên cao thắng; ghi phần bị loại vào mục cuối file `## Quyết định hợp nhất` (mã, hai bên kèm file:dòng, bên thắng, lý do). Mục này cho người sau biết đã cân nhắc.
@@ -218,18 +218,18 @@ Bản trong kit là bản A thêm 9 dòng "Phạm vi sử dụng" (đã so `diff
 | healer | Mục "Recommendation" cho TC `needs-manual-fix` (vd nhờ dev thêm `data-testid`) và trả danh sách để "escalate ra ngoài pipeline" | `learn/…/healer.md:105`, `:116` | Gộp: A dừng ở `needs-manual-fix` mà không nói ai nhận |
 | healer | "Tăng timeout", "tăng actionTimeout lên 10s" | `learn/…/healer.md:30`, `:103` | **Không gộp**: trái lời dặn 5 (`rules-core.md:33–36`) và quy tắc A không che lỗi |
 | healer | "Không thay đổi expected (trừ khi rõ ràng là test viết sai logic)" | `learn/…/healer.md:124` | Không gộp: A chặt hơn, đối chiếu `test-cases.csv` (`agents/healer.md:44`) |
-| healer | Soát assertion lân cận sau khi sửa; phần tử biến mất là nghi bug | C `testing-with-ai/agents/qa-reviewer-debugger.md`; ADD-29, ADD-30 | Gộp |
+| healer | Soát assertion lân cận sau khi sửa; phần tử biến mất là nghi bug | C; ADD-29, ADD-30 | Gộp |
 | executor | Dấu hiệu real-bug theo loại (dữ liệu sai, tính toán sai, quyền sai) | `learn/.claude/agents/executor.md:86–91` | Gộp 1 dòng vào mục real-bug của A |
 | executor | Nhãn môi trường, xác nhận flaky bằng nhiều lần chạy, kiểm điều kiện vào | C; ADD-26, ADD-27, ADD-28 | Gộp (đã sửa ở mục 7) |
 | test-design | Mục "Dependencies" trong `spec-review` | `learn/…/test-design.md:50` | A đã có (`portfolio/.claude/agents/test-design.md:61`) |
 | test-design | Charter khám phá theo phiên | CTFL 4.4.2; ADD-34 | Gộp |
 | test-impl | Cột `linked_req` | `learn/…/test-impl.md:45` | Không gộp vào CSV (RTM của A không đọc); nêu trong test plan nếu đồ án có nhiều requirement |
-| test-impl | Expected Source, hậu điều kiện / oracle độc lập, dọn dẹp cho từng TC | C `qa-testing-templates/02-test-design/test-case.md` (bảng mẫu) | Gộp ý "nguồn của expected" vào cột `notes` hoặc thêm cột; cần sửa `build-rtm.mjs`, `check-docs.mjs` cùng lúc |
+| test-impl | Expected Source, hậu điều kiện / oracle độc lập, dọn dẹp cho từng TC | C (bảng mẫu test case) | Gộp ý "nguồn của expected" vào cột `notes` hoặc thêm cột; cần sửa `build-rtm.mjs`, `check-docs.mjs` cùng lúc |
 | script-gen | "Kiểm tra Page Object có sẵn để dùng lại trước khi tạo mới" | `learn/…/script-gen.md:128` | Gộp một dòng (A chỉ có "chỉ thêm method mới") |
 | mọi agent | Trường `model:` theo vai (sonnet cho phân tích, opus cho sinh code, sửa) | `learn/.claude/agents/*.md:4` | Gộp dạng bí danh (`sonnet`, `opus`), không ghim mã phiên bản model; A đã ghi "sửa máy móc dùng Sonnet" (`commands/qa-orchestrator.md:93`) |
 | orchestrator | Lý do của từng gate: HITL #2 "kiểm phạm vi trước khi đầu tư automation", HITL #3 "ghi ra hệ thống ngoài" | `learn/.claude/commands/qa-orchestrator.md:122`, `:182` | Gộp vào cột "Vì sao" của bảng gate |
 | orchestrator | `pipeline_version` trong state | `learn/…/qa-orchestrator.md:48` | Gộp, ghi phiên bản kit (đồ án cũ dùng kit bản nào) |
-| qa-reviewer | Dấu hiệu "xanh giả" (assertion rỗng, mock chính thứ đang test, `?? 0`, nuốt lỗi), không dọn dữ liệu trước khi lưu bằng chứng | C `testing-with-ai/agents/qa-verifier.md` §3; ADD-33 | Gộp vào checklist code test |
+| qa-reviewer | Dấu hiệu "xanh giả" (assertion rỗng, mock chính thứ đang test, `?? 0`, nuốt lỗi), không dọn dữ liệu trước khi lưu bằng chứng | C; ADD-33 | Gộp vào checklist code test |
 
 ### 3.2 Checklist của qa-reviewer theo từng bước
 
@@ -318,7 +318,7 @@ Chỉ những mẫu có căn cứ trong nguồn. Đặt tên `template-<loại>-
 | `healing-log.md` | `agents/healer.md` mục Output | Đã có khung trong agent, tách ra file mẫu |
 | `defects.md` | `commands/qa-orchestrator.md:163–172`; CTFL 5.5 (trường của báo cáo lỗi, trang 56–57) | Thêm trạng thái theo CTFL 5.5 (open, deferred, duplicate, chờ kiểm xác nhận, reopened, closed, rejected) |
 | `review-<bước>.md` | `agents/qa-reviewer.md:208–223` | Thêm bảng "Xử lý sau review" có cột chủ, trạng thái (CTFL 3.2.2 "status, ownership and required actions") |
-| `test-plan.md` | Ví dụ kế hoạch (A, đã dùng thật); C `qa-testing-templates/01-planning-and-strategy/test-plan.md` | Khung theo ví dụ A; thêm tiêu chí tạm dừng / chạy lại |
+| `test-plan.md` | Ví dụ kế hoạch (A, đã dùng thật); C (mẫu kế hoạch test) | Khung theo ví dụ A; thêm tiêu chí tạm dừng / chạy lại |
 | `test-completion-report.md` | A `docs/test-summary-report.md` (8 mục, đã dùng thật); CTFL 5.3.2; C mẫu báo cáo hoàn tất | Bảng đánh giá tiêu chí ra "mục tiêu / thực tế / đạt" (ý C); độ phủ không trộn mẫu số |
 | `ai-log.md` (nhật ký AI) | `doc-standard-core.md:84`; `AGENTS.md:45` | Là nguồn bài học đưa về kit |
 | `exploration-charter.md` | CTFL 4.4.2 (trang 44); TPL-02 | Chưa dùng thật, đánh dấu |

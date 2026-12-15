@@ -10,7 +10,7 @@ Các bước, agent, đầu vào, đầu ra, cổng duyệt và điều kiện x
 
 ## Quy ước
 
-- Câu không gắn nhãn là nguyên văn nguồn P hoặc L, hiệu lực Bắt buộc. Câu từ nguồn A, O hay đề xuất soát chưa được chủ kit chốt gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
+- Câu không gắn nhãn là nguyên văn nguồn P hoặc L, hiệu lực Bắt buộc. Câu từ nguồn O, ý của kit hay đề xuất soát chưa được chủ kit chốt gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
 - **Số bước** dùng thống nhất ở file này, ở `qa-orchestrator.md` và ở mô tả của agent (khung chung: [pipeline-principles-core.md](pipeline-principles-core.md) mục 10): `[0a]` tiếp nhận, `[0]` dựng dự án, `[1]`–`[7]` như đồ án mẫu, `[8]` review cuối và cổng commit / push, `[9]` hoàn tất đợt test. Bước `[5]` chỉ chạy khi có script-issue.
 - Lệnh, thư mục, tag là của code mẫu topic (đồ án mẫu: `npm run …`, `qa-runs/<feature>/`); đồ án mới ghi lệnh của mình trong `CLAUDE.md` của đồ án.
 - Mức phát hiện của review viết bằng chữ: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ ([pipeline-principles-core.md](pipeline-principles-core.md) mục 4.2). Severity của bug (Critical / High / Medium / Low) là thang khác.
@@ -582,7 +582,7 @@ Hai nhãn `env-issue`, `spec-gap` chỉ dùng khi có bằng chứng; agent exec
 Làm mẫu theo feature tốt nhất đã qua review cuối của đồ án (đồ án mẫu: `qa-runs/saucedemo-login-screen/`, đã qua review cuối `reviews/review-final.md`).
 
 1. Đặt tên `<feature>` theo màn hình, **kết thúc bằng `-screen`**, vd `saucedemo-login-screen`, `saucedemo-products-cart-screen`, `saucedemo-checkout-screen` (ví dụ của đồ án mẫu).
-   - Feature **API** (không có màn hình) kết thúc bằng **`-api`**, mỗi nhóm endpoint một feature, vd `restful-booker-auth-api` (RB-101), `restful-booker-booking-api` (RB-102) (người dùng chốt 2026-11-26).
+   - Feature **API** (không có màn hình) kết thúc bằng **`-api`**, mỗi nhóm endpoint một feature, vd `restful-booker-auth-api` (RB-101), `restful-booker-booking-api` (RB-102) (chốt ở đồ án mẫu 2026-11-26).
    - **Tên này dùng chung** cho thư mục `qa-runs/<feature>/` và file `tests/specs/<feature>.spec.ts` (evidence lấy thư mục theo tên spec; script chọn project theo đuôi `-api`).
 2. Tiếp nhận `[0a]` và HITL #0 (thẻ "Bước 0a"), rồi tạo `qa-runs/<feature>/requirement/requirement.md` theo [template-requirement-web-api-playwright.md](template-requirement-web-api-playwright.md). AC **phải** viết dạng `- **AC-n**: …` (RTM đọc theo dạng này).
 3. Chạy `/qa-orchestrator <feature>`, đi qua từng bước và 4 điểm HITL (#0 → #3).
@@ -672,7 +672,7 @@ Mốc hoàn tất sau review cuối và cổng commit theo soát QA F-08 (Khuy�
 
 ## 9. Luồng test lại và hồi quy sau khi sửa
 
-Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass thật) **và** test hồi quy khu vực liên quan (**regression test**). Mục này tổ chức việc đó thành một luồng riêng, không chạy lại cả pipeline. (Khuyến nghị cho cách tổ chức luồng; O ISTQB CTFL v4.0.1 mục 2.2.3; A `anhdang28/testing-with-ai/RULES.md` §3, ý viết lại; ADD-08, ADD-25 bản QA sửa)
+Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass thật) **và** test hồi quy khu vực liên quan (**regression test**). Mục này tổ chức việc đó thành một luồng riêng, không chạy lại cả pipeline. (Khuyến nghị cho cách tổ chức luồng; O ISTQB CTFL v4.0.1 mục 2.2.3; ADD-08, ADD-25 bản QA sửa)
 
 - **Điều kiện vào**: bug ở trạng thái `Fixed` / `Retest` trong `defects.md` (dev báo đã sửa). Test bug đã biết bỗng pass ("Passed (bug có vẻ đã sửa, kiểm tra lại)" trong RTM) mà chưa có báo sửa: hỏi dev / người duyệt qua `q-and-a.md` trước.
 - **Kiểm thử xác nhận**: chạy lại mọi TC từng fail vì bug đó và mọi biến thể đã ghi; thêm TC nếu bản sửa đổi hành vi (qua test-impl và HITL #2 thu nhỏ).
@@ -870,4 +870,4 @@ Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp. Topic
 - Sửa ở v0.2 (cụm 8-0; quyết định chủ kit 24, 30; đề xuất tiếp nhận của PM, bản lưu chỉ ở kit):
   - thẻ "Bước 0a", HITL #0 ở sơ đồ 2.1, bảng vai, bảng cổng (thêm cột vị trí, loại theo G-05 của bản gộp hướng dẫn v0.2), mẫu tin nhắn, hai dòng `[0a]` của bảng chạy tiếp;
   - phần khám phá web của bước 1 chuyển nguyên văn từ agent test-design (P `.claude/agents/test-design.md` mục "Khám phá web", ý 8 tách dòng); phần riêng web của bước 6 chuyển nguyên văn từ agent bug-reporter (P `.claude/agents/bug-reporter.md` mục "Output", mục 5) để agent dùng chung cho mọi topic (hướng dẫn PM v0.2 mục 3.1, 3.7).
-- Bỏ so với bản gom: khung "Nguồn A1 / A2 / B1", sơ đồ dạng chữ của P orchestrator (thay bằng Mermaid mục 2), lệnh không `--official` và `--repeat-each=2` của L, chế độ bỏ qua HITL #2 (sổ xung đột dòng 2).
+- Bỏ so với bản gom: khung chia theo nguồn (kiểu "Nguồn X1"), sơ đồ dạng chữ của P orchestrator (thay bằng Mermaid mục 2), lệnh không `--official` và `--repeat-each=2` của L, chế độ bỏ qua HITL #2 (sổ xung đột dòng 2).

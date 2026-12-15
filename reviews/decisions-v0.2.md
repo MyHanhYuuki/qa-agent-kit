@@ -11,7 +11,7 @@ Bản lưu các quyết định 24 trở đi của đợt v0.2, do chủ kit u�
 
 Chốt 6 việc mở của bản gộp hướng dẫn v0.2 (`guide-merge-v0.2.md` mục 4) để bắt đầu cụm 8-0; đánh số tiếp quyết định chủ kit 1–23.
 
-- **Uỷ quyền**: Chủ kit uỷ quyền project-manager quyết, 2026-12-13 ("cả 6 ý đưa PM quyết")
+- **Uỷ quyền**: chủ kit uỷ quyền project-manager quyết cả sáu đề xuất, 2026-12-13
 - **Số quyết định**: 24 → 29
 - **Đích ghi**: `core/sources-core.md` mục 6 và `kit-decisions.md`, do cụm 8-0 chép vào
 - **Đảo được**: chủ kit đảo được mọi dòng; đảo thì ghi quyết định mới, không sửa dòng cũ

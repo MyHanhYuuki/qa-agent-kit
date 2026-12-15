@@ -46,7 +46,7 @@ Biên bản soát cấp dự án cho `guide-merge-v0.2.md` trước khi chủ ki
 - **G-10**: không phá kế hoạch cụm. Chọn `red-teamer-llm` thì agent này viết ở 8e cùng nguồn B; nếu chọn red-teamer chung thì phải viết ở 8a từ nguồn B (xem PM-M-09).
 - **G-05** về hướng thì đúng ("core cho phép thêm cổng, không bỏ cổng"), chỉ thiếu bảng cổng (PM-M-01). K-08 nằm ở `pipeline-principles-core.md`, thuộc 8-0, không trái kế hoạch.
 - **D-5** (tag `kit-v0.2.0`, tag chú thích theo topic, sửa `AGENTS.md` mục 5): đúng PM-20261213-12, cần chủ kit quyết vì đổi luật phiên bản.
-- Mục 1: các dòng BL-23, mã chuẩn kèm năm, K22 localhost, cấm `flaky` ở chatbot, `AI-` / `LAI-`, nguồn A thêm commit đều đúng nguồn và đúng mã ở hai bản.
+- Mục 1: các dòng BL-23, mã chuẩn kèm năm, K22 localhost, cấm `flaky` ở chatbot, `AI-` / `LAI-`, luật tài liệu tham khảo chỉ lấy ý đều đúng nguồn và đúng mã ở hai bản.
 - QA K-01 → K-12 không trái kế hoạch cụm về thứ tự. Chỗ trái nằm ở chủ sở hữu file (PM-M-05), luật mã checklist (PM-M-06) và phạm vi, ước tính (PM-M-07).
 
 ## Việc cần làm trước khi trình chủ kit

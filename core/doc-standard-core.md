@@ -136,18 +136,18 @@ Kiểm:
 
 ## 8. Nguồn và hiệu lực
 
-- **Mã nguồn**: P, L, A, O, K, B định nghĩa một lần ở [sources-core.md](sources-core.md) mục 1, kèm commit của từng nguồn lúc hợp nhất.
+- **Mã nguồn**: P, L, O, K, B định nghĩa một lần ở [sources-core.md](sources-core.md) mục 1, kèm commit của từng nguồn lúc hợp nhất.
 - **Hiệu lực**:
   - **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật), hoặc quyết định của chủ kit (K).
   - **Nguồn B** (đồ án đang chạy, chưa đóng): Bắt buộc khi dòng **Nguồn** trỏ được hồ sơ cổng của B (`approvals/`, `reviews/`), còn lại Khuyến nghị; không có nhãn hiệu lực thứ ba; B đóng đợt thì nâng mức, ghi `CHANGELOG.md` của kit (quyết định chủ kit 25).
-  - **Khuyến nghị**: chỉ có nguồn A hoặc O, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
+  - **Khuyến nghị**: chỉ có nguồn O hoặc ý của kit chưa chạy thật, hoặc đề xuất soát chưa được chủ kit chốt. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
   - Quy tắc bắt buộc chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn Khuyến nghị cho tới khi một đồ án dùng thật.
 - **Cách ghi nguồn theo loại nội dung**:
   - Quy tắc và bài học (khối có mã): một dòng `- **Nguồn**: P CLAUDE.md "Quy ước viết test"; L R18; lời dặn 6`. Đây cũng là chỗ ghi mã gốc.
   - Văn xuôi, agent, hướng dẫn: không gắn nhãn từng câu. Cuối file có mục `## Nguồn` liệt kê theo mục, ví dụ "Mục 2–5: nguồn P: `.claude/agents/executor.md` nguyên văn trừ …; mục 6: L …".
-  - Câu từ nguồn A hoặc O chen vào văn bản nguyên văn của P: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
-- **Bố cục**: bài chia theo chủ đề, không theo nguồn; không dùng tiêu đề kiểu "Nguồn A1", "Nguồn B1", "Nguồn bổ sung".
-- **Nguồn A** (không giấy phép): chỉ lấy ý, viết lại bằng lời mới, ghi `anhdang28/<repo>/<file>`. **Nguồn O**: diễn giải, trích ngắn có ghi mục; ISTQB, ISO chỉ dẫn mục, không chép bảng.
+  - Câu từ nguồn O hoặc ý của kit chen vào văn bản nguyên văn của P: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
+- **Bố cục**: bài chia theo chủ đề, không theo nguồn; không dùng tiêu đề kiểu "Nguồn X1", "Nguồn bổ sung".
+- **Tài liệu ngoài không có giấy phép rõ ràng**: chỉ lấy ý, viết lại bằng lời của kit, không trích dẫn ([sources-core.md](sources-core.md) mục 5). **Nguồn O**: diễn giải, trích ngắn có ghi mục; ISTQB, ISO chỉ dẫn mục, không chép bảng.
 - **Mã của chuẩn ngoài** (OWASP, WSTG, ASVS, CVSS, CWE, mục hướng dẫn của cửa hàng ứng dụng): ghi kèm năm hay phiên bản đúng dạng của chuẩn (`API1:2023`, `LLM01:2026`), lấy từ trang chính thức, ghi ngày đọc; không lấy số mục từ nguồn phụ hay trí nhớ; chưa đọc được trang chính thức thì ghi Nghi ngờ kèm cách kiểm. Không dùng mã chuẩn làm mã của kit. (Khuyến nghị; K-05; LC-20)
 - **Đường dẫn và link**:
   - Trong file sẽ copy vào `docs/qa-kit/`: link chỉ trỏ tới file cùng thư mục, bằng tên trần (`[rules-core.md](rules-core.md)`).
@@ -155,7 +155,7 @@ Kiểm:
   - Trong agent và orchestrator (nằm ở `.claude/`): tài liệu kit ghi dạng `docs/qa-kit/rules-core.md`, không làm link.
   - Không link tới repo nguồn hay thư mục riêng của đồ án mẫu; nguồn ghi bằng chữ ở dòng **Nguồn**. Ngoại lệ: [sources-core.md](sources-core.md) có URL repo công khai và tài liệu chính thức.
   - File core không link tới file của một topic cụ thể; ghi dạng chữ `rules-<topic>.md`.
-- **Chi tiết riêng của đồ án mẫu** (SauceDemo, Restful Booker, `RB_*`, `@bad-login`, `BUG-61`, ngày người dùng chốt): là quy tắc thì viết dạng chung, chi tiết cũ giữ làm "Ví dụ (đồ án mẫu)"; là lý do thì giữ (bằng chứng quy tắc đã qua thực tế); không xoá con số thật (231 TC, 57 bug, 1015 request).
+- **Chi tiết riêng của đồ án mẫu** (SauceDemo, Restful Booker, `RB_*`, `@bad-login`, `BUG-61`, ngày chốt quyết định): là quy tắc thì viết dạng chung, chi tiết cũ giữ làm "Ví dụ (đồ án mẫu)"; là lý do thì giữ (bằng chứng quy tắc đã qua thực tế); không xoá con số thật (231 TC, 57 bug, 1015 request).
 
 ## 9. Mã định danh
 
@@ -180,7 +180,7 @@ Kiểm:
 - Bài học gộp: một sự cố một mã.
 - Mã của sản phẩm trong đồ án (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `O-xx`, `IMP-xx`, `TD-xx`, `BUG-xx`) ghi ở `pipeline-<topic>.md` mục "Bắt đầu feature mới"; mã chung mọi topic: `RN-nn` (ghi chú của người yêu cầu, ở `intake.md`, [template-intake-core.md](template-intake-core.md)).
 - Tài liệu chỗ khác chỉ trỏ bằng mã hoặc tên file + mục, không chép lại câu; agent được chép lại quy tắc cần ngay lúc làm, dòng chép ghi mã (vd "Không sửa expected để che bug (PW-nn)").
-- **Trích dẫn bằng chứng** trong review, triage, bug report (Khuyến nghị; A `anhdang28/testing-with-ai/RULES.md` §7, ý viết lại; ADD-02 bản QA sửa):
+- **Trích dẫn bằng chứng** trong review, triage, bug report (Khuyến nghị; ADD-02 bản QA sửa):
   - giữ dạng `file:dòng` hoặc ID (nguyên tắc "Không tin, phải kiểm" của qa-reviewer); thêm nhãn `- **Phiên bản soát**: <sha7>` ở đầu file review;
   - khi trỏ code, ghi thêm mốc bền (TC id, tên test, `file :: tên hàm`) vì sửa file là số dòng lệch;
   - bên sửa không tìm thấy chỗ được trỏ thì tìm theo mốc bền trước, không kết luận "không có lỗi".
@@ -220,7 +220,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 ## Đầu vào
 … (thân bài nguyên văn P, chỉ đổi theo mục 8 "Đường dẫn và link")
 
-## Phụ lục: … (nếu có ý từ L, A, O)
+## Phụ lục: … (nếu có ý từ L, O)
 
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/<tên>.md` (`867d71c`), nguyên văn trừ: …
@@ -299,4 +299,4 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 - Mục 12: P ai-log #15, #22, #19; P qa-reviewer L21 (LC-12, LC-17, LPW-15); lần lặp ở nguồn B ai-log #4, #8.
 - Sửa ở v0.2 (cụm 8-0): mục 8 nguồn B (quyết định chủ kit 25), mã chuẩn ngoài (K-05); mục 9 tiền tố topic v0.2 (G-01, hướng dẫn PM v0.2 mục 1.5), họ checklist (G-13), `RN-nn` (đề xuất tiếp nhận của PM, quyết định chủ kit 30).
 - Mục 13: quyết định chủ kit 8, 13; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
-- Mục 9 ý cuối: A `anhdang28/testing-with-ai/RULES.md` §7 (ý, viết lại); ADD-02 theo kết luận soát QA.
+- Mục 9 ý cuối: ADD-02 theo kết luận soát QA.

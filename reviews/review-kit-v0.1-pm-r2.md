@@ -133,7 +133,7 @@ Số nối tiếp lượt 1 (kit trích là `SP-nn`).
 
 | # | Mục DoD | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| 1 | File theo quyết định; không còn `build-spec`, HTML, tiêu đề "Nguồn A1/B1" | Đạt | `git ls-files`: 0 file `build-spec`, 0 file `.html`; "Nguồn A1" chỉ còn trong câu cấm hay câu lịch sử; K7, K18 0 Lỗi |
+| 1 | File theo quyết định; không còn `build-spec`, HTML, tiêu đề chia theo nguồn kiểu "Nguồn X1" | Đạt | `git ls-files`: 0 file `build-spec`, 0 file `.html`; tiêu đề kiểu "Nguồn X1" chỉ còn trong câu cấm hay câu lịch sử; K7, K18 0 Lỗi |
 | 2 | check-kit không còn Lỗi; mọi cảnh báo K13 soát tay, có lý do | Đạt khi người dùng nhận bảng "Xử lý cảnh báo" của biên bản này | 0 Lỗi; K11, K13 có lý do ở trên |
 | 3 | Phủ nguồn K12 100 % | Đạt một phần (chấp nhận hoãn) | Mã gốc đủ (K12 0 Lỗi); phủ tiêu đề mục và nguồn ngoài 11 file ở BL-17 (SP-19) |
 | 4 | Chạy thử copy; K4 trên bản copy; agent mới trả lời đúng 10 câu | Chưa đạt | Copy và máy kiểm đạt (K21 0/0, máy kiểm tài liệu của đồ án 0/0 trên bản `fa0adb6`). 10 câu: hỏi trên `9345509`, 7 câu có lệch, đã sửa, chưa hỏi lại; 3 câu của PM chưa hỏi (SP-02) |
@@ -150,7 +150,7 @@ Số nối tiếp lượt 1 (kit trích là `SP-nn`).
 - `core/sources-core.md` được copy vào mọi đồ án, kể cả repo của công ty; lý do của SP-18 (vai thay tên tài khoản) áp đúng cho file này, giữ lại thì hai file copy cùng đợt xử lý khác nhau.
 - Truy vết không mất: mục 1 ghi "playwright-ai-qa-portfolio, repo công khai của chủ kit, commit `867d71c`; URL ở `CHANGELOG.md` mục Nguồn bài học (chỉ ở kit)". Người cần mở repo vẫn tìm được bằng tên repo và commit.
 - Việc phải sửa cùng: K5 hoặc K21 thêm kiểm "tên tài khoản của chủ kit không có trong file đi theo copy" để không tái phát.
-- Cần người dùng biết thêm: tên một thư mục của repo L (thư mục bổ sung, tên có chứa tên chủ kit) được trích khoảng 50 lần trong các file đi theo copy (rules, pipeline, tooling, sources, agent). Đổi chỗ này tốn hơn (cần một bí danh định nghĩa ở mục 1); PM đề xuất giữ ở v0.1.0, ghi vào BACKLOG, trừ khi người dùng muốn đồ án công ty không có tên này.
+- Cần chủ kit biết thêm: tên một thư mục của repo L (thư mục bổ sung, tên có chứa tên chủ kit) được trích khoảng 50 lần trong các file đi theo copy (rules, pipeline, tooling, sources, agent). Đổi chỗ này tốn hơn (cần một bí danh định nghĩa ở mục 1); PM đề xuất giữ ở v0.1.0, ghi vào BACKLOG, trừ khi chủ kit muốn đồ án công ty không có tên này.
 - Nếu người dùng chỉ dùng kit cho đồ án cá nhân công khai, giữ nguyên URL cũng chấp nhận được; khi đó ghi lý do vào `sources-core.md` mục 5.
 
 ### Hai cảnh báo K11

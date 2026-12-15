@@ -89,5 +89,5 @@ Trả về cho orchestrator: danh sách TC đã sửa (để chạy lại), TC c
 
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/healer.md` (`867d71c`), nguyên văn trừ: tên agent và số bước mới (quyết định chủ kit 7); bỏ biểu tượng ở tiêu đề "Ranh giới"; mã bài học cũ L18 đổi sang PW-18, LPW-13.
-- Thêm: thứ tự ưu tiên khi sửa, trường "Đề xuất", "Không tự gọi executor" (nguồn L: `.claude/agents/healer.md`, ví dụ code rút gọn; bỏ ví dụ tăng timeout của L, trái PW-02); locator cùng nghĩa, phần tử biến mất (A `anhdang28/AI-testing/03-ai-for-qa-playbook/04-pr-review-and-cicd-integration.md` mục 5, ý; ADD-30); soát lân cận (A `anhdang28/testing-with-ai/agents/qa-reviewer-debugger.md`, ý; ADD-29); expected có vẻ sai (quyết định chủ kit 11).
+- Thêm: thứ tự ưu tiên khi sửa, trường "Đề xuất", "Không tự gọi executor" (nguồn L: `.claude/agents/healer.md`, ví dụ code rút gọn; bỏ ví dụ tăng timeout của L, trái PW-02); locator cùng nghĩa, phần tử biến mất (ADD-30); soát lân cận (ADD-29); expected có vẻ sai (quyết định chủ kit 11).
 - Không lấy: "không thay đổi expected (trừ khi rõ ràng là test viết sai logic)" của L (P chặt hơn; sổ xung đột ở `sources-core.md` mục 3, dòng 5).

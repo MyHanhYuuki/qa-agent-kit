@@ -98,6 +98,6 @@ Format `test-data.md`:
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
 - v0.2 (cụm 8-0 phần C1): mã `PW-`, `LPW-` của thân bài chuyển sang thẻ bước 2 của `pipeline-web-api-playwright.md` (BL-33).
-- Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
+- Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
 - Sửa ở v0.2 (cụm 8-0): khuôn `test-cases.csv` chỉ trỏ tooling mục 5, mã M1–M7 trỏ agent chạy test của topic (hướng dẫn PM v0.2 mục 3.7).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).

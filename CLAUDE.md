@@ -20,11 +20,18 @@ Repo này là bộ kit, không phải đồ án test. Đọc `AGENTS.md` trướ
 
 ## Nguồn và mã
 
-- Thứ tự ưu tiên khi trùng hoặc trái nhau: P → L → A → O; quyết định của chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core, lý do ghi trong quy tắc topic. Chọn bên nào thì thêm một dòng vào sổ xung đột (`core/sources-core.md` mục 3).
-- Nguồn P, L trích nguyên văn; nguồn A chỉ lấy ý, viết lại bằng lời mình, ghi `<repo>/<file>`; nguồn O diễn giải, ghi mục, không chép bảng (`core/sources-core.md` mục 5).
-- Hiệu lực: Bắt buộc khi nguồn P, L hoặc K; Khuyến nghị khi chỉ có nguồn A, O hoặc đề xuất chưa chốt.
+- Thứ tự ưu tiên khi trùng hoặc trái nhau: P → L → O; quyết định của chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core, lý do ghi trong quy tắc topic. Chọn bên nào thì thêm một dòng vào sổ xung đột (`core/sources-core.md` mục 3).
+- Nguồn P, L, B trích nguyên văn; nguồn O diễn giải, ghi mục, không chép bảng (`core/sources-core.md` mục 5).
+- Tài liệu ngoài không có giấy phép rõ ràng: chỉ lấy ý, viết lại hoàn toàn bằng lời của kit, không trích dẫn, không ghi tên tác giả hay repo, không chép câu, bảng, số minh họa; nội dung đó là ý của kit (K), hiệu lực Khuyến nghị.
+- Hiệu lực: Bắt buộc khi nguồn P, L hoặc K; Khuyến nghị khi chỉ có nguồn O, ý của kit chưa chạy thật hoặc đề xuất chưa chốt.
 - Mã `C-`, `PW-`, `LC-`, `LPW-`, `CK-<bước>-`: không đổi số, không dùng lại số, không chèn; mã mới lấy số trống tiếp theo; quy tắc bỏ thì giữ khối với dòng **Trạng thái** "đã bỏ ở vX.Y" thay vì xoá. Mã gốc ghi ở dòng **Nguồn**.
 - Một sự thật một nơi: chỗ khác trỏ bằng mã hoặc tên file + mục, không chép lại câu.
+
+## Văn phong
+
+- Viết cho nhiều người đọc: tiếng Việt kỹ thuật chuẩn, câu trung tính, rõ chủ ngữ; không dùng lối nói chuyện.
+- Không trích lời nhắn của chủ kit hay kể lại cuộc trao đổi (không đặt lời nói trong ngoặc kép, không kể ai đã dặn gì); quyết định viết thành quy tắc kèm lý do, trích bằng số quyết định.
+- Máy kiểm K24 chặn tên nguồn đã gỡ và các câu trích trò chuyện đã biết; gặp cụm mới thì thêm vào danh sách của K24.
 
 ## Ký hiệu và riêng tư
 

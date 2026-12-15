@@ -124,9 +124,9 @@ Câu hỏi gộp hai khái niệm mà tài liệu tách riêng:
 
 ### 10. Hiệu lực "Khuyến nghị" khác "Bắt buộc"; tra nguồn của một quy tắc ở đâu?
 
-- **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật) hoặc quyết định chủ kit (K). **Khuyến nghị**: chỉ có nguồn A hoặc O, hoặc đề xuất soát chưa được chủ kit chốt; agent làm theo khi điều kiện áp dụng có mặt, bỏ qua thì ghi lý do trong file đầu ra của bước (với CK-KICKOFF Khuyến nghị: ghi lý do ở `docs/ai-log.md`).
+- **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật) hoặc quyết định chủ kit (K). **Khuyến nghị**: chỉ có nguồn O hoặc ý của kit chưa chạy thật, hoặc đề xuất soát chưa được chủ kit chốt; agent làm theo khi điều kiện áp dụng có mặt, bỏ qua thì ghi lý do trong file đầu ra của bước (với CK-KICKOFF Khuyến nghị: ghi lý do ở `docs/ai-log.md`).
   - Nguồn: `docs/qa-kit/doc-standard-core.md` mục 8; `docs/qa-kit/rules-core.md` mục 1; `kickoff-checklist-core.md` "Quy ước".
-- **Tra nguồn**: dòng **Nguồn** của từng khối quy tắc (`C-`, `PW-`, `LC-`, `LPW-`) hoặc mục `## Nguồn` cuối file (văn xuôi, agent); mã nguồn P/L/A/O/K định nghĩa ở `sources-core.md` mục 1; mục nguồn đã đi đâu ở mục 2; xung đột đã giải ở mục 3 (sổ xung đột). Thứ tự ưu tiên P → L → A → O, K thắng, topic thắng core.
+- **Tra nguồn**: dòng **Nguồn** của từng khối quy tắc (`C-`, `PW-`, `LC-`, `LPW-`) hoặc mục `## Nguồn` cuối file (văn xuôi, agent); mã nguồn P/L/O/K định nghĩa ở `sources-core.md` mục 1; mục nguồn đã đi đâu ở mục 2; xung đột đã giải ở mục 3 (sổ xung đột). Thứ tự ưu tiên P → L → O, K thắng, topic thắng core.
 - **Không tra được tới cùng**: nhiều quy tắc dẫn "quyết định chủ kit 7 / 9 / 10 / 11 / 15 / 22…", "F-06", "F-18", "ADD-27", "hướng dẫn hợp nhất v0.1", "bản gom". Trong đồ án **không có danh sách nội dung các quyết định chủ kit, các phát hiện F-xx hay đề xuất ADD-xx**; `sources-core.md` mục 1 chỉ mô tả K là "Quyết định của chủ kit (2026-12-11)". Biết được hiệu lực nhưng không đọc được lý do gốc.
 
 ## Tham chiếu treo (trỏ tới kit hoặc file không được copy)

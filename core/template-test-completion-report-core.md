@@ -115,8 +115,8 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 | Rủi ro chưa xử lý, bug chưa sửa | mục 6, "Tóm tắt và khuyến nghị" |
 | Bài học liên quan tới việc test | mục 7 |
 
-- Ô "Mục tiêu / Thực tế / Đạt" cho từng tiêu chí kết thúc (Khuyến nghị; A `anhdang28/qa-testing-templates/04-reporting/test-completion-report.md`, ý viết lại).
-- Đặt kết luận, bug chưa sửa, rủi ro còn lại và phần chưa kiểm lên đầu báo cáo, số liệu sau (Khuyến nghị; A `anhdang28/testing-with-ai/skills/test-reporting/SKILL.md`, ý viết lại).
+- Ô "Mục tiêu / Thực tế / Đạt" cho từng tiêu chí kết thúc (Khuyến nghị; K).
+- Đặt kết luận, bug chưa sửa, rủi ro còn lại và phần chưa kiểm lên đầu báo cáo, số liệu sau (Khuyến nghị; K).
 
 ## Ví dụ (đồ án mẫu)
 
@@ -130,4 +130,3 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 - Khung: nguồn P: `docs/test-summary-report.md` (commit `867d71c`), giữ tên và thứ tự mục 1–8, "Notes", nhãn mở đầu (Prepared by, Scope, Results, Defects, Source); số liệu của đồ án mẫu chuyển sang mục "Ví dụ (đồ án mẫu)".
 - Thêm theo ISTQB CTFL v4.0.1 mục 5.3.2 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf, đã đọc trong đợt soát QA): bảng đánh giá tiêu chí kết thúc, sai lệch so với kế hoạch, trở ngại, rủi ro chưa xử lý; TPL-01.
 - Thêm theo kết luận soát QA (AGT-01 bản sửa): người lập khác người soát, số liệu sinh bằng script; cột Blocked / Not run và tách pass lần đầu với flaky (TPL-01); phụ lục cho đội AI agent.
-- Ý từ A (không giấy phép, chỉ lấy ý): `anhdang28/qa-testing-templates/04-reporting/test-completion-report.md`, `anhdang28/testing-with-ai/skills/test-reporting/SKILL.md`.

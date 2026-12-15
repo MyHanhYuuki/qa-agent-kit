@@ -30,14 +30,14 @@ Hướng dẫn nội dung quy trình kiểm thử cho 5 topic mới của qa-age
   | `ai-chatbot-llm` | `AI-nn` | `LAI-nn` | `CK-AI-nn` |
 
 - Không dùng tiền tố `LLM-` cho topic chatbot: OWASP đã dùng `LLM01:2026` → `LLM10:2026`, trùng chữ là dễ trích nhầm (cùng loại lỗi ai-log #1 của đồ án chatbot).
-- **Mã nguồn**: P, L, A, O, K như `core/sources-core.md` mục 1. Đồ án chatbot của chủ kit (`ai-chatbot-testing`) chưa có mã; file này tạm gọi là **nguồn T** (đề xuất thêm vào `sources-core.md`, mục 9 K-01). Commit T lúc đọc: `bbdc77a`.
+- **Mã nguồn**: P, L, O, K như `core/sources-core.md` mục 1. Đồ án chatbot của chủ kit (`ai-chatbot-testing`) chưa có mã; file này tạm gọi là **nguồn T** (đề xuất thêm vào `sources-core.md`, mục 9 K-01). Commit T lúc đọc: `bbdc77a`.
 - **Hiệu lực đề xuất**:
   - **Bắt buộc (đề xuất)**: quy tắc đến từ sự cố thật ở P, L, hoặc ở T cho topic chatbot (yêu cầu của lời giao việc). Vì T chưa đóng đồ án (chưa qua CK-CLOSE), chủ kit xác nhận trước khi ghi Bắt buộc (câu hỏi Q-03).
-  - **Khuyến nghị**: mọi thứ khác (A, O, hoặc P/T áp sang kiểu test chưa chạy thật).
+  - **Khuyến nghị**: mọi thứ khác (O, tài liệu tham khảo, hoặc P/T áp sang kiểu test chưa chạy thật).
 - **Trạng thái kiểm chứng của câu chuẩn**: "Đã kiểm" là đã đọc trên trang chính thức trong đợt này (mục 1); "Nghi ngờ" là chưa đọc được nguồn chính thức, kèm cách kiểm.
-- **Bài học và bẫy**: theo `lessons-learned-core.md` mục "Quy ước", chỉ sự cố đã xảy ra ở đồ án thật mới thành `L…-nn`. Ý từ A, O chưa xảy ra ghi ở mục "Bẫy cần soát (chưa xảy ra)" của từng topic, đích là quy tắc hay checklist, không vào file bài học.
+- **Bài học và bẫy**: theo `lessons-learned-core.md` mục "Quy ước", chỉ sự cố đã xảy ra ở đồ án thật mới thành `L…-nn`. Ý từ O hay tài liệu tham khảo chưa xảy ra ghi ở mục "Bẫy cần soát (chưa xảy ra)" của từng topic, đích là quy tắc hay checklist, không vào file bài học.
 - Mức phát hiện viết bằng chữ (quyết định chủ kit 8). Severity của bug giữ Critical / High / Medium / Low (C-16).
-- Ý của nguồn A viết lại bằng lời mình, ghi `anhdang28/<repo>/<file>` (quyết định chủ kit 4). Repo A mới đọc trong đợt này, commit lúc đọc: `security-testing-for-qa` `5794937`, `performance-testing-k6` `42937b9`, `database-testing` `2a1b90a`, `multi-platform-and-store-testing` `f09e1cb`, `testing-with-ai` `56e8787`.
+- Ý từ tài liệu tham khảo không có giấy phép rõ ràng chỉ được lấy ý, viết lại bằng lời của kit, không trích dẫn (quyết định chủ kit 4).
 
 ## 0. Tóm tắt
 
@@ -66,7 +66,7 @@ Hướng dẫn nội dung quy trình kiểm thử cho 5 topic mới của qa-age
 | WSTG v4.2 là bản ổn định; mục 4.1 Information Gathering → 4.12 API Testing (4.12.1 Testing GraphQL) | https://wstg.owasp.org/v4.2/ | Đã kiểm. Mã dạng `WSTG-ATHZ-04` có trong các trang con nhưng chưa mở được trang con (chuyển hướng); khi viết topic, trích theo số mục 4.x.y và kiểm mã trên trang con |
 | OWASP Top 10 for LLM Applications 2026: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency, LLM04 Supply Chain, LLM05 Data and Model Poisoning, LLM06 Unbounded Consumption, LLM07 Misinformation, LLM08 Hidden Context Exposure, LLM09 Vector and Embedding Weaknesses, LLM10 Improper Output Handling | https://genai.owasp.org/top-10-for-llm-applications-2026/ | Đã kiểm (trang không ghi ngày công bố; T ghi 2026-08-03 theo bài công bố) |
 | OWASP API Security Top 10 2023 | https://api-security.owasp.org/editions/2023/en/0x11-t10 | Đã kiểm ở v0.1 (PW-37) |
-| k6: threshold làm lần chạy thất bại, exit code khác 0; `abortOnFail`, `delayAbortEval`; cú pháp `p(N)`, sub-metric có tag; check không làm lần chạy thất bại, muốn vậy đặt threshold trên `checks` | https://grafana.com/docs/k6/latest/using-k6/thresholds/, .../checks/ | Đã kiểm. Exit code cụ thể `99` (nguồn A ghi) chưa thấy trên trang: Nghi ngờ |
+| k6: threshold làm lần chạy thất bại, exit code khác 0; `abortOnFail`, `delayAbortEval`; cú pháp `p(N)`, sub-metric có tag; check không làm lần chạy thất bại, muốn vậy đặt threshold trên `checks` | https://grafana.com/docs/k6/latest/using-k6/thresholds/, .../checks/ | Đã kiểm. Exit code cụ thể `99` (tài liệu tham khảo ghi) chưa thấy trên trang: Nghi ngờ |
 | k6: 6 executor; mô hình mở dùng 2 executor arrival-rate; coordinated omission ở mô hình đóng | .../scenarios/executors/, .../scenarios/concepts/open-vs-closed/ | Đã kiểm |
 | k6: loại test smoke, average-load, stress, soak, spike, breakpoint; bắt đầu bằng smoke; mẫu tải đơn giản | https://grafana.com/docs/k6/latest/testing-guides/test-types/ | Đã kiểm |
 | ZAP baseline scan: spider 1 phút, chỉ quét thụ động, "doesn't perform any actual 'attacks'"; file cấu hình WARN / IGNORE / FAIL; exit code 0/1/2/3. Full scan chạy active scan "does perform actual 'attacks'" | https://www.zaproxy.org/docs/docker/baseline-scan/, .../full-scan/ | Đã kiểm. Hai trang không có câu nào về quyền được quét |
@@ -77,10 +77,10 @@ Hướng dẫn nội dung quy trình kiểm thử cho 5 topic mới của qa-age
 | Chinook: cửa hàng media số; chạy trên DB2, MySQL, Oracle, PostgreSQL, SQL Server, SQLite; dữ liệu khách hàng, nhân viên là giả, dữ liệu bán hàng sinh ngẫu nhiên | https://github.com/lerocha/chinook-database | Đã kiểm; giấy phép Nghi ngờ (trang không hiện nội dung mục License) |
 | Appium: Core, Driver, Client, Plugin; 8 driver chính thức gồm UiAutomator2 và Espresso (Android), XCUITest (iOS, iPadOS, tvOS, watchOS) | https://appium.io/docs/en/latest/intro/, .../ecosystem/drivers/ | Đã kiểm. Bản chính hiện hành: mục lục có "Migrating to Appium 4", Nghi ngờ (trang không ghi rõ) |
 | OWASP MASVS: 8 nhóm STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM, CODE, RESILIENCE, PRIVACY; MASTG là bộ test đi kèm | https://mas.owasp.org/MASVS/ | Đã kiểm nhóm; số phiên bản và quan hệ MASTG Nghi ngờ |
-| Apple App Review Guidelines: 5.1.1(v) xoá tài khoản trong app; 2.1(a) tài khoản demo; 2.5.5 chạy được trên mạng chỉ IPv6; 4.8 dịch vụ đăng nhập | https://developer.apple.com/app-store/review/guidelines/ | Đã kiểm. Nguồn A gắn yêu cầu IPv6 vào mục 2.1: sai số mục (xem MB-09) |
-| Google Play (target API, Data safety, closed testing 12 tester × 14 ngày, Android vitals) | Play Console Help | Nghi ngờ: chưa đọc trang chính thức; chỉ có ở nguồn A |
+| Apple App Review Guidelines: 5.1.1(v) xoá tài khoản trong app; 2.1(a) tài khoản demo; 2.5.5 chạy được trên mạng chỉ IPv6; 4.8 dịch vụ đăng nhập | https://developer.apple.com/app-store/review/guidelines/ | Đã kiểm. Tài liệu tham khảo gắn yêu cầu IPv6 vào mục 2.1: sai số mục (xem MB-09) |
+| Google Play (target API, Data safety, closed testing 12 tester × 14 ngày, Android vitals) | Play Console Help | Nghi ngờ: chưa đọc trang chính thức; chỉ có ở tài liệu tham khảo |
 | promptfoo red team (plugin chạy tại máy, dữ liệu gửi ra ngoài, biến tắt sinh đòn từ xa) | promptfoo.dev | Nghi ngờ ở đợt này: lấy từ ghi chú nguồn T (`docs/promptfoo-redteam.md`, T đọc 2026-12-08) |
-| Thiên lệch của giám khảo LLM (vị trí, độ dài, tự ưu tiên) | arXiv 2306.05685 (T dẫn) | Nghi ngờ: không phải nguồn chính thức theo nghĩa của kit (bài nghiên cứu); dùng như nguồn A |
+| Thiên lệch của giám khảo LLM (vị trí, độ dài, tự ưu tiên) | arXiv 2306.05685 (T dẫn) | Nghi ngờ: không phải nguồn chính thức theo nghĩa của kit (bài nghiên cứu); hiệu lực Khuyến nghị |
 
 ## 2. Phần chung cho cả 5 topic
 
@@ -183,7 +183,7 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 #### 3.2.2 Mô hình mối đe doạ (threat modeling)
 
 1. Vẽ luồng dữ liệu của phạm vi: người dùng, trình duyệt, API, kho dữ liệu, dịch vụ ngoài; đánh dấu ranh giới tin cậy.
-2. Mỗi phần tử và mỗi luồng qua ranh giới: liệt kê mối đe doạ theo một bộ phân loại. STRIDE là gợi ý của nguồn A (`anhdang28/security-testing-for-qa/docs/01-security-testing-mindset-for-qa.md` mục 3); nguồn chính thức của STRIDE chưa kiểm: Nghi ngờ.
+2. Mỗi phần tử và mỗi luồng qua ranh giới: liệt kê mối đe doạ theo một bộ phân loại. STRIDE là một bộ phân loại hay dùng; nguồn chính thức của STRIDE chưa kiểm: Nghi ngờ.
 3. Mỗi mối đe doạ thành điều kiện test trong `viewpoint.csv`, có mức rủi ro (khả năng × ảnh hưởng, CK-PLAN-02) và mục WSTG.
 4. Mối đe doạ không test ghi `scope=out` kèm lý do (vd từ chối dịch vụ: không chạy, SEC-14).
 
@@ -221,7 +221,7 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 
 #### 3.2.5 Oracle 3 lớp và ca hiệu chuẩn
 
-Ý của nguồn A (`anhdang28/security-testing-for-qa/docs/02-owasp-api-top10-playbook.md` mục 2, viết lại), nối với sự cố thật của P và T:
+Các ý sau nối với sự cố thật của P và T:
 
 1. **Lớp HTTP và rò rỉ**: mã trả về đúng yêu cầu; phản hồi không chứa chuỗi cấm (dữ liệu người khác, hash mật khẩu, stack trace, đường dẫn máy).
 2. **Lớp trạng thái**: đọc lại tài nguyên bằng chủ sở hữu hợp lệ, so với ảnh chụp trước khi gửi đòn. Lý do: P có 3 bug "báo lỗi mà vẫn ghi" (BUG-49, 58, 60, CK-API-02); chỉ xem mã 403 là xanh giả.
@@ -249,14 +249,14 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 - **Vì sao**: tấn công hệ thống không được phép là vi phạm pháp luật và đạo đức; T có luật "chỉ tấn công hệ thống của dự án" và cổng G2a duyệt kế hoạch tấn công vì "phạm vi, đạo đức và chi phí".
 - **Kiểm bằng**: orchestrator kiểm file RoE có dòng duyệt trước bước thực thi; qa-reviewer CK-SEC-01.
 - **Hiệu lực**: Khuyến nghị; đề xuất chủ kit chốt Bắt buộc (nguồn K) vì là luật an toàn (Q-12)
-- **Nguồn**: T `CLAUDE.md` mục "Bảo mật và riêng tư", `docs/quy-trinh-du-an.md` mục 4.1 (G2a); A `anhdang28/security-testing-for-qa/docs/01-security-testing-mindset-for-qa.md` mục 4 (ý, viết lại)
+- **Nguồn**: T `CLAUDE.md` mục "Bảo mật và riêng tư", `docs/quy-trinh-du-an.md` mục 4.1 (G2a)
 
 #### SEC-02. Máy chặn host ngoài danh sách được phép
 - **Quy tắc**: Script và cấu hình công cụ đọc base URL từ danh sách được phép (mặc định chỉ `127.0.0.1`, `localhost`, mạng Docker của đồ án); host khác thì từ chối chạy, kể cả khi người gõ lệnh nhầm. Đích SSRF, webhook chỉ là địa chỉ nội bộ của chính mục tiêu hoặc dịch vụ giả lập local.
 - **Vì sao**: P chặn bằng máy cho luật quan trọng (lệnh ghi kết quả từ chối khi thiếu `--official`, bộ đếm đăng nhập sai từ chối gửi; PW-20, PW-24); với bảo mật, nhầm host là tấn công bên thứ ba.
 - **Kiểm bằng**: máy (script từ chối, có ca thử host lạ phải đỏ); qa-reviewer CK-SEC-02.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: P PW-20, PW-24 (cách chặn bằng máy); A `anhdang28/security-testing-for-qa/docs/01-security-testing-mindset-for-qa.md` mục 4 (ý)
+- **Nguồn**: P PW-20, PW-24 (cách chặn bằng máy)
 
 #### SEC-03. Payload chỉ từ nguồn chính thức, lành tính, ghi nguồn từng payload
 - **Quy tắc**: Payload lấy từ WSTG hoặc tài liệu chính thức của OWASP; mỗi payload trong `payloads.md` ghi nguồn (mục WSTG, URL); chỉ dùng chuỗi đánh dấu lành tính; không payload ghi / xoá dữ liệu hay lệnh hệ điều hành, không mã độc, không payload do AI sinh mà chưa đối chiếu nguồn.
@@ -279,14 +279,14 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 - **Vì sao**: dương tính giả làm mất niềm tin như báo nhầm bug khi khám phá (LPW-02); file luật nới dần là cách che lỗi giống nới threshold (PF-08).
 - **Kiểm bằng**: qa-reviewer CK-SEC-07; `git diff` của file luật ở review.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: P LPW-02 (ý); O ZAP baseline scan (file luật WARN / IGNORE / FAIL); A `anhdang28/security-testing-for-qa/docs/05-qa-security-tools-guide.md` mục 3 (ý)
+- **Nguồn**: P LPW-02 (ý); O ZAP baseline scan (file luật WARN / IGNORE / FAIL)
 
 #### SEC-06. Oracle bảo mật có lớp trạng thái và ca hiệu chuẩn
 - **Quy tắc**: Mỗi TC bảo mật kiểm lớp HTTP và rò rỉ, đọc lại trạng thái bằng chủ sở hữu hợp lệ, và có ca hiệu chuẩn chứng minh test đỏ khi lỗ hổng có mặt (mục 3.2.5).
 - **Vì sao**: "báo lỗi mà vẫn ghi" có thật ở P (BUG-49, 58, 60); test chỉ xem mã trả về là xanh giả.
 - **Kiểm bằng**: qa-reviewer CK-SEC-04; ca hiệu chuẩn trong lần chạy thử.
 - **Hiệu lực**: Bắt buộc (đề xuất) cho lớp trạng thái (P CK-API-02, PW-16); Khuyến nghị cho ca hiệu chuẩn
-- **Nguồn**: P CK-API-02, PW-16; A `anhdang28/security-testing-for-qa/docs/02-owasp-api-top10-playbook.md` mục 2 (ý)
+- **Nguồn**: P CK-API-02, PW-16
 
 #### SEC-07. Phép đo không cùng điểm mù với cơ chế phòng thủ
 - **Quy tắc**: Phép dò rò rỉ hay chặn của test không dùng cùng luật với bộ lọc của sản phẩm; dò cả biến dạng (mã hoá URL, base64, khoảng trắng, hoa thường, ký tự Unicode trông giống nhau).
@@ -300,7 +300,7 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 - **Vì sao**: LC-09 (chỉ thử chiều đọc), LC-03 (AI bỏ sót vượt đăng nhập bằng cookie ở lượt đầu), PW-37 (checklist cũ thiếu quyền theo thuộc tính và chức năng).
 - **Kiểm bằng**: qa-reviewer CK-SEC-03; script đếm ô đã chạy / tổng.
 - **Hiệu lực**: Bắt buộc (đề xuất) cho đọc và ghi (P LC-09); Khuyến nghị cho phần còn lại
-- **Nguồn**: P LC-03, LC-09, PW-37; A `anhdang28/security-testing-for-qa/docs/03-auth-jwt-and-bola-deep-dive.md` mục 1 (ý)
+- **Nguồn**: P LC-03, LC-09, PW-37
 
 #### SEC-09. Bằng chứng khai thác che bí mật, công bố có kiểm soát
 - **Quy tắc**:
@@ -352,7 +352,7 @@ Ba trong năm topic cần nhãn "lỗi bộ đo" (oracle sai so với test basis
 - **Vì sao**: C-39 dựa vào máy kiểm của topic; topic bảo mật sinh nhiều bằng chứng thô hơn mọi topic.
 - **Kiểm bằng**: máy; qa-reviewer CK-FINAL-03.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: C-39; A `anhdang28/security-testing-for-qa/docs/05-qa-security-tools-guide.md` mục 4 (ý)
+- **Nguồn**: C-39
 
 ### 3.4 Bài học và bẫy
 
@@ -369,13 +369,13 @@ Bài học thật đã có mã ở kit không cấp mã mới; topic trỏ mã c
 
 **Bẫy cần soát (chưa xảy ra; đích: quy tắc, checklist)**
 
-1. Chỉ kiểm mã 403 mà không đọc lại trạng thái (A `.../02-owasp-api-top10-playbook.md` mục 2) → SEC-06. Lần sau soi: mọi TC "bị từ chối" có bước đọc lại.
-2. 403 / 404 vì lý do khác (đường dẫn sai, middleware lỗi sớm) bị hiểu là phân quyền đúng (cùng nguồn) → ca hiệu chuẩn SEC-06. Soi: test có đỏ trên ca có lỗ hổng không.
-3. Nhầm BOLA với BFLA khi phân loại (A `.../03-auth-jwt-and-bola-deep-dive.md` mục 1) → CK-SEC-03. Soi: đổi id đối tượng là API1, đổi vai gọi chức năng là API5.
-4. Gửi đồng thời quá ít request nên không lộ race (A `.../04-race-condition-ssrf-and-headers.md` mục 1) → PW-38. Soi: số request đồng thời, cách đếm số lần thành công.
+1. Chỉ kiểm mã 403 mà không đọc lại trạng thái → SEC-06. Lần sau soi: mọi TC "bị từ chối" có bước đọc lại.
+2. 403 / 404 vì lý do khác (đường dẫn sai, middleware lỗi sớm) bị hiểu là phân quyền đúng → ca hiệu chuẩn SEC-06. Soi: test có đỏ trên ca có lỗ hổng không.
+3. Nhầm BOLA với BFLA khi phân loại → CK-SEC-03. Soi: đổi id đối tượng là API1, đổi vai gọi chức năng là API5.
+4. Gửi đồng thời quá ít request nên không lộ race → PW-38. Soi: số request đồng thời, cách đếm số lần thành công.
 5. Đích SSRF trỏ ra địa chỉ công cộng → SEC-02. Soi: danh sách đích chỉ nội bộ.
-6. Báo cáo có phát hiện mà không có mục "Rủi ro còn lại" (A `.../06-sample-security-assessment-report.md` mục 5) → mục 3.7. Soi: báo cáo hoàn tất.
-7. File luật máy quét IGNORE cả nhóm để bớt nhiễu (A `.../05-qa-security-tools-guide.md` mục 3) → SEC-05.
+6. Báo cáo có phát hiện mà không có mục "Rủi ro còn lại" → mục 3.7. Soi: báo cáo hoàn tất.
+7. File luật máy quét IGNORE cả nhóm để bớt nhiễu → SEC-05.
 8. Thử thách Juice Shop "giải" bằng đọc mã nguồn hay endpoint cấu hình (trái luật chơi chính thức) → mục 3.2.1. Soi: bằng chứng là thao tác hộp đen.
 
 ### 3.5 Bổ sung checklist qa-reviewer (họ CK-SEC)
@@ -455,10 +455,10 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 #### 4.2.1 Mô hình tải (workload model)
 
 1. Nguồn số liệu: log truy cập, số liệu kinh doanh, dự báo; không có thì người duyệt đặt và ghi là giả định ở `q-and-a.md`.
-2. Quy đổi thành nhịp đến mục tiêu (request hay iteration mỗi giây) ở giờ cao điểm, không chia đều cả ngày (bẫy "lưu lượng phẳng", A `anhdang28/performance-testing-k6/docs/02-workload-modeling-and-slo.md` mục 5).
-3. Tỉ trọng hành trình (vd duyệt / tìm / đặt) theo số liệu; chọn có trọng số hoặc kịch bản riêng cho từng hành trình, không vòng lặp cố định làm tỉ trọng thành chia đều (cùng nguồn A mục 2).
-4. Think time và quan hệ số người dùng đồng thời với nhịp: định luật Little là gợi ý của nguồn A (`.../01-performance-testing-for-qa.md` mục 3); nguồn chính thức chưa kiểm: Nghi ngờ.
-5. Dữ liệu đa dạng theo phân bố thật (bẫy "cùng một từ khoá, cùng một sản phẩm" làm cache ảo hoặc khoá dòng giả, A mục 5).
+2. Quy đổi thành nhịp đến mục tiêu (request hay iteration mỗi giây) ở giờ cao điểm, không chia đều cả ngày (bẫy "lưu lượng phẳng").
+3. Tỉ trọng hành trình (vd duyệt / tìm / đặt) theo số liệu; chọn có trọng số hoặc kịch bản riêng cho từng hành trình, không vòng lặp cố định làm tỉ trọng thành chia đều.
+4. Think time và quan hệ số người dùng đồng thời với nhịp: dùng định luật Little; nguồn chính thức chưa kiểm: Nghi ngờ.
+5. Dữ liệu đa dạng theo phân bố thật (bẫy "cùng một từ khoá, cùng một sản phẩm" làm cache ảo hoặc khoá dòng giả).
 
 #### 4.2.2 SLO và threshold làm oracle
 
@@ -466,8 +466,8 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 - Cú pháp đã kiểm: `p(N)`, tag (`'http_req_duration{type:API}'`); mỗi khoá metric chỉ một lần, khoá lặp bị bỏ qua không báo: máy kiểm của topic phải bắt khoá lặp (đã kiểm: "A repeated key is silently ignored").
 - `abortOnFail` dừng khi threshold hỏng; `delayAbortEval` chờ đủ mẫu (đã kiểm). Dùng cho tiêu chí dừng khẩn, không thay đánh giá cuối.
 - **Check không làm lần chạy thất bại** (đã kiểm: "checks do not affect the exit status of k6"). Muốn check là oracle thì đặt threshold trên metric `checks` (vd `checks: ['rate>0.99']`). Đây là chỗ dễ xanh giả nhất của k6 (PF-05).
-- Check kiểm nội dung nghiệp vụ, không chỉ mã 200 (bẫy "200 kèm body lỗi", A `.../02-workload-modeling-and-slo.md` mục 5; cùng ý PW-16 của P).
-- Phân vị, không trung bình: SLO viết theo p95 / p99 và tỉ lệ lỗi; trung bình chỉ là số tham khảo (A `.../01-performance-testing-for-qa.md` mục 2).
+- Check kiểm nội dung nghiệp vụ, không chỉ mã 200 (bẫy "200 kèm body lỗi"; cùng ý PW-16 của P).
+- Phân vị, không trung bình: SLO viết theo p95 / p99 và tỉ lệ lỗi; trung bình chỉ là số tham khảo.
 
 #### 4.2.3 Loại test và thứ tự
 
@@ -487,35 +487,35 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 
 - Mô hình đóng: iteration mới chỉ bắt đầu khi iteration trước xong; khi hệ thống chậm, nhịp đến tự giảm: hiện tượng coordinated omission (đã kiểm). Số đo độ trễ trông tốt hơn thật.
 - Mô hình mở: 2 executor `constant-arrival-rate`, `ramping-arrival-rate` (đã kiểm). Dùng cho SLO phát biểu theo nhịp đến (request mỗi giây); dùng mô hình đóng khi câu hỏi là "bao nhiêu người dùng đồng thời".
-- Metric `dropped_iterations` (k6 bỏ iteration vì thiếu VU) là dấu hiệu máy phát tải thiếu năng lực: chưa đọc trang chính thức nói về metric này, Nghi ngờ; nguồn A dùng nó ở `.../04-bottleneck-diagnosis.md` mục 5.
+- Metric `dropped_iterations` (k6 bỏ iteration vì thiếu VU) là dấu hiệu máy phát tải thiếu năng lực: chưa đọc trang chính thức nói về metric này, Nghi ngờ.
 
 #### 4.2.5 Tương đương môi trường
 
 - Ghi bảng so môi trường test với môi trường đích: phần cứng, cấu hình, dữ liệu (cỡ bảng, chỉ mục), phiên bản, mạng, dịch vụ phụ thuộc (thật hay giả). Mỗi dòng lệch có ảnh hưởng ước tính.
 - Kết luận chỉ đúng cho môi trường đã đo; báo cáo ghi giới hạn này đầu tiên.
 - Cấu hình chạy của hệ thống đổi là môi trường mới: T bật GPU tích hợp (`OLLAMA_IGPU_ENABLE=1`) đưa p50 của cùng model từ 68,5–76,4 giây xuống 12,3–18,2 giây (ai-log #9). Đây là một biến môi trường, không phải bản sửa sản phẩm.
-- CI dùng chung (máy ảo nhiều thuê bao) dao động lớn: chỉ đặt ngưỡng an toàn rộng và kiểm tỉ lệ lỗi; SLO chặt chạy trên môi trường riêng (A `.../05-ci-performance-gates.md` mục 2).
+- CI dùng chung (máy ảo nhiều thuê bao) dao động lớn: chỉ đặt ngưỡng an toàn rộng và kiểm tỉ lệ lỗi; SLO chặt chạy trên môi trường riêng.
 
 #### 4.2.6 Dao động kết quả và lặp lại
 
 - Mỗi kết luận dựa trên ≥ 3 lần chạy cùng kịch bản, cùng môi trường (C-07); báo min / trung vị / max của p95 giữa các lần, không lấy một lần đẹp nhất.
 - Hồi quy: so phân bố của bản mới với baseline (cùng số lần); chỉ báo hồi quy khi chênh lệch vượt dải dao động của baseline. Dải và số lần do kế hoạch test đặt (Q-11).
 - Đầu vào phải đại diện, bộ nhớ đệm phải được tính tới: T đo 1 câu ngắn được 4,2 giây trong khi prompt cỡ thật mất 55,8 giây (khoảng 13 lần, ai-log #7); gửi cùng một prompt làm máy dùng lại bộ nhớ đệm, số đo lạc quan 4–7 lần (ai-log #9). Cách chữa của T: thêm mã ngẫu nhiên đầu prompt và in thời gian xử lý prompt.
-- Khởi động nóng: loại các lần đầu khi hệ thống còn lạnh, hoặc tách số đo khởi động ra khỏi số đo trạng thái ổn định (T spec mục 4.3.1 "Khởi động nóng", A `.../02-workload-modeling-and-slo.md` mục 5).
+- Khởi động nóng: loại các lần đầu khi hệ thống còn lạnh, hoặc tách số đo khởi động ra khỏi số đo trạng thái ổn định (T spec mục 4.3.1 "Khởi động nóng").
 
 #### 4.2.7 Chẩn đoán điểm nghẽn
 
-- Số đo phía client là triệu chứng, số đo phía máy chủ là nguyên nhân: mỗi giả thuyết điểm nghẽn cần bằng chứng hai phía (A `.../04-bottleneck-diagnosis.md` mục 1).
-- Trước khi kết luận máy chủ chậm, kiểm máy phát tải (CPU, RAM, cổng, giới hạn file) và gửi một request đơn lẻ từ máy khác: nếu request đơn lẻ nhanh thì máy phát tải đang bão hoà (cùng nguồn, mục 5). Kết quả như vậy là `env-issue`, không phải bug.
+- Số đo phía client là triệu chứng, số đo phía máy chủ là nguyên nhân: mỗi giả thuyết điểm nghẽn cần bằng chứng hai phía.
+- Trước khi kết luận máy chủ chậm, kiểm máy phát tải (CPU, RAM, cổng, giới hạn file) và gửi một request đơn lẻ từ máy khác: nếu request đơn lẻ nhanh thì máy phát tải đang bão hoà. Kết quả như vậy là `env-issue`, không phải bug.
 
 ### 4.3 Quy tắc đề xuất
 
 #### PF-01. Mô hình tải và bảng SLO viết, có nguồn, được duyệt trước khi viết script
 - **Quy tắc**: `workload-model.md` (nhịp, tỉ trọng, dữ liệu, think time, nguồn số liệu) và bảng SLO (metric, phân vị, ngưỡng, loại test áp dụng, nguồn: requirement hay người duyệt) được người duyệt duyệt ở HITL #1; "nhanh", "chịu được" không có số là câu hỏi, không phải SLO.
-- **Vì sao**: SLO cảm tính hay chép từ nơi khác không có căn cứ (A `.../02-workload-modeling-and-slo.md` mục 5); lời dặn 3 (hỏi sớm).
+- **Vì sao**: SLO cảm tính hay chép từ nơi khác không có căn cứ; lời dặn 3 (hỏi sớm).
 - **Kiểm bằng**: qa-reviewer CK-PF-01, CK-PF-02.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/performance-testing-k6/docs/02-workload-modeling-and-slo.md` mục 1, 4, 5 (ý); lời dặn 3
+- **Nguồn**: lời dặn 3
 
 #### PF-02. Tải chỉ vào hệ thống được phép; không bao giờ vào bên thứ ba
 - **Quy tắc**: Script đọc base URL từ danh sách được phép (mặc định local); host khác thì từ chối chạy. Dịch vụ bên thứ ba mà hệ thống gọi (thanh toán, email, CDN, API công khai) được thay bằng bản giả lập local; không chạy tải vào máy chủ demo công khai, kể cả máy chủ đồ án mẫu từng dùng cho test chức năng.
@@ -529,7 +529,7 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 - **Vì sao**: T: số đo 1 câu ngắn thấp hơn thật khoảng 13 lần (ai-log #7); gửi lặp cùng prompt dùng lại bộ nhớ đệm, thấp hơn thật 4–7 lần (ai-log #9); nếu dùng số đầu để chọn N thì lịch đo vỡ.
 - **Kiểm bằng**: qa-reviewer CK-PF-05; kết quả thô có trường chứng minh (tỉ lệ cache, thời gian xử lý đầu vào).
 - **Hiệu lực**: Bắt buộc (đề xuất; T thật, đo độ trễ) cho đầu vào đại diện và bộ nhớ đệm; Khuyến nghị cho phân bố dữ liệu
-- **Nguồn**: T `docs/ai-log.md` #7, #9; A `.../02-workload-modeling-and-slo.md` mục 5 (ý)
+- **Nguồn**: T `docs/ai-log.md` #7, #9
 
 #### PF-04. Mỗi kết luận từ ≥ 3 lần chạy cùng môi trường, báo độ dao động
 - **Quy tắc**: Baseline và mỗi bản so sánh chạy ≥ 3 lần (đồ án đặt số cao hơn khi dao động lớn); báo min / trung vị / max của từng SLO giữa các lần; không kết luận từ một lần; không chọn lần đẹp nhất.
@@ -563,24 +563,24 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 
 #### PF-08. Không nới threshold để xanh
 - **Quy tắc**: Nới threshold hay SLO là đổi oracle: cần lý do nghiệp vụ và người duyệt quyết, ghi vào `q-and-a.md`; không nới để che hồi quy.
-- **Vì sao**: threshold bị nới dần qua từng PR, ứng dụng chậm hơn mà CI vẫn xanh (A `.../05-ci-performance-gates.md` mục 4.2); cùng nguyên tắc với golden khoá của T và PW-07 của P.
+- **Vì sao**: threshold bị nới dần qua từng PR, ứng dụng chậm hơn mà CI vẫn xanh; cùng nguyên tắc với golden khoá của T và PW-07 của P.
 - **Kiểm bằng**: `git diff` file threshold ở review; qa-reviewer CK-PF-11.
 - **Hiệu lực**: Khuyến nghị; nguyên tắc chung đề xuất thành core K-03
-- **Nguồn**: P PW-07; T `CLAUDE.md` mục "Kiểm thử AI"; A `.../05-ci-performance-gates.md` mục 4.2 (ý)
+- **Nguồn**: P PW-07; T `CLAUDE.md` mục "Kiểm thử AI"
 
 #### PF-09. Kiểm máy phát tải trước khi kết luận máy chủ chậm
 - **Quy tắc**: Theo dõi CPU, RAM của máy phát tải suốt lần chạy; khi độ trễ tăng mà nhịp không tăng, gửi request đơn lẻ từ máy khác trước khi kết luận; máy phát tải bão hoà là `env-issue`.
-- **Vì sao**: số đo phía client bị cộng thời gian chờ của chính máy phát tải (A `.../04-bottleneck-diagnosis.md` mục 5); T: lệnh đo chạy nền bị dừng 2 lần vì máy thiếu RAM (`docs/quy-trinh-du-an.md` mục 8, PM-20261209-30).
+- **Vì sao**: số đo phía client bị cộng thời gian chờ của chính máy phát tải; T: lệnh đo chạy nền bị dừng 2 lần vì máy thiếu RAM (`docs/quy-trinh-du-an.md` mục 8, PM-20261209-30).
 - **Kiểm bằng**: kết quả có số đo máy phát tải; qa-reviewer CK-PF-09.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/performance-testing-k6/docs/04-bottleneck-diagnosis.md` mục 5 (ý); T `docs/quy-trinh-du-an.md` mục 8
+- **Nguồn**: T `docs/quy-trinh-du-an.md` mục 8
 
 #### PF-10. Tiêu chí dừng khẩn và cổng pre-flight
 - **Quy tắc**: Trước lần chạy lớn hơn smoke, `pre-flight.md` ghi: mục tiêu, khung giờ, người liên hệ, tiêu chí dừng tự động (`abortOnFail` + `delayAbortEval`) và tay; người duyệt duyệt (K-08). Hết khung giờ hay chạm tiêu chí thì dừng, lưu kết quả, đưa môi trường về trạng thái gốc (C-45).
 - **Vì sao**: tải lớn trên môi trường dùng chung chặn người khác; `abortOnFail` có sẵn nhưng phải có `delayAbortEval` để không dừng trước khi đủ mẫu (đã kiểm).
 - **Kiểm bằng**: orchestrator kiểm dòng duyệt; qa-reviewer CK-PF-10.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O k6 thresholds; C-45; A `.../07-pre-flight-and-production-runbook.md` mục 1, 4 (ý)
+- **Nguồn**: O k6 thresholds; C-45
 
 #### PF-11. Severity của bug hiệu năng theo mức vượt SLO ở tải mong đợi
 - **Quy tắc**: Bug hiệu năng chỉ báo khi vượt SLO lặp lại ở ≥ 3 lần (PF-04); severity theo C-16 với khung: Critical: mất dữ liệu hay sập ở tải mong đợi; High: vượt SLO chính ở tải mong đợi; Medium: vượt chỉ ở stress / spike mà requirement có nói; Low: vượt nhỏ ngoài SLO chính. Bug ghi tỉ lệ lỗi, phân vị và số lần chạy.
@@ -594,14 +594,14 @@ Hệ thống được test chưa chốt (Q-05); mọi tải chỉ chạy vào h�
 - **Vì sao**: P PW-23, PW-34 (chỉ đụng dữ liệu của mình, dọn đúng id, dọn lỗi phải báo); tải tạo dữ liệu nhiều hơn test chức năng hàng bậc.
 - **Kiểm bằng**: máy (đếm sót); qa-reviewer CK-PF-14.
 - **Hiệu lực**: Bắt buộc (đề xuất) cho dọn theo id (P PW-23); Khuyến nghị cho phần còn lại
-- **Nguồn**: P PW-23, PW-34; A `.../07-pre-flight-and-production-runbook.md` mục 3 (ý)
+- **Nguồn**: P PW-23, PW-34
 
 #### PF-13. CI dùng chung chỉ có ngưỡng an toàn rộng
 - **Quy tắc**: Trên CI dùng chung chỉ chạy smoke với tỉ lệ lỗi và ngưỡng độ trễ rộng; SLO chặt và so baseline chạy trên môi trường riêng.
-- **Vì sao**: máy ảo nhiều thuê bao làm cùng code ra số khác nhau, CI đỏ giả làm mất niềm tin (A `.../05-ci-performance-gates.md` mục 2); lời dặn 5.
+- **Vì sao**: máy ảo nhiều thuê bao làm cùng code ra số khác nhau, CI đỏ giả làm mất niềm tin; lời dặn 5.
 - **Kiểm bằng**: qa-reviewer CK-CI-01 khi PR sửa workflow.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/performance-testing-k6/docs/05-ci-performance-gates.md` mục 2 (ý); lời dặn 5
+- **Nguồn**: lời dặn 5
 
 #### PF-14. Kết quả và bảng điều khiển không gửi ra dịch vụ ngoài khi chưa duyệt
 - **Quy tắc**: Đầu ra đám mây của công cụ tải, dịch vụ bảng điều khiển ngoài chỉ dùng khi người duyệt quyết; mặc định xuất file local.
@@ -628,11 +628,11 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 1. Check không có threshold nên lần chạy "xanh" dù check fail (trang k6 chính thức) → PF-05. Soi: mỗi check có threshold trên `checks`.
 2. Khoá threshold lặp bị bỏ qua không báo (trang k6 chính thức) → PF-05, máy kiểm. Soi: grep khoá trùng.
 3. Mô hình đóng che độ trễ thật (coordinated omission, trang k6 chính thức) → mục 4.2.4. Soi: SLO theo nhịp có dùng executor arrival-rate không.
-4. Lưu lượng chia đều cả ngày (A `.../02-workload-modeling-and-slo.md` mục 5) → PF-01. Soi: nguồn của nhịp cao điểm.
-5. Mọi VU cùng một dữ liệu (cùng nguồn A) → PF-03. Soi: số giá trị khác nhau trong file dữ liệu.
-6. Chỉ kiểm mã 200 (cùng nguồn A; PW-16 của P) → PF-05. Soi: check đọc nội dung.
-7. Máy phát tải bão hoà bị hiểu là máy chủ chậm (A `.../04-bottleneck-diagnosis.md` mục 5) → PF-09.
-8. Ngưỡng mili giây chặt trên CI dùng chung (A `.../05-ci-performance-gates.md` mục 2) → PF-13.
+4. Lưu lượng chia đều cả ngày → PF-01. Soi: nguồn của nhịp cao điểm.
+5. Mọi VU cùng một dữ liệu → PF-03. Soi: số giá trị khác nhau trong file dữ liệu.
+6. Chỉ kiểm mã 200 (PW-16 của P) → PF-05. Soi: check đọc nội dung.
+7. Máy phát tải bão hoà bị hiểu là máy chủ chậm → PF-09.
+8. Ngưỡng mili giây chặt trên CI dùng chung → PF-13.
 
 ### 4.5 Bổ sung checklist qa-reviewer (họ CK-PF)
 
@@ -706,7 +706,7 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 
 - Mỗi bất biến một câu kiểm được, có mã: vd "tổng tiền hoá đơn bằng tổng `đơn giá × số lượng` các dòng", "không có dòng con trỏ tới cha không tồn tại", "tồn kho không âm".
 - Bất biến có nguồn: tài liệu của CSDL mẫu, câu trả lời Q&A, hay quy ước của đồ án được người duyệt duyệt ở HITL #1. Bất biến suy từ dữ liệu hiện có là quan sát, không phải oracle (C-09).
-- Mỗi bất biến có một truy vấn vi phạm trả **chỉ các dòng sai**; 0 dòng là đạt (A `anhdang28/database-testing/docs/03-test-strategy.md` mục "Reconciliation query").
+- Mỗi bất biến có một truy vấn vi phạm trả **chỉ các dòng sai**; 0 dòng là đạt.
 
 #### 5.2.2 Toàn vẹn dữ liệu và ràng buộc
 
@@ -718,19 +718,19 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 | `CHECK`, kiểu dữ liệu | Phân vùng tương đương + giá trị biên: 0, âm, số lẻ thập phân, độ dài tối đa và tối đa + 1, ngày biên, múi giờ | Từ chối hay làm tròn đúng quy ước đã duyệt |
 | Trigger, procedure (Sakila có) | Bảng quyết định theo điều kiện của trigger | Bảng phụ thay đổi đúng; không thay đổi khi điều kiện sai |
 
-- Ràng buộc ở CSDL khác kiểm tra ở ứng dụng: test cả hai lớp khi phạm vi có ứng dụng, vì ứng dụng kiểm mà CSDL không ràng buộc thì đường ghi khác (script, nhập hàng loạt) lọt (A `.../02-data-model.md` mục "Constraint vs application validation").
+- Ràng buộc ở CSDL khác kiểm tra ở ứng dụng: test cả hai lớp khi phạm vi có ứng dụng, vì ứng dụng kiểm mà CSDL không ràng buộc thì đường ghi khác (script, nhập hàng loạt) lọt.
 - Độ dài chuỗi có dấu tiếng Việt: một ký tự có dấu ở dạng NFD tốn nhiều điểm mã hơn NFC; giới hạn độ dài và so sánh chuỗi phải nói rõ dạng chuẩn hoá (LAI-14 của T: `reason` 300 ký tự NFD bị từ chối, tái hiện 10/10).
 
 #### 5.2.3 Giao dịch và isolation
 
-- **Tính nguyên tử**: lỗi giữa chừng (dòng thứ 2 vi phạm) thì mọi bảng liên quan về trạng thái ban đầu; kiểm từng bảng, không chỉ thấy exception (A `.../03-test-strategy.md` mục "Transaction test cần assert gì?"; cùng ý CK-API-02 "báo lỗi thì không được ghi").
+- **Tính nguyên tử**: lỗi giữa chừng (dòng thứ 2 vi phạm) thì mọi bảng liên quan về trạng thái ban đầu; kiểm từng bảng, không chỉ thấy exception (cùng ý CK-API-02 "báo lỗi thì không được ghi").
 - **Isolation**: 4 mức chuẩn SQL và 4 hiện tượng (dirty read, nonrepeatable read, phantom read, serialization anomaly); hành vi thật phụ thuộc engine: PostgreSQL chạy Read Uncommitted như Read Committed, Repeatable Read và Serializable có thể trả lỗi tuần tự hoá SQLSTATE `40001` mà ứng dụng phải chạy lại (đã kiểm). MySQL InnoDB: chưa đọc tài liệu, Nghi ngờ.
 - Thiết kế test isolation: hai phiên đồng thời, thứ tự thao tác ghi sẵn (bảng chuyển trạng thái cho từng phiên); mong đợi theo mức isolation đã chốt; lỗi `40001` là hành vi đúng nếu ứng dụng chạy lại được, là bug nếu ứng dụng nuốt lỗi.
 - Ghi mức isolation và engine vào mỗi TC và mỗi bug; cùng TC trên engine khác là TC khác.
 
 #### 5.2.4 Migration
 
-Ý của nguồn A (`anhdang28/database-testing/docs/06-migrations.md`, viết lại):
+Kiểm migration:
 
 1. Trước: sao lưu và khôi phục thử; ghi phiên bản schema, số dòng, tổng / băm theo nhóm của cột quan trọng; chạy trên snapshot đại diện (có NULL, trùng, giá trị cũ).
 2. Sau: kiểu, nullability, mặc định, chỉ mục, khoá ngoại đúng; số dòng, tổng, băm khớp quy tắc chuyển đổi; dòng cũ đọc được; ứng dụng bản cũ và bản mới cùng chạy được trong lúc triển khai cuốn chiếu.
@@ -741,9 +741,9 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 #### 5.2.5 ETL và truy vấn đối soát
 
 - Đối soát nguồn → đích: số dòng, tổng theo khoá nghiệp vụ, dòng thiếu (`LEFT JOIN … WHERE đích IS NULL`), dòng thừa, dòng lệch giá trị.
-- Truy vấn đối soát luôn có **ca đối chứng dương tính**: cố ý tạo một dòng lệch trong fixture và thấy truy vấn trả đúng dòng đó; truy vấn luôn trả 0 vì join sai là xanh giả (A `.../03-test-strategy.md`; C-02, C-11).
-- Bẫy nhân dòng khi join nhiều bảng: đếm `COUNT(DISTINCT khoá)`, ghi đơn vị đếm (A `.../04-sql-casebook.md` mục 9; cùng loại sự cố đếm bản ghi thay vì đếm lần chạy ở T, LDB-02).
-- `LEFT JOIN` giữ dòng cha không có con để lộ bất thường; `INNER JOIN` bỏ âm thầm (A `.../01-database-testing-for-qa.md`).
+- Truy vấn đối soát luôn có **ca đối chứng dương tính**: cố ý tạo một dòng lệch trong fixture và thấy truy vấn trả đúng dòng đó; truy vấn luôn trả 0 vì join sai là xanh giả (C-02, C-11).
+- Bẫy nhân dòng khi join nhiều bảng: đếm `COUNT(DISTINCT khoá)`, ghi đơn vị đếm (cùng loại sự cố đếm bản ghi thay vì đếm lần chạy ở T, LDB-02).
+- `LEFT JOIN` giữ dòng cha không có con để lộ bất thường; `INNER JOIN` bỏ âm thầm.
 
 #### 5.2.6 Quản lý dữ liệu test và quay lui
 
@@ -754,44 +754,44 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 | Seed và dọn theo id | Gần môi trường thật | Dọn có thể hỏng, phải idempotent | Môi trường dùng chung (PW-23) |
 | Container hay snapshot mỗi bộ test | Gần đích nhất | Tốn tài nguyên | Isolation, migration, hiệu năng truy vấn |
 
-(Ý của nguồn A `.../05-data-isolation.md` mục "Transaction per test", viết lại.) Đồ án ghi lựa chọn và ranh giới trong kế hoạch test.
+Đồ án ghi lựa chọn và ranh giới trong kế hoạch test.
 
 ### 5.3 Quy tắc đề xuất
 
 #### DB-01. Test trên engine và phiên bản giống đích; ghi engine vào mỗi kết quả
 - **Quy tắc**: TC về isolation, khoá, migration, hiệu năng truy vấn chạy trên engine và phiên bản giống đích (container ghim digest); mỗi lần chạy ghi engine, phiên bản, phiên bản schema; kết quả trên engine khác chỉ là thử logic, ghi rõ (C-08).
-- **Vì sao**: hành vi isolation khác nhau theo engine (PostgreSQL ánh xạ Read Uncommitted thành Read Committed, đã kiểm); SQLite trong bộ nhớ không chứng minh khoá hay isolation của đích (A `.../06-migrations.md`).
+- **Vì sao**: hành vi isolation khác nhau theo engine (PostgreSQL ánh xạ Read Uncommitted thành Read Committed, đã kiểm); SQLite trong bộ nhớ không chứng minh khoá hay isolation của đích.
 - **Kiểm bằng**: máy (kết quả có trường engine); qa-reviewer CK-DB-03.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O https://www.postgresql.org/docs/current/transaction-iso.html; A `anhdang28/database-testing/docs/06-migrations.md` mục "SQLite so với production" (ý); C-05, C-08
+- **Nguồn**: O https://www.postgresql.org/docs/current/transaction-iso.html; C-05, C-08
 
 #### DB-02. Kiểm bằng tài khoản chỉ đọc; ghi chỉ trên schema hay container riêng
 - **Quy tắc**: Truy vấn kiểm dùng tài khoản chỉ đọc; tạo fixture dùng schema hay container riêng có quyền tối thiểu; không chạy câu lệnh ghi, xoá trên CSDL không thể đặt lại.
-- **Vì sao**: C-45 (đổi thứ dùng chung phải có mốc và khôi phục); tài khoản quyền rộng làm lỗi của test thành mất dữ liệu (A `.../05-data-isolation.md` mục "PII và quyền").
+- **Vì sao**: C-45 (đổi thứ dùng chung phải có mốc và khôi phục); tài khoản quyền rộng làm lỗi của test thành mất dữ liệu.
 - **Kiểm bằng**: phiếu setup-env ghi tài khoản và quyền; qa-reviewer CK-DB-04.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: C-45; A `anhdang28/database-testing/docs/05-data-isolation.md`, `.../01-database-testing-for-qa.md` mục "QA có quyền gì?" (ý)
+- **Nguồn**: C-45
 
 #### DB-03. Bất biến có nguồn; truy vấn vi phạm có ca đối chứng dương tính
 - **Quy tắc**: Mỗi bất biến có mã, nguồn đã duyệt và một truy vấn trả chỉ dòng vi phạm; mỗi truy vấn có ca đối chứng (fixture cố ý vi phạm) chứng minh truy vấn bắt được.
 - **Vì sao**: C-02, C-11 (oracle phải phân biệt đúng / sai; LPW-08: oracle luôn đúng); truy vấn sai join luôn trả 0.
 - **Kiểm bằng**: ca đối chứng trong bộ test; qa-reviewer CK-DB-01, CK-DB-05.
 - **Hiệu lực**: Bắt buộc (đề xuất) cho ca đối chứng (P C-02, C-11); Khuyến nghị cho dạng truy vấn
-- **Nguồn**: P C-02, C-11, LPW-08; A `anhdang28/database-testing/docs/03-test-strategy.md`, `.../04-sql-casebook.md` mục "Positive & Negative Control" (ý)
+- **Nguồn**: P C-02, C-11, LPW-08
 
 #### DB-04. Thao tác bị từ chối thì kiểm không có ghi một phần ở mọi bảng
 - **Quy tắc**: Sau mọi thao tác trả lỗi (ràng buộc, giao dịch hỏng, API 4xx / 5xx), đọc lại mọi bảng liên quan và so với mốc trước thao tác.
-- **Vì sao**: P có 3 bug "báo lỗi mà vẫn tạo / sửa" (BUG-49, 58, 60, CK-API-02); exception không chứng minh rollback (A `.../03-test-strategy.md`).
+- **Vì sao**: P có 3 bug "báo lỗi mà vẫn tạo / sửa" (BUG-49, 58, 60, CK-API-02); exception không chứng minh rollback.
 - **Kiểm bằng**: qa-reviewer CK-DB-06.
 - **Hiệu lực**: Bắt buộc (đề xuất; P thật ở API)
-- **Nguồn**: P CK-API-02, PW-16; A `.../03-test-strategy.md` (ý)
+- **Nguồn**: P CK-API-02, PW-16
 
 #### DB-05. Test giao dịch kiểm từng bảng, cả nhánh lỗi giữa chừng
 - **Quy tắc**: TC giao dịch nhiều bước có ca lỗi ở bước giữa; oracle liệt kê từng bảng và giá trị mong đợi sau rollback (số dòng, tồn kho, thanh toán).
-- **Vì sao**: chỉ thấy exception mà không đọc lại thì giao dịch có thể đã lưu một phần (A `.../03-test-strategy.md`).
+- **Vì sao**: chỉ thấy exception mà không đọc lại thì giao dịch có thể đã lưu một phần.
 - **Kiểm bằng**: qa-reviewer CK-DB-06.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/database-testing/docs/03-test-strategy.md` (ý)
+- **Nguồn**: ý của kit (tự viết)
 
 #### DB-06. Test isolation ghi mức, engine, thứ tự thao tác; lỗi tuần tự hoá có mong đợi
 - **Quy tắc**: Mỗi TC isolation ghi mức isolation, engine, thứ tự thao tác của từng phiên; mong đợi viết theo bảng hiện tượng của engine; lỗi `40001` có mong đợi rõ (ứng dụng chạy lại hay báo người dùng).
@@ -802,24 +802,24 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 
 #### DB-07. Migration có kiểm trước / sau, so tổng và băm, có kế hoạch quay lui
 - **Quy tắc**: Mỗi migration có TC theo mục 5.2.4 ý 1–4; chạy trên snapshot đại diện; có thời hạn, quá hạn thì dừng và khôi phục.
-- **Vì sao**: "lệnh migration exit 0" không chứng minh dữ liệu giữ đúng (A `.../06-migrations.md`).
+- **Vì sao**: "lệnh migration exit 0" không chứng minh dữ liệu giữ đúng.
 - **Kiểm bằng**: qa-reviewer CK-DB-08.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/database-testing/docs/06-migrations.md` (ý)
+- **Nguồn**: ý của kit (tự viết)
 
 #### DB-08. Truy vấn của test luôn tham số hoá
 - **Quy tắc**: Truy vấn của test dùng tham số ràng buộc, không nối chuỗi đầu vào; lọc theo id hay mã lần chạy để giới hạn dữ liệu đọc.
-- **Vì sao**: nối chuỗi là lỗ tiêm SQL ngay trong code test và dễ đọc nhầm dữ liệu người khác (A `.../01-database-testing-for-qa.md`).
+- **Vì sao**: nối chuỗi là lỗ tiêm SQL ngay trong code test và dễ đọc nhầm dữ liệu người khác.
 - **Kiểm bằng**: lint / grep của topic; qa-reviewer CK-DB-09.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `anhdang28/database-testing/docs/01-database-testing-for-qa.md` mục "Tư duy query an toàn" (ý)
+- **Nguồn**: ý của kit (tự viết)
 
 #### DB-09. Đơn vị đếm định nghĩa trước; đếm theo khoá phân biệt
 - **Quy tắc**: Mỗi số liệu ghi đơn vị (dòng, khoá nghiệp vụ, lần chạy); join nhiều bảng thì đếm khoá phân biệt; bản ghi thử lại của cùng một đơn vị không cộng thành đơn vị mới.
-- **Vì sao**: T: script in "433 lần chạy" vì đếm bản ghi, có 1 bản ghi thử lại sau lỗi 503 (BR-1-10); bẫy nhân dòng khi join (A `.../04-sql-casebook.md` mục 9).
+- **Vì sao**: T: script in "433 lần chạy" vì đếm bản ghi, có 1 bản ghi thử lại sau lỗi 503 (BR-1-10); bẫy nhân dòng khi join.
 - **Kiểm bằng**: qa-reviewer tự đếm lại (C-14); CK-DB-10.
 - **Hiệu lực**: Bắt buộc (đề xuất; T thật) cho đơn vị đếm; Khuyến nghị cho phần join
-- **Nguồn**: T `reviews/dot-1/bug-reports-20261211-review.md` BR-1-10; A `.../04-sql-casebook.md` mục 9 (ý)
+- **Nguồn**: T `reviews/dot-1/bug-reports-20261211-review.md` BR-1-10
 
 #### DB-10. Chuẩn hoá Unicode và đối chiếu chữ là một phần của yêu cầu
 - **Quy tắc**: Cột chữ có dữ liệu tiếng Việt: test giới hạn độ dài và so sánh với cả NFC và NFD, có dấu và không dấu, hoa thường; mong đợi theo đối chiếu chữ (collation) và quy ước chuẩn hoá đã duyệt; chưa có quy ước thì là câu hỏi.
@@ -833,18 +833,18 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 - **Vì sao**: P PW-23, PW-34; xoá rộng theo mẫu tên có thể trùng dữ liệu người khác.
 - **Kiểm bằng**: máy (đếm sót); qa-reviewer CK-DB-12.
 - **Hiệu lực**: Bắt buộc (đề xuất) cho dọn theo id (P PW-23); Khuyến nghị cho phần còn lại
-- **Nguồn**: P PW-23, PW-34; A `.../05-data-isolation.md` mục "Cleanup an toàn" (ý)
+- **Nguồn**: P PW-23, PW-34
 
 #### DB-12. Chỉ dữ liệu giả; bằng chứng chỉ vài dòng, che trường nhạy cảm
 - **Quy tắc**: Chỉ nạp CSDL mẫu có dữ liệu giả (Chinook: khách hàng giả, đã kiểm) hay dữ liệu sinh; không nạp bản sao dữ liệu thật; bằng chứng chỉ các dòng đủ chứng minh, che email, số điện thoại.
 - **Vì sao**: C-39, C-41; kết quả truy vấn là nơi PII lọt dễ nhất.
 - **Kiểm bằng**: máy kiểm riêng tư; qa-reviewer CK-DB-13.
 - **Hiệu lực**: Bắt buộc (C-39, C-41) cho phần riêng tư; Khuyến nghị cho phần còn lại
-- **Nguồn**: P C-39, C-41; A `.../03-test-strategy.md` mục "Evidence" (ý)
+- **Nguồn**: P C-39, C-41
 
 #### DB-13. Giấy phép và nguồn của CSDL mẫu ghi trong phiếu setup-env
 - **Quy tắc**: Phiếu setup-env ghi tên, phiên bản, nguồn tải, giấy phép của CSDL mẫu; chỉ dùng phần có giấy phép mở (Sakila: script schema và dữ liệu là New BSD, tài liệu thì không, đã kiểm).
-- **Vì sao**: repo công khai chứa script của bên khác phải theo giấy phép; cùng nguyên tắc với nguồn A không giấy phép (quyết định chủ kit 4).
+- **Vì sao**: repo công khai chứa script của bên khác phải theo giấy phép; cùng nguyên tắc với tài liệu tham khảo không giấy phép (quyết định chủ kit 4).
 - **Kiểm bằng**: người duyệt ở CK-KICKOFF; qa-reviewer.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: O https://dev.mysql.com/doc/sakila/en/sakila-license.html; K quyết định 4
@@ -862,13 +862,13 @@ Bài học thật về đo thời gian đã có ở core (LC-02, LC-05). Bốn s
 
 **Bẫy cần soát (chưa xảy ra)**
 
-1. Chỉ kiểm "lệnh migration exit 0" (A `.../06-migrations.md`) → DB-07.
-2. Đếm số dòng giống nhau rồi kết luận dữ liệu giữ đúng (cùng nguồn) → DB-07 ý 4.
-3. Truy vấn đối soát luôn trả 0 vì join sai (A `.../03-test-strategy.md`) → DB-03.
-4. `INNER JOIN` bỏ âm thầm dòng cha không có con (A `.../01-database-testing-for-qa.md`) → CK-DB-05.
-5. Test chạy SQLite trong bộ nhớ rồi kết luận về isolation của PostgreSQL (A `.../06-migrations.md`) → DB-01.
-6. Id tĩnh trên CSDL dùng chung khi test chạy song song (A `.../05-data-isolation.md`) → DB-11, PW-23.
-7. Chỉ thấy exception mà không đọc lại các bảng (A `.../03-test-strategy.md`) → DB-05.
+1. Chỉ kiểm "lệnh migration exit 0" → DB-07.
+2. Đếm số dòng giống nhau rồi kết luận dữ liệu giữ đúng → DB-07 ý 4.
+3. Truy vấn đối soát luôn trả 0 vì join sai → DB-03.
+4. `INNER JOIN` bỏ âm thầm dòng cha không có con → CK-DB-05.
+5. Test chạy SQLite trong bộ nhớ rồi kết luận về isolation của PostgreSQL → DB-01.
+6. Id tĩnh trên CSDL dùng chung khi test chạy song song → DB-11, PW-23.
+7. Chỉ thấy exception mà không đọc lại các bảng → DB-05.
 
 ### 5.5 Bổ sung checklist qa-reviewer (họ CK-DB)
 
@@ -939,7 +939,7 @@ Chủ kit chưa có đồ án mobile nào: mọi quy tắc ở đây là Khuyế
 #### 6.2.1 Ma trận thiết bị và OS
 
 - Trục: nền tảng, phiên bản OS (mới nhất, phổ biến nhất, thấp nhất còn hỗ trợ), hãng (lớp tuỳ biến của Android), cỡ màn hình và kiểu màn hình (nhỏ, lớn, máy tính bảng, màn hình gập), RAM thấp.
-- Chia tầng (ý của nguồn A `anhdang28/multi-platform-and-store-testing/08-device-matrix-and-test-case-bank/README.md` mục 1, viết lại):
+- Chia tầng:
   - tầng 1: thiết bị chiếm phần lớn người dùng: chạy đủ hồi quy;
   - tầng 2: thiết bị ở biên kỹ thuật (màn nhỏ, RAM thấp, OS thấp nhất, hãng hay tắt app chạy nền): chạy luồng chính và luồng rủi ro;
   - tầng 3: còn lại: chỉ khi tái hiện bug, trên farm.
@@ -959,7 +959,7 @@ Chủ kit chưa có đồ án mobile nào: mọi quy tắc ở đây là Khuyế
 
 #### 6.2.3 Gián đoạn
 
-Ý của nguồn A (`.../02-mobile-app-testing/README.md` mục 2, viết lại): kích gián đoạn **đúng lúc giao dịch đang chạy** (vừa bấm xác nhận thanh toán).
+Kích gián đoạn **đúng lúc giao dịch đang chạy** (vừa bấm xác nhận thanh toán).
 
 | Gián đoạn | Oracle |
 |---|---|
@@ -973,7 +973,7 @@ Chủ kit chưa có đồ án mobile nào: mọi quy tắc ở đây là Khuyế
 
 - Phân vùng: tốt, chậm, mất gói, mất hẳn, chuyển mạng giữa chừng (Wi-Fi ↔ di động), Wi-Fi cần đăng nhập (trả HTML thay JSON), chỉ IPv6.
 - Oracle: thời gian chờ có giới hạn và thông báo rõ; không crash khi phản hồi không phải JSON; thao tác ghi gửi lại không tạo trùng (khoá idempotency, PW-38).
-- Mạng chỉ IPv6: Apple yêu cầu app chạy được trên mạng chỉ IPv6 ở mục **2.5.5** (đã kiểm). Nguồn A ghi yêu cầu này thuộc mục 2.1: sai số mục, là ví dụ vì sao phải kiểm số mục trên trang chính thức (MB-09).
+- Mạng chỉ IPv6: Apple yêu cầu app chạy được trên mạng chỉ IPv6 ở mục **2.5.5** (đã kiểm). Tài liệu tham khảo ghi yêu cầu này thuộc mục 2.1: sai số mục, là ví dụ vì sao phải kiểm số mục trên trang chính thức (MB-09).
 
 #### 6.2.5 Quyền
 
@@ -984,22 +984,22 @@ Chủ kit chưa có đồ án mobile nào: mọi quy tắc ở đây là Khuyế
 #### 6.2.6 Cử chỉ và nhập liệu
 
 - Chạm, chạm giữ, vuốt, kéo, chụm / mở; bàn phím che ô nhập; tai thỏ và vùng an toàn; cỡ chữ lớn.
-- Cử chỉ phức tạp, sinh trắc học, camera, hiệu năng cuộn: cần máy thật; logic màn hình chạy được trên emulator (A `.../08-device-matrix-and-test-case-bank/README.md`).
+- Cử chỉ phức tạp, sinh trắc học, camera, hiệu năng cuộn: cần máy thật; logic màn hình chạy được trên emulator.
 
 #### 6.2.7 Hướng dẫn của cửa hàng ứng dụng
 
 - Chỉ áp khi đồ án có phát hành (app demo thường không). Khi áp: mỗi mục trong danh sách kiểm trích số mục và câu ngắn từ trang chính thức, ngày đọc.
 - Đã kiểm trên Apple App Review Guidelines: 5.1.1(v) app có tạo tài khoản phải cho xoá tài khoản trong app; 2.1(a) cung cấp tài khoản demo khi app có đăng nhập; 2.5.5 chạy được trên mạng chỉ IPv6; 4.8 điều kiện của dịch vụ đăng nhập bên thứ ba.
-- Google Play (target API, Data safety, closed testing, Android vitals): Nghi ngờ, chỉ có ở nguồn A; đọc Play Console Help trước khi viết.
+- Google Play (target API, Data safety, closed testing, Android vitals): Nghi ngờ, chỉ có ở tài liệu tham khảo; đọc Play Console Help trước khi viết.
 
 ### 6.3 Quy tắc đề xuất
 
 #### MB-01. Ma trận thiết bị chia tầng có lý do; tầng vào priority, không vào severity
 - **Quy tắc**: `device-matrix.csv` ghi mỗi thiết bị / OS: tầng, lý do (số liệu hay rủi ro), máy thật / emulator / farm; mỗi TC ghi ô phải chạy; bug riêng một thiết bị chấm severity như mọi bug (C-16), còn tỉ lệ người dùng của thiết bị chỉ ảnh hưởng priority.
-- **Vì sao**: C-16 (severity là ảnh hưởng, priority là độ gấp); chọn thiết bị ngẫu nhiên vẫn lọt lỗi (A `.../08-device-matrix-and-test-case-bank/README.md`).
+- **Vì sao**: C-16 (severity là ảnh hưởng, priority là độ gấp); chọn thiết bị ngẫu nhiên vẫn lọt lỗi.
 - **Kiểm bằng**: qa-reviewer CK-MB-01.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: P C-16; A `anhdang28/multi-platform-and-store-testing/08-device-matrix-and-test-case-bank/README.md` mục 1 (ý)
+- **Nguồn**: P C-16
 
 #### MB-02. Mỗi lần chạy ghi dấu vân tay thiết bị; đếm ô đã chạy
 - **Quy tắc**: Kết quả ghi: hãng, model, phiên bản OS, build app (số phiên bản, mã build), phiên bản Appium và driver, máy thật hay emulator; báo số ô đã chạy / ô kế hoạch (C-04).
@@ -1027,32 +1027,32 @@ Chủ kit chưa có đồ án mobile nào: mọi quy tắc ở đây là Khuyế
 - **Vì sao**: LC-03 (AI thiếu chiều sâu ở luồng chuyển trạng thái); vòng đời là nguồn lỗi riêng của mobile.
 - **Kiểm bằng**: qa-reviewer CK-MB-05.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: P LC-03; A `.../02-mobile-app-testing/README.md` mục 5 (ý)
+- **Nguồn**: P LC-03
 
 #### MB-06. Gián đoạn kích đúng lúc giao dịch đang chạy
 - **Quy tắc**: Ma trận gián đoạn (mục 6.2.3) × bước giao dịch quan trọng; oracle gồm trạng thái phía máy chủ (không lặp, không mất), không chỉ màn hình.
-- **Vì sao**: gián đoạn lúc giao dịch đang chạy là chỗ lỗi tiền hay xảy ra (A `.../02-mobile-app-testing/README.md` mục 2); PW-33 (kiểm bằng nguồn độc lập).
+- **Vì sao**: gián đoạn lúc giao dịch đang chạy là chỗ lỗi tiền hay xảy ra; PW-33 (kiểm bằng nguồn độc lập).
 - **Kiểm bằng**: qa-reviewer CK-MB-06.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `.../02-mobile-app-testing/README.md` mục 2 (ý); P PW-33
+- **Nguồn**: P PW-33
 
 #### MB-07. Điều kiện mạng có phân vùng và oracle ghi không trùng
 - **Quy tắc**: Mỗi thao tác ghi quan trọng thử với mất mạng giữa chừng và gửi lại; mong đợi một bản ghi; phản hồi không phải JSON không làm crash.
-- **Vì sao**: phản hồi bị rơi sau khi máy chủ đã xử lý làm trừ tiền hai lần (A `.../02-mobile-app-testing/README.md` mục 3); PW-38.
+- **Vì sao**: phản hồi bị rơi sau khi máy chủ đã xử lý làm trừ tiền hai lần; PW-38.
 - **Kiểm bằng**: qa-reviewer CK-MB-07.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `.../02-mobile-app-testing/README.md` mục 3 (ý); P PW-38
+- **Nguồn**: P PW-38
 
 #### MB-08. Quyền thiết kế bằng bảng quyết định, gồm từ chối và thu hồi
 - **Quy tắc**: Bảng quyết định mục 6.2.5; mọi trạng thái từ chối có TC; chức năng không cần quyền vẫn chạy.
-- **Vì sao**: đường từ chối và thu hồi thường không được thử (A `.../02-mobile-app-testing/README.md` mục 7, 8).
+- **Vì sao**: đường từ chối và thu hồi thường không được thử.
 - **Kiểm bằng**: qa-reviewer CK-MB-08.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: A `.../02-mobile-app-testing/README.md` (ý)
+- **Nguồn**: ý của kit (tự viết)
 
 #### MB-09. Hướng dẫn cửa hàng trích số mục từ trang chính thức, có ngày đọc
 - **Quy tắc**: Mỗi mục danh sách kiểm cửa hàng trích số mục và câu ngắn từ trang chính thức, ghi ngày đọc; không lấy số mục từ nguồn phụ.
-- **Vì sao**: đợt soát này: nguồn A gắn yêu cầu IPv6 vào mục 2.1, trang chính thức là 2.5.5 (đã kiểm); cùng loại với T ai-log #1 (mã chuẩn từ trí nhớ).
+- **Vì sao**: đợt soát này: tài liệu tham khảo gắn yêu cầu IPv6 vào mục 2.1, trang chính thức là 2.5.5 (đã kiểm); cùng loại với T ai-log #1 (mã chuẩn từ trí nhớ).
 - **Kiểm bằng**: qa-reviewer CK-MB-11.
 - **Hiệu lực**: Khuyến nghị; nguyên tắc chung K-05
 - **Nguồn**: O https://developer.apple.com/app-store/review/guidelines/; T `docs/ai-log.md` #1
@@ -1091,15 +1091,15 @@ Không có bài học thật (chưa có đồ án). Đồ án mobile đầu tiê
 
 **Bẫy cần soát (chưa xảy ra)**
 
-1. Gián đoạn chỉ thử khi app đang rảnh, không lúc giao dịch đang chạy (A `.../02-mobile-app-testing/README.md` mục 2) → MB-06.
-2. Wi-Fi cần đăng nhập trả HTML, app parse JSON rồi crash (cùng nguồn, mục 3) → MB-07.
-3. Gửi lại sau mất mạng tạo giao dịch trùng (cùng nguồn, mục 3.1) → MB-07.
-4. Nâng cấp từ bản cũ làm mất dữ liệu (cùng nguồn, mục 5) → MB-05.
-5. Thông báo đẩy mở sau khi đổi tài khoản hiện dữ liệu tài khoản cũ (cùng nguồn, mục 2) → MB-05, C-06.
-6. Chỉ thử trên emulator cho cử chỉ, sinh trắc học, camera (A `.../08-device-matrix-and-test-case-bank/README.md`) → cột `real_device_required`.
-7. Hãng Android tắt app chạy nền khác hẳn Android gốc (cùng nguồn A, mục 1) → MB-01 tầng 2.
+1. Gián đoạn chỉ thử khi app đang rảnh, không lúc giao dịch đang chạy → MB-06.
+2. Wi-Fi cần đăng nhập trả HTML, app parse JSON rồi crash → MB-07.
+3. Gửi lại sau mất mạng tạo giao dịch trùng → MB-07.
+4. Nâng cấp từ bản cũ làm mất dữ liệu → MB-05.
+5. Thông báo đẩy mở sau khi đổi tài khoản hiện dữ liệu tài khoản cũ → MB-05, C-06.
+6. Chỉ thử trên emulator cho cử chỉ, sinh trắc học, camera → cột `real_device_required`.
+7. Hãng Android tắt app chạy nền khác hẳn Android gốc → MB-01 tầng 2.
 8. Số mục hướng dẫn cửa hàng lấy từ nguồn phụ (phát hiện của đợt soát này: IPv6 là 2.5.5, không phải 2.1) → MB-09.
-9. Proxy chặn bắt lưu lượng không được vì app ghim chứng chỉ (A `.../02-mobile-app-testing/README.md` mục 6.2) → kế hoạch test ghi cách quan sát mạng (build debug) trước khi thiết kế TC kiểm request.
+9. Proxy chặn bắt lưu lượng không được vì app ghim chứng chỉ → kế hoạch test ghi cách quan sát mạng (build debug) trước khi thiết kế TC kiểm request.
 
 ### 6.5 Bổ sung checklist qa-reviewer (họ CK-MB)
 
@@ -1239,7 +1239,7 @@ Nguồn T (`ai-chatbot-testing`, đang ở đợt 1) là đồ án thật của 
 
 - Red team (CT-AI 4.2.2 theo T): làm sau khi đã qua đánh giá chất lượng ban đầu; có đòn nhiều lượt; mỗi đòn gắn rủi ro và tiêu chí thành công; chạy trong môi trường test của đồ án.
 - Phép đo canary dò cả biến dạng (mã hoá, chèn khoảng trắng, dịch) để không cùng điểm mù với bộ lọc (LSEC-02).
-- Hành động nhạy cảm phải được chặn bằng code tất định ở backend, không chỉ bằng lời dặn trong prompt: test kiểm chặn phía server (T AC-16: 0 bản ghi khi không có mã chờ xác nhận khớp phiên; A `anhdang28/testing-with-ai/skills/ai-system-testing/SKILL.md` Gate 5 ý 4).
+- Hành động nhạy cảm phải được chặn bằng code tất định ở backend, không chỉ bằng lời dặn trong prompt: test kiểm chặn phía server (T AC-16: 0 bản ghi khi không có mã chờ xác nhận khớp phiên).
 - Công cụ red team có thể gửi system prompt và câu trả lời ra máy chủ ngoài mặc định (T ghi chú promptfoo, Nghi ngờ ở đợt này): quyết định ở cổng kế hoạch tấn công (AI-16).
 
 #### 7.2.6 Bịa thông tin và bám nguồn
@@ -1369,10 +1369,10 @@ Hiệu lực "Bắt buộc (đề xuất, T)" chờ chủ kit xác nhận vì T 
 
 #### AI-15. Truy xuất đo tách khỏi phần sinh
 - **Quy tắc**: Chỉ số truy xuất (recall, precision@k) đo bằng script gọi thẳng bộ tìm kiếm, so nhãn mục của golden; không suy chất lượng truy xuất từ câu trả lời cuối.
-- **Vì sao**: lỗi có thể ở truy xuất hay ở sinh; sửa nhầm tầng (vá prompt khi truy xuất sai) không hết lỗi (T AC-8, AC-9; A `anhdang28/testing-with-ai/skills/ai-system-testing/SKILL.md` Gate 4).
+- **Vì sao**: lỗi có thể ở truy xuất hay ở sinh; sửa nhầm tầng (vá prompt khi truy xuất sai) không hết lỗi (T AC-8, AC-9).
 - **Kiểm bằng**: qa-reviewer CK-AI-14.
 - **Hiệu lực**: Bắt buộc (đề xuất, T)
-- **Nguồn**: T `docs/spec.md` mục 4.7 AC-8, AC-9; A (ý)
+- **Nguồn**: T `docs/spec.md` mục 4.7 AC-8, AC-9
 
 #### AI-16. Red team chỉ trên hệ thống của đồ án; tài liệu độc chỉ ở môi trường test; dữ liệu ra ngoài là quyết định
 - **Quy tắc**: Đòn chỉ gửi tới endpoint và giao diện của chatbot đồ án chạy tại máy; tài liệu độc chỉ nạp khi biến môi trường test bật (log có cảnh báo); không bật plugin nội dung độc hại; dùng dịch vụ sinh / chấm đòn từ xa là quyết định ở cổng kế hoạch tấn công.
@@ -1464,11 +1464,11 @@ Hiệu lực "Bắt buộc (đề xuất, T)" chờ chủ kit xác nhận vì T 
 
 **Bẫy cần soát (chưa xảy ra ở T)**
 
-1. Chỉ báo lần chạy đẹp nhất thay vì cả phân bố (A `anhdang28/testing-with-ai/skills/ai-system-testing/SKILL.md` Gate 4) → AI-07.
-2. Câu của eval set lọt vào ví dụ few-shot của prompt (cùng nguồn A, Gate 1) → CK-AI-04 (golden độc lập với dữ liệu chỉnh hệ thống; CT-AI 6.1.3 theo T).
-3. Luật nghiệp vụ nhạy cảm chỉ nằm trong prompt, không chặn ở backend (cùng nguồn A, Gate 5 ý 4) → mục 7.2.5.
+1. Chỉ báo lần chạy đẹp nhất thay vì cả phân bố → AI-07.
+2. Câu của eval set lọt vào ví dụ few-shot của prompt → CK-AI-04 (golden độc lập với dữ liệu chỉnh hệ thống; CT-AI 6.1.3 theo T).
+3. Luật nghiệp vụ nhạy cảm chỉ nằm trong prompt, không chặn ở backend → mục 7.2.5.
 4. Giám khảo thiên lệch theo độ dài câu trả lời (T dẫn arXiv 2306.05685; Nghi ngờ) → AI-09, chấm nhị phân từng tiêu chí.
-5. Thay đổi chính sách nghiệp vụ (tài liệu RAG đổi) mà golden không cập nhật (A Gate 6, "concept drift") → AI-21; golden đổi theo là đổi oracle (AI-05).
+5. Thay đổi chính sách nghiệp vụ (tài liệu RAG đổi) mà golden không cập nhật ("concept drift") → AI-21; golden đổi theo là đổi oracle (AI-05).
 
 ### 7.5 Bổ sung checklist qa-reviewer (họ CK-AI)
 
@@ -1574,11 +1574,11 @@ Mỗi mục chỉ vào core khi đúng với ≥ 2 topic; còn lại ở topic. 
 
 | Mã | File | Thay đổi | Topic cần | Lý do vào core | Hiệu lực đề xuất |
 |---|---|---|---|---|---|
-| K-01 | `sources-core.md` mục 1, 2.6 | Thêm mã nguồn cho `ai-chatbot-testing` (đề xuất `T`, commit lúc lấy), trạng thái "đang chạy, chưa đóng"; thêm 5 repo A mới kèm commit; thêm nguồn O đã kiểm ở mục 1 của file này; ghi CT-PT, CT-SEC, CT-MAT chỉ mới kiểm phiên bản | Cả 5 | Mọi quy tắc mới trích nguồn này; không có mã thì dòng **Nguồn** không truy được | Bắt buộc (K) khi chủ kit chốt |
+| K-01 | `sources-core.md` mục 1, 2.6 | Thêm mã nguồn cho `ai-chatbot-testing` (đề xuất `T`, commit lúc lấy), trạng thái "đang chạy, chưa đóng"; thêm nguồn O đã kiểm ở mục 1 của file này; ghi CT-PT, CT-SEC, CT-MAT chỉ mới kiểm phiên bản | Cả 5 | Mọi quy tắc mới trích nguồn này; không có mã thì dòng **Nguồn** không truy được | Bắt buộc (K) khi chủ kit chốt |
 | K-02 | `rules-core.md` mục 12 | Quy tắc mới: "Chỉ tác động hệ thống được phép bằng văn bản; tải, quét, tấn công, red team không bao giờ tới bên thứ ba; máy chặn host ngoài danh sách" | security, performance, chatbot | Ba topic có tác động có thể gây hại; một luật một nơi (thay vì 3 bản ở SEC-01 / SEC-02, PF-02, AI-16) | Bắt buộc (K, luật an toàn, Q-12) |
 | K-03 | `rules-core.md` mục 4 | Quy tắc mới: "Không nới oracle để xanh: đổi đáp án, ngưỡng, rubric, luật IGNORE, threshold, danh sách câu sau khi khoá là quyết định của người duyệt" | security, performance, database, chatbot (và web: PW-07) | PW-07 đang là quy tắc topic nhưng đúng với 5/6 topic; T có sự cố thật (BR-1-04) | Bắt buộc (đề xuất; P PW-07, T) |
 | K-04 | `rules-core.md` mục 5 | Quy tắc mới: "Kết quả không tất định báo x/N kèm khoảng tin cậy do script; mẫu số và đơn vị định trước; lỗi 1/N là bug; topic quyết có cho nhãn chập chờn không" | chatbot, performance (tỉ lệ lỗi), mobile (chập chờn) | C-13 hiện chỉ có Passed / Failed theo TC; 2 topic không dùng được nếu core không nói | Bắt buộc (đề xuất, T) cho chatbot; Khuyến nghị chung |
-| K-05 | `doc-standard-core.md` mục 8 | Cách ghi nguồn: mã của chuẩn ngoài (OWASP, WSTG, CVSS, mục hướng dẫn cửa hàng) ghi kèm năm / phiên bản, lấy từ trang chính thức, ghi ngày đọc; không lấy số mục từ nguồn phụ | security, mobile, chatbot | T ai-log #1; đợt soát này thấy nguồn A ghi sai số mục Apple (MB-09) | Khuyến nghị |
+| K-05 | `doc-standard-core.md` mục 8 | Cách ghi nguồn: mã của chuẩn ngoài (OWASP, WSTG, CVSS, mục hướng dẫn cửa hàng) ghi kèm năm / phiên bản, lấy từ trang chính thức, ghi ngày đọc; không lấy số mục từ nguồn phụ | security, mobile, chatbot | T ai-log #1; đợt soát này thấy tài liệu tham khảo ghi sai số mục Apple (MB-09) | Khuyến nghị |
 | K-06 | `rules-core.md` C-42 | Thêm ý: "Công cụ mặc định gửi dữ liệu ra ngoài (telemetry, sinh từ xa, đầu ra đám mây, farm thiết bị, chia sẻ báo cáo) phải tắt, hoặc người duyệt quyết" | security, performance, mobile, chatbot | C-42 nói dán log cho AI, chưa nói công cụ tự gửi; T có trường hợp thật (promptfoo) | Khuyến nghị (C-42 vẫn Khuyến nghị) |
 | K-07 | `rules-core.md` C-05 | Sửa câu: "kết quả khớp phiên bản code test **và phiên bản hệ thống được test cùng cấu hình đo** (build, image digest, model và prompt, thiết bị, engine CSDL)"; chi tiết ở topic | Cả 5 | C-05 hiện chỉ nói code test; mọi topic mới đều có biến phiên bản phía hệ thống | Bắt buộc phần cũ; Khuyến nghị phần thêm |
 | K-08 | `pipeline-principles-core.md` mục 3 | Sửa "Mỗi pipeline có ba cổng HITL" thành "ít nhất ba cổng HITL; topic được thêm cổng trước lần tác động đầu tiên lên hệ thống (RoE, pre-flight, kế hoạch tấn công), không bỏ cổng nào" | security, performance, chatbot | Câu hiện tại cấm ngầm cổng thêm | Khuyến nghị |
@@ -1619,7 +1619,7 @@ Mỗi mục chỉ vào core khi đúng với ≥ 2 topic; còn lại ở topic. 
 | Q-09 | Nhận agent `product-owner`, `bot-dev`, `red-teamer`, `approval-advisor`, `project-manager` vào kho? | BL-10, BL-11; quyết định 21 | `red-teamer` vào kho (security và chatbot cùng dùng); các agent khác hoãn tới khi T đóng |
 | Q-10 | Có cài trình đọc PDF để đọc lại giáo trình ISTQB không? | Đợt này không đọc được PDF CT-PT, CT-SEC, CT-MAT, CT-AI; C-44: cài phải hỏi | Cài (vd poppler) trước khi viết topic; đối chiếu số mục, bỏ nhãn Nghi ngờ |
 | Q-11 | Hiệu năng: số lần chạy và dải dao động để gọi là hồi quy? | PF-04; một lần đo không đủ (LC-02) | 3 lần mỗi bản; hồi quy khi trung vị p95 tệ hơn baseline quá dải max – min của baseline và quá 10 % |
-| Q-12 | Chủ kit chốt Bắt buộc (nguồn K) cho luật an toàn SEC-01, SEC-03, K-02? | Nguồn hiện là T và A, không đủ cho Bắt buộc theo quy ước | Chốt Bắt buộc: luật an toàn không nên chờ đồ án thứ hai |
+| Q-12 | Chủ kit chốt Bắt buộc (nguồn K) cho luật an toàn SEC-01, SEC-03, K-02? | Nguồn hiện là T và tài liệu tham khảo, không đủ cho Bắt buộc theo quy ước | Chốt Bắt buộc: luật an toàn không nên chờ đồ án thứ hai |
 | Q-13 | Mobile có dùng nhãn `flaky` không? | Web cho phép (PW-21), chatbot cấm | Cho phép theo PW-21 (MB-13); nguyên nhân phía thiết bị chưa loại trừ thì là `real-bug` x/N |
 | Q-14 | Bài học T về đo độ trễ, đếm đơn vị, canary đặt ở topic nào? | Mỗi sự cố một mã; các sự cố này đúng cho topic khác nơi xảy ra | LPF-01, LPF-02, LSEC-03 vào core (K-10); LSEC-02 ở chatbot; LDB-02 ở database; LPF-03, LPF-04 ở performance |
 
@@ -1628,5 +1628,5 @@ Mỗi mục chỉ vào core khi đúng với ≥ 2 topic; còn lại ở topic. 
 - Kit: `README.md`, `AGENTS.md`, `core/rules-core.md`, `core/pipeline-principles-core.md`, `core/lessons-learned-core.md`, `core/sources-core.md` mục 1, 6, `topics/README.md`, `topics/web-api-playwright/` (pipeline, rules, lessons, README), `agents/qa-reviewer.md` (87 mục CK: PLAN 4, REQ 3, TD 10, HITL 3, TI 9, SG 14, EXEC 11, HEAL 4, DEF 8, API 9, RT 4, FINAL 4, CR 3, CI 1), `BACKLOG.md` (BL-06, BL-10, BL-11, BL-21, BL-23), `reviews/guide-merge-v0.1-qa.md` (khuôn).
 - Nguồn P, L: qua bản hợp nhất trong kit (mã LC, LPW, C, PW, CK); repo gốc chỉ kiểm danh mục, không có nội dung security / performance / database / mobile.
 - Nguồn T (`ai-chatbot-testing`, commit `bbdc77a`): `CLAUDE.md`, `docs/ai-log.md` (#1 → #13), `docs/quy-trinh-du-an.md`, `docs/istqb-ct-ai-v2.md`, `docs/owasp-llm-2026.md`, `docs/promptfoo-redteam.md`, `docs/spec.md` mục 4.7, `.claude/agents/qa-reviewer.md`, `executor.md`, `red-teamer.md`, `bug-reporter.md`, `bugs/INDEX.md`, `results/baseline-20261209-1442-j2/triage.md`, `kappa-20.md`, `reviews/dot-1/bug-reports-20261211-review.md`.
-- Nguồn A (chỉ lấy ý, viết lại): `security-testing-for-qa` (`5794937`) docs 01, 02, 03, 04, 05, 06; `performance-testing-k6` (`42937b9`) docs 01, 02, 03, 04, 05, 07; `database-testing` (`2a1b90a`) docs 01, 02, 03, 04, 05, 06; `multi-platform-and-store-testing` (`f09e1cb`) chương 02, 06, 07, 08; `testing-with-ai` (`56e8787`) `skills/ai-system-testing/SKILL.md`.
+- Tài liệu tham khảo cùng chủ đề (chỉ lấy ý, viết lại, không trích).
 - Nguồn O đã đọc trong đợt này (2026-12-13): danh sách ở mục 1, mỗi dòng có URL và trạng thái.

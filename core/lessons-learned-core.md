@@ -14,7 +14,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - Chỉ ghi sự cố đã xảy ra ở đồ án thật. Thực hành từ nguồn ngoài (chưa xảy ra) vào quy tắc hoặc checklist, không vào file này.
 - Một sự cố một mã: mục ai-log và dòng L của qa-reviewer nói cùng một sự cố thì gộp, dòng **Nguồn** ghi đủ cả hai mã gốc.
 - Cột "AI đóng góp", "Kiểm soát của người" giữ như nhật ký gốc; mục chỉ có ở bảng của qa-reviewer ghi "–" hoặc "(không ghi)".
-- Tên riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-xx`, `TC-xxx`, ngày người dùng chốt) giữ nguyên: đó là bằng chứng bài học đã qua thực tế.
+- Tên riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-xx`, `TC-xxx`, ngày chốt quyết định) giữ nguyên: đó là bằng chứng bài học đã qua thực tế.
 - Bài học từ đồ án thứ hai (nguồn B, đồ án chatbot, chưa đóng) theo cùng khuôn; sự cố lặp bài học đã có thì không cấp mã mới, ghi dòng **Lặp lại** ở mã cũ (LC-17; LPW-15 ở file của topic `web-api-playwright`).
 - Mỗi chi tiết có dòng **Quy tắc liên quan** trỏ mã quy tắc sinh ra từ sự cố; "chưa" là bài học chưa thành quy tắc. Quy tắc chưa có mã (luật vận hành của `pipeline-principles-core.md` mục 2, mục của `doc-standard-core.md`) trích như lời dặn: tên file + mục, vd "luật vận hành 2", "`doc-standard-core.md` mục 12". (soát PM v0.1 SP-08)
 
@@ -35,9 +35,9 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 | LC-11 | 2026-11-25 | Bug report SD-102 (BUG-21) | Báo lỗi console của `error_user` ở trang chi tiết | AI ghi "giao diện vẫn đúng", chấm Low; thực tế **mất mô tả sản phẩm**. Cũng gọi ảnh do script chụp là "tái hiện bằng tay" | Review cuối so với `standard_user` phát hiện; người dùng nâng Medium; TC-046 kiểm thêm mô tả; đổi tên "tái hiện độc lập", lưu script trong repo | Mọi kết luận về giao diện phải **so từng trường AC liệt kê** với tài khoản chuẩn (ảnh cạnh nhau); test dương tính kiểm đủ các trường đó |
 | LC-12 | 2026-11-25 | Điền bảng "Xử lý sau review" bằng script | Viết script Node sửa file review | Regex sai làm chữ chèn vào dòng tiêu đề, bảng vẫn trống, script vẫn in "ok"; AI **đổ lỗi nhầm cho reviewer** | AI đọc lại file sau khi chạy script; đính chính nguyên nhân trong 2 file review | Sửa file bằng script: đọc lại file ngay sau khi chạy; kiểm phần việc của mình trước khi kết luận lỗi ở bên khác |
 | LC-13 | không ghi (SD-103) | Phân tích tổng tiền SD-103 | – | Chọn tay vài trường hợp khi không gian kết hợp nhỏ (SD-103: lỗi định dạng tiền chỉ lộ ở 20/63 kiểu giỏ, bản phân tích đầu bỏ sót với `standard_user`) | (không ghi) | Không gian nhỏ (vd 63 kiểu giỏ, 6 tài khoản) thì **thử hết** bằng script; chỉ chọn đại diện khi quá lớn |
-| LC-14 | 2026-11-26 → 27 | Điều phối agent Bài 10 | Chạy 2 feature song song, tự tóm tắt phiếu HITL | Agent RB-102 **ghi đè script nháp** của RB-101; Bài 10 chạm hạn mức chi tiêu giữa chừng; phiếu HITL do orchestrator tóm tắt có thể sót câu / ý con hoặc lệch đề xuất so với `q-and-a.md` | Người dùng chốt: mặc định chạy tuần tự, song song thì mỗi agent một thư mục nháp + số bug tạm riêng; phiếu HITL tóm tắt phải qua qa-reviewer (`qa-orchestrator.md`) | Chạy song song: thư mục nháp và số bug tạm riêng; phiếu HITL tóm tắt đã qua qa-reviewer đối chiếu với `q-and-a.md` |
+| LC-14 | 2026-11-26 → 27 | Điều phối agent Bài 10 | Chạy 2 feature song song, tự tóm tắt phiếu HITL | Agent RB-102 **ghi đè script nháp** của RB-101; Bài 10 chạm hạn mức chi tiêu giữa chừng; phiếu HITL do orchestrator tóm tắt có thể sót câu / ý con hoặc lệch đề xuất so với `q-and-a.md` | Đã chốt: mặc định chạy tuần tự, song song thì mỗi agent một thư mục nháp + số bug tạm riêng; phiếu HITL tóm tắt phải qua qa-reviewer (`qa-orchestrator.md`) | Chạy song song: thư mục nháp và số bug tạm riêng; phiếu HITL tóm tắt đã qua qa-reviewer đối chiếu với `q-and-a.md` |
 | LC-15 | 2026-11-27 | Review code test API RB-101 | Cho reviewer chạy thử với server giả (stub) | Lần chạy thử **đè evidence thật chưa commit** của TC-004; thêm bộ đếm đăng nhập sai theo ngày nhưng **không ghi bù** lần chạy trước đó, luật bị hở trong ngày | qa-reviewer phát hiện chỗ hở bộ đếm; không commit evidence hỏng, chạy lại toàn bộ RB-101 ở ngày UTC mới; ghi bù bộ đếm; luật mới: chạy thử không ghi vào `qa-runs/` | Trước khi chạy: lệnh có ghi vào `qa-runs/` không? Chạy thử chỉ dùng `npx playwright test -g`, kết quả ra thư mục nháp |
-| LC-16 | 2026-11-28 | Mong đợi TC-038 / BUG-48 | Viết TC và bug report "tham số lọc không hợp lệ → 400" | Mong đợi **hẹp hơn** câu trả lời đã duyệt Q7 (f) ("400 hoặc `[]`, không bao giờ trả toàn bộ, không 5xx"): dev sửa đúng bằng `200 []` thì TC-038 vẫn đỏ | qa-reviewer so với Q&A nguyên văn (review-defects D1); người dùng chốt: TC-038 nhận 400 hoặc `200 []`; bài học L20 | so mong đợi với câu trả lời Q&A **nguyên văn**, không tóm tắt |
+| LC-16 | 2026-11-28 | Mong đợi TC-038 / BUG-48 | Viết TC và bug report "tham số lọc không hợp lệ → 400" | Mong đợi **hẹp hơn** câu trả lời đã duyệt Q7 (f) ("400 hoặc `[]`, không bao giờ trả toàn bộ, không 5xx"): dev sửa đúng bằng `200 []` thì TC-038 vẫn đỏ | qa-reviewer so với Q&A nguyên văn (review-defects D1); đã chốt: TC-038 nhận 400 hoặc `200 []`; bài học L20 | so mong đợi với câu trả lời Q&A **nguyên văn**, không tóm tắt |
 | LC-17 | 2026-11-29 | Ghi tài liệu bằng script Node (xử lý review cuối Bài 10, Bài 11) | Sửa hàng loạt chỗ trong tài liệu, điền bảng "Xử lý sau review" | Ký hiệu `\n` / `\r` thành xuống dòng thật (dòng bảng ai-log #19 bị cắt); regex trong chuỗi mất `\` nên chèn chữ lên **đầu** file `review-final.md`; tên bước có dấu `:` làm hỏng YAML của workflow | qa-reviewer bắt lỗi #19; orchestrator đọc lại sau khi ghi, gỡ phần chèn, điền lại bằng Edit; kiểm YAML bằng thư viện trước khi push; bài học L21 (`qa-reviewer.md`) | Chữ có `\n`, `\r`, `\|` ghi bằng Edit, **đọc lại** sau khi ghi; review tài liệu: tìm dòng bảng bị cắt và số dấu `` ` `` lẻ |
 | LC-18 | 2026-11-29 | Cài ESLint (Bài 11) | Chọn gói, viết `eslint.config.mjs` 13 luật kèm lý do | Lệnh cài đầu tiên lấy bản **mới nhất** (chưa đủ 2 tuần); hạ xuống bản cũ hơn thì `npm audit` báo lỗ hổng mức trung bình (minimatch, qua `typescript-eslint` 8.72.2) | Orchestrator so 2 rủi ro, chọn `typescript-eslint` 8.74.0 (ngoại lệ có ghi lý do, `npm audit` 0 lỗ hổng); `eslint` 10.15.0 và plugin 2.12.2 giữ quy tắc ≥ 2 tuần (bài 11 của đồ án mẫu) | Chọn phiên bản gói: tuổi bản phát hành và lỗ hổng đã biết; ngoại lệ phải ghi lý do (C-43) |
 | LC-19 | 2026-12-03 | Chấm severity / priority của 64 bug report | Đề xuất severity / priority cho từng bug (bug-reporter, Bài 4 → 10) | **Priority gần như chép từ severity** (61/64 report theo cặp High → P1, Medium → P2, Low → P3); mỗi feature một quy tắc priority riêng; BUG-29 sai tổng tiền chỉ High trong khi BUG-14 sai giá là Critical; BUG-35 có đơn trùng có tiền mà P2 | Review QC lead phát hiện; chủ dự án duyệt quyết định B1: BUG-29 → Critical, BUG-35 → P1, một bộ tiêu chí P1 / P2 / P3 chung; 10 report đổi priority, nay 13/64 khác cặp mặc định; 2026-12-04 QA quyết theo uỷ quyền: BUG-02 → Critical, BUG-40 giữ Medium | Cặp severity / priority: đếm số report khác cặp mặc định; priority theo bảng tiêu chí viết sẵn (C-16) |
@@ -159,9 +159,9 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 
 - **Chuyện xảy ra**: Bài 10 chạy phân tích RB-101 và RB-102 song song. Agent RB-102 ghi đè script nháp của RB-101; Bài 10 chạm hạn mức chi tiêu giữa chừng. Phiếu HITL do orchestrator gộp và rút gọn câu hỏi có nguy cơ sót câu, ý con hoặc đề xuất lệch bản gốc.
 - **Xử lý** (`.claude/commands/qa-orchestrator.md`):
-   - Mặc định chạy tuần tự từng feature (người dùng chốt 2026-11-27)
+   - Mặc định chạy tuần tự từng feature (chốt ở đồ án mẫu 2026-11-27)
    - Chạy song song thì mỗi agent một thư mục nháp, số bug tạm riêng (`BUG-A*`, `BUG-B*`), orchestrator chốt quyết định chung
-   - Phiếu HITL do orchestrator tóm tắt phải qua qa-reviewer đối chiếu với `q-and-a.md` (người dùng chốt 2026-11-26)
+   - Phiếu HITL do orchestrator tóm tắt phải qua qa-reviewer đối chiếu với `q-and-a.md` (chốt ở đồ án mẫu 2026-11-26)
    - Lượt review 2 chỉ chạy khi lượt 1 còn Nghiêm trọng / Lớn, ngược lại orchestrator tự kiểm và ghi `## Orchestrator tự kiểm` (2026-11-27).
 
 - **Bài học**: song song tiết kiệm thời gian nhưng tốn hạn mức và dễ giẫm chân nhau: chia thư mục, chia số tạm, chốt quyết định chung trước khi chạy. Bản tóm tắt của người điều phối cũng là sản phẩm phải được soát.
@@ -191,7 +191,7 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 
 - **Chuyện xảy ra**: Q7 (f) đã được duyệt: tham số lọc dạng object / mảng / toán tử → "400 (hoặc `[]`), không bao giờ trả toàn bộ, không 5xx". BUG-48 và TC-038 chỉ ghi "400". Nếu dev sửa bằng `200 []` (đúng Q7) thì TC-038 vẫn đỏ: bug "đã sửa" mà test báo chưa.
 - **Phát hiện**: qa-reviewer so mong đợi của 20 bug với nguồn: 20/20 có nguồn, riêng BUG-48 hẹp hơn oracle (`reviews/review-defects.md` D1).
-- **Xử lý**: người dùng chốt 2026-11-29 theo đề xuất: TC-038 nhận 400 hoặc `200 []` (không bao giờ toàn bộ, không 5xx), sửa `test-cases.csv` (title, expected, notes), `restful-booker-booking-api.spec.ts` (oracle + bước), `defects.md`.
+- **Xử lý**: người duyệt chốt 2026-11-29 theo đề xuất: TC-038 nhận 400 hoặc `200 []` (không bao giờ toàn bộ, không 5xx), sửa `test-cases.csv` (title, expected, notes), `restful-booker-booking-api.spec.ts` (oracle + bước), `defects.md`.
 - **Bài học**: khi tóm tắt câu trả lời Q&A vào expected, sao chép **nguyên văn** điều kiện, kể cả "hoặc". Expected hẹp hơn quyết định gây báo động giả khi bug đã sửa (bài học L20).
 - **Lỗi đã lọt (L20 (phần 2) của qa-reviewer)**: mong đợi của TC-038 / BUG-48 **hẹp hơn** câu trả lời Q7 (f) đã duyệt (chỉ 400, trong khi Q&A cho "400 hoặc `[]`"): dev sửa đúng mà test vẫn đỏ
 - **Quy tắc liên quan**: C-10
@@ -349,7 +349,7 @@ flowchart LR
 ### 3.2 Lúc đóng đồ án
 
 1. Đánh dấu mỗi mục ai-log là "chung" hay "riêng topic" bằng câu hỏi: "bài học này còn đúng khi không dùng công cụ của topic không?".
-2. Tách ba loại tri thức (Khuyến nghị; A `anhdang28/testing-with-ai/RULES.md` §9, ý viết lại):
+2. Tách ba loại tri thức (Khuyến nghị; K):
    - quy tắc làm việc → `rules-*`;
    - sự cố đã xảy ra → `lessons-learned-*`;
    - sự thật về một hệ thống cụ thể (giới hạn request, lịch đặt lại dữ liệu) → ở lại đồ án, không vào kit.
@@ -368,6 +368,6 @@ flowchart LR
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
 - Cột "Lần sau soi chỗ nào" của LC-04 bỏ nhãn "L1:", "L7:" cũ, trỏ mã quy tắc (soát QA v0.1 SQ-C08).
 - Gộp cặp ai-log và L: #8 với L1, L7; #13 với L12; #16 với L19; #18 với L20 (phần mong đợi); #22 với L21. Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
-- Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức từ A `anhdang28/testing-with-ai/RULES.md` §9 (viết lại).
+- Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức là ý của kit (K).
 - Phân loại core / topic giữ như bản gom (#12, #23 ở core); sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
 - LC-20 → LC-24, dòng **Lặp lại** của LC-17: nguồn B: `docs/ai-log.md` (commit `bbdc77a`) phần "Tổng hợp", nguyên văn ở khối chi tiết; ngày đổi sang `yyyy-mm-dd`; dòng tổng hợp rút gọn để ô bảng ngắn; phân loại core theo đề xuất QA v0.2 K-10 và G-08 (mã tạm LSEC-03, LAI-16, LPF-01, LPF-02, LAI-15 thành LC-20 → LC-24).

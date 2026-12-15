@@ -11,7 +11,7 @@ Bản lưu hướng dẫn hợp nhất kit v0.1 từ góc nhìn quản lý dự 
 
 File này chỉ cách biến bản gom thô của qa-agent-kit thành bộ tài liệu hợp nhất: danh sách file, dàn ý từng file, chuẩn agent, sơ đồ, cổng chất lượng và quyết định cho 41 đề xuất bổ sung.
 
-- **Phạm vi**: toàn bộ `qa-agent-kit/` (44 file), các nguồn P, L, A, O (định nghĩa ở mục 2.2), `additions-v0.1.md` (41 mục)
+- **Phạm vi**: toàn bộ `qa-agent-kit/` (44 file), các nguồn P, L, O (định nghĩa ở mục 2.2), `additions-v0.1.md` (41 mục)
 - **Kết luận**: Đi tiếp sau khi sửa (1 Nghiêm trọng, 10 Chính, 4 Nhỏ; mục 0)
 - **Người dùng file**: agent viết kit làm theo đúng câu chữ; chỗ nào hướng dẫn không nói thì giữ nguyên bản nguồn P
 - **Đối chiếu**: PMBOK bản 8 (miền Governance, Scope, Risk), cách viết tài liệu và sơ đồ của đồ án chatbot đang làm của chủ kit
@@ -25,13 +25,13 @@ File này chỉ cách biến bản gom thô của qa-agent-kit thành bộ tài 
 | PM-20261211-2 | Chính | Scope | `AGENTS.md:12`, `CHANGELOG.md:10-11`, `README.md:17`, `core/lessons-learned-core.md:6`, `topics/.../lessons-learned-e2e-api-playwright.md:6` | CHANGELOG và AGENTS hứa mã `C-xx`, `LC-xx` (16 mục), `PW-xx`, `LPW-xx` (10 mục); README ghi `R1–R31`; file thật dùng `R` và `#`, có 13 và 11 mục | Áp dụng hệ mã ở mục 2.3; CHANGELOG ghi số do script đếm |
 | PM-20261211-3 | Chính | Scope | `build-spec-e2e-api-playwright.md:45-259` | File này trùng 100% với 5 file khác (`rules-core.md:119-158`, `rules-e2e...md:81-106`, `pipeline-e2e...md:178-253`, `setup-env...md:9-48`, `tooling...md:19-100`) | Bỏ file, nội dung đã có chỗ ở (mục 1.1) |
 | PM-20261211-4 | Chính | Scope | 77 link tương đối, ví dụ `core/rules-core.md:95-96`, `core/pipeline-principles-core.md:28,36`, `agents/qa-reviewer.md:206`, `example-test-plan...md:9` | Link trỏ tới `docs/learning/`, `qa-runs/`, `../CLAUDE.md` của đồ án cũ; sau khi copy phẳng vào `docs/qa-kit/` sẽ gãy | Quy tắc link ở mục 2.6, máy kiểm K4 ở mục 6.3 |
-| PM-20261211-5 | Chính | Scope | P `docs/learning/02` đến `11`: 30 mục "Ngoài thực tế", "Lỗi hay gặp", "Checklist"; P `docs/test-summary-report.md`, `docs/tong-quan-du-an.md` mục 10–11, `docs/audit-test-fail-l18.md` | Nội dung nguồn ưu tiên 1 chưa vào kit, trái yêu cầu "thà dư hơn thiếu" | Đưa vào theo bảng nguồn ở mục 3 |
+| PM-20261211-5 | Chính | Scope | P `docs/learning/02` đến `11`: 30 mục "Ngoài thực tế", "Lỗi hay gặp", "Checklist"; P `docs/test-summary-report.md`, `docs/tong-quan-du-an.md` mục 10–11, `docs/audit-test-fail-l18.md` | Nội dung nguồn ưu tiên 1 chưa vào kit, trái quyết định giữ đủ ý (không bỏ nội dung đã chạy thật) | Đưa vào theo bảng nguồn ở mục 3 |
 | PM-20261211-6 | Chính | Scope | P `docs/ai-log.md` (#1–#24), P `.claude/agents/qa-reviewer.md:216-241` (L1–L21), L `yeu-cau-build-he-thong-qa.md` cột "Lỗi đã gặp" | Ba chuỗi bài học chồng nhau, cùng một sự cố có 2–3 mã, chưa có bảng đối chiếu | Gộp theo mục 2.3 và dàn ý `lessons-learned-*` |
 | PM-20261211-7 | Chính | Governance | `core/rules-core.md:143` (R14: trả lời dạng `### Qn.`) với `agents/test-design.md:103-112` (bảng có cột Trả lời) và `core/pipeline-principles-core.md:181` ("cột Trả lời") | Hai nguồn trái nhau trong cùng kit | Theo P (bảng có cột Trả lời); ghi vào sổ xung đột (mục 2.1) |
 | PM-20261211-8 | Chính | Scope | `core/rules-core.md:154-155` | R24 còn ô trống `[Ngôn ngữ tài liệu]`, R25 trỏ "mục 0" của file L không có trong core | Viết lại theo mục 3.1, phần định danh git chuyển sang `CLAUDE.md` của đồ án |
 | PM-20261211-9 | Chính | Resources | `README.md:41` với `agents/script-gen.md:1-5` | README nói agent gắn công cụ mang hậu tố (`script-gen-playwright`), file thật không có; cả 6 agent theo bước đều gắn Playwright qua dòng `tools:` | Giữ tên hiện tại ở v0.1; sửa README: chỉ tách bản có hậu tố khi topic thứ hai cần cùng vai với công cụ khác |
-| PM-20261211-10 | Chính | Governance | `README.md:44` | "Chỉ đưa vào kit thứ đã dùng thật" trái với việc thêm thực hành từ nguồn A, O | Thêm nhãn hiệu lực Bắt buộc / Khuyến nghị (mục 2.4); sửa câu README |
-| PM-20261211-11 | Chính | Risk | L `MyHanhThem/README.md:3` | Thư mục gốc của repo L (agent, `CLAUDE.md`, `QC-Agent-Teams.html`) được gọi là "bộ pipeline mẫu gốc": chưa rõ ai viết, có giấy phép gì | Đến khi người dùng xác nhận, chỉ dùng `MyHanhThem/` như nguồn L; phần gốc của repo L xử lý như nguồn A (lấy ý, tự viết lại, ghi nguồn) |
+| PM-20261211-10 | Chính | Governance | `README.md:44` | "Chỉ đưa vào kit thứ đã dùng thật" trái với việc thêm thực hành từ nguồn O và ý tự viết của kit | Thêm nhãn hiệu lực Bắt buộc / Khuyến nghị (mục 2.4); sửa câu README |
+| PM-20261211-11 | Chính | Risk | L `MyHanhThem/README.md:3` | Thư mục gốc của repo L (agent, `CLAUDE.md`, `QC-Agent-Teams.html`) được gọi là "bộ pipeline mẫu gốc": chưa rõ ai viết, có giấy phép gì | Đến khi chủ kit xác nhận, chỉ dùng `MyHanhThem/` như nguồn L; phần gốc của repo L chỉ lấy ý, viết lại bằng lời của kit |
 | PM-20261211-12 | Nhỏ | Scope | `AGENTS.md:30-36`, `diagram-agent-workflow-e2e-api-playwright.html` | File HTML không nằm trong bảng copy, là bản phái sinh của sơ đồ Mermaid, dễ lệch | Bỏ ở v0.1 (mục 5.4); cần người dùng quyết |
 | PM-20261211-13 | Nhỏ | Scope | `starter/README.md:3` với `tooling-e2e-api-playwright.md:23` | README của starter trỏ "bảng ở tooling mục 4", mục 4 không có bảng việc cần chỉnh | Thêm mục "Code mẫu: việc cần chỉnh" vào tooling (mục 3.10) |
 | PM-20261211-14 | Nhỏ | Stakeholders | `agents/*.md:6-13`, `commands/qa-orchestrator.md:3-10` | Đầu file agent là chú thích HTML + `## Phạm vi sử dụng`, không có `# Tiêu đề` + câu mô tả theo chuẩn mở đầu | Chuẩn file agent ở mục 4.1 |
@@ -126,18 +126,18 @@ Giữ cách đánh số ở `CHANGELOG.md:6`, nói rõ hơn:
    3. Khuyến nghị nào đã được một đồ án dùng thật thì nâng thành Bắt buộc, ghi bằng chứng ở CHANGELOG.
    4. Sửa agent: qua một lượt soát trước khi dùng (đồ án chatbot đang làm của chủ kit `CLAUDE.md`, mục Tài liệu, "Đồng bộ agent và quy trình").
    5. Chạy `tools/check-kit.mjs`, qa-reviewer soát phần thay đổi, ghi CHANGELOG, người dùng duyệt commit, đặt tag.
-4. Phân biệt ba loại tri thức (ý tưởng từ A `testing-with-ai/RULES.md` §9, viết lại): quy tắc làm việc (vào `rules-*`), sự cố đã xảy ra (vào `lessons-learned-*`), sự thật về một hệ thống cụ thể (ở lại đồ án, không vào kit).
+4. Phân biệt ba loại tri thức: quy tắc làm việc (vào `rules-*`), sự cố đã xảy ra (vào `lessons-learned-*`), sự thật về một hệ thống cụ thể (ở lại đồ án, không vào kit).
 
 ## 2. Quy ước chung khi hợp nhất
 
 ### 2.1 Thứ tự ưu tiên và cách giải xung đột
 
-Thứ tự: P (playwright-ai-qa-portfolio) → L (learn-ai-automation-test, chỉ `CLAUDE.md`, `MyHanhThem/`, `kb/`; phần gốc khác xem PM-11) → A (anhdang28) → O (nguồn chính thức).
+Thứ tự: P (playwright-ai-qa-portfolio) → L (learn-ai-automation-test, chỉ `CLAUDE.md`, `MyHanhThem/`, `kb/`; phần gốc khác xem PM-11) → O (nguồn chính thức).
 
 Thuật toán cho mỗi ý:
 
-1. Tìm mọi chỗ nói về ý đó ở P, L, A, O.
-2. **Chỉ một nguồn nói**: đưa vào. Nguồn P, L giữ nguyên văn; nguồn A viết lại bằng lời mới; nguồn O diễn giải, trích ngắn có ghi mục.
+1. Tìm mọi chỗ nói về ý đó ở P, L, O.
+2. **Chỉ một nguồn nói**: đưa vào. Nguồn P, L giữ nguyên văn; ý từ tài liệu tham khảo không giấy phép viết lại bằng lời mới, không ghi nguồn; nguồn O diễn giải, trích ngắn có ghi mục.
 3. **Nhiều nguồn nói giống nhau**: giữ câu của nguồn cao nhất; thêm chi tiết mà nguồn thấp hơn có còn nguồn cao không có (ví dụ cột "Lỗi đã gặp" của L); cột "Nguồn" liệt kê đủ.
 4. **Nguồn trái nhau**: nguồn cao hơn thắng. Ghi một dòng vào sổ xung đột ở `sources-core.md` mục 3: chủ đề, mỗi nguồn nói gì (file:dòng), chọn gì, vì sao.
 5. **Ngoại lệ duy nhất**: khi khác biệt chỉ là P nói riêng cho đồ án cũ ("dự án này: `qa-runs/<feature>/`") còn L nói chung ("đổi theo cấu trúc dự án"), lấy nội dung của P với cách nói chung của L. Ví dụ: L `MyHanhThem/qa-reviewer.md:14` so với P `.claude/agents/qa-reviewer.md:14`.
@@ -164,15 +164,14 @@ Mã nguồn định nghĩa một lần ở `sources-core.md` mục 1:
 |---|---|---|
 | `P` | playwright-ai-qa-portfolio, commit `867d71c` | Đã chạy thật: 5 feature, 231 TC, 57 bug |
 | `L` | learn-ai-automation-test `MyHanhThem/`, `CLAUDE.md`, `kb/`, commit `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây (P `docs/ai-agent-workflow.md:14`) |
-| `A` | Repo công khai của tài khoản anhdang28 (không giấy phép, phần lớn sinh bằng AI) | Chỉ lấy ý, viết lại, chưa chạy ở đồ án nào |
 | `O` | Tài liệu chính thức: playwright.dev, istqb.org (CTFL v4.0.1), OWASP, GitHub Docs | Đã đọc nguồn; cách áp vào kit chưa chạy thật |
 
 Cách ghi theo loại nội dung:
 
 - **Quy tắc và bài học** (khối có mã): một dòng `- **Nguồn**: P CLAUDE.md "Quy ước viết test"; L R18; lời dặn 6`. Đây cũng là chỗ ghi mã gốc.
 - **Văn xuôi, agent, hướng dẫn**: không gắn nhãn từng câu. Cuối file có mục `## Nguồn` liệt kê theo mục: "Mục 2–5: P `.claude/agents/executor.md` nguyên văn trừ các chỗ ở mục 2.6; mục 6: L …". Cách này theo đồ án chatbot đang làm của chủ kit (`.claude/agents/project-manager.md:100-102`).
-- **Câu từ nguồn A hoặc O chen vào văn bản nguyên văn của P**: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
-- Không dùng tiêu đề "Nguồn A1", "Nguồn B1" làm khung bài nữa (`rules-core.md:10,69,119`): bài chia theo chủ đề, không theo nguồn.
+- **Câu từ nguồn O hoặc ý tự viết của kit chen vào văn bản nguyên văn của P**: gắn nhãn cuối câu `(Khuyến nghị; O: playwright.dev/docs/auth)`, để người đọc thấy ngay phần chưa chạy thật.
+- Không dùng tiêu đề chia theo nguồn kiểu "Nguồn X1" làm khung bài nữa (`rules-core.md:10,69,119`): bài chia theo chủ đề, không theo nguồn.
 
 ### 2.3 Mã định danh
 
@@ -202,7 +201,7 @@ Luật:
 ### 2.4 Hiệu lực: Bắt buộc và Khuyến nghị
 
 - **Bắt buộc**: nguồn P hoặc L (đã chạy ở đồ án thật).
-- **Khuyến nghị**: chỉ có nguồn A hoặc O. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
+- **Khuyến nghị**: chỉ có nguồn O hoặc ý của kit chưa chạy thật. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
 - Câu `README.md:44` sửa thành: "Quy tắc bắt buộc chỉ gồm thứ đã dùng thật ở đồ án; thực hành từ nguồn ngoài vào với nhãn Khuyến nghị cho tới khi một đồ án dùng thật".
 
 ### 2.5 Một sự thật một nơi
@@ -217,9 +216,9 @@ Luật:
 - Đường dẫn trong đồ án (`qa-runs/<feature>/`, `tests/`, `.claude/agents/`) viết dạng mã trong dấu \`…\`, không làm link.
 - Trong agent và orchestrator (nằm ở `.claude/`): tài liệu kit ghi dạng `docs/qa-kit/rules-core.md`, không làm link.
 - Không link tới `docs/learning/`, `qa-runs/<tên feature thật>/`, `../CLAUDE.md` hay repo nguồn. Ngoại lệ: `sources-core.md` có URL repo công khai và tài liệu chính thức.
-- Chi tiết riêng của đồ án cũ (SauceDemo, Restful Booker, `RB_*`, `@bad-login`, `BUG-61`, ngày người dùng chốt):
+- Chi tiết riêng của đồ án cũ (SauceDemo, Restful Booker, `RB_*`, `@bad-login`, `BUG-61`, ngày chốt quyết định):
   - Là quy tắc thì viết dạng chung, chi tiết cũ giữ làm ví dụ: "Ví dụ (đồ án mẫu): …".
-  - Là lý do ("người dùng chốt 2026-11-26 sau khi …") thì giữ, vì đó là bằng chứng quy tắc đã qua thực tế.
+  - Là lý do (ngày chốt kèm sự cố dẫn tới quy tắc) thì giữ, vì đó là bằng chứng quy tắc đã qua thực tế.
   - Không xoá con số thật (231 TC, 57 bug, 1015 request): đó là bằng chứng.
 
 ### 2.7 Trình bày
@@ -308,7 +307,7 @@ Hai file cùng khung:
 
 - Core giữ nhóm: Quy trình QA, Kỹ thuật thiết kế test case, Bug, AI agent, Git và CI. Topic nhận nhóm: Automation và Playwright, API và máy chủ dùng chung.
 - Cột "Ví dụ trong dự án" đổi tên "Ví dụ (đồ án mẫu)", giữ nội dung.
-- Thêm thuật ngữ mới của kit: Hiệu lực Bắt buộc / Khuyến nghị, topic, core, nguồn P/L/A/O; thuật ngữ của các ADD đã nhận (ví dụ `storageState`, kiểm thử xác nhận).
+- Thêm thuật ngữ mới của kit: Hiệu lực Bắt buộc / Khuyến nghị, topic, core, nguồn P/L/O; thuật ngữ của các ADD đã nhận (ví dụ `storageState`, kiểm thử xác nhận).
 - Định nghĩa chuẩn ISTQB ghi mục syllabus (O), diễn giải.
 
 ### 3.6 `core/kickoff-checklist-core.md`
@@ -333,7 +332,7 @@ Hai file cùng khung:
 | 2. Mục nguồn đã đi đâu | Bảng: mục nguồn (ví dụ "L yeu-cau §3.3") → file kit + mã. Đây là chỗ thay cho `build-spec` đã bỏ |
 | 3. Sổ xung đột đã giải | Bảng ở mục 2.1, thêm dòng khi gặp |
 | 4. Nội dung không đưa vào | Mục nguồn, lý do (ví dụ: P `docs/learning/` phần dạy cho người mới; L `QC-Agent-Teams.html`; A các ví dụ MiniShop) |
-| 5. Giấy phép và cách dùng | A: không giấy phép, chỉ lấy ý, tự viết lại; O: ISTQB và ISO giữ bản quyền, chỉ dẫn mục và diễn giải; OWASP, Playwright dẫn nguồn |
+| 5. Giấy phép và cách dùng | Tài liệu tham khảo không giấy phép: chỉ lấy ý, tự viết lại, không ghi nguồn; O: ISTQB và ISO giữ bản quyền, chỉ dẫn mục và diễn giải; OWASP, Playwright dẫn nguồn |
 
 ### 3.8 `topics/e2e-api-playwright/pipeline-e2e-api-playwright.md`
 
@@ -425,7 +424,7 @@ tools: <nv P, quyền tối thiểu>
 ## Đầu vào
 … (thân bài nv P, chỉ đổi theo mục 2.6)
 
-## Phụ lục: … (nếu có ý từ L, A, O)
+## Phụ lục: … (nếu có ý từ L, O)
 
 ## Nguồn
 - Thân bài: P `.claude/agents/<tên>.md` (`867d71c`), nguyên văn trừ: …
@@ -444,7 +443,7 @@ tools: <nv P, quyền tối thiểu>
    - healer: ví dụ code "trước / sau" theo thứ tự ưu tiên locator → chờ → assertion → logic (L `healer.md:33-73`), bỏ ví dụ tăng timeout; câu "Không tự gọi executor, orchestrator điều phối chạy lại" (L `healer.md:118,125`).
    - qa-reviewer: cách nói chung của `MyHanhThem/qa-reviewer.md` ở chỗ P nói "dự án này" (quy tắc 2.1 bước 5).
    - test-impl: so mục kỹ thuật BVA / EP / bảng quyết định / chuyển trạng thái; P có bản ngắn (P `test-impl.md:25-27`), L có ví dụ (L `test-impl.md:23-53`). Ví dụ của L vào phụ lục nếu không trái.
-3. Ý từ A, O chỉ vào agent khi mã ADD tương ứng có quyết định "Giữ" ở mục 7 và đích là agent đó; gắn nhãn Khuyến nghị cuối câu.
+3. Ý từ O hay ý tự viết của kit chỉ vào agent khi mã ADD tương ứng có quyết định "Giữ" ở mục 7 và đích là agent đó; gắn nhãn Khuyến nghị cuối câu.
 4. `qa-reviewer.md` mục 8: thay bảng L1–L21 bằng: đọc cột "Lần sau soi chỗ nào" của `docs/qa-kit/lessons-learned-core.md` và `lessons-learned-<topic>.md`; bài học riêng đồ án thêm vào `docs/ai-log.md`. Thêm hai file đó vào "Đầu vào". Ý này đúng tinh thần L (`MyHanhThem/README.md:11`: mục 8 để trống cho từng dự án).
 5. Sau khi sửa: diff với bản P; mọi dòng bị xoá phải có lý do trong `## Nguồn` hoặc sổ xung đột.
 
@@ -463,7 +462,7 @@ Tiêu chí nhận một agent vào kho (đủ cả 4):
 |---|---|---|
 | `project-manager`, `approval-advisor` (đồ án chatbot đang làm của chủ kit) | Hoãn tới khi đồ án chatbot đang làm của chủ kit đóng | Đang dùng ở đồ án chưa xong; gắn với cổng G0–G3 và uỷ quyền Q-24 của đồ án đó (đồ án chatbot đang làm của chủ kit `CLAUDE.md`); pipeline `e2e-api-playwright` không có bước cần chúng. Kit vẫn dùng project-manager để soát chính kit (ngoài kho) |
 | `product-owner`, `bot-dev`, `red-teamer` (đồ án chatbot đang làm của chủ kit) | Để cho topic kiểm thử chatbot sau này | Thuộc kiểu test khác |
-| `qa-chief`, `qa-verifier`, `qa-reporter`, `qa-reviewer-debugger` (A `testing-with-ai/agents/`) | Không nhận | Chưa chạy ở đồ án nào; vai đã có: orchestrator, qa-reviewer + tái hiện độc lập của bug-reporter (P luật vận hành 4) |
+| `qa-chief`, `qa-verifier`, `qa-reporter`, `qa-reviewer-debugger` (tài liệu tham khảo) | Không nhận | Chưa chạy ở đồ án nào; vai đã có: orchestrator, qa-reviewer + tái hiện độc lập của bug-reporter (P luật vận hành 4) |
 | `completion-reporter` (AGT-01), `pr-qa-reviewer` (AGT-02) | Hoãn / Bỏ | Mục 7 |
 
 Kho v0.1 giữ đúng 7 agent + `qa-orchestrator`.
@@ -509,7 +508,7 @@ Sơ đồ nằm trong file nói về ý đó (bảng 5.1), không có thư mục
 ### 5.4 Bản HTML
 
 - Bỏ `diagram-agent-workflow-e2e-api-playwright.html` ở v0.1: không được copy (`AGENTS.md:30-36`), lặp sơ đồ D6, phải sửa tay cùng lúc (P `CLAUDE.md:106`), không có máy kiểm khớp.
-- Nếu người dùng muốn giữ bản tương tác: đặt ở `BACKLOG.md` cho v0.2, kèm điều kiện có script sinh HTML từ Mermaid.
+- Nếu chủ kit muốn giữ bản tương tác: đặt ở `BACKLOG.md` cho v0.2, kèm điều kiện có script sinh HTML từ Mermaid.
 
 ## 6. Quản trị và cổng chất lượng của kit
 
@@ -550,7 +549,7 @@ Lấy cách làm của P `scripts/check-docs.mjs` và đồ án chatbot đang l�
 | K4 | Link: giả lập bản copy (agent → `.claude/agents/`, md của core và topic → `docs/qa-kit/`), mọi link tương đối phải trỏ tới file có trong bản copy | Lỗi |
 | K5 | Riêng tư: đường dẫn máy, email ngoài `users.noreply.github.com` / `example.*`, chuỗi giống khoá | Lỗi |
 | K6 | Mã: `C-`, `PW-`, `LC-`, `LPW-` không trùng, không dùng lại; mỗi khối có đủ Quy tắc / Hiệu lực / Nguồn; mã được trỏ tới thì phải tồn tại | Lỗi |
-| K7 | Còn tiêu đề khung cũ "Nguồn A1", "Nguồn B1", "Nguồn bổ sung" hoặc chữ "nguyên văn từ" làm tiêu đề | Lỗi |
+| K7 | Còn tiêu đề khung cũ kiểu "Nguồn X1", "Nguồn bổ sung" hoặc chữ "nguyên văn từ" làm tiêu đề | Lỗi |
 | K8 | Số liệu trong `CHANGELOG.md`, `README.md`, nhãn "Số mục" khớp số đếm thật | Lỗi |
 | K9 | Mỗi agent trong bảng "Agent tham gia" của pipeline có file trong `agents/`; frontmatter có `name` trùng tên file, `description`, `tools`; bảng công cụ của `mcp-…md` khớp `tools:` | Lỗi |
 | K10 | Dòng bảng bị cắt, ô bảng dài hơn khoảng 300 ký tự | Cảnh báo |
@@ -561,7 +560,7 @@ Lấy cách làm của P `scripts/check-docs.mjs` và đồ án chatbot đang l�
 
 ### 6.4 Định nghĩa xong cho v0.1
 
-1. Mọi file ở mục 1.1 và 1.2 đã làm theo quyết định; không còn `build-spec`, file HTML, tiêu đề khung "Nguồn A1/B1".
+1. Mọi file ở mục 1.1 và 1.2 đã làm theo quyết định; không còn `build-spec`, file HTML, tiêu đề khung chia theo nguồn kiểu "Nguồn X1".
 2. `node tools/check-kit.mjs` không còn Lỗi; mọi Cảnh báo K13 đã được soát tay và ghi lý do.
 3. Phủ nguồn K12 đạt 100%.
 4. Chạy thử copy: copy theo `AGENTS.md` vào một thư mục nháp; K4 đạt trên bản copy; một agent mới, chỉ đọc bản copy, trả lời đúng 10 câu kiểm hiểu (ví dụ: bước nào sau HITL #2, ai được chạy `--official`, bug mới hay biến thể đánh số thế nào, gặp phát hiện không tái hiện được thì làm gì); câu sai nào thì sửa tài liệu.
@@ -625,16 +624,16 @@ Kết quả: Giữ 18, Hoãn 21, Bỏ 2. Trong 15 mục ưu tiên Cao: Giữ 10,
 | TPL-03 | Hoãn | | Phần an toàn đã vào ADD-23; phần còn lại chưa kiểm chứng |
 | TPL-04 | Hoãn | | Đi cùng ADD-10, ADD-18 |
 
-Ghi chú cho người viết: lời văn của các mục Giữ lấy từ cột "Nội dung" của `additions-v0.1.md` (đã viết lại, không chép A), rút gọn theo mục 2.7; dòng Nguồn ghi đủ O và A như cột "Nguồn" của file đó. Toàn bộ 21 mục Hoãn chép nguyên vào `BACKLOG.md`.
+Ghi chú cho người viết: lời văn của các mục Giữ lấy từ cột "Nội dung" của `additions-v0.1.md` (đã viết lại, không chép tài liệu tham khảo), rút gọn theo mục 2.7; dòng Nguồn ghi đủ nguồn O như cột "Nguồn" của file đó. Toàn bộ 21 mục Hoãn chép nguyên vào `BACKLOG.md`.
 
 ## 8. Rủi ro chính và cách giảm
 
 | Rủi ro | Dấu hiệu | Cách giảm | Chủ |
 |---|---|---|---|
-| Mất câu chữ đã chạy thật khi "làm cho hài hoà" | Diff với P có dòng bị xoá không lý do; K13 báo thiếu | Mốc commit (PM-1); nguyên văn trước, chỉ diễn đạt lại nguồn A; K12, K13; qa-reviewer soát diff từng cụm | Agent viết, qa-reviewer |
+| Mất câu chữ đã chạy thật khi "làm cho hài hoà" | Diff với P có dòng bị xoá không lý do; K13 báo thiếu | Mốc commit (PM-1); nguyên văn trước, chỉ diễn đạt lại ý từ tài liệu tham khảo; K12, K13; qa-reviewer soát diff từng cụm | Agent viết, qa-reviewer |
 | Phình to | Agent vượt ngân sách 20%; một ý ở nhiều file | Một sự thật một nơi (2.5); K11; Khuyến nghị đặt ở `rules-e2e` / `guide`, không nhồi vào agent | Agent giữ file chung |
 | Mâu thuẫn chéo | Số liệu, mã, tên file lệch (như PM-2, PM-7) | Sổ xung đột; K6, K8, K9; project-manager soát chéo cuối | project-manager |
-| Bản quyền | Câu giống nguyên văn repo A; bảng chép syllabus ISTQB | A chỉ lấy ý, tự viết lại; ISTQB, ISO chỉ dẫn mục và diễn giải; phần gốc repo L xử lý như A (PM-11) | Agent viết |
+| Bản quyền | Câu giống nguyên văn tài liệu tham khảo; bảng chép syllabus ISTQB | Tài liệu tham khảo chỉ lấy ý, tự viết lại; ISTQB, ISO chỉ dẫn mục và diễn giải; phần gốc repo L xử lý tương tự (PM-11) | Agent viết |
 | Dấu vết đồ án cũ thành quy tắc chung | Agent ở đồ án mới áp `@bad-login`, `RB_*`, ngân sách 30 lần cho hệ thống khác | Nhãn "Ví dụ (đồ án mẫu)"; phiếu setup-env có ô "hệ thống dùng chung hay riêng" | Agent viết |
 | Khuyến nghị bị coi là bắt buộc, hoặc ngược lại | Agent dừng pipeline vì thiếu thứ chỉ là khuyến nghị | Nhãn hiệu lực trên từng khối; luật "bỏ qua thì ghi lý do" | Agent viết |
 | Link gãy sau khi copy | Đồ án mới có link chết | K4 chạy trên bản copy giả lập | Agent viết |
@@ -645,7 +644,7 @@ Ghi chú cho người viết: lời văn của các mục Giữ lấy từ cột
 
 | Việc | Vì sao | Đề xuất |
 |---|---|---|
-| Thư mục gốc repo L ("bộ pipeline mẫu gốc") có phải do bạn viết không | Quyết định được trích nguyên văn hay chỉ lấy ý (PM-11) | Nếu không chắc: chỉ dùng `MyHanhThem/`, `CLAUDE.md` của bạn; phần còn lại như nguồn A |
+| Thư mục gốc repo L ("bộ pipeline mẫu gốc") có phải do chủ kit viết không | Quyết định được trích nguyên văn hay chỉ lấy ý (PM-11) | Nếu không chắc: chỉ dùng `MyHanhThem/`, `CLAUDE.md` của chủ kit; phần còn lại chỉ lấy ý, viết lại |
 | Bỏ file HTML sơ đồ ở v0.1 | Bản phái sinh không được copy, dễ lệch (PM-12) | Bỏ; ghi vào `BACKLOG.md` |
 | Ký hiệu mức phát hiện ký hiệu mức (tròn đỏ, cam, vàng, dấu hỏi) có đổi sang chữ (Nghiêm trọng / Chính / Nhỏ như đồ án chatbot đang làm của chủ kit) không | Hợp đồng đã chạy thật của P dựa vào các ký hiệu này | v0.1 giữ; cân nhắc đổi ở v0.2 cùng lúc với máy kiểm |
 | Hệ mã mới `C-`, `PW-`, `LC-`, `LPW-` | Đổi mã so với bản thô | Nhận (mục 2.3) |
@@ -657,7 +656,6 @@ Ghi chú cho người viết: lời văn của các mục Giữ lấy từ cột
 - qa-agent-kit (bản gom thô, chưa commit): `AGENTS.md`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `core/*.md`, `topics/e2e-api-playwright/*`, `agents/*.md`, `commands/qa-orchestrator.md`.
 - P playwright-ai-qa-portfolio `867d71c`: `CLAUDE.md`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `docs/ai-agent-workflow.md`, `docs/ai-log.md`, `docs/learning/00`–`11`, `docs/test-summary-report.md`, `docs/tong-quan-du-an.md`, `docs/audit-test-fail-l18.md`.
 - L learn-ai-automation-test `bfdb6e8`: `CLAUDE.md`, `MyHanhThem/*.md`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `README.md`.
-- A anhdang28 `testing-with-ai`: `RULES.md` §2, §5, §9, §10, §11, `AGENTS.md`, `agents/*.md`, `workspace-template/KNOWLEDGE.md` (chỉ lấy ý).
 - Đề xuất bổ sung: `additions-v0.1.md` trong thư mục nháp của phiên (41 mục).
 - Cách viết tài liệu và sơ đồ: đồ án chatbot đang làm của chủ kit `CLAUDE.md`, `docs/kickoff.md`, `docs/quy-trinh-du-an.md`, `.claude/agents/*.md`, `scripts/check_docs.py`.
 - PMBOK Guide bản 8 (PMI): https://www.pmi.org/standards/pmbok

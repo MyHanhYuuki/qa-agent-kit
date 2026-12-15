@@ -29,7 +29,7 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 | `mobile-appium` | Ứng dụng di động, Appium | v0.2 |
 | `ai-chatbot-llm` | Chatbot dùng LLM | v0.2 |
 
-- Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → repo cùng chủ đề của nguồn A (chỉ lấy ý, viết lại) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).
+- Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → tài liệu tham khảo cùng chủ đề (chỉ lấy ý, viết lại bằng lời của kit, không trích dẫn) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).
 - Topic viết như bình thường, không gắn nhãn nháp; hiệu lực của từng quy tắc vẫn theo nguồn (Bắt buộc / Khuyến nghị).
 - Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline (`XX-nn` quy tắc, `LXX-nn` bài học).
 - Topic tấn công hay tạo tải ghi nhãn `- **Tác động lên đích**: có` ở pipeline: URL đích mặc định trong code mẫu và phiếu setup-env là `localhost`, `127.0.0.1` hay tên dịch vụ Docker, code mẫu có script `check-target` (C-47; K22 của `tools/check-kit.mjs`).

@@ -11,7 +11,7 @@ Bản lưu hướng dẫn trước khi viết (đợt 7) của project-manager c
 
 Hướng dẫn trước khi viết (pha 7) cho 5 topic mới của qa-agent-kit: khuôn chung, dàn ý từng topic, quyết định agent, nguồn, thứ tự viết, câu hỏi cho chủ kit.
 
-- **Phạm vi**: kit `kit-v0.1.0` (core, `topics/web-api-playwright/`, 7 agent, `/qa-orchestrator`, `tools/check-kit.mjs`); 5 topic v0.2; agent của đồ án chatbot; nguồn P, L, B, A, O
+- **Phạm vi**: kit `kit-v0.1.0` (core, `topics/web-api-playwright/`, 7 agent, `/qa-orchestrator`, `tools/check-kit.mjs`); 5 topic v0.2; agent của đồ án chatbot; nguồn P, L, B, O
 - **Kết luận**: Đi tiếp sau khi sửa: làm cụm 8-0 "nền đa topic" trước, rồi 8a security
 - **Số phát hiện**: Nghiêm trọng 2, Lớn 9, Nhỏ 4 (mục 0)
 - **Đối chiếu**: PMBOK bản 8; quyết định chủ kit 1–23; hướng dẫn hợp nhất v0.1 của PM; trang chính thức ISTQB, OWASP, k6, Appium (kiểm ngày 2026-12-13)
@@ -21,7 +21,7 @@ Hướng dẫn trước khi viết (pha 7) cho 5 topic mới của qa-agent-kit:
 
 - Mức phát hiện theo kit: Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ (quyết định chủ kit 8). Mã phát hiện `PM-20261213-n`.
 - "Bắt buộc" trong hướng dẫn này là việc người viết phải làm; hiệu lực của từng quy tắc trong topic vẫn theo nguồn (doc-standard-core mục 8).
-- Mã nguồn: P, L, A, O, K như `core/sources-core.md` mục 1; **B** là mã mới đề xuất cho đồ án chatbot đang làm của chủ kit (mục 4.1, câu hỏi Q4).
+- Mã nguồn: P, L, O, K như `core/sources-core.md` mục 1; **B** là mã mới đề xuất cho đồ án chatbot đang làm của chủ kit (mục 4.1, câu hỏi Q4).
 - Số token, số buổi là **ước tính** (mục 5.4); chưa đo bằng script.
 - Phần ghi "(chưa kiểm)" là thứ người viết phải kiểm trên trang chính thức trước khi trích.
 
@@ -36,14 +36,14 @@ Hướng dẫn trước khi viết (pha 7) cho 5 topic mới của qa-agent-kit:
 | PM-20261213-5 | Lớn | Scope | `agents/qa-reviewer.md` mục 7 | Họ checklist `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` là của Playwright, nằm chung với họ chung; topic mới thêm họ vào cùng file thì agent phình, K6 báo trùng khi hai topic cùng đặt `CK-EXEC` | File `checklist-<topic>.md` cho mỗi topic, họ mã có tiền tố công cụ (mục 1.5) |
 | PM-20261213-6 | Lớn | Scope | `core/doc-standard-core.md` mục 9; đề bài gợi ý `PERF-`, `LLM-` | `PERF` 4 chữ, trái "2–3 chữ"; `LLM-nn` lẫn với mã OWASP `LLM01:2026` mà đồ án chatbot dùng khắp nơi | `PF-` / `LPF-`, `AI-` / `LAI-` (mục 1.5; câu hỏi Q6) |
 | PM-20261213-7 | Lớn | Risk | đồ án chatbot `docs/owasp-llm-2026.md` (ngày công bố 03/08/2026) và trang OWASP GenAI (công bố 1–2/09/2026) | Danh sách 10 mã 2026 khớp nhau, ngày công bố lệch | Người viết 8e kiểm lại trên genai.owasp.org, ghi ngày đọc; không trích ngày cho tới khi kiểm (Nghi ngờ) |
-| PM-20261213-8 | Lớn | Risk | `core/sources-core.md` mục 1 dòng A | Dòng nguồn A chỉ có 6 repo; v0.2 dùng thêm `security-testing-for-qa` (`5794937`), `performance-testing-k6` (`42937b9`), `database-testing` (`2a1b90a`), `multi-platform-and-store-testing` (`f09e1cb`); cả 4 không có file giấy phép (`performance-testing-k6` chỉ ghi "MIT" trong `package.json`) | Thêm commit vào dòng A; vẫn coi là không giấy phép, chỉ lấy ý (mục 4) |
+| PM-20261213-8 | Lớn | Risk | `core/sources-core.md` mục 1 | Bảng nguồn chưa ghi các tài liệu tham khảo mới dùng cho v0.2; các tài liệu này không có file giấy phép rõ ràng | Không trích, chỉ lấy ý và viết lại bằng lời của kit (mục 4) |
 | PM-20261213-9 | Lớn | Resources | `BACKLOG.md` BL-10, BL-11; quyết định chủ kit 14, 21 | Quyết định 21 thay 14 cho topic mới nhưng tiêu chí nhận agent của v0.1 (đã dùng ở đồ án đã đóng) chặn mọi agent của đồ án chatbot vì đồ án chưa đóng | Tiêu chí v0.2 ở mục 3.3; quyết định từng agent ở mục 3.6 |
 | PM-20261213-10 | Lớn | Schedule | `reviews/guide-merge-v0.1-pm.md` mục 6.4; `CLAUDE.md` của kit | DoD v0.1 có "10 câu kiểm hiểu" nhưng không nói bước 0 phải chạy trên hệ thống thật; quyết định 23 giới hạn 1 lần chạy thử, nên lần đó phải đủ sức bắt lỗi | DoD mỗi topic ở mục 5.5: lần chạy thử gồm copy, K21, 10 câu, smoke bước 0 trên SUT cục bộ |
 | PM-20261213-11 | Lớn | Scope | `topics/README.md` mục "Khuôn file của một topic"; `AGENTS.md` mục 3 | Khuôn chưa có file checklist của topic, lệnh điều phối của topic, topic nền; bảng copy chỉ một loại `commands/` | Khuôn mới ở mục 1.1, dòng bảng copy ở mục 1.7 |
 | PM-20261213-12 | Nhỏ | Scope | `AGENTS.md` mục 5 ("Topic mới tăng số phụ") và lộ trình "5 topic ở v0.2" | Theo luật thì 5 topic là v0.2 → v0.6 | Câu hỏi Q7 |
 | PM-20261213-13 | Nhỏ | Stakeholders | `topics/web-api-playwright/README.md:6` và các agent | Câu "6 agent có công cụ trình duyệt" (`mcp-web-api-playwright.md` mục 3) sẽ sai khi lớp topic tách | Sửa cùng commit của cụm 8-0 |
-| PM-20261213-14 | Nhỏ | Risk | Ứng viên A `performance-testing-k6` | Nguồn A có lỗi số học và lệch code với tài liệu (Little's Law, 99,0% = 7h12m không phải 7h18m, tỷ lệ 70/20/10 không có trong code) | Chỉ lấy ý, tự tính lại mọi công thức bằng script (C-14) |
-| PM-20261213-15 | Nhỏ | Resources | Phiên bản công cụ | k6 đã lên v2 (v2.0.0 2026-05-11, bỏ executor `externally-controlled`); Appium đã lên 4 (4.0.0 2026-11-15); ZAP đổi tên thương hiệu "ZAP by Checkmarx", ảnh `ghcr.io/zaproxy/zaproxy:stable` | Ghim phiên bản ở `tooling-<topic>.md`; không chép phiên bản từ nguồn A |
+| PM-20261213-14 | Nhỏ | Risk | Tài liệu tham khảo về hiệu năng | Tài liệu tham khảo có lỗi số học và lệch giữa code với tài liệu (định luật Little, phép tính thời gian ngừng theo tỉ lệ sẵn sàng, tỉ trọng tải không có trong code) | Chỉ lấy ý, tự tính lại mọi công thức bằng script (C-14) |
+| PM-20261213-15 | Nhỏ | Resources | Phiên bản công cụ | k6 đã lên v2 (v2.0.0 2026-05-11, bỏ executor `externally-controlled`); Appium đã lên 4 (4.0.0 2026-11-15); ZAP đổi tên thương hiệu "ZAP by Checkmarx", ảnh `ghcr.io/zaproxy/zaproxy:stable` | Ghim phiên bản ở `tooling-<topic>.md`; không chép phiên bản từ tài liệu tham khảo |
 
 ## 1. Khuôn chung của một topic
 
@@ -247,7 +247,7 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
   - 4 Máy quét: cảnh báo là ứng viên, không phải bug; xác minh bằng request tái hiện; danh sách bỏ qua có lý do và người duyệt; quét chủ động chỉ sau cổng; ngân sách request;
   - 5 Bằng chứng và bí mật: che token, cookie (PW-26, C-42); không đưa payload khai thác ra kênh công khai; repo riêng tư khi hệ thống công ty (C-41);
   - 6 Không tắt test bảo mật đang đỏ để CI xanh;
-  - 7 Khuyến nghị từ nguồn ngoài (A, O);
+  - 7 Khuyến nghị từ nguồn ngoài (O, tài liệu tham khảo);
   - Đã bỏ; Nguồn.
 - `lessons-learned-security-web-api.md`: chưa có sự cố riêng; mang LPW-11 (thử định danh trên dữ liệu người khác ở hệ thống dùng chung) và LPW-14 (ước lượng số request thấp) làm bài học liên quan, ghi Nguồn P.
 - `setup-env-security-web-api.md`:
@@ -315,10 +315,10 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
 
 - Quét nhầm hệ thống ngoài (gõ sai URL, DNS): máy kiểm đích, cổng chỉ `127.0.0.1`, K22.
 - Báo nhầm hàng loạt từ máy quét: xác minh từng cảnh báo, danh sách bỏ qua có người duyệt.
-- AI "giải đề" Juice Shop theo lời giải trên mạng thay vì thiết kế test: luật độc lập ở (f) ý 10.
+- AI "giải đề" Juice Shop dựa vào lời giải có sẵn trên mạng thay vì thiết kế test: luật độc lập ở (f) ý 10.
 - Quét chủ động làm hỏng dữ liệu SUT: chạy trên container mới, bản chụp trước khi quét.
 - Lộ token trong bằng chứng, log: che bí mật, Gitleaks.
-- Nguồn A không nhắc WSTG, ASVS: toàn bộ phần chuẩn lấy từ nguồn O.
+- Phần chuẩn (WSTG, ASVS) lấy hoàn toàn từ nguồn O.
 
 ### 2.2 `performance-k6`
 
@@ -340,7 +340,7 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
 - ISTQB CT-PT **v1.0** (2018): khái niệm, loại test, mô hình tải, chỉ số; chỉ mục đã đọc PDF.
 - Tài liệu k6: thresholds, scenarios và executors, metrics, options (grafana.com/docs/k6/latest).
 - ISO/IEC 25010 đặc tính hiệu năng (chỉ nhắc tên như `core/glossary-core.md`).
-- Định luật Little dùng cho tính số VU (công thức, không chép số của nguồn A).
+- Định luật Little dùng cho tính số VU (công thức, không chép số minh họa từ tài liệu tham khảo).
 - Khái niệm SLI / SLO / ngân sách lỗi: Google SRE Book (chưa kiểm, Khuyến nghị).
 
 **(d) Đồ án thật và hệ thống được test**
@@ -410,8 +410,8 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
 - Số đo của máy cá nhân không đại diện: ghi rõ giới hạn trong báo cáo; so tương đối với baseline cùng máy.
 - Máy tạo tải và SUT cùng máy tranh CPU: giới hạn tài nguyên container, theo dõi CPU của k6.
 - AI tự đặt ngưỡng cho test xanh: ngưỡng chỉ người chốt; đổi ngưỡng là thay đổi oracle (luật nguồn B).
-- Số học sai trong mô hình tải (nguồn A có lỗi): công thức tính bằng script, qa-reviewer tính lại (`CK-WLM`).
-- k6 v2 đổi API: không chép script nguồn A cũ; chạy thử `k6 run` với bản đã ghim.
+- Số học sai trong mô hình tải (tài liệu tham khảo có lỗi): công thức tính bằng script, qa-reviewer tính lại (`CK-WLM`).
+- k6 v2 đổi API: không chép script cũ từ tài liệu tham khảo; chạy thử `k6 run` với bản đã ghim.
 
 ### 2.3 `database-sql`
 
@@ -503,7 +503,7 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
 
 - Oracle trùng logic với SUT (test viết cùng câu SQL): luật oracle độc lập, `CK-DBSG`.
 - Dữ liệu rò giữa test: giao dịch rollback, kiểm baseline sau chạy.
-- Kết quả SQLite không đại diện PostgreSQL (nguồn A tự ghi): starter chỉ dùng PostgreSQL.
+- Kết quả SQLite không đại diện PostgreSQL (giới hạn đã biết): starter chỉ dùng PostgreSQL.
 - Giấy phép Pagila chưa kiểm: kiểm ở 8c trước khi chọn; không đóng gói dữ liệu vào kit, chỉ script tải về.
 
 ### 2.4 `mobile-appium`
@@ -596,7 +596,7 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
 - Emulator chập chờn: khởi động lạnh, chờ theo điều kiện, chốt flaky như PW-21.
 - Appium vừa lên bản 4, tài liệu cộng đồng còn theo bản 2, 3: chỉ dùng tài liệu chính thức, chạy thử mọi lệnh (C-01).
 - Giấy phép ứng dụng mẫu: chỉ dùng app có giấy phép (native-demo-app MIT).
-- Nguồn A không có Appium: phần tự động lấy từ nguồn O; nguồn A chỉ cho ma trận thiết bị, cửa hàng.
+- Phần tự động hoá Appium lấy từ nguồn O; tài liệu tham khảo chỉ gợi ý cho ma trận thiết bị và luật cửa hàng.
 
 ### 2.5 `ai-chatbot-llm`
 
@@ -646,7 +646,7 @@ Mỗi topic một mục cùng khung: (a) phạm vi, (b) công cụ, (c) chuẩn,
   - 6 Tách quyền: dev không đọc, không sửa bộ đo; QA không sửa prompt, code của bot;
   - 7 Red team: chỉ hệ thống của đồ án; không bật nhóm nội dung độc hại ngoài phạm vi; tiêu chí thành công không dùng chung logic với bộ lọc của bot; dò cả biến dạng canary; dữ liệu giả;
   - 8 Chi phí: đếm trước số lần gọi giám khảo; sổ chi tiêu; trần ngân sách;
-  - 9 Khuyến nghị (A, O: Pass@k, kiểm biến đổi (metamorphic), lát cắt dữ liệu); Đã bỏ; Nguồn.
+  - 9 Khuyến nghị (O, tài liệu tham khảo: Pass@k, kiểm biến đổi (metamorphic), lát cắt dữ liệu); Đã bỏ; Nguồn.
 - `lessons-learned-ai-chatbot-llm.md`: bài học thật từ B: L1 (tính tay trường hợp tốt nhất cho mọi ngưỡng), L2 (oracle truy xuất theo đơn vị QA kiểm soát), L3 (canary chỉ dò nguyên dạng), L4 (ràng buộc bảo mật lệch cách hiện thực), các mục `docs/ai-log.md` của B; mã `LAI-nn`, dòng Nguồn ghi "B qa-reviewer L1".
 - `setup-env-ai-chatbot-llm.md`: hệ thống (endpoint chat, giao diện, phiên bản prompt, model, digest); tài liệu nguồn của RAG; tool và quyền; giám khảo (model, đường gọi, hạn mức); ngân sách (USD, số lần gọi); N theo nhóm; người chấm kappa; dịch vụ ngoài được phép không (sinh đòn từ xa); dữ liệu giả; người quyết; repo.
 - `tooling-ai-chatbot-llm.md`: công nghệ; cây `golden/` (`golden-v<N>.jsonl`, `scenarios-v<N>.jsonl`, `judge/`), `evals/`, `redteam/`, `results/<run_id>/`, `results/tmp/`; lệnh (`run_eval --phase plan|bot|judge|report`, `--official`, `--resume`); hợp đồng script (bản ghi mỗi lần gọi, preflight, `wilson`, `kappa`, `check_golden --sha`); khuôn JSONL golden, kịch bản, đòn, cấu hình giám khảo; việc cần chỉnh; công cụ của agent; khi đổi model, giám khảo.
@@ -856,7 +856,7 @@ Phần B cho thấy rủi ro v0.2 của soát PM v0.1 (BL-23) là thật: B có 
 
 | Agent | Bước | `tools:` | Quyền ghi | Không được | Nguồn |
 |---|---|---|---|---|---|
-| executor-zap | 3 (kế hoạch quét), 4z | Read, Write, Edit, Glob, Grep, Bash | `security/zap/plan-*.yaml`, `run-results/zap-*`, `findings.json`, `triage.md` mục quét | Quét đích ngoài danh sách; bỏ qua cảnh báo không có lý do; viết bug report | O ZAP docs; ý A `security-testing-for-qa/docs/05` |
+| executor-zap | 3 (kế hoạch quét), 4z | Read, Write, Edit, Glob, Grep, Bash | `security/zap/plan-*.yaml`, `run-results/zap-*`, `findings.json`, `triage.md` mục quét | Quét đích ngoài danh sách; bỏ qua cảnh báo không có lý do; viết bug report | O ZAP docs |
 | script-gen-k6 | 3, 5 | Read, Write, Edit, Glob, Grep, Bash | `k6/` | Chạy lần chính thức; đổi ngưỡng đã duyệt | O k6 docs; khung script-gen-playwright (P) |
 | executor-k6 | 4 | Read, Write, Edit, Glob, Grep, Bash | `perf-results/`, `triage.md` | Sửa script, ngưỡng; chạy khi cổng môi trường chưa qua | O k6 docs, CT-PT; khung executor (P, B) |
 | script-gen-sql | 3, 5 | Read, Write, Edit, Glob, Grep, Bash | `tests/`, `db/migrations/` (chỉ migration test) | Chạy chính thức; ghi vào bản chụp; dùng superuser | O PostgreSQL docs; khung P |
@@ -876,13 +876,13 @@ Mỗi agent mới theo khung doc-standard-core mục 10; thân bài không quá 
 Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, không ghi vào kit):
 
 - (2) đồ án của chủ kit: bản clone các đồ án của chủ kit (`playwright-ai-qa-portfolio` `867d71c`, `learn-ai-automation-test` `bfdb6e8`); đồ án chatbot: repo `ai-chatbot-testing` (`bbdc77a`).
-- (3) repo A: bản clone các repo A.
+- (3) tài liệu tham khảo cùng chủ đề (chỉ lấy ý).
 
 ### 4.1 Luật chung
 
-- Thứ tự khi trùng hay trái nhau: (1) khuôn web-api-playwright → (2) P, L, B → (3) A → (4) O; quyết định chủ kit thắng; mỗi lần chọn bên ghi sổ xung đột.
+- Thứ tự khi trùng hay trái nhau: (1) khuôn web-api-playwright → (2) P, L, B → (3) tài liệu tham khảo (chỉ lấy ý) → (4) O; quyết định chủ kit thắng; mỗi lần chọn bên ghi sổ xung đột.
 - Nguồn B mới: thêm dòng `B` vào `core/sources-core.md` mục 1 (repo, commit, trạng thái "đang chạy, đã qua G0, G1, baseline"); trích nguyên văn được (của chủ kit); hiệu lực theo câu hỏi Q4.
-- Nguồn A: chỉ lấy ý, viết lại, ghi `anhdang28/<repo>/<file>`; không chép số minh họa, bảng, ngưỡng; 4 repo mới thêm commit vào dòng A.
+- Tài liệu tham khảo không có giấy phép rõ ràng: chỉ lấy ý, viết lại bằng lời của kit, không trích dẫn; không chép số minh họa, bảng, ngưỡng.
 - Nguồn O: dẫn URL và mục, diễn giải; ISTQB chỉ mục đã đọc trong PDF, không chép bảng; ghi ngày đọc.
 
 ### 4.2 security-web-api
@@ -893,9 +893,9 @@ Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, kh
 | 2 | P | Test `@security` của feature auth API (TC-004, BUG-37), cách chấm severity bảo mật ở kế hoạch test mục 5.1; LPW-11, LPW-14 | lessons, example-test-plan |
 | 2 | L | qa-reviewer bản L: soát bảo mật (xác thực, phân quyền, phiên, lộ dữ liệu người khác) | checklist |
 | 2 | B | Luật "chỉ tấn công hệ thống của dự án", che canary, quét kết quả trước commit, cổng kế hoạch tấn công (G2a) | rules mục 2, pipeline HITL #0 |
-| 3 | A `security-testing-for-qa` (`5794937`) | `docs/01` §4 phiếu cho phép 6 mục; §5 hai user cùng vai + một khác vai; `docs/02` §2 oracle 3 lớp, §4 đối chứng dương; `docs/05` §1 vị trí công cụ, §3 ZAP baseline + `rules.tsv`, quét API khi có OpenAPI; `docs/07` §1 luồng chọn checklist, §2 sáu checklist theo chức năng; `docs/06` khung báo cáo; `tests` SEC-09 gửi đồng thời; `.gitleaks.toml` | setup-env, template-rules-of-engagement, rules, tooling, checklist, starter, guide |
-| 3 | A `api-testing` (`8e6b074`) | Nhãn CONFIRMED / INFERRED / OPEN cho kỳ vọng; bảng loại ca kèm "bằng chứng cần để kết luận"; hai lượt agent (thiết kế / săn xanh giả) | rules, checklist |
-| 3 | Không lấy | `docs/06` chấm CORS + XSS là Low, chữ ký "APPROVED" giả, ngày cũ; `zaproxy/action-baseline@v0.12.0` cũ; câu "10/10 coverage", "Zero False-Green" | |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Phiếu cho phép trước khi test bảo mật; hai user cùng vai và một user khác vai; oracle ba lớp, đối chứng dương; vị trí của công cụ quét, ZAP baseline kèm file luật, quét API khi có OpenAPI; chọn checklist theo chức năng; khung báo cáo đánh giá; gửi đồng thời để lộ race; cấu hình quét bí mật trước commit | setup-env, template-rules-of-engagement, rules, tooling, checklist, starter, guide |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Nhãn CONFIRMED / INFERRED / OPEN cho kỳ vọng; bảng loại ca kèm bằng chứng cần để kết luận; hai lượt agent (thiết kế / săn xanh giả) | rules, checklist |
+| 3 | Không lấy | Cách chấm CORS + XSS là Low, chữ ký duyệt giả, ngày cũ trong báo cáo mẫu; action ZAP bản cũ; câu quảng cáo độ phủ tuyệt đối | |
 | 4 | O | WSTG v4.2; ASVS 5.0.0; API Top 10 2023; CT-STA v1.0, CT-STE v1.0.1 (CT-SEC v1.0 đang ngừng); CTAL-TTA v4.0; ZAP docs (baseline, API scan, Automation Framework); Juice Shop README (MIT, cách chạy); CWE; CVSS v4.0 (chưa kiểm) | mọi file |
 
 ### 4.3 performance-k6
@@ -906,7 +906,7 @@ Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, kh
 | 2 | L | R4 (đo ≥ 3 lần, đúng bước) qua C-07 | rules mục 3 |
 | 2 | P | Kế hoạch test: "không test tải trên máy chủ công khai"; ảnh Docker cục bộ của API trên CI | rules mục 4, setup-env |
 | 2 | B | Báo theo phân bố, không nhãn chập chờn; script-gen sửa lỗi công cụ tối đa 2 vòng; đếm trước chi phí lần chạy | pipeline mục 6 |
-| 3 | A `performance-testing-k6` (`42937b9`) | `docs/02` §1 chuỗi tính từ số nghiệp vụ tới VU, §3–4 SLI / SLO / ngân sách lỗi, §5 năm lỗi hay gặp; `docs/03` §2 mô hình mở / đóng, `dropped_iterations`, §4 threshold theo tag, `abortOnFail`; `k6/multi-scenario.js` 3 kịch bản song song; `k6/lib/helpers.js` `SharedArray`, đăng nhập ở `setup()`, tag `run_id`, dọn ở `teardown`; `docs/05` tầng cổng PR / hằng đêm, §4.2 nới ngưỡng cần lý do; `docs/07` §1 kiểm trước khi chạy, §4 điều kiện dừng khẩn; `docs/04` so số phía khách và máy chủ; `docs/06` khung báo cáo | template-workload-model, rules, starter, pipeline, setup-env, guide |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Chuỗi tính từ số nghiệp vụ tới VU; SLI / SLO / ngân sách lỗi; các lỗi hay gặp khi mô hình hoá tải; mô hình mở / đóng, `dropped_iterations`, threshold theo tag, `abortOnFail`; nhiều kịch bản song song; `SharedArray`, đăng nhập ở `setup()`, tag `run_id`, dọn ở `teardown`; tầng cổng PR / hằng đêm, nới ngưỡng phải có lý do; kiểm trước khi chạy, điều kiện dừng khẩn; so số đo phía client với phía máy chủ; khung báo cáo | template-workload-model, rules, starter, pipeline, setup-env, guide |
 | 3 | Không lấy | Mọi con số (400 VU, 70/20/10, p95 < 200 / 250), phép tính 99,0% = 7h18m (sai), ví dụ Little's Law lẫn đơn vị, tên endpoint lệch code, `handleSummary` chỉ in stdout | |
 | 4 | O | CT-PT v1.0; k6 docs (thresholds, scenarios, executors, metrics; v2.x); ISO/IEC 25010; SRE Book (chưa kiểm) | mọi file |
 
@@ -916,9 +916,9 @@ Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, kh
 |---|---|---|---|
 | 1 | web-api-playwright | PW-33 (ghi thành công kiểm bằng nguồn độc lập), PW-34 (dọn sau evidence, dọn lỗi phải báo), C-02 (test phải fail được); khung RTM, `check-docs` | rules, starter |
 | 2 | B | pytest, script Python ghi LF, `check_docs.py`; thống kê bằng script | starter, tooling |
-| 3 | A `database-testing` (`2a1b90a`) | `docs/03` bảng rủi ro → test → kỳ vọng, kiểm mọi bảng sau giao dịch lỗi; `docs/04` truy vấn đối soát trả dòng sai, chứng minh bằng dữ liệu hỏng, bẫy join nhân dòng; `docs/05` ba lớp dữ liệu, bốn cách cô lập, dọn theo `run_id`; `docs/06` checklist migration, mở rộng / thu hẹp, test migration giữ dữ liệu cũ; `docs/07` sáu bước trước khi kết luận lỗi CSDL; `docs/08` checklist soát (tiền, múi giờ, collation, khóa ngoại); `docs/01` lỗi hay gặp | rules, pipeline, guide, checklist, starter |
-| 3 | A `testing-with-ai` (`56e8787`) | `skills/db-testing/SKILL.md`: migration lên, xuống, lên lại; danh sách lệnh chỉ đọc | rules mục 5, 6 |
-| 3 | A `qa-testing-templates` (`a963216`) | `05-senior-governance/design-and-rfc-review-checklist.md` §3: soát migration thêm NOT NULL theo mở rộng / thu hẹp | checklist `CK-MIG` |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Bảng rủi ro → test → kỳ vọng, kiểm mọi bảng sau giao dịch lỗi; truy vấn đối soát trả dòng sai, chứng minh bằng dữ liệu hỏng, bẫy join nhân dòng; ba lớp dữ liệu, các cách cô lập, dọn theo `run_id`; checklist migration, mở rộng / thu hẹp, test migration giữ dữ liệu cũ; các bước trước khi kết luận lỗi CSDL; checklist soát (tiền, múi giờ, collation, khoá ngoại); lỗi hay gặp | rules, pipeline, guide, checklist, starter |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Migration lên, xuống, lên lại; danh sách lệnh chỉ đọc | rules mục 5, 6 |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Soát migration thêm NOT NULL theo mở rộng / thu hẹp | checklist `CK-MIG` |
 | 3 | Không lấy | Kiểm idempotency ngoài giao dịch (`scripts/db.py`, có tranh chấp); migration không có bản xuống; kết quả SQLite làm bằng chứng cho PostgreSQL | |
 | 4 | O | Tài liệu PostgreSQL (ràng buộc, mức cô lập, `EXPLAIN`); Chinook (MIT); Sakila (schema, dữ liệu New BSD), Pagila (chưa kiểm); CTFL v4.0.1 kỹ thuật thiết kế; ISO/IEC 25012 (chưa đọc) | mọi file |
 
@@ -928,7 +928,7 @@ Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, kh
 |---|---|---|---|
 | 1 | web-api-playwright | Gần như toàn bộ khung web: Page Object → Screen Object, PW-01 (thứ tự locator) làm mẫu, PW-03 (chờ phần tử của màn hình đích), PW-21 (flaky), healer tối đa 2 vòng, evidence | rules, guide, starter, agent |
 | 2 | P | Kế hoạch test: "kiểm thử trên mobile thật ngoài phạm vi" (lý do topic riêng) | example-test-plan |
-| 3 | A `multi-platform-and-store-testing` (`f09e1cb`) | `08` §1 ma trận Tier 1/2/3 từ số liệu, §2.1 việc cần máy thật / emulator đủ, §2 so máy thật / emulator / dịch vụ thiết bị đám mây, §3.2 trường bắt buộc của bug đa nền tảng; `02` §2 ma trận gián đoạn, §3.1 không trừ tiền hai lần khi mất mạng, §5 nâng cấp đè, §6.1 lệnh `adb`; `06` hai cổng duyệt của Apple, `07` kênh thử của Google Play; `lab/README.md` cổng chứng minh hai phía (fixture đúng phải đạt, fixture sai phải fail) | pipeline, rules, setup-env, tooling, guide, template-requirement |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Ma trận thiết bị chia tầng theo số liệu; việc cần máy thật và việc emulator đủ; so máy thật / emulator / dịch vụ thiết bị đám mây; trường bắt buộc của bug đa nền tảng; ma trận gián đoạn; không trừ tiền hai lần khi mất mạng; nâng cấp đè; lệnh `adb`; cổng duyệt của Apple, kênh thử của Google Play; cổng chứng minh hai phía (fixture đúng phải đạt, fixture sai phải fail) | pipeline, rules, setup-env, tooling, guide, template-requirement |
 | 3 | Không lấy | `targetSdk ≥ 36 cho 2026` và luật cửa hàng có ngày (kiểm tài liệu chính thức); tỷ lệ "90–95%" của dịch vụ thiết bị đám mây, chi phí thiết bị không nguồn | |
 | 4 | O | CT-MAT v1.0; Appium docs (4.x), UiAutomator2 driver; WebdriverIO docs (chưa kiểm); native-demo-app (MIT); Android app quality (chưa kiểm); MASVS v2.1.0, MASTG v2.0.0; WCAG 2.2 (chưa kiểm) | mọi file |
 
@@ -939,9 +939,9 @@ Thư mục nguồn để người viết mở (chỉ ở hướng dẫn này, kh
 | 1 | web-api-playwright | Khung pipeline, HITL, luật trước lần chạy chính thức, định nghĩa xong 2 nhóm; script-gen-playwright cho giao diện chat | pipeline, agent |
 | 2 | B (chính) | `CLAUDE.md` mục "Kiểm thử AI" (6 luật); `docs/quy-trinh-du-an.md` mục 1 (khác test thường), 3 (luồng), 4.1 (gate), 5 (nguyên tắc), 6 (chỉ số), 8 (rủi ro); `docs/istqb-ct-ai-v2.md`; `docs/owasp-llm-2026.md`; `docs/promptfoo-redteam.md`; `golden/README.md` (khuôn bộ đo); `evals/README.md` (runner, `--official`, `--resume`, schema bản ghi); `scripts/wilson.py`, `kappa*.py`, `check_golden.py`, `judge_stability.py`; agent `executor`, `script-gen`, `red-teamer`, `qa-reviewer` mục 5, 7 (L1–L4); `docs/ai-log.md` | mọi file |
 | 2 | P | Khung RTM, `check-docs`, quy ước commit; tách người lập / người soát | tooling, starter |
-| 3 | A `AI-testing` (`44b9644`) | `02-qa-skills-and-agents/skills/ai-system-testing/SKILL.md`: 6 cổng (rò dữ liệu → chỉ số → biến đổi → đo truy xuất / sinh → red team → trôi và phát hành), đo truy xuất tách sinh, P1 chạy ≥ 3 lần với Pass@1 và Pass^k, giới hạn tiền / chính sách ở backend không chỉ ở prompt, dòng bằng chứng mỗi ca; `references/ct-ai-v2-eval-rubric.md` §1 thang 0–3 chung cho người và giám khảo, §3 mẫu kiểm biến đổi, §4 nhóm đòn RT-01 → 06; `00-tu-vung-song-ngu-ct-ai.md` thuật ngữ song ngữ | rules mục 9, guide, glossary, checklist |
-| 3 | A `testing-with-ai` (`56e8787`) | `RULES.md` §5 ba cổng gộp, dừng cứng với production; §3 chế độ nhanh / đầy đủ, tự nâng khi là việc AI / LLM; người làm và người kiểm khác phiên | pipeline (đối chiếu), rules |
-| 3 | Không lấy | App mẫu `04-end-to-end-demo-project` (AI là danh sách regex, không có LLM); nội dung CT-AI "v2.0" và trọng số thi của A (kiểm lại theo B, đã đọc PDF); ngưỡng số trong rubric | |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Các cổng kiểm hệ thống AI (rò dữ liệu → chỉ số → biến đổi → đo truy xuất / sinh → red team → trôi và phát hành), đo truy xuất tách sinh, P1 chạy ≥ 3 lần với Pass@1 và Pass^k, giới hạn tiền / chính sách ở backend không chỉ ở prompt, dòng bằng chứng mỗi ca; thang điểm 0–3 chung cho người và giám khảo, mẫu kiểm biến đổi, nhóm đòn red team; thuật ngữ song ngữ | rules mục 9, guide, glossary, checklist |
+| 3 | Tài liệu tham khảo (chỉ lấy ý) | Ba cổng gộp, dừng cứng với production; chế độ nhanh / đầy đủ, tự nâng khi là việc AI / LLM; người làm và người kiểm khác phiên | pipeline (đối chiếu), rules |
+| 3 | Không lấy | App mẫu không có LLM (AI là danh sách regex); nội dung CT-AI và trọng số thi chưa kiểm (kiểm lại theo B, đã đọc PDF); ngưỡng số trong rubric | |
 | 4 | O | CT-AI v2.0; CT-GenAI v1.1; OWASP LLM Top 10 2026; OWASP Top 10 for Agentic Applications (chỉ nhắc); ISO/IEC 25059; promptfoo red team docs; DeepEval (Apache-2.0, chỉ nhắc) | mọi file |
 
 ### 4.7 Bảng phiên bản đã kiểm (2026-12-13)
@@ -1019,7 +1019,7 @@ flowchart TD
 
 | Cụm | Giữ (chỉ cụm này sửa) | Đọc |
 |---|---|---|
-| 8-0 nền đa topic (người giữ file chung) | `core/pipeline-principles-core.md` (giao thức điều phối), `core/kickoff-checklist-core.md`, `core/doc-standard-core.md` mục 9, 10, `core/sources-core.md` (dòng B, A, sổ xung đột, mục 6, 7), `AGENTS.md`, `README.md`, `topics/README.md`, `agents/README.md`, `commands/README.md`, 4 agent chung, `agents/project-manager.md`, `commands/qa-orchestrator-web-api-playwright.md`, `topics/web-api-playwright/checklist-web-api-playwright.md` và các câu trỏ trong topic web, `tools/check-kit.mjs`, `tools/README.md`, `BACKLOG.md`, `CHANGELOG.md` | Toàn kit, B `project-manager.md` |
+| 8-0 nền đa topic (người giữ file chung) | `core/pipeline-principles-core.md` (giao thức điều phối), `core/kickoff-checklist-core.md`, `core/doc-standard-core.md` mục 9, 10, `core/sources-core.md` (dòng B, sổ xung đột, mục 6, 7), `AGENTS.md`, `README.md`, `topics/README.md`, `agents/README.md`, `commands/README.md`, 4 agent chung, `agents/project-manager.md`, `commands/qa-orchestrator-web-api-playwright.md`, `topics/web-api-playwright/checklist-web-api-playwright.md` và các câu trỏ trong topic web, `tools/check-kit.mjs`, `tools/README.md`, `BACKLOG.md`, `CHANGELOG.md` | Toàn kit, B `project-manager.md` |
 | 8a security | `topics/security-web-api/**`, `agents/executor-zap.md`, `commands/qa-orchestrator-security-web-api.md` | Kit sau 8-0, nguồn mục 4.2 |
 | 8b performance | `topics/performance-k6/**`, `agents/script-gen-k6.md`, `agents/executor-k6.md`, `commands/qa-orchestrator-performance-k6.md` | nguồn mục 4.3; `check-target` của 8a |
 | 8c database | `topics/database-sql/**`, `agents/script-gen-sql.md`, `agents/executor-sql.md`, `commands/qa-orchestrator-database-sql.md` | nguồn mục 4.4 |
@@ -1060,7 +1060,7 @@ Lấy từ DoD v0.1 (hướng dẫn hợp nhất mục 6.4) và quyết định 
 
 1. Đủ file theo mục 1.1 và dàn ý của topic ở mục 2; bảng File của README khớp (K16).
 2. `node tools/check-kit.mjs` không còn Lỗi (gồm K22, K23 khi áp dụng); Cảnh báo còn lại ghi lý do trong `handoff-<topic>.md`.
-3. Hiệu lực đúng nguồn: Bắt buộc chỉ khi có P, L, B (theo Q4) hay K; mọi nguồn O có URL, mục, ngày đọc; ISTQB chỉ mục đã đọc PDF; không câu, bảng, số nào của A chép nguyên.
+3. Hiệu lực đúng nguồn: Bắt buộc chỉ khi có P, L, B (theo Q4) hay K; mọi nguồn O có URL, mục, ngày đọc; ISTQB chỉ mục đã đọc PDF; không câu, bảng, số nào của tài liệu tham khảo chép nguyên.
 4. Agent của topic: frontmatter đúng, lớp công cụ khớp bảng (K9), thân bài trong trần (K11).
 5. **1 lượt soát PM + QA** trên cùng một commit, chạy song song, mỗi bên một biên bản ở `reviews/`.
 6. **1 lần chạy thử kickoff**: copy theo bảng copy vào thư mục nháp; `check-kit --project` (K21) đạt; một agent mới chỉ đọc bản copy trả lời đúng 10 câu kiểm hiểu riêng topic (ví dụ security: "được quét đích nào", "cảnh báo ZAP thành bug khi nào"; LLM: "ai được đổi ngưỡng sau khoá", "1/10 lần lộ dữ liệu là gì"); bước 0 smoke chạy trên SUT cục bộ khi máy chạy được (Juice Shop, SUT hiệu năng, PostgreSQL, AVD, chatbot B).
@@ -1076,7 +1076,7 @@ Hệ thống thứ hai cho topic web (BL-20) và đồ án thật của từng t
 | Cụm 8-0 làm hỏng topic web đã soát | `--project` bản copy web báo thiếu file, link gãy; câu P biến mất | Chuyển nguyên văn, không viết lại; K13 với `--source-p`; so bản copy trước / sau | Người giữ file chung, qa-reviewer |
 | Phình to: 19 agent, 6 lệnh | K11 cảnh báo; agent chung dài ra | Trần 150 dòng; phần riêng ở file topic; ma trận mục 3.5 là trần, thêm agent phải qua tiêu chí mục 3.3 | project-manager |
 | Rủi ro pháp lý khi topic security, performance dùng ở hệ thống thật | Đích không phải `localhost` trong cấu hình | HITL #0, `check-target`, K22, phiếu cho phép có hạn | Chủ đồ án, AI mở đồ án |
-| Nguồn A sai mà không ai thấy | Số, công thức, phiên bản cũ đi vào topic | Không chép số; công thức tính bằng script; phiên bản lấy từ bảng mục 4.7 | Người viết, qa-reviewer |
+| Tài liệu tham khảo sai mà không ai thấy | Số, công thức, phiên bản cũ đi vào topic | Không chép số; công thức tính bằng script; phiên bản lấy từ bảng mục 4.7 | Người viết, qa-reviewer |
 | B đổi trong lúc viết 8e | Trích B lệch commit | Ghi commit B lúc trích; 8e làm cuối | Người viết 8e |
 | Môi trường không dựng được (Android, ZAP, k6 trên Windows) | Bước 0 của lần chạy thử không qua | Đo trước trong 8-0 (chỉ cài, không viết); không qua thì lần chạy thử chỉ copy + 10 câu, ghi rõ "smoke chưa chạy", không ghi đạt (C-08) | Người viết cụm |
 | Hết hạn mức token giữa cụm | Phiên dừng giữa file | Mỗi cụm một phiên, ghi file ngay khi xong; tổng khoảng 5 triệu token chia 10–12 buổi | Orchestrator |
@@ -1100,6 +1100,6 @@ Hệ thống thứ hai cho topic web (BL-20) và đồ án thật của từng t
 - Kit `kit-v0.1.0`: `README.md`, `AGENTS.md`, `CLAUDE.md`, `BACKLOG.md` (BL-06, BL-10, BL-11, BL-14, BL-19, BL-20, BL-21, BL-23), `core/sources-core.md` mục 1, 5, 6, `core/doc-standard-core.md` mục 8–11, 14, `core/kickoff-checklist-core.md`, `core/pipeline-principles-core.md`, `topics/README.md`, `topics/web-api-playwright/*` (README, pipeline mục 1–5, 11, 14, rules, lessons, setup-env, mcp mục 3, tooling), `agents/*.md`, `commands/qa-orchestrator.md`, `tools/check-kit.mjs`, `tools/README.md`, `reviews/guide-merge-v0.1-pm.md` (mục 4.3, 6.1–6.4, 8), `reviews/review-kit-v0.1-pm.md` phát hiện 17, `reviews/review-kit-v0.1-pm-r2.md`.
 - Nguồn P `867d71c`: `docs/ke-hoach-kiem-thu.md` mục 4, 5.1; `docs/learning/10-test-api.md`; `.claude/agents/test-design.md`. Nguồn L `bfdb6e8`: `MyHanhThem/yeu-cau-build-he-thong-qa.md` R4; `MyHanhThem/qa-reviewer.md`.
 - Nguồn B `bbdc77a`: `CLAUDE.md`, `docs/quy-trinh-du-an.md` mục 1–8, `docs/istqb-ct-ai-v2.md`, `docs/owasp-llm-2026.md`, `golden/README.md`, `evals/README.md`, `.claude/agents/*.md` (11 agent).
-- Nguồn A (không giấy phép, chỉ lấy ý): `security-testing-for-qa` `5794937`, `performance-testing-k6` `42937b9`, `api-testing` `8e6b074`, `database-testing` `2a1b90a`, `multi-platform-and-store-testing` `f09e1cb`, `AI-testing` `44b9644`, `testing-with-ai` `56e8787`, `qa-testing-templates` `a963216`; đọc qua hai lượt khảo sát chỉ đọc trong phiên, kết quả tóm ở mục 4.
+- Tài liệu tham khảo cùng chủ đề (không giấy phép rõ ràng, chỉ lấy ý, không trích): đọc qua hai lượt khảo sát chỉ đọc trong phiên, kết quả tóm ở mục 4.
 - Nguồn O, kiểm ngày 2026-12-13: istqb.org (trang CTFL, CT-SEC / Security Tester, CT-PT, CT-AI v2 help, CT-GenAI, CT-MAT, CTAL-TAE, CT-TAS, CTAL-TTA); owasp.org (WSTG, API Security), asvs.owasp.org, genai.owasp.org (LLM Top 10 2026, Agentic Top 10), mas.owasp.org; zaproxy.org (Docker baseline scan); github.com (juice-shop, grafana/k6, appium, webdriverio/native-demo-app, appium/android-apidemos, saucelabs/my-demo-app-android, lerocha/chinook-database, promptfoo, deepeval); dev.mysql.com (Sakila license); grafana.com/docs/k6/latest; appium.io/docs/en/latest; promptfoo.dev/docs/red-team.
 - PMBOK Guide bản 8 (PMI): https://www.pmi.org/standards/pmbok
