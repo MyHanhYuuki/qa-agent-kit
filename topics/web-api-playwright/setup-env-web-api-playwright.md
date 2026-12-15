@@ -19,7 +19,7 @@ Phiếu người dùng điền trước khi mở một đồ án test web / API 
 | Ô | Giá trị | Bắt buộc | Ví dụ (đồ án mẫu) | Dùng ở đâu |
 |---|---|---|---|---|
 | Trang web cần test (URL môi trường test, không dùng production nếu có thể) | | Có (khi test web) | `https://www.saucedemo.com` | `BASE_URL`, `playwright.config.ts` |
-| Danh sách đích được phép: host được tác động, kèm vai trò; production, bên thứ ba ghi "không" | | Có | `www.saucedemo.com`, `restful-booker.herokuapp.com` (đích test); bên thứ ba: không | chép từ mục "Đích được phép" của `intake.md` sau HITL #0; khám phá và chạy chỉ tới host này (C-47, CK-KICKOFF-20) |
+| Danh sách đích được phép: host được tác động, kèm vai trò; production, bên thứ ba ghi "không" | | Có | `www.saucedemo.com`, `restful-booker.herokuapp.com` (đích test); bên thứ ba: không | chép từ mục "Đích được phép" của `intake.md` sau HITL #0; khám phá và chạy chỉ tới host này (C-47, CK-KICKOFF-20); ghi vào biến `QA_ALLOWED_HOSTS` của `.env` và CI, code mẫu chặn host khác ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6) |
 | Base URL của API | | Có (khi test API) | `https://restful-booker.herokuapp.com` | biến base URL của project `api` |
 | Hệ thống **dùng chung** (nhiều người cùng ghi dữ liệu) hay **riêng** (chỉ đồ án dùng) | | Có | Dùng chung, công khai | PW-23 → PW-26; ngân sách ở mục 4 |
 | Có bản chạy cục bộ (Docker, môi trường riêng) không | | Không | API có ảnh Docker; dùng cho smoke trên CI | CI (PW-27); thử đồng thời (PW-38) |

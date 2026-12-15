@@ -5,7 +5,7 @@ Script của repo kit: máy kiểm chạy trước mỗi commit và script copy 
 - **Script**: `check-kit.mjs`, `kickoff-copy.mjs` (Node, không cần cài gói)
 - **Chạy**: `node tools/check-kit.mjs` trước mỗi commit; còn Lỗi thì không commit
 - **Chỉ ở kit**: thư mục này không copy sang đồ án; đồ án dùng máy kiểm tài liệu của topic
-- **Mã kiểm**: K1 → K21 (bảng dưới)
+- **Mã kiểm**: K1 → K23 (bảng dưới); việc riêng từng topic đọc từ nhãn của topic, thêm topic không sửa script
 
 ## Mục tiêu
 
@@ -23,12 +23,12 @@ Script của repo kit: máy kiểm chạy trước mỗi commit và script copy 
 
 ```bash
 node tools/check-kit.mjs --help               # in cách dùng
-node tools/check-kit.mjs                      # kiểm K1 → K20
-node tools/check-kit.mjs --stats              # in thêm số đếm: quy tắc, bài học, mục checklist theo họ, sổ xung đột, agent, sơ đồ
+node tools/check-kit.mjs                      # kiểm K1 → K20, K22, K23
+node tools/check-kit.mjs --stats              # in thêm số đếm: quy tắc, bài học, agent, họ checklist, sơ đồ theo từng topic; mục checklist theo họ, sổ xung đột
 node tools/check-kit.mjs --verbose            # in mọi cảnh báo (mặc định 10 cảnh báo đầu mỗi mã)
 node tools/check-kit.mjs --mermaid=<node_modules>   # phân tích cú pháp mọi khối Mermaid (cần gói mermaid và jsdom)
 node tools/check-kit.mjs --source-p=<repo P>  # K13: so câu nguyên văn của nguồn P (--verbose in dòng thiếu kèm file:dòng của P)
-node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một bản copy thật của đồ án (chỉ chạy K21, không chạy K1 → K20)
+node tools/check-kit.mjs --project=<thư mục đồ án>  # K21: kiểm một bản copy thật của đồ án (chỉ chạy K21)
 # --source-p, --project thiếu giá trị (=<thư mục>): báo lỗi, exit 2
 ```
 
@@ -45,7 +45,19 @@ node tools/check-kit.mjs --project=<thư mục đồ án>                       
 - Thư mục đồ án không được nằm trong repo kit. Lần đầu, thư mục đồ án đã có `qa-runs/<feature>/intake.md` của bước `[0a]`; script không đụng file ngoài bảng copy.
 
 - `--mermaid` nhận thư mục `node_modules` có sẵn `mermaid` và `jsdom` (hoặc đặt biến môi trường `KIT_MERMAID_MODULES`); repo kit không cài gói, không ghi đường dẫn máy vào repo.
-- Số trong `CHANGELOG.md` (bảng "Mục / Số") lấy từ `--stats`; K8 báo Lỗi khi lệch.
+- Số trong `CHANGELOG.md` (bảng "Mục / Số") lấy từ `--stats`; K8 báo Lỗi khi lệch. Tên dòng theo topic: "Quy tắc topic <topic>", "Bài học topic <topic>", "Agent theo topic <topic>", "Họ checklist theo topic <topic>", "Sơ đồ theo topic <topic>".
+
+Nhãn và mục máy kiểm đọc ở mỗi topic:
+
+| Ở đâu | Đọc gì | Mã kiểm |
+|---|---|---|
+| `pipeline-<topic>.md` nhãn **Mã topic** | Tiền tố quy tắc `XX-nn`, bài học `LXX-nn` | K6, K8, K23 |
+| `pipeline-<topic>.md` nhãn **Agent tham gia**, **Topic nền** | Agent copy, topic nền | K8, K9, K15, K17, K21 |
+| `pipeline-<topic>.md` nhãn **Tác động lên đích** | `có …`: bật K22 | K22 |
+| `tooling-<topic>.md` mục 2 nhãn **Thư mục bỏ qua** | Thư mục kết quả chạy bỏ qua ở bản copy | K21 |
+| `tooling-<topic>.md` mục 5 | Dòng đầu có dấu phẩy của mỗi khối code: tiêu đề khuôn máy đọc | K9 |
+| `tooling-<topic>.md` mục 6 | File code mẫu của topic chép đè code mẫu của topic nền | K17 |
+| `mcp-<topic>.md` mục 3, hoặc `tooling-<topic>.md` mục 7 | Bảng `Agent` / công cụ | K9, K21 |
 
 ## Các mã kiểm
 
@@ -56,29 +68,31 @@ node tools/check-kit.mjs --project=<thư mục đồ án>                       
 | K3 | Emoji trong md ngoài ✅ ❌ ⚠️ (mũi tên, ký hiệu chữ không tính) | Lỗi |
 | K4 | Link và anchor: file chỉ ở kit kiểm tại kit; file được copy kiểm trên bản copy giả lập (agent → `.claude/agents/`, md core và topic → `docs/qa-kit/`, README → `readme-*.md`) | Lỗi |
 | K5 | Đường dẫn máy, email ngoài `users.noreply.github.com` / `example.*`, chuỗi giống khoá | Lỗi |
-| K6 | Mã `C-`, `PW-`, `LC-`, `LPW-`, `CK-<bước>-` trùng; khối quy tắc thiếu Quy tắc / Hiệu lực / Nguồn, khối bài học thiếu Quy tắc liên quan / Nguồn; mã được trỏ tới mà không có; số nhảy (Cảnh báo) | Lỗi |
+| K6 | Mã `C-`, `LC-`, mã topic, `CK-<bước>-` trùng; thiếu nhãn **Mã topic**; hai topic cùng tiền tố hay tiền tố trùng họ core, mã sản phẩm; khối ở file topic không mang tiền tố đã khai; một họ `CK-` ở hai file; khối thiếu nhãn bắt buộc; mã được trỏ tới mà không có; số nhảy (Cảnh báo) | Lỗi |
 | K7 | Tiêu đề khung cũ theo nguồn ("Nguồn A1", "Nguồn bổ sung", "nguyên văn từ") | Lỗi |
-| K8 | Số trong nhãn mở đầu (dải mã, "Số mục", "Sổ xung đột", "Agent") và bảng số liệu của `CHANGELOG.md` khớp số đếm | Lỗi |
-| K9 | Agent trong "Agent tham gia" của pipeline có file; frontmatter `name` = tên file, có `description`, `tools`; bảng `mcp-<topic>.md` mục 3 khớp `tools:` của agent gắn công cụ; agent chung không có `mcp__`, không chép dòng tiêu đề CSV; tiêu đề CSV ở agent khác trùng `tooling-<topic>.md` mục 5 | Lỗi |
+| K8 | Số trong nhãn mở đầu (dải mã, "Số mục", "Sổ xung đột", "Agent") và bảng số liệu của `CHANGELOG.md` (dòng theo từng topic) khớp số đếm | Lỗi |
+| K9 | Agent trong "Agent tham gia" của pipeline có file; frontmatter `name` = tên file, có `description`, `tools`; bảng công cụ của topic khớp `tools:` của agent gắn công cụ; agent chung không có `mcp__`, không chép dòng tiêu đề khuôn (tooling mục 5); agent khác chép thì trùng từng chữ | Lỗi |
 | K10 | Dòng bảng lệch số ô; ô > 300 ký tự (trừ ô nguyên văn đã cho phép trong script; bỏ qua `reviews/`, là biên bản giữ nguyên) | Cảnh báo |
-| K11 | Thân bài agent (`## Vai trò` tới trước `## Nguồn`; lệnh: từ mục `##` đầu) dài hơn thân bài P quá 20%, trừ trần đã duyệt (`APPROVED`); không có bản P (`intake`, `project-manager`, lệnh topic mới): trần 150 dòng; khối đầu quá ~30 dòng | Cảnh báo |
+| K11 | Thân bài agent (`## Vai trò` tới trước `## Nguồn`; lệnh: từ mục `##` đầu) dài hơn thân bài P quá 20%, trừ trần đã duyệt (`APPROVED`); không có bản nguồn P hay B (`intake`, `project-manager`, agent và lệnh topic mới): trần 150 dòng; khối đầu quá ~30 dòng | Cảnh báo |
 | K12 | Phủ nguồn: R1–R31, 12 lời dặn, ai-log #1–#24, L1–L21 có trong `sources-core.md` mục 2 | Lỗi |
 | K13 | Câu nguyên văn của P có trong kit (chỉ khi có `--source-p`); trước khi so bỏ ô `[ ]` ở cả hai phía, tiền tố `- **Nhãn**:`, mã `CK-`, đổi tên agent mới về tên cũ | Cảnh báo |
 | K14 | Mermaid: loại sơ đồ của chuẩn (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`), flowchart đủ 4 `classDef`, không quá ~20 nút; với `--mermaid`: phân tích được | Cảnh báo; Lỗi khi không phân tích được |
-| K15 | Mức phát hiện viết bằng chữ ở `qa-reviewer.md` mục 7; không còn Major / Minor ở qa-reviewer và lệnh của các topic; câu luật lượt 2 ở `pipeline-principles-core.md` có "Nghiêm trọng" và "Lớn"; danh sách bước review có `intake`, `healer`, `final`, `completion` | Lỗi |
-| K16 | Thư mục `agents/`, `commands/`, `core/`, `topics/`, `topics/<topic>/`, `topics/<topic>/starter/`, `tools/`, `reviews/` có README; bảng "File" khớp file thật | Lỗi |
-| K17 | Đích copy sang đồ án không trùng (lệnh `qa-orchestrator-<topic>.md` thành `.claude/commands/qa-orchestrator.md` chỉ cho topic đó); không README nào vào `.claude/`; bảng copy của `AGENTS.md` trùng từng dòng với `kickoff-checklist-core.md` mục 2 | Lỗi |
-| K18 | Không còn tên topic cũ ngoài 2 chỗ lịch sử ở `sources-core.md`; không gọi agent bằng tên cũ thiếu hậu tố `-playwright` (trừ dòng Nguồn, file bài học, sổ nguồn) | Lỗi |
+| K15 | Mức phát hiện viết bằng chữ ở `qa-reviewer.md` mục 7; không còn Major / Minor ở qa-reviewer và lệnh của các topic; câu luật lượt 2 ở `pipeline-principles-core.md` có "Nghiêm trọng" và "Lớn"; danh sách bước review có `intake`, `final`, `completion`, và `healer` khi có topic dùng agent `healer-*` | Lỗi |
+| K16 | Thư mục `agents/`, `commands/`, `core/`, `topics/`, `topics/<topic>/`, `topics/<topic>/starter/`, `tools/`, `reviews/` có README; bảng "File" khớp file thật; mỗi topic có `checklist-<topic>.md` | Lỗi |
+| K17 | Giả lập copy từng topic, gồm topic nền: đích không trùng (chép đè code mẫu của topic nền phải ghi ở tooling mục 6); mỗi topic có lệnh thành `.claude/commands/qa-orchestrator.md`; không README nào vào `.claude/`; bảng copy của `AGENTS.md` trùng từng dòng với `kickoff-checklist-core.md` mục 2 | Lỗi |
+| K18 | Không còn tên topic cũ ngoài 2 chỗ lịch sử ở `sources-core.md`; không gọi agent bằng tên cũ theo nguồn (P: `script-gen`, `executor`, `healer`; B: thêm `red-teamer`) thiếu hậu tố công cụ (trừ dòng Nguồn, file bài học, sổ nguồn, `BACKLOG.md`) | Lỗi |
 | K19 | Mọi "quyết định chủ kit n" được trích có dòng ở `sources-core.md` mục 6; mọi mã soát, đề xuất (`F-`, `D-`, `PM-`, `ADD-`, `AGT-`, `TPL-`, `SQ-`, `SP-`, `ST-`) có dòng ở mục 7 (bỏ qua `reviews/`) | Lỗi |
 | K20 | File md được copy vào `docs/qa-kit/` không làm máy kiểm tài liệu của đồ án cảnh báo: dòng văn xuôi > 400 ký tự, bước đánh số viết liền, khối **Nhãn** dính dòng trước (cùng luật kiểm 11 của `check-docs.mjs`) | Cảnh báo |
-| K21 | Chỉ với `--project`: đủ file theo bảng copy (`intake` luôn có), agent ngoài topic, `tools:` = gốc + lớp của topic, README trong `.claude/`, bản đồ còn `<…>`, file kit bị sửa (Cảnh báo), link gãy, link ra ngoài gốc đồ án, đường dẫn máy, nhắc file chỉ ở kit mà không ghi "chỉ ở kit" (Cảnh báo) | Lỗi / Cảnh báo |
+| K21 | Chỉ với `--project` (bỏ qua **Thư mục bỏ qua** của topic): đủ file theo bảng copy, agent ngoài topic, `tools:` = gốc + lớp topic, README trong `.claude/`, bản đồ còn `<…>`, file kit bị sửa (Cảnh báo), link gãy hay ra ngoài đồ án, đường dẫn máy, nhắc file chỉ ở kit không ghi "chỉ ở kit" (Cảnh báo) | Lỗi / Cảnh báo |
+| K22 | Topic có `- **Tác động lên đích**: có …`: URL đích trong code mẫu (của topic và topic nền, trừ dòng chú thích) và ở dòng URL / đích / host của phiếu setup-env là `localhost`, `127.0.0.1`, `::1`, tên dịch vụ Docker hay ô giữ chỗ; code mẫu có `check-target.*` | Lỗi |
+| K23 | Tiền tố của kit trùng mã chuẩn ngoài (`LLM`, `API`, `ASI`, `WSTG`, `ASVS`, `MASVS`, `MASTG`, `CWE`, `CAPEC`): Lỗi; `LLM0n`, `ASI0n` không kèm năm (`:2026`) trên dòng không ghi năm: Cảnh báo | Lỗi / Cảnh báo |
 
 ## Liên hệ với thư mục khác
 
 - `kickoff-copy.mjs` và K21 đọc cùng bảng lớp công cụ (`mcp-<topic>.md` mục 3, hoặc `tooling-<topic>.md` mục 7) theo cùng cách; sửa cách đọc thì sửa cả hai cùng commit.
 - Đọc mọi thư mục của kit; quy tắc copy giả lập lấy theo bảng copy ở [kickoff-checklist-core.md](../core/kickoff-checklist-core.md) mục 2 và quyết định chủ kit 22.
 - [CLAUDE.md](../CLAUDE.md) của kit: chạy máy kiểm trước mỗi commit; [CHANGELOG.md](../CHANGELOG.md): số liệu lấy từ `--stats`.
-- Mã K1 → K15 theo hướng dẫn hợp nhất v0.1 của PM (mục 6.3, "Quyết định mức phát hiện"); K16 → K18 theo quyết định chủ kit 18, 22; K19 → K21 và đổi K10, K11, K13, K14, K17 theo soát v0.1 (SP-01, SP-05, SP-13 → SP-16, ST-02; `reviews/response-kit-v0.1.md`); lượt 2: K11 thân với thân và trần đã duyệt, K13 bỏ `[ ]` hai phía, K21 link ra ngoài đồ án, cờ thiếu giá trị, `--project` chỉ in K21, K19 nhận họ mã `R2-nn` (SP-16, SP-21 → SP-23, ST-25).
+- Mã K1 → K15 theo hướng dẫn hợp nhất v0.1 của PM (mục 6.3, "Quyết định mức phát hiện"); K16 → K18 theo quyết định chủ kit 18, 22; K19 → K21 và đổi K10, K11, K13, K14, K17 theo soát v0.1 (SP-01, SP-05, SP-13 → SP-16, ST-02; `reviews/response-kit-v0.1.md`); lượt 2: K11 thân với thân và trần đã duyệt, K13 bỏ `[ ]` hai phía, K21 link ra ngoài đồ án, cờ thiếu giá trị, `--project` chỉ in K21, K19 nhận họ mã `R2-nn` (SP-16, SP-21 → SP-23, ST-25); v0.2 (cụm 8-0 phần B, C1): đọc theo topic ở K6, K8, K9, K15 → K18, K21; K22, K23 mới (hướng dẫn PM v0.2 mục 1.8).
 
 ## Giới hạn
 
@@ -86,5 +100,6 @@ node tools/check-kit.mjs --project=<thư mục đồ án>                       
 - K11 so với số dòng cả file P (gồm frontmatter), nên phần trăm thật của thân bài cao hơn một chút.
 - K13 cần bản repo nguồn P trên máy; không có thì bỏ qua và in một dòng nhắc.
 - `reviews/` là biên bản giữ nguyên (bản lưu hướng dẫn còn tên cũ, mã của bản gom): K6 (mã trỏ tới), K8, K10, K18, K19 bỏ qua thư mục này; K1, K2, K3, K5 vẫn kiểm.
-- Cụm 8-0 phần B chỉ sửa máy kiểm cho file đổi tên và file mới (đích copy của lệnh, `intake`, K9, K11, K15, K21); đọc mã topic từ pipeline, K8 theo từng topic, K16 kiểm `checklist-<topic>.md`, K17 giả lập topic nền, K22, K23 làm ở phần C (hướng dẫn PM v0.2 mục 1.8).
+- K22 nhận host theo mẫu URL và tên host trong dấu `…`; đích viết khác (chuỗi ghép, file cấu hình ngoài code mẫu) không bắt được; script `check-target` của topic là lưới chặn lúc chạy.
+- K23 chỉ cảnh báo `LLM`, `ASI` thiếu năm; `API1` … `API10` còn dùng không năm trong câu đã ghi bản 2023 ở chỗ khác.
 - K18 nhận tên agent cũ theo mẫu (`agents/<tên>.md`, "agent <tên>"); tên bước review (`review-executor.md`) không tính.

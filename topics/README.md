@@ -31,7 +31,8 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 
 - Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → repo cùng chủ đề của nguồn A (chỉ lấy ý, viết lại) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).
 - Topic viết như bình thường, không gắn nhãn nháp; hiệu lực của từng quy tắc vẫn theo nguồn (Bắt buộc / Khuyến nghị).
-- Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline.
+- Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline (`XX-nn` quy tắc, `LXX-nn` bài học).
+- Topic tấn công hay tạo tải ghi nhãn `- **Tác động lên đích**: có` ở pipeline: URL đích mặc định trong code mẫu và phiếu setup-env là `localhost`, `127.0.0.1` hay tên dịch vụ Docker, code mẫu có script `check-target` (C-47; K22 của `tools/check-kit.mjs`).
 
 ## Khuôn file của một topic
 
@@ -44,7 +45,7 @@ Theo topic có sẵn; README và sáu file kế tiếp là bắt buộc, các fi
 | `rules-<topic>.md` | Quy tắc riêng có mã, khối Quy tắc / Vì sao / Kiểm bằng / Hiệu lực / Nguồn | Có |
 | `lessons-learned-<topic>.md` | Bài học riêng có mã, theo quy ước của `lessons-learned-core.md` | Có |
 | `setup-env-<topic>.md` | Phiếu người dùng điền trước bước 0 | Có |
-| `tooling-<topic>.md` | Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn file mà script đọc; bảng công cụ của agent khi topic không có `mcp-<topic>.md` | Có |
+| `tooling-<topic>.md` | Công nghệ, cấu trúc thư mục (nhãn **Thư mục bỏ qua** ở mục 2), lệnh, hợp đồng script, khuôn file mà script đọc (khối code ở mục 5); bảng công cụ của agent khi topic không có `mcp-<topic>.md` | Có |
 | `checklist-<topic>.md` | Họ checklist riêng của topic mà qa-reviewer đọc sau họ chung | Có |
 | `glossary-<topic>.md` | Thuật ngữ riêng của topic | Khi có thuật ngữ riêng |
 | `guide-automation-<topic>.md` | Cách dựng, chạy, mở rộng bộ test | Khi có code test |

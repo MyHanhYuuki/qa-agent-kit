@@ -96,7 +96,7 @@ scripts/
 ├── run-evidence.mjs           chạy với EVIDENCE=1, dựng evidence/README.md
 ├── run-stability.mjs          chạy lặp N lần (--repeat-each), tùy chọn --cpu
 ├── build-rtm.mjs              RTM: AC → viewpoint → TC → kết quả → bug
-├── check-docs.mjs             11 kiểm tra máy cho tài liệu (link, CSV, TC / BUG id, riêng tư…)
+├── check-docs.mjs             12 kiểm tra máy cho tài liệu (link, CSV, TC / BUG id, riêng tư…)
 └── lib/csv.mjs                đọc CSV dùng chung
 ```
 

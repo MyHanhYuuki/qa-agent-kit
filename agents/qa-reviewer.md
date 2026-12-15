@@ -149,7 +149,7 @@ Rủi ro = **khả năng xảy ra × mức ảnh hưởng**.
 
 ## 5. Checklist theo bước
 Mỗi dòng có mã `CK-<bước>-nn` để file review trích (Đạt / Không đạt + bằng chứng). Dòng gắn "(Khuyến nghị)" chỉ áp khi điều kiện có mặt; bỏ qua thì ghi lý do.
-Mục này giữ họ chung. Họ riêng của topic (code test, kết quả chạy, vòng sửa, API…) ở `docs/qa-kit/checklist-<topic>.md`; soát bước nào thì đọc cả hai. Dòng trích mã `PW-` chỉ áp ở topic có quy tắc đó.
+Mục này giữ họ chung. Họ riêng của topic (code test, kết quả chạy, vòng sửa, API…) ở `docs/qa-kit/checklist-<topic>.md`; soát bước nào thì đọc cả hai. Dòng ghi "quy tắc topic": mã quy tắc của topic cho dòng đó ở `checklist-<topic>.md` mục "Quy tắc topic cho họ chung".
 
 ### Tiếp nhận (CK-INT; bước `[0a]`, `intake.md`) (Khuyến nghị; quyết định chủ kit 30, đề xuất tiếp nhận của PM)
 - [ ] **CK-INT-01** Mọi ô của `intake.md` có nguồn (file + mục, hay "lời yêu cầu") hoặc nhãn `Giả định` (kèm đề xuất) / `Thiếu`; không tự trả lời thay người (C-18)
@@ -181,7 +181,7 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-TD-06** Có ma trận **loại người dùng × trang × thao tác**, mọi ô đã thử. Ô lỗi có viewpoint bắt; ô đúng của tài khoản đặc biệt có viewpoint dương tính
 - [ ] **CK-TD-07** Câu hỏi có bối cảnh, đề xuất, ảnh hưởng. Business rule không chứa hành vi chưa xác nhận
 - [ ] **CK-TD-08** Bug thấy sớm đã ghi vào known-issues, kèm mọi biến thể đã thử
-- [ ] **CK-TD-09** `priority` của viewpoint giải thích được bằng rủi ro (mục 3.6); thao tác tạo dữ liệu đã thử đủ 4 cách (PW-14)
+- [ ] **CK-TD-09** `priority` của viewpoint giải thích được bằng rủi ro (mục 3.6); thao tác tạo dữ liệu đã thử đủ các cách theo quy tắc topic
 - [ ] **CK-TD-10** Phiên khám phá có charter, ghi chép phiên và debrief (test-design mục "Khám phá theo phiên"). (Khuyến nghị; ADD-34)
 
 ### Phiếu HITL do orchestrator tóm tắt (CK-HITL)
@@ -196,7 +196,7 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-TI-04** Mỗi TC một mục đích. Điều kiện trước đủ để chạy độc lập
 - [ ] **CK-TI-05** Dữ liệu test đủ, không có mật khẩu thật (`test-data.md`: `TD-xx`, `MSG-xx` nguyên văn). Priority giải thích được bằng rủi ro
 - [ ] **CK-TI-06** Mỗi TC giữ lại có rủi ro riêng hoặc phân vùng / chuyển trạng thái mới (C-46). (Khuyến nghị)
-- [ ] **CK-TI-07** TC đi qua trang của feature khác đã đối chiếu bug đã biết của trang đó theo từng tài khoản (PW-15)
+- [ ] **CK-TI-07** TC đi qua trang của feature khác đã đối chiếu bug đã biết của trang đó theo từng tài khoản (quy tắc topic)
 - [ ] **CK-TI-08** Mục "Thay đổi sau HITL #1": viewpoint / known-issues orchestrator sửa sau HITL #1 khớp câu trả lời nguyên văn. (Khuyến nghị; F-19)
 - [ ] **CK-TI-09** Mục "Sửa expected sau HITL #3" (quyết định chủ kit 11): chỉ TC được giao đổi; expected mới khớp câu trả lời Q&A nguyên văn (CK-TI-03, C-10); lý do ở câu sau của `notes`, `status = draft`; file khác test-impl sửa có trong mục "Thay đổi". (Khuyến nghị; soát QA v0.1 SQ-E03, SQ-C05)
 
@@ -208,7 +208,7 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-DEF-05** Có môi trường, tần suất (trích từ kết quả chạy), TC / AC liên quan, link evidence mở được và đúng chỗ lỗi
 - [ ] **CK-DEF-06** Đã thử biến thể (chiều ngược lại, dữ liệu khác, trang khác, tài khoản khác). Ảnh tái hiện độc lập (bằng tay hoặc script riêng) tách riêng ảnh tự động
 - [ ] **CK-DEF-07** RTM: mọi AC có TC; số liệu khớp lần chạy full mới nhất và các tập con mới hơn ghi ở cột "Lần chạy", RTM không có mục "Lỗi"; test skip / blocked / flaky / chờ xác nhận / chưa chạy không tính là đạt; bug `Fixed` / `Retest` vẫn tính đang mở; bug gắn đúng AC; tỉ lệ có mẫu số 0 ghi N/A (C-15)
-- [ ] **CK-DEF-08** Code đánh dấu hoặc gỡ bug sau HITL #3 (`test.fail()`, cổng, tag `@BUG-xx`, `tests/data/bugs.ts`) và câu đầu `notes` do orchestrator ghi: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; có lần chạy chính thức `-g` các TC đó sau khi đổi; typecheck, lint 0 error. (Khuyến nghị; soát QA v0.1 SQ-A04, SQ-C05)
+- [ ] **CK-DEF-08** Code đánh dấu hoặc gỡ bug sau HITL #3 (`test.fail()`, cổng, tag `@BUG-xx`, `tests/data/bugs.ts`) và câu đầu `notes` do orchestrator ghi: đúng quy tắc topic về test bug đã biết và họ code test của topic; có lần chạy chính thức các TC đó sau khi đổi; máy kiểm code của topic 0 error. (Khuyến nghị; soát QA v0.1 SQ-A04, SQ-C05)
 
 ### Test lại và hồi quy (CK-RT; pipeline mục 9, soát ở `review-executor.md` của lần test lại) (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-D01)
 - [ ] **CK-RT-01** Bộ hồi quy chọn bằng phân tích ảnh hưởng của bản sửa trên sản phẩm (vùng, AC bị ảnh hưởng của bug, ghi chú sửa hay PR của dev, rủi ro), có lý do từng nhóm TC, đã được người duyệt duyệt; không chọn theo diff của repo test
@@ -228,7 +228,7 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-CR-03** Người lập khác người soát; có người duyệt, ngày
 
 ### Thay đổi workflow CI (CK-CI; khi PR sửa `.github/workflows/`) (Khuyến nghị; TPL-03)
-- [ ] **CK-CI-01** Theo PW-27, PW-36: quyền tối thiểu, action ghim theo SHA, bí mật không lộ ra log, job bắt buộc vẫn chặn gộp, báo cáo và trace tìm được và có hạn lưu
+- [ ] **CK-CI-01** Theo quy tắc CI của topic: quyền tối thiểu, action ghim theo SHA, bí mật không lộ ra log, job bắt buộc vẫn chặn gộp, báo cáo và trace tìm được và có hạn lưu
 
 ## 6. Tự kiểm trước khi nộp
 - [ ] Mọi dòng "Đạt" đều có bằng chứng do tôi tự lấy

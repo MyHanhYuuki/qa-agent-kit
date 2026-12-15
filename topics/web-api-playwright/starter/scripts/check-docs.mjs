@@ -9,6 +9,8 @@
 //   7 bug status: readable AND one value of the bug life cycle (BUG_STATUSES, same rule as build-rtm)   8 privacy
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
 //   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines
+//   12 intake.md of step [0a] (template-intake-core.md): file present; "Chốt HITL #0" mark filled once later steps exist;
+//      "Đích được phép" lists at least one host; unfilled <…> cells (WARN)
 //   Check 3 also compares the CSV header with the one template of tooling-web-api-playwright.md section 5.
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
@@ -74,6 +76,7 @@ function checkFeature(feature) {
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
     ['11. Trình bày thân bài (chỉ cảnh báo)', checkLayout],
+    ['12. intake.md (bước [0a], HITL #0)', checkIntake],
   ]);
 }
 
@@ -363,6 +366,24 @@ function checkForbidden(c) {
 // ---------- 11. body layout (WARN) ----------
 // docs/qa-kit/doc-standard-core.md section 7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
 // Scope: hand-written docs only. Skipped: reviews/ (dated records), evidence/ and rtm.md (generated), .claude/ (agent rules).
+// Step [0a] writes qa-runs/<feature>/intake.md; later steps run only after the "Chốt HITL #0" mark (C-47).
+function checkIntake(c) {
+  const f = path.join(c.dir, 'intake.md');
+  if (!fs.existsSync(f)) return [err(c.rel(c.dir), 'thiếu intake.md (bước [0a] chưa chạy)')];
+  const text = fs.readFileSync(f, 'utf8').replace(/\r/g, '');
+  const issues = [];
+  const mark = text.match(/^- \*\*Chốt HITL #0\*\*:\s*(.*)$/m);
+  const later = ['viewpoint.csv', 'test-cases.csv'].some((x) => fs.existsSync(path.join(c.dir, x)));
+  if (!mark) issues.push(err(c.rel(f), 'thiếu dòng "- **Chốt HITL #0**:"'));
+  else if (later && (!mark[1].trim() || /</.test(mark[1]))) issues.push(err(c.rel(f), 'đã có bước sau [0a] nhưng mốc Chốt HITL #0 chưa điền'));
+  const sec = text.split(/^## /m).find((x) => /^\d+\.\s*Đích được phép/.test(x)) ?? '';
+  const hosts = sec.split('\n').filter((l) => /^\|/.test(l) && !/^\|[\s:|-]+\|$/.test(l)).slice(1).map((l) => l.split('|')[1].trim()).filter((h) => h && !/^</.test(h));
+  if (!hosts.length) issues.push(err(c.rel(f), 'mục "Đích được phép" chưa có host nào'));
+  const open = (text.match(/<[^>\n]+>/g) ?? []).length;
+  if (open) issues.push(warn(c.rel(f), `${open} ô còn <…> chưa điền (ghi giá trị, Giả định hoặc Thiếu)`));
+  return issues;
+}
+
 const LAYOUT_MAX = 400; // visible chars of one prose line (outside tables / code; link targets not counted)
 function checkLayout(c) {
   const out = [];

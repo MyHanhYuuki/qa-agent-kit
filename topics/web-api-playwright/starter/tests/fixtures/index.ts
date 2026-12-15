@@ -8,6 +8,7 @@ import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage';
 import { CheckoutCompletePage } from '../pages/CheckoutCompletePage';
 import { users } from '../data/users';
 import { Evidence } from '../utils/evidence';
+import { isAllowedUrl } from '../utils/target-guard';
 
 export type User = (typeof users)[keyof typeof users];
 
@@ -48,6 +49,15 @@ export const test = base.extend<Fixtures>({
    * Pages opened later in the test (2nd tab, otherSession) are not throttled.
    */
   page: async ({ page, browserName }, use) => {
+    // C-47: navigations and writes (non-GET) to hosts outside QA_ALLOWED_HOSTS are aborted; third-party GETs of the
+    // page (fonts, scripts) still load so the screen renders as users see it. Only off-list URLs are intercepted.
+    await page.context().route(
+      (url) => !isAllowedUrl(url.href),
+      (route) => {
+        const req = route.request();
+        return req.isNavigationRequest() || !['GET', 'HEAD'].includes(req.method()) ? route.abort('blockedbyclient') : route.fallback();
+      },
+    );
     const rate = Number(process.env.CPU_THROTTLE ?? 0);
     if (rate > 1 && browserName === 'chromium') {
       const cdp = await page.context().newCDPSession(page);

@@ -83,8 +83,18 @@ Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwr
 - [ ] **CK-API-08** Phạm vi có phân quyền: quyền theo thuộc tính (OWASP API3: gửi thêm trường không được sửa, response trả thừa trường nhạy cảm) và theo chức năng (API5: tài khoản thường gọi endpoint quản trị) (PW-37); API4, API6, API9 ghi "ngoài phạm vi" kèm lý do. (Khuyến nghị; ADD-31)
 - [ ] **CK-API-09** Thao tác ghi thành công đọc lại bằng nguồn độc lập (PW-33); gửi đồng thời chỉ trên môi trường riêng (PW-38). (Khuyến nghị)
 
+## 6. Quy tắc topic cho họ chung
+
+Dòng của họ chung (agent qa-reviewer mục 5) ghi "quy tắc topic"; ở topic này đọc là:
+
+- CK-TD-09: thao tác tạo dữ liệu đã thử đủ 4 cách (PW-14).
+- CK-TI-07: bug đã biết của trang feature khác theo từng tài khoản (PW-15).
+- CK-DEF-08: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; lần chạy chính thức `-g` các TC đó; typecheck, lint 0 error.
+- CK-CI-01: PW-27, PW-36.
+
 ## Nguồn
 
 - Mục 2 → 5: chuyển nguyên văn từ agent qa-reviewer mục 5 (kit v0.1.0; gốc: nguồn P: `.claude/agents/qa-reviewer.md` (`867d71c`), checklist thêm mã `CK-<bước>-nn` theo quyết định chủ kit 5); mã không đổi; dòng dài của CK-SG-10, 11, 13, CK-EXEC-03 tách ý thành dòng con, giữ chữ.
 - Mục 1: nguyên văn ý 12, 13 của agent qa-reviewer mục 1 (nguồn P), phần lệnh riêng của topic; ý 13 tách dòng con.
+- Mục 6: phần riêng của topic chuyển từ CK-TD-09, CK-TI-07, CK-DEF-08, CK-CI-01 của agent qa-reviewer (v0.2 cụm 8-0 phần C1), mã không đổi.
 - Lý do tách: hướng dẫn PM v0.2 mục 3.1, 3.7; G-13 của bản gộp hướng dẫn v0.2; quyết định chủ kit 24. Các dòng thêm của v0.1 (CK-SG-13, 14, CK-EXEC-06 → 11, CK-HEAL, CK-API-08, 09) giữ nguồn như ở agent qa-reviewer v0.1: [sources-core.md](sources-core.md) mục 7.

@@ -325,7 +325,7 @@ Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái
   - `heal_counters`: `{ "TC-003": 1 }`
   - `kit_version`: phiên bản kit đồ án đang dùng, để biết đồ án chạy theo luật nào. (Khuyến nghị; nguồn L: `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
   - Khuôn này trùng từng chữ với khuôn ở lệnh điều phối của topic (ST-14).
-- **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục "Chạy tiếp" (topic `web-api-playwright`: mục 8.2; lệnh điều phối gọi là "Resume").
+- **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục "Chạy tiếp" (topic `web-api-playwright`: mục 8.2 "Chạy tiếp"; lệnh điều phối gọi là "bảng chạy tiếp").
 - **Mốc cổng HITL #0** ở mọi topic: dòng `Chốt HITL #0` ở `intake.md` (mục 3.2).
 - **Mốc cổng nằm trong file có commit**: mỗi cổng HITL để lại một dấu trong file kết quả (topic `web-api-playwright`: dòng `Chốt HITL #1` ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`). Bảng chạy tiếp đọc các dấu này, nên mất file trạng thái (không commit) thì pipeline vẫn không nhảy qua cổng nào. (Khuyến nghị; soát QA v0.1 SQ-E04)
 - `hitl_pending != null` → đang chờ người duyệt HITL đó.

@@ -19,7 +19,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ### Cụm 8-0 phần A: core (2026-12-14)
 
-Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B"; bảng số liệu dưới tính cả hai phần.
+Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (agent, lệnh theo topic, `checklist-web-api-playwright.md`, máy kiểm, script copy) ở mục "Cụm 8-0 phần B", phần C1 ở mục "Cụm 8-0 phần C1"; bảng số liệu dưới tính cả ba phần.
 
 - **Quyết định áp**: 24 → 32 (30 → 32 chủ kit chốt 2026-12-14 theo đề xuất tiếp nhận của PM)
 - **Nguồn mới**: B (đồ án chatbot, `bbdc77a`, đang chạy); 4 repo A cho v0.2
@@ -31,6 +31,9 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Quy tắc topic web-api-playwright | 38 | không đổi; PW-07 trỏ C-48 |
 | Bài học core | 24 | `LC-01` → `LC-24` (+5, nguồn B) |
 | Bài học topic web-api-playwright | 15 | không đổi; LPW-15 thêm dòng **Lặp lại** |
+| Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
+| Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
+| Sơ đồ theo topic web-api-playwright | 9 | trong `topics/web-api-playwright/` |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
 | Sơ đồ Mermaid | 19 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2) |
@@ -39,7 +42,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 9 | +2 (`intake`, `project-manager`) |
 | Lệnh điều phối | 1 | `commands/qa-orchestrator-web-api-playwright.md`, copy thành `/qa-orchestrator` |
-| File trong kit | 84 | +4 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`) |
+| File trong kit | 85 | +5 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`) |
 
 **Thêm**
 
@@ -83,6 +86,24 @@ Tách phần Playwright khỏi agent chung, thêm agent tiếp nhận và projec
 - script-gen-playwright, executor-playwright, healer-playwright: chỉ đổi câu trỏ checklist.
 - `check-kit.mjs`: đích copy của lệnh theo topic; `intake` luôn copy; K9 agent chung không có `mcp__`, không chép dòng tiêu đề CSV, dòng bảng công cụ của agent chung là lớp công cụ; K11 trần 150 dòng cho agent, lệnh không có bản P; K15 danh sách bước review có `intake`, luật lượt 2 chỉ kiểm ở core; K21 kiểm `tools:` của bản copy = gốc + lớp topic. Đọc mã topic từ pipeline, K8 theo topic, K16 checklist, K17 topic nền, K22, K23: phần C.
 - README của `agents/`, `commands/`, `tools/`, topic web và README của kit (9 agent, luồng mở đồ án bắt đầu bằng tiếp nhận); `reviews/decisions-v0.2.md` thêm quyết định 30 → 32.
+
+### Cụm 8-0 phần C1: máy kiểm đa topic và dọn (2026-12-15)
+
+Máy kiểm đọc mọi việc riêng của topic từ nhãn và mục của topic, thêm topic không sửa script; đóng BL-32, BL-33 (hướng dẫn PM v0.2 mục 1.5, 1.8).
+
+**Thêm**
+
+- `check-kit.mjs` K22: topic có nhãn `- **Tác động lên đích**: có …` thì URL đích mặc định trong code mẫu và phiếu setup-env phải cục bộ (`localhost`, `127.0.0.1`, tên dịch vụ Docker), code mẫu có script `check-target`; host công khai là Lỗi.
+- `check-kit.mjs` K23: tiền tố của kit trùng mã chuẩn ngoài (`LLM-`, `API-`…) là Lỗi; `LLM0n`, `ASI0n` thiếu năm là Cảnh báo.
+- Code mẫu web (BL-32): `tests/utils/target-guard.ts` đọc `QA_ALLOWED_HOSTS` (danh sách đích của phiếu setup-env, chép từ `intake.md`); `playwright.config.ts` dừng khi base URL ngoài danh sách hay danh sách trống; fixture `page` chặn chuyển trang và request ghi tới host khác. `check-docs.mjs` kiểm 12: `intake.md` có mặt, mốc `Chốt HITL #0` điền khi đã có bước sau, mục "Đích được phép" có host, ô `<…>` còn sót (Cảnh báo).
+- `checklist-web-api-playwright.md` mục 6 "Quy tắc topic cho họ chung"; nhãn **Thư mục bỏ qua** ở `tooling-web-api-playwright.md` mục 2.
+
+**Sửa**
+
+- `check-kit.mjs`: K6 đọc tiền tố từ nhãn **Mã topic**, báo Lỗi khi hai topic cùng tiền tố, tiền tố trùng họ core hay mã sản phẩm, khối không mang tiền tố đã khai, một họ `CK-` nằm hai file; K8, `--stats` một nhóm dòng cho mỗi topic (quy tắc, bài học, agent, họ checklist, sơ đồ); K9 khuôn máy đọc lấy từ mục 5 tooling của mọi topic, bảng công cụ từ `mcp-` mục 3 hoặc tooling mục 7; K11 bảng nguồn B; K15 bước `healer` chỉ khi có topic dùng `healer-*`; K16 mỗi topic có `checklist-<topic>.md`; K17 giả lập topic nền, chép đè phải ghi ở tooling mục 6, mỗi topic có lệnh đổi tên; K18 tên cũ theo nguồn P, B; K21 thư mục bỏ qua theo tooling mục 2.
+- BL-33: CK-TD-09, CK-TI-07, CK-DEF-08, CK-CI-01 (họ chung) và thân bài test-impl không trích `PW-`, ghi "quy tắc topic"; mã `PW-`, `LPW-` sang `checklist-web-api-playwright.md` mục 6 và thẻ bước 2 của pipeline web; mã checklist không đổi.
+- `pipeline-principles-core.md` mục 7: bảng "có file nào thì bước nào xong" gọi là "Chạy tiếp" như mục 8.2 của pipeline web, bỏ tên "Resume".
+- `tools/README.md` (bảng mã kiểm, bảng nhãn máy đọc), `topics/README.md` (nhãn **Tác động lên đích**, dạng **Mã topic**), README code mẫu, tooling mục 2, 6, phiếu setup-env (biến `QA_ALLOWED_HOSTS`).
 
 ## v0.1.0 (2026-12-13)
 

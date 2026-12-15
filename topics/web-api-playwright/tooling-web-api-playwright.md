@@ -25,6 +25,7 @@ Công nghệ, cấu trúc thư mục, lệnh, hợp đồng script, khuôn CSV v
 - `qa-runs/<feature>/`: tài liệu QA từng chức năng (requirement → spec-review → viewpoint → test case → triage → defects → RTM). Mọi file review của qa-reviewer nằm chung trong `qa-runs/<feature>/reviews/`; review cấp repo (README, báo cáo tổng kết, không thuộc feature nào) nằm ở `reviews/` (gốc repo).
 - `tests/`: `pages/` (Page Object), `specs/`, `data/`, `fixtures/` (`index.ts` web, `api.ts` API: không mở trình duyệt), `api/` (client API: đếm request, che token / mật khẩu, sổ lần chạy, kiểm đặt lại dữ liệu 3 dấu hiệu, dọn dẹp, evidence API, teardown), `seed.spec.ts` (seed cho Playwright MCP + smoke check).
 - `docs/qa-kit/`: tài liệu kit đã copy. `docs/ai-log.md`: nhật ký dùng AI. Đồ án có ghi chú học thì thêm `docs/learning/NN-*.md` (C-34).
+- **Thư mục bỏ qua**: `qa-runs`, `test-results`, `playwright-report`, `blob-report` (kết quả chạy; máy kiểm bản copy của kit bỏ qua khi so file với bảng copy)
 
 ```
 .claude/agents/        test-design, test-impl, script-gen-playwright, executor-playwright,
@@ -40,6 +41,7 @@ tests/
   api/                 client API, sổ lần chạy, teardown (khi có feature -api)
   utils/evidence.ts    ảnh khoanh đỏ + ghi chú + video
   utils/known-bug.ts   CORRECT, gateThenFail() (PW-18)
+  utils/target-guard.ts  chặn host ngoài QA_ALLOWED_HOSTS (C-47)
   repro/               repro-kit.ts + <feature>.repro.ts (tái hiện độc lập)
   seed.spec.ts         smoke check (mở web, kiểm tra tiêu đề) + seed cho MCP
 scripts/               run-tests.mjs, run-evidence.mjs, run-stability.mjs, build-rtm.mjs,
@@ -263,7 +265,7 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 | File | Chỉnh gì | Vì sao |
 |---|---|---|
 | `package.json` | `name` (`<ten-do-an>`); tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile, đổi theo C-43 |
-| `playwright.config.ts` | `baseURL` mặc định (đồ án mẫu: SauceDemo); `testIdAttribute` (đồ án mẫu: `data-test`); `baseURL` và tên biến của project `api` (đồ án mẫu: `RB_BASE_URL`, Restful Booker); biến mã lần chạy `RB_RUN_AT`, `RB_RUN_NONCE`; chú thích nhắc hệ thống cũ | Giá trị của hệ thống cũ; `testIdAttribute` đặt trong `use` (PW-12) |
+| `playwright.config.ts` | `baseURL` mặc định (đồ án mẫu: SauceDemo; host phải có trong `QA_ALLOWED_HOSTS`); `testIdAttribute` (đồ án mẫu: `data-test`); `baseURL` và tên biến của project `api` (đồ án mẫu: `RB_BASE_URL`, Restful Booker); biến mã lần chạy `RB_RUN_AT`, `RB_RUN_NONCE`; chú thích nhắc hệ thống cũ | Giá trị của hệ thống cũ; `testIdAttribute` đặt trong `use` (PW-12) |
 | `playwright.repro.config.ts` | `baseURL` (đang là `<BASE_URL>`) | Ô giữ chỗ |
 | `tests/fixtures/index.ts` | Import Page Object và tài khoản của hệ thống cũ (`LoginPage` … `CheckoutCompletePage`, `users`); fixture `loggedInPage`, `loginAs`, `otherSession`, hàm `login()` (chờ 15 giây cho tài khoản chậm của đồ án mẫu) | Chỉ fixture `evidence` và làm chậm CPU là dùng chung |
 | `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh; cần `tests/data/bugs.ts` (export `BUG_TICKETS`) | Dùng chung |
@@ -275,7 +277,11 @@ Phải tự tạo (không có trong `starter/`; `.gitignore` có sẵn):
 
 - `tests/pages/`, `tests/specs/`, `tests/data/` (`users.ts`, `messages.ts`, `bugs.ts`), `tests/seed.spec.ts` (smoke "web còn sống" + seed cho MCP).
 - `tests/fixtures/api.ts`, `tests/api/` khi có feature API (ý tưởng của client: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 4).
-- `.env.example` (chỉ tên biến, không giá trị; tên theo phiếu setup-env; ví dụ đồ án mẫu: `BASE_URL`, `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`).
+- `.env.example` (chỉ tên biến, không giá trị; tên theo phiếu setup-env; ví dụ đồ án mẫu: `BASE_URL`, `RB_BASE_URL`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`; mọi đồ án: `QA_ALLOWED_HOSTS`).
+- `QA_ALLOWED_HOSTS` trong `.env` và biến CI: host của ô "Danh sách đích được phép" của phiếu setup-env (chép từ `intake.md` sau HITL #0), ngăn bằng dấu phẩy, khớp đúng tên host (C-47). `tests/utils/target-guard.ts` dùng biến này ở ba chỗ:
+  - `playwright.config.ts` dừng trước mọi lần chạy khi base URL ngoài danh sách hay danh sách trống;
+  - fixture `page` chặn chuyển trang và request ghi (khác `GET`, `HEAD`) tới host khác;
+  - client API tự viết (`tests/api/`) gọi `isAllowedUrl()` trước request tới URL tuyệt đối.
 - `.gitignore` đã có trong `starter/` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.env.*` trừ `.env.example`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`): copy cùng code mẫu, thêm dòng khi đồ án có thư mục riêng cần bỏ. (ST-24)
 - `.gitattributes` (`* text=auto eol=lf`, file nhị phân `binary`).
 - `.mcp.json` (server `playwright-test`; Windows `cmd /c npx playwright run-test-mcp-server`, macOS / Linux `npx`; [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 2).

@@ -49,13 +49,13 @@ Kỹ thuật thiết kế test case. Ghi kỹ thuật đã dùng vào cột `tec
 - **State Transition (chuyển trạng thái)**: test mỗi chuyển hợp lệ và các chuyển không hợp lệ.
 - **Error Guessing (đoán lỗi)**: các lỗi hay gặp (khoảng trắng, phân biệt hoa thường, double click...).
 
-Khuôn `test-cases.csv` (cột, giá trị `status`, `type`, `notes`, `screen`, cách ngăn nhiều giá trị): `docs/qa-kit/tooling-<topic>.md` mục 5, dòng tiêu đề phải trùng từng chữ. `status`: `draft` khi viết, đổi thành `approved` sau HITL #2. `notes`: bug đã biết ghi BUG id ở **câu đầu** (RTM chỉ đọc câu đầu, PW-17).
-- TC đi **qua trang của feature khác** (vd từ Tổng quan bấm sang trang chi tiết): tra bug đã biết của trang đó **theo từng tài khoản** (`known-issues.md` / `defects.md` của feature gốc). Oracle "0 lỗi console / 0 request báo lỗi" chỉ tính trên trang của feature đang test; bug của trang kia ghi ở **câu sau** của `notes` để tham khảo (PW-15, LPW-10).
+Khuôn `test-cases.csv` (cột, giá trị `status`, `type`, `notes`, `screen`, cách ngăn nhiều giá trị): `docs/qa-kit/tooling-<topic>.md` mục 5, dòng tiêu đề phải trùng từng chữ. `status`: `draft` khi viết, đổi thành `approved` sau HITL #2. `notes`: bug đã biết ghi BUG id ở **câu đầu** (RTM chỉ đọc câu đầu; quy tắc topic ở thẻ bước 2 của `pipeline-<topic>.md`).
+- TC đi **qua trang của feature khác** (vd từ Tổng quan bấm sang trang chi tiết): tra bug đã biết của trang đó **theo từng tài khoản** (`known-issues.md` / `defects.md` của feature gốc). Oracle "0 lỗi console / 0 request báo lỗi" chỉ tính trên trang của feature đang test; bug của trang kia ghi ở **câu sau** của `notes` để tham khảo (quy tắc topic).
 - `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`. Không phải `automatable` thì ghi lý do vào `notes` theo mã lý do làm tay của agent chạy test của topic (topic web: M1–M7 của executor-playwright; vd "M2: cần mắt người đọc PDF"); agent chạy test sẽ làm tay phần đó
 - `expected_result` phải **cụ thể**: ghi đúng text thông báo, URL đích, trạng thái. Không ghi kiểu "hiển thị lỗi phù hợp".
 - Expected chép **nguyên văn** câu trả lời Q&A đã duyệt, không hẹp hơn (vd Q&A cho "400 hoặc `[]`" thì TC nhận cả hai) (C-09, C-10, LC-16).
 - Mỗi TC giữ lại có rủi ro riêng hoặc phân vùng / chuyển trạng thái mới; không nêu được điểm mới thì gộp (C-46). (Khuyến nghị)
-- Thao tác ghi thành công (`POST` / `PUT` / `PATCH` / `DELETE`, form tạo dữ liệu): expected gồm cả bước đọc lại bằng nguồn độc lập (PW-33). Phạm vi có phân quyền: thêm TC quyền theo đối tượng, thuộc tính, chức năng (PW-37); tài nguyên có giới hạn: gửi đồng thời chỉ trên môi trường riêng (PW-38). (Khuyến nghị)
+- Thao tác ghi thành công (`POST` / `PUT` / `PATCH` / `DELETE`, form tạo dữ liệu): expected gồm cả bước đọc lại bằng nguồn độc lập. Phạm vi có phân quyền: thêm TC quyền theo đối tượng, thuộc tính, chức năng; tài nguyên có giới hạn: gửi đồng thời chỉ trên môi trường riêng. (Khuyến nghị; quy tắc topic)
 
 ---
 
@@ -73,7 +73,7 @@ Format `test-data.md`:
 |---|---|
 | MSG-01 | `Epic sadface: …` (trích nguyên văn) |
 ```
-- **Không hardcode mật khẩu trong test case.** Tham chiếu biến môi trường hoặc `tests/data/` (PW-06). Ví dụ trên là của đồ án mẫu (SauceDemo).
+- **Không hardcode mật khẩu trong test case.** Tham chiếu biến môi trường hoặc thư mục dữ liệu test (quy tắc topic). Ví dụ trên là của đồ án mẫu (SauceDemo).
 
 ## Quy tắc bắt buộc
 - Mỗi test case PHẢI có `linked_ac`. Không có AC thì không tạo TC.
@@ -88,7 +88,7 @@ Format `test-data.md`:
 - **Expected về giao diện** phải ghi: phần tử (`data-test` hoặc class) + thuộc tính đo (tọa độ, `transform`…) + sai số. Không viết chung chung "không bị lệch / không bị xoay".
 - Expected phải **cụ thể từng biến thể** (giá trị chính xác), không viết dạng quan hệ ("A = B") khi cả 2 vế có thể cùng sai.
 - TC có BUG chỉ để **ghi nhận** (vd hiệu năng, test phải PASS): ghi rõ trong `notes` "KHÔNG dùng `test.fail()`".
-- **TC bug có phần đang đúng** (PW-18, LPW-13: `test.fail()` đánh dấu **cả test**, che mọi lỗi `expect.soft` trước đó): tách phần đang đúng thành **TC dương tính riêng**, hoặc ghi rõ thứ tự 5 bước trong `steps` / `notes`: gửi mọi biến thể → `expect.soft` phần đang đúng → cổng cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần bug. Không gọi `test.fail()` trong vòng lặp biến thể.
+- **TC bug có phần đang đúng** (quy tắc topic; topic web: `test.fail()` đánh dấu **cả test**, che mọi lỗi `expect.soft` trước đó): tách phần đang đúng thành **TC dương tính riêng**, hoặc ghi rõ thứ tự 5 bước trong `steps` / `notes`: gửi mọi biến thể → `expect.soft` phần đang đúng → cổng cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần bug. Không gọi `test.fail()` trong vòng lặp biến thể.
 - Đích chuyển trang: ghi phần tử riêng của trang đích (tiêu đề), không chỉ URL.
 - Feature nhiều màn hình: điền cột `screen`.
 - **Test dương tính của tài khoản / vai trò đặc biệt** kiểm **mọi trường** mà AC liệt kê ở mỗi trang (vd trang chi tiết: ảnh, tên, mô tả, giá), không chỉ URL + tên. Một trường biến mất phải làm test đỏ (review-final SD-102 A1, BUG-21).
@@ -97,6 +97,7 @@ Format `test-data.md`:
 
 ## Nguồn
 - Thân bài: nguồn P: `.claude/agents/test-impl.md` (`867d71c`), nguyên văn trừ: số bước theo pipeline mới; tên agent mới (quyết định chủ kit 7); dòng ví dụ CSV theo khuôn duy nhất ở tooling mục 5; mã bài học cũ của qa-reviewer (L16, L18) đổi sang PW / LPW.
+- v0.2 (cụm 8-0 phần C1): mã `PW-`, `LPW-` của thân bài chuyển sang thẻ bước 2 của `pipeline-web-api-playwright.md` (BL-33).
 - Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (A `anhdang28/api-testing/03-ai/review-playbook.md`, ý; ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
 - Sửa ở v0.2 (cụm 8-0): khuôn `test-cases.csv` chỉ trỏ tooling mục 5, mã M1–M7 trỏ agent chạy test của topic (hướng dẫn PM v0.2 mục 3.7).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).

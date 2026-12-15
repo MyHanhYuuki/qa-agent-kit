@@ -306,6 +306,7 @@ Phần viewpoint / known-issues đã sửa sau HITL #1 được qa-reviewer soá
 | Xong khi | Mọi TC được duyệt có `status = approved` |
 
 - Mọi viewpoint `scope=in` có ≥1 TC. Mọi `BUG-xx` có TC bắt, ghi `BUG-xx` ở câu đầu cột `notes` (RTM đọc cột này, PW-17).
+- Quy tắc topic mà test-impl trỏ tới: TC qua trang feature khác PW-15, LPW-10; mật khẩu PW-06; TC bug có phần đang đúng PW-18, LPW-13; đọc lại sau khi ghi PW-33; quyền theo đối tượng, thuộc tính, chức năng PW-37; gửi đồng thời PW-38.
 - Kỹ thuật ghi đúng: EP, BVA (chỉ khi có biên), Decision Table, State Transition, Error Guessing.
 - Expected **đo được** (nguyên văn text, URL, trạng thái), lấy từ AC và câu trả lời Q&A nguyên văn (C-09, C-10). Không có mật khẩu thật trong TC, tham chiếu `TD-xx`.
 

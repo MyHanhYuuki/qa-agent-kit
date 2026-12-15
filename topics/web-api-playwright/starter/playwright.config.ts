@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { assertTargets } from './tests/utils/target-guard';
 
 /*
  * Restful Booker API run id (RB-101 TD-17, RB-102 TD-02): set ONCE here, in the main process, before workers start.
@@ -17,6 +18,11 @@ try {
   // only "no .env file" is expected; a malformed .env must fail loudly, not be ignored
   if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
 }
+
+const WEB_BASE_URL = process.env.BASE_URL ?? 'https://www.saucedemo.com';
+const API_BASE_URL = (process.env.RB_BASE_URL || 'https://restful-booker.herokuapp.com').replace(/\/+$/, '');
+/* C-47: no run starts when a base URL is outside QA_ALLOWED_HOSTS (tests/utils/target-guard.ts) */
+assertTargets([WEB_BASE_URL, API_BASE_URL]);
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -37,7 +43,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',
+    baseURL: WEB_BASE_URL,
 
     /* SauceDemo marks elements with data-test="..." → page.getByTestId('...') */
     testIdAttribute: 'data-test',
@@ -79,7 +85,7 @@ export default defineConfig({
       timeout: 60_000,
       teardown: 'api-teardown',
       use: {
-        baseURL: (process.env.RB_BASE_URL || 'https://restful-booker.herokuapp.com').replace(/\/+$/, ''),
+        baseURL: API_BASE_URL,
         trace: 'off',
         video: 'off',
         screenshot: 'off',
