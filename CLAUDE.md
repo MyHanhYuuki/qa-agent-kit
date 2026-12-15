@@ -11,6 +11,9 @@ Repo này là bộ kit, không phải đồ án test. Đọc `AGENTS.md` trướ
 - Thêm, bớt, đổi tên file trong một thư mục thì sửa bảng "File" trong `README.md` của thư mục đó cùng commit.
 - Soát một phiên bản kit tối đa 2 lượt: lượt 1 toàn bộ, lượt 2 chỉ phần đã sửa. Còn Lớn sau lượt 2 thì sửa đúng chỗ, tự kiểm bằng dữ liệu mẫu, không mở lượt mới; phần còn lại vào `BACKLOG.md` kèm lý do. Topic mới: 1 lượt soát PM + QA, 1 lần chạy thử kickoff, 1 vòng sửa (quyết định chủ kit 23). Luật này chỉ cho việc soát kit; luật lượt 2 trong pipeline của đồ án giữ nguyên.
 - Mỗi thay đổi ghi vào `CHANGELOG.md`; đề xuất chưa nhận ghi vào `BACKLOG.md` kèm lý do và nguồn.
+- Topic mới hay thay đổi lớn: chạy thử thật trước khi soát. Bản copy mới qua `kickoff-copy.mjs`, `npm ci` (hay lệnh tương đương của topic), typecheck, test đơn vị của code mẫu, smoke trên hệ thống được test chạy cục bộ; lượt soát dùng kết quả chạy thử làm bằng chứng. Máy kiểm của kit chỉ bắt lỗi hình thức; hành vi phải chứng minh bằng lần chạy.
+- Thêm kiểm tra vào máy kiểm thì chứng minh nó báo lỗi bằng dữ liệu hỏng dựng tạm ngoài repo, rồi xoá dữ liệu đó.
+- Hướng dẫn trước khi viết chỉ cho topic sắp viết, ngắn gọn; không soát tài liệu kế hoạch, chỉ soát nội dung kit.
 
 ## Máy kiểm trước mỗi commit
 
