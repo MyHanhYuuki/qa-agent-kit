@@ -356,7 +356,7 @@ flowchart LR
 
 ### 3.3 Ở repo kit
 
-1. Bài học: cấp mã `LC-` / `L<topic>-` mới (số trống tiếp theo, không chèn), cột "Ngày" theo ngày xảy ra, dòng **Nguồn** ghi `<tên đồ án> ai-log #n`, giữ nguyên văn.
+1. Bài học: cấp mã `LC-` / `L<topic>-` mới (luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9), cột "Ngày" theo ngày xảy ra, dòng **Nguồn** ghi `<tên đồ án> ai-log #n`, giữ nguyên văn.
 2. Quy tắc mới: xuất hiện ở 1 đồ án thì vào với hiệu lực Khuyến nghị; lặp lại ở đồ án thứ hai, hoặc từng gây lỗi mức Nghiêm trọng, thì Bắt buộc.
 3. Khuyến nghị nào đã được một đồ án dùng thật thì nâng thành Bắt buộc, ghi bằng chứng ở `CHANGELOG.md` của repo kit.
 4. Agent cần đổi: qua một lượt soát trước khi dùng.

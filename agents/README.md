@@ -92,7 +92,7 @@ flowchart TD
 | intake | lời yêu cầu, tài liệu người dùng chỉ | `intake.md`, `q-and-a.md` mục "Tiếp nhận" | C-18, C-39, C-47, C-50; CK-INT | Không (không Bash) |
 | test-design | `requirement/`, `intake.md`, `knowledge-base/q-and-a-archive.md` | `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md` | C-19, C-47; thẻ bước 1; CK-REQ, CK-TD | Ghép lúc copy (Bash chỉ cho script khám phá, ra thư mục nháp) |
 | test-impl | `viewpoint.csv`, `q-and-a.md` (câu `Answered`), `known-issues.md`, `spec-review.md` | `test-cases.csv`, `test-data.md`; khi có biến thể mới: `spec-review.md`, `viewpoint.csv`, `known-issues.md` | C-10, C-46, LC-16, PW-33, PW-37; CK-TI | Không |
-| script-gen-playwright | `test-cases.csv`, `test-data.md`, `spec-review.md`, `tests/` | `tests/pages/`, `tests/specs/<feature>.spec.ts`, `tests/data/` | C-02, PW-01, PW-05, PW-17, PW-18, PW-33, PW-34; CK-SG | Có |
+| script-gen-playwright | `test-cases.csv`, `test-data.md`, `spec-review.md`, `tests/` | `tests/pages/`, `tests/specs/<feature>.spec.ts`, `tests/data/` | C-02, PW-01, PW-05, PW-17, PW-18, PW-33, PW-34, PW-39 → PW-42; CK-SG | Có |
 | executor-playwright | spec, phạm vi do orchestrator giao, `triage.md` (lần chạy lại) | `run-results/` (`run-*.json`, `evidence-*.json`, `manual-*.json`, `labels.json`), `triage.md`, `evidence/` | C-04, C-08, PW-19, PW-21, PW-24, PW-25; CK-EXEC | Có, chỉ cho test tay (lần chạy chính thức bằng CLI) |
 | healer-playwright | `triage.md` mục script-issue, `run-results/`, `test-cases.csv` | `tests/` (chỉ TC được giao), `healing-log.md` | PW-01, PW-02, PW-03, PW-07, PW-18; CK-HEAL | Có |
 | project-manager | phạm vi do orchestrator giao, tài liệu dự án | `reviews/pm/<yyyymmdd>-<chủ đề>.md` | C-27, C-47, C-48 | Không (không Bash) |

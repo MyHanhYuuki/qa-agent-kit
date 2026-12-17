@@ -17,7 +17,8 @@
 // K19-K21 come from the v0.1 reviews (codes and decisions defined, project doc layout, real copy check); K22, K23 and the
 // multi-topic reading come from the PM guide of v0.2 (section 1.8); K24 (voice and removed sources: errors on the name
 // of a removed outside source, its repo names and known chat quotes, in every md/mjs/js/ts file incl. reviews/) comes
-// from the pre-publication edit of v0.2.0 (CLAUDE.md "Văn phong"); K25 (starter runs right after the copy: lockfile,
+// from the pre-publication edit of v0.2.0 (CLAUDE.md "Văn phong"), plus step-bound placeholders in files that dictate
+// how project documents are worded (lesson W15); K25 (starter runs right after the copy: lockfile,
 // relative imports resolve, no name of the old sample system) comes from the trial kickoff of cluster 8-0 (R8-04, R8-05).
 // Per-topic facts are read from each topic, never hard-coded, so a new topic needs no edit here:
 //   pipeline-<topic>.md labels **Mã topic** (`XX-nn` rules, `LXX-nn` lessons), **Topic nền**, **Agent tham gia**,
@@ -773,7 +774,33 @@ for (const t of TOPICS) {
     if (/^\.claude\/.*README\.md$/i.test(d)) err('K17', f, `README không được đặt trong ${d}`);
   }
   if (!seen.has('.claude/commands/qa-orchestrator.md')) err('K17', `commands/qa-orchestrator-${t}.md`, `topic ${t} thiếu lệnh điều phối (đổi tên thành .claude/commands/qa-orchestrator.md lúc copy)`);
+  // Every project reads every applicable lesson and rule (owner decision 34): the copy of topic t holds the core and topic
+  // rules / lessons files, and those of its base topic when it has one.
+  for (const x of ['core', TOPIC[t].base, t].filter(Boolean)) {
+    for (const kind of ['rules', 'lessons-learned']) {
+      const d = `docs/qa-kit/${kind}-${x}.md`;
+      if (!seen.has(d)) err('K17', `topic ${t}`, `bản copy thiếu ${d} (quyết định chủ kit 34: đồ án đọc mọi quy tắc, bài học áp dụng${x === TOPIC[t].base ? '; topic nền' : ''})`);
+    }
+  }
   info('K17', `topic ${t}${TOPIC[t].base ? ` (topic nền ${TOPIC[t].base})` : ''}: ${seen.size} file sang đồ án`);
+}
+// Read order of the project CLAUDE.md frame (kickoff-checklist-core.md section 4) names every rules / lessons file a copy
+// holds, the base topic included (owner decision 34).
+{
+  const kf = 'core/kickoff-checklist-core.md';
+  const text = raw.has(kf) ? raw.get(kf).replace(/\r/g, '') : '';
+  const frame = text.slice(text.indexOf('## 4.')); // section 4 holds the frame; its "## Đọc trước" sits inside the fence
+  const order = (frame.split(/^## Đọc trước$/m)[1] ?? '').split(/^## /m)[0];
+  for (const n of ['rules-core.md', 'rules-<topic nền>.md', 'rules-<topic>.md', 'lessons-learned-core.md', 'lessons-learned-<topic nền>.md', 'lessons-learned-<topic>.md'])
+    if (!order.includes(`docs/qa-kit/${n}`)) err('K17', kf, `khung CLAUDE.md của đồ án, mục "Đọc trước" thiếu docs/qa-kit/${n} (quyết định chủ kit 34)`);
+}
+// State template of the orchestrator (pipeline-principles-core.md section 7 and each topic command): the kit version is the
+// placeholder <vX.Y.Z> that kickoff-copy.mjs fills, never a fixed number (lesson W2).
+for (const f of ['core/pipeline-principles-core.md', ...TOPICS.map((t) => `commands/qa-orchestrator-${t}.md`)].filter((x) => raw.has(x))) {
+  linesOf(f).forEach((l, i) => {
+    const m = l.match(/"kit_version":\s*"([^"]*)"/);
+    if (m && m[1] !== '<vX.Y.Z>') err('K17', loc(f, i), `khuôn trạng thái ghi cứng kit_version "${m[1]}": dùng "<vX.Y.Z>", kickoff-copy.mjs điền lúc copy`);
+  });
 }
 // One copy table: AGENTS.md copies the table of kickoff-checklist-core.md section 2 word for word (review PM v0.1).
 {
@@ -853,6 +880,29 @@ for (const t of TOPICS) {
 }
 
 // ======================= K20 body layout of copied docs =======================
+// Placeholder bound to a pipeline step, written into a document (doc-standard-core.md section 15, lesson W15); same
+// pattern as check 11 of starter/scripts/check-docs.mjs. Used by K20 (copied docs) and K24 (files that dictate wording).
+// One definition: the literal below must be the same, character for character, as the line `const STEP_PLACEHOLDER = …;`
+// of every topic's starter/scripts/check-docs.mjs (checked below, K20), and must match the first "Không đạt" sentence of
+// doc-standard-core.md section 15 (test case of that check). Inline code spans (`…`) are skipped: they quote a sentence.
+// Gate names ("chờ HITL #0") are not matched: they are valid status values and history ("sửa sau HITL #1").
+const STEP_PLACEHOLDER = /(?<!\p{L})(?:(?:chờ|đợi|đọc|bổ sung|quan sát|điền|xem lại|cập nhật)(?: lại)? (?:ở |tại |sau |đến |tới )?bước \[?\d|(?:chờ|đợi) (?:đến |tới |sau )?(?:lúc|khi) viết (?:code|script)|sẽ (?:\p{L}+ ){1,3}(?:ở |tại |sau )bước \[?\d)/iu;
+const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER);
+{
+  const own = (fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/^const STEP_PLACEHOLDER = (.*);$/m) ?? [])[1];
+  for (const f of ALL.filter((x) => /^topics\/[^/]+\/starter\/scripts\/check-docs\.mjs$/.test(x))) {
+    const theirs = (raw.get(f).match(/^const STEP_PLACEHOLDER = (.*);$/m) ?? [])[1];
+    if (!theirs) err('K20', f, 'không thấy dòng "const STEP_PLACEHOLDER = …;" (kiểm 11 cần cùng biểu thức với tools/check-kit.mjs)');
+    else if (theirs !== own) err('K20', f, 'STEP_PLACEHOLDER khác tools/check-kit.mjs: chép đúng từng chữ một biểu thức (doc-standard-core.md mục 15)');
+  }
+  const ds = 'core/doc-standard-core.md';
+  if (raw.has(ds)) {
+    const t = tables(ds).find((x) => /^Không đạt/.test(x.header[0] ?? ''));
+    const first = t && t.rows[0] ? t.rows[0].cells[0].replace(/`/g, '') : null;
+    if (!first) err('K20', ds, 'mục 15 không có bảng "Không đạt | Đạt" làm ca thử của STEP_PLACEHOLDER');
+    else if (!STEP_PLACEHOLDER.test(first)) err('K20', ds, `STEP_PLACEHOLDER không bắt câu "Không đạt" đầu của mục 15: "${first}"`);
+  }
+}
 // Same rule as check 11 of the project doc checker (starter/scripts/check-docs.mjs): files that a project receives in
 // docs/qa-kit/ must not make that checker warn on day one (review PM v0.1). Agents / command go to .claude/ (skipped there).
 {
@@ -860,7 +910,11 @@ for (const t of TOPICS) {
   const isLabel = (x) => /^\*\*[^*]+\*\*/.test(x);
   for (const f of MD.filter((x) => TOPICS.some((t) => (copyDest(x, t) ?? '').startsWith('docs/qa-kit/')))) {
     const lines = linesOf(f), mask = fenceMask(lines);
+    let history = false;
     lines.forEach((ln, i) => {
+      if (!mask[i] && /^## /.test(ln)) history = /^## (Lịch sử thay đổi|Change history)/i.test(ln);
+      const promise = !mask[i] && !history && !/^\s*#/.test(ln) && stepPromise(ln);
+      if (promise) warn('K20', loc(f, i), `chữ hẹn theo bước "${promise[0]}" (check-docs kiểm 11 sẽ cảnh báo ở đồ án)`);
       if (mask[i] || /^\s*(\||#|<a )/.test(ln) || !ln.trim()) return;
       const shown = ln.replace(/\]\(<?[^)>]*>?\)/g, ']').length;
       const items = Math.max((ln.match(/(?:^|[\s:·(])\d{1,2}\. (?=\S)/g) || []).length, (ln.match(/[Bb]ước \d/g) || []).length);
@@ -933,6 +987,16 @@ for (const t of TOPICS) {
   for (const f of TEXT.filter((x) => /\.(md|mjs|js|ts)$/.test(x) && x !== self)) linesOf(f).forEach((l, i) => {
     for (const [re, what] of BANNED) if (re.test(l)) err('K24', loc(f, i), what);
   });
+  // Files that dictate the wording of project documents (document frames, agents, orchestrator commands, topic rules and
+  // pipeline) must not make agents write a placeholder bound to a pipeline step into a document, such as "chờ bước 3" or
+  // "quan sát ở bước 3": the document states the current status instead (doc-standard-core.md section 15, lesson W15).
+  const DICTATES = (x) => /^(agents|commands)\/[^/]+\.md$/.test(x) || /^(core|topics\/[^/]+)\/template-[^/]+\.md$/.test(x)
+    || /^core\/(pipeline-principles|rules|doc-standard|kickoff-checklist)-core\.md$/.test(x)
+    || /^topics\/[^/]+\/(pipeline|rules|checklist|tooling|setup-env|guide|mcp)-[^/]+\.md$/.test(x);
+  for (const f of MD.filter(DICTATES)) linesOf(f).forEach((l, i) => {
+    const m = stepPromise(l);
+    if (m) err('K24', loc(f, i), `chữ hẹn theo bước "${m[0]}" ghi vào tài liệu: ghi trạng thái hiện tại (doc-standard-core.md mục 15)`);
+  });
 }
 
 // ======================= K25 starter runs right after the copy =======================
@@ -1003,6 +1067,27 @@ if (PROJECT) {
       }
       for (const x of pAll.filter((y) => /^\.claude\/.*README\.md$/i.test(y))) err('K21', x, 'README không được đặt trong .claude/');
       if (has.has('docs/qa-kit/README.md') && /<vX\.Y\.Z>|<topic>|<số agent>/.test(fs.readFileSync(path.join(PROJECT, 'docs/qa-kit/README.md'), 'utf8'))) err('K21', 'docs/qa-kit/README.md', 'bản đồ còn ô <…> chưa điền');
+      // Package name placeholder of a starter (kickoff-copy.mjs --name fills it; CK-KICKOFF-07, Khuyến nghị: Cảnh báo).
+      for (const p of ['package.json', 'package-lock.json']) if (has.has(p) && fs.readFileSync(path.join(PROJECT, p), 'utf8').includes('"<ten-do-an>"')) warn('K21', p, 'tên gói còn "<ten-do-an>": copy lại với kickoff-copy.mjs --name=<tên-gói> hoặc sửa ở cả package.json và package-lock.json');
+      // Kit version label (pipeline-principles-core.md section 7). The map and the orchestrator state template are both
+      // written by kickoff-copy.mjs from ONE value, so a difference between them is a mechanical fact (hand edit or a copy
+      // mixed from two kit builds): Lỗi. Placeholder left, wrong form, CLAUDE.md and ai-log #1 (written by the AI) differ:
+      // Cảnh báo (CK-KICKOFF-07, 12, 13 Khuyến nghị for these parts).
+      const LABEL_RE = /^v\d+\.\d+\.\d+(?:-dev\+[0-9a-f]{7,40}(?:\.dirty)?)?$/;
+      const readP = (p) => (has.has(p) ? fs.readFileSync(path.join(PROJECT, p), 'utf8').replace(/\r/g, '') : null);
+      const cmdText = readP('.claude/commands/qa-orchestrator.md');
+      const mapLabel = ((readP('docs/qa-kit/README.md') ?? '').match(/^- \*\*Phiên bản kit\*\*:\s*(\S+)\s*$/m) ?? [])[1] ?? null;
+      const cmdLabel = ((cmdText ?? '').match(/"kit_version":\s*"([^"]*)"/) ?? [])[1] ?? null;
+      if (cmdLabel === '<vX.Y.Z>') warn('K21', '.claude/commands/qa-orchestrator.md', 'khuôn trạng thái còn kit_version "<vX.Y.Z>": copy bằng kickoff-copy.mjs hoặc điền nhãn phiên bản kit');
+      for (const [p, v] of [['docs/qa-kit/README.md', mapLabel], ['.claude/commands/qa-orchestrator.md', cmdLabel]]) if (v && v !== '<vX.Y.Z>' && !LABEL_RE.test(v)) warn('K21', p, `nhãn phiên bản kit "${v}" sai dạng vX.Y.Z hoặc vX.Y.Z-dev+<sha7>[.dirty] (pipeline-principles-core.md mục 7)`);
+      if (mapLabel && cmdLabel && mapLabel !== '<vX.Y.Z>' && cmdLabel !== '<vX.Y.Z>' && mapLabel !== cmdLabel) err('K21', '.claude/commands/qa-orchestrator.md', `kit_version "${cmdLabel}" khác dòng Phiên bản kit "${mapLabel}" của docs/qa-kit/README.md (cả hai do kickoff-copy.mjs ghi từ một giá trị)`);
+      const label = mapLabel && mapLabel !== '<vX.Y.Z>' ? mapLabel : cmdLabel && cmdLabel !== '<vX.Y.Z>' ? cmdLabel : null;
+      if (label) {
+        const own = ((readP('CLAUDE.md') ?? '').match(/^- \*\*Phiên bản kit\*\*:\s*(.+?)\s*$/m) ?? [])[1];
+        if (own !== undefined && own.split(/\s/)[0] !== label) warn('K21', 'CLAUDE.md', `dòng Phiên bản kit "${own}" khác nhãn "${label}" của bản copy (docs/qa-kit/README.md; CK-KICKOFF-12)`);
+        const row1 = (readP('docs/ai-log.md') ?? '').split('\n').find((l) => /^\|\s*1\s*\|/.test(l));
+        if (row1 !== undefined && !row1.includes(label)) warn('K21', 'docs/ai-log.md', `mục #1 không ghi nhãn phiên bản kit "${label}" (CK-KICKOFF-13)`);
+      }
       if (has.has('docs/qa-kit/template-qa-kit-map-core.md')) warn('K21', 'docs/qa-kit/template-qa-kit-map-core.md', 'khung bản đồ không copy giữ tên');
     }
     const KIT_ONLY = /`(BACKLOG\.md|CHANGELOG\.md|tools\/check-kit\.mjs)`|bản gom `AGENTS\.md`/;

@@ -41,7 +41,7 @@ Lệnh này chỉ giữ phần riêng của topic (`pipeline-principles-core.md`
 Chỉ lưu những thứ **không suy ra được từ file kết quả** (file này không commit):
 
 ```json
-{ "feature": "<feature>", "kit_version": "v0.1.0", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
+{ "feature": "<feature>", "kit_version": "<vX.Y.Z>", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
 ```
 
 - `hitl_pending`: `"HITL #0"` | `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `"Test lại"` (cổng của luồng test lại: duyệt bộ hồi quy, chốt `Closed` / `Reopened`; mốc ở mục "Kế hoạch test lại" của `triage.md`) | `null`
@@ -106,5 +106,5 @@ Mỗi bước: đọc thẻ bước ở `pipeline-web-api-playwright.md` mục 4
 - Giữ nguyên văn P: khuôn trạng thái, dòng "Nguyên tắc", dòng "Đổi file này", lệnh chạy chính thức, chạy lại tập con, chốt flaky, chạy thử.
 - Tên ở kit `commands/qa-orchestrator-web-api-playwright.md`, copy thành `.claude/commands/qa-orchestrator.md` (bảng copy ở `kickoff-checklist-core.md` mục 2).
 - Thêm ở v0.2: bước `[0a]`, HITL #0, giá trị `"HITL #0"` của `hitl_pending` (quyết định chủ kit 30; đề xuất tiếp nhận của PM, bản lưu chỉ ở kit).
-- `kit_version`: nguồn L: `.claude/commands/qa-orchestrator.md` trường `pipeline_version` (ý).
+- `kit_version`: nguồn L: `.claude/commands/qa-orchestrator.md` trường `pipeline_version` (ý); ô phiên bản do `kickoff-copy.mjs` điền lúc copy thay cho số cứng (W bài học 2).
 - Không lấy: "approve-all" của L; chế độ bỏ qua HITL #2.

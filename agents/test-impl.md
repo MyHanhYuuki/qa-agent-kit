@@ -72,7 +72,13 @@ Format `test-data.md`:
 | ID | Nội dung |
 |---|---|
 | MSG-01 | `Epic sadface: …` (trích nguyên văn) |
+
+## Giá trị quan sát trên hệ thống
+| Chi tiết | Giá trị | Trạng thái | Căn cứ | Dùng cho |
+|---|---|---|---|---|
+| Nơi lưu token phiên | – | Chưa quan sát | – | TC-007 |
 ```
+- Chi tiết cài đặt chưa quan sát chỉ ghi ở bảng cuối, trạng thái `Chưa quan sát` hoặc `Đã quan sát` kèm căn cứ (`O-xx`, lần chạy, ngày); không ghi bước sẽ điền (quy tắc topic; `docs/qa-kit/doc-standard-core.md` mục 15). (Khuyến nghị)
 - **Không hardcode mật khẩu trong test case.** Tham chiếu biến môi trường hoặc thư mục dữ liệu test (quy tắc topic). Ví dụ trên là của đồ án mẫu (SauceDemo).
 
 ## Quy tắc bắt buộc
@@ -101,3 +107,4 @@ Format `test-data.md`:
 - Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
 - Sửa ở v0.2 (cụm 8-0): khuôn `test-cases.csv` chỉ trỏ tooling mục 5, mã M1–M7 trỏ agent chạy test của topic (hướng dẫn PM v0.2 mục 3.7).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).
+- Bài học đồ án W (bài học 10, 15): bảng "Giá trị quan sát trên hệ thống" của `test-data.md` thay cho chữ hẹn theo bước (Khuyến nghị).

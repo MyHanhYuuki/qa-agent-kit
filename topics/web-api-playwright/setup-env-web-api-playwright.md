@@ -21,7 +21,8 @@ Phiếu người dùng điền trước khi mở một đồ án test web / API 
 | Trang web cần test (URL môi trường test, không dùng production nếu có thể) | | Có (khi test web) | `https://www.saucedemo.com` | `BASE_URL`, `playwright.config.ts` |
 | Danh sách đích được phép: mỗi đích `scheme://host:cổng`, kèm vai trò; production, bên thứ ba ghi "không" | | Có | `https://www.saucedemo.com`, `https://restful-booker.herokuapp.com` (đích test); bên thứ ba: không | chép từ mục "Đích được phép" của `intake.md` sau HITL #0; khám phá và chạy chỉ tới đích này (C-47, CK-KICKOFF-20); ghi vào `qa-targets.json` (có commit), biến `QA_ALLOWED_TARGETS` chỉ ghi đè ở CI; code mẫu chặn đích khác ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6) |
 | Bí danh loopback: `localhost`, `127.0.0.1`, `::1` cùng cổng là một đích (khi đích chạy cục bộ) | | Có (khi đích cục bộ) | Không áp dụng (đích công khai) | `loopbackAliases` của `qa-targets.json` |
-| Ngân sách request của khám phá (bước 1), mọi hệ thống kể cả hệ thống riêng | | Có | Chưa có luật này ở đồ án mẫu; đề xuất 300 cho một màn hình | `explorationBudget` của `qa-targets.json`; [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2 |
+| Ngân sách request của khám phá (bước 1), mọi hệ thống kể cả hệ thống riêng; chỉ cho khám phá, không áp cho lần chạy chính thức | | Có | Chưa có luật này ở đồ án mẫu; đề xuất 300 cho một màn hình (SPA: khoảng 65 request mỗi phiên trình duyệt mới, LPW-17) | `explorationBudget` của `qa-targets.json`; [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2 |
+| Giới hạn request của lần chạy chính thức: hệ thống dùng chung theo mục 4; hệ thống riêng trên đích loopback ghi số, hoặc "không giới hạn" khi người duyệt HITL #0 chốt như vậy | | Có | Dùng chung: khoảng 1000 cho lần chạy thỉnh thoảng (mục 4) | `test-data.md` (ước lượng PW-24); phiếu HITL #0 (Khuyến nghị; W bài học 8) |
 | Base URL của API | | Có (khi test API) | `https://restful-booker.herokuapp.com` | biến base URL của project `api` |
 | Hệ thống **dùng chung** (nhiều người cùng ghi dữ liệu) hay **riêng** (chỉ đồ án dùng) | | Có | Dùng chung, công khai | PW-23 → PW-26; ngân sách ở mục 4 |
 | Có bản chạy cục bộ (Docker, môi trường riêng) không | | Không | API có ảnh Docker; dùng cho smoke trên CI | CI (PW-27); thử đồng thời (PW-38) |
@@ -47,7 +48,7 @@ Phiếu người dùng điền trước khi mở một đồ án test web / API 
 | Danh sách tài khoản test + vai trò (chỉ tên, không mật khẩu) | | Có | 6 tài khoản demo (`standard_user`, `locked_out_user`…), 1 tài khoản quản trị API | `tests/data/users.ts` |
 | Tên biến môi trường chứa mật khẩu / token | | Có | `SAUCE_PASSWORD`, `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD` | `.env.example`, `.env` (không commit), secret của CI |
 | Email của tài khoản demo công khai, dữ liệu test được phép ghi trong tài liệu (ngoài domain dành riêng `example.*`, `.test`, `.invalid` và domain của đích, máy kiểm đã cho qua) | | Không | Không có (tài khoản không dùng email) | `allowedEmails` của `qa-targets.json` (kiểm 8 của `check:docs`) |
-| Thuộc tính test id của web (`data-testid`, `data-test`…) | | Có (khi test web) | `data-test` | `testIdAttribute` (PW-01, PW-12) |
+| Thuộc tính test id của web (`data-testid`, `data-test`…; "không có" khi hệ thống không dùng); điền trước khám phá của bước 1: lấy từ tài liệu, mã nguồn hay câu trả lời của người duyệt; chưa ai biết thì đọc từ một lần tải trang chủ ở smoke của bước 0, không đoán | | Có (khi test web) | `data-test` | `testIdAttribute`; smoke thuộc tính test id của `tests/seed.spec.ts` (PW-01, PW-12, LPW-16) |
 | Cách đăng nhập nhanh cho test (qua giao diện / qua API / `storageState`) | | Không | Qua giao diện, ở fixture | PW-28 |
 
 ## 4. Ngân sách trên hệ thống dùng chung
@@ -65,6 +66,7 @@ Bỏ qua mục này khi mục 1 ghi hệ thống **riêng**.
 
 | Ô | Giá trị | Bắt buộc | Ví dụ (đồ án mẫu) | Dùng ở đâu |
 |---|---|---|---|---|
+| Chủ đồ án (người quyết cao nhất ở các cổng; người duy nhất ủy quyền cổng cho agent và xác nhận lại; định nghĩa: `glossary-core.md`) | | Có | Người dùng mở đồ án | dòng **Người duyệt** của `CLAUDE.md`; bảng "Cổng ủy quyền" của `q-and-a.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3) |
 | Người duyệt HITL #0 (phạm vi, đích được phép, quyền test) | | Có | Chủ đồ án | [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.1 |
 | Người duyệt HITL #1 (trả lời câu hỏi requirement: PO, BA) | | Có | Chủ đồ án đóng vai QA lead và PO giả định | [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.1 |
 | Người duyệt HITL #2, #3 (QA lead) | | Có | Chủ đồ án | như trên |
@@ -92,8 +94,8 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mụ
 3. Copy kit vào đồ án và kiểm bản copy ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 2, CK-KICKOFF-07 → 10).
 4. Bước 0 (CK-KICKOFF-11):
    - ghi `qa-targets.json` từ ô danh sách đích, bí danh loopback, ngân sách khám phá, email được phép;
-   - dựng dự án từ code mẫu (`npm ci`), chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 bằng giá trị của phiếu (`testIdAttribute`, kiểm riêng của seed, tên biến, tag ngân sách); tạo `.env.example` chỉ có tên biến;
-   - chạy `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke`; đổi `BASE_URL` sai thì seed phải fail; CI xanh.
+   - dựng dự án từ code mẫu (`npm ci`; tên gói đã đặt lúc copy bằng `kickoff-copy.mjs --name`), chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 bằng giá trị của phiếu (`testIdAttribute`, kiểm riêng của seed, tên biến, tag ngân sách); tạo `.env.example` chỉ có tên biến;
+   - chạy `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke` (gồm smoke thuộc tính test id, trước mọi khám phá); đổi `BASE_URL` sai thì seed phải fail; CI xanh.
 5. Viết `CLAUDE.md` của đồ án theo khung ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 4: lệnh của mục 3 tooling, tên feature, số `BUG-xx` bắt đầu, tác giả commit, người duyệt (CK-KICKOFF-12).
 6. Tạo `docs/ai-log.md` với mục đầu tiên: phiên bản kit, topic, ngày (CK-KICKOFF-13).
 7. Viết kế hoạch test từ [template-test-plan-core.md](template-test-plan-core.md), lấy phạm vi, ngân sách, người duyệt từ phiếu; ví dụ đã điền ở [example-test-plan-web-api-playwright.md](example-test-plan-web-api-playwright.md) (CK-KICKOFF-14, 15).
@@ -108,5 +110,6 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mụ
   - ô múi giờ, tiếp cận, đăng nhập nhanh theo PW-28, PW-29, PW-32.
 - Sửa ở v0.2 (cụm 8-0): ô danh sách đích được phép, người duyệt HITL #0, phiếu điền trước từ `intake.md` (quyết định chủ kit 30; C-47).
 - Sửa sau chạy thử cụm 8-0: đích `scheme://host:cổng` trong `qa-targets.json`, bí danh loopback, ngân sách khám phá, email demo được phép, thiếu tác giả commit, `.env` không bắt buộc, duyệt kế hoạch ở HITL #1 (soát cụm 8-0 R8-01, R8-06, R8-07, R8-09, R8-10, R8-19).
+- Sửa theo bài học của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 2.8): ô thuộc tính test id điền trước khám phá (bài học 4); ngân sách khám phá tách khỏi giới hạn của lần chạy chính thức (bài học 6, 8); tên gói (bài học 3).
 - Mục 7: bước mở đồ án của [kickoff-checklist-core.md](kickoff-checklist-core.md); L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 2 (dùng lại khung có sẵn) và mục 5 "Bước 0".
 - Chuyển đi so với bản gom: "Vai trò và mục tiêu" (L mục 1) sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 1; "Dùng lại khung có sẵn" (L mục 2) sang [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 3 và [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6.

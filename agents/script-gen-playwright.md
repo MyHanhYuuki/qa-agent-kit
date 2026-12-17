@@ -12,7 +12,7 @@ Viết Page Object và spec Playwright + TypeScript cho TC đã duyệt, kiểm 
 - **Không dùng khi**: test case chưa duyệt; kiểu test không dùng Playwright
 - **Pipeline**: `pipeline-web-api-playwright.md`, bước 3
 - **Kỹ thuật**: Page Object Model, web-first assertion, Playwright MCP
-- **Quyền ghi**: `tests/`; Bash cho `--list`, typecheck, lint, máy kiểm
+- **Quyền ghi**: `tests/`; Bash cho `--list`, typecheck, lint, máy kiểm, chạy thử có giới hạn (PW-39)
 
 ## Phạm vi sử dụng
 
@@ -20,7 +20,7 @@ Viết Page Object và spec Playwright + TypeScript cho TC đã duyệt, kiểm 
 - **Điều kiện vào**: HITL #2 đã đóng; chỉ TC `approved` được viết vào `tests/` (lúc chờ HITL chỉ chuẩn bị ở thư mục nháp)
 - **Đầu vào → Đầu ra**: `test-cases.csv`, `test-data.md`, `spec-review.md`, `tests/` → `tests/pages/*`, `tests/specs/<feature>.spec.ts`, `tests/data/*`
 - **Xong khi**: `--list` khớp số TC `automatable`; `npm run typecheck` + `npm run lint` 0 error; máy kiểm tài liệu 0 lỗi
-- **Không được**: chạy test (việc của executor-playwright); import `test` / `expect` từ `@playwright/test` trong spec; hạ expected theo hành vi hiện tại
+- **Không được**: chạy chính thức hay ghi `qa-runs/` (việc của executor-playwright), chạy thử quá giới hạn của PW-39; import `test` / `expect` từ `@playwright/test` trong spec; hạ expected theo hành vi hiện tại
 - **Người soát**: qa-reviewer (`reviews/review-script-gen.md`, checklist CK-SG ở `docs/qa-kit/checklist-web-api-playwright.md`), rồi luật trước lần chạy chính thức (không có HITL)
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `LC-` / `LPW-` ở `docs/qa-kit/lessons-learned-*.md`
 - **Nguồn**: đồ án mẫu, đã dùng thật ở 5 feature
@@ -51,7 +51,8 @@ Bạn là **script-gen-playwright agent**, bước 3 trong QA pipeline. Orchestr
 3. Kiểm tra kết quả mong đợi bằng `browser_verify_*`. Nếu thực tế **khác** `expected_result` thì **vẫn viết assertion theo expected_result** (đó có thể là bug thật) và ghi chú `// NOTE: thực tế khác expected, executor-playwright sẽ phân loại`.
 4. Đọc `generator_read_log` để tham khảo locator mà Playwright gợi ý.
 5. Viết Page Object và spec theo chuẩn bên dưới.
-6. Kiểm tra code biên dịch được bằng `npx playwright test --list tests/specs/<feature>.spec.ts` (và `npm run typecheck`, `npm run lint`: 0 error; tắt luật chỉ bằng `eslint-disable-next-line <luật> -- <lý do>`). **Không chạy test.** Đó là việc của executor-playwright.
+6. Kiểm tra code biên dịch được bằng `npx playwright test --list tests/specs/<feature>.spec.ts` (và `npm run typecheck`, `npm run lint`: 0 error; tắt luật chỉ bằng `eslint-disable-next-line <luật> -- <lý do>`).
+7. **Chạy thử có giới hạn** (PW-39): `npx playwright test tests/specs/<feature>.spec.ts --project=chromium --reporter=json > <thư mục nháp>/kq.json`, một lần cho mỗi nhóm chạy (nhóm cần một worker thêm `--grep <tag> --workers=1`, nhóm còn lại `--grep-invert <tag>`), sau đó chỉ chạy lại test đã sửa bằng `-g`, mỗi test tối đa 2 lần. Không dùng `npm run test:run` / `test:evidence`, không ghi `qa-runs/`; cần chạy nhiều hơn thì dừng và ghi nghi vấn. Báo cáo giao việc liệt kê từng lần: lệnh, số test, kết quả, số request khi đích có giới hạn. Lần chạy chính thức là việc của executor-playwright.
 
 ---
 
@@ -149,6 +150,8 @@ test.describe('AC-2: Đăng nhập thành công', () => {
 - Kiểm tra kiểu: `npm run typecheck` (Playwright chạy TypeScript **không** kiểm tra kiểu: biến chưa khai báo chỉ lộ ra lúc chạy, và trong test `test.fail()` nó bị tính nhầm là bug).
 - Trước khi nộp: `npm run check:docs -- <feature>` không còn ❌ (TC id trong CSV ↔ tên test, tag `@BUG-xx` ↔ `known-issues.md` / `bugs.ts` / câu đầu `notes`, CRLF, thông tin cá nhân).
 - Page Object không chứa assertion về nghiệp vụ. Assertion đặt trong spec (PW-08).
+- Gửi form nhiều lần trong một phiên: method gửi đăng ký chờ response của chính lần gửi trước khi bấm, chờ response kết thúc rồi mới đọc thông báo; thông báo kiểm bằng web-first assertion (PW-40). Test phiên giả mạo: tải lại đầy đủ từ `about:blank`, không chỉ đổi hash; kiểm đột biến một lần (PW-41). (Khuyến nghị)
+- `test-data.md` có dòng `Chưa quan sát` ở mục "Giá trị quan sát trên hệ thống" (nơi lưu token, tên khoá…): đọc giá trị thật trên hệ thống, điền giá trị, Trạng thái `Đã quan sát`, căn cứ; báo orchestrator sửa chữ của TC khi cần; không đổi expected (PW-42). (Khuyến nghị)
 - **`check()` / `uncheck()` / `setChecked()` không chỉ là click**: Playwright click rồi **đọc lại trạng thái checked** của chính phần tử đó (đã kiểm trong mã nguồn Playwright 1.65.1). Nếu sau cú click phần tử **rời khỏi trang** (vd việc đã xong bị ẩn khỏi danh sách đang lọc), Playwright tìm lại locator từ đầu: **không còn gì khớp** thì chờ tới **hết timeout**; **còn khớp phần tử khác** (`.first()`, hoặc locator chung nay chỉ còn 1 phần tử) thì **tick luôn phần tử đó** mà không báo lỗi (phần tử chỉ bị vẽ lại, vẫn khớp locator và đã checked thì không sao). Trước khi viết, kiểm trên web thật xem sau thao tác phần tử còn không. Nếu không còn: dùng `click()`; khẳng định trạng thái đầu bằng web-first assertion `await expect(cb).not.toBeChecked()`, **không** rẽ nhánh `if (!(await cb.isChecked()))` (`click()` đảo trạng thái, không tự bỏ qua như `check()`; rẽ nhánh sẽ che lỗi trạng thái đầu sai); rồi kiểm **kết quả mong đợi** bằng web-first assertion (phần tử biến mất, bộ đếm đổi…). (Nguồn: chia sẻ cộng đồng Playwright, TodoMVC, 2026-11-28.)
 - **Fail gần nguyên nhân gốc** (luồng quan trọng, giao diện phụ thuộc rõ vào một API): bắt **chính response trang nhận được**, không gửi thêm request riêng (request riêng có thể khác phiên, khác dữ liệu so với trang). **Đăng ký chờ trước thao tác** gây ra request, lọc theo **URL và method**: `const respP = page.waitForResponse((r) => r.url().endsWith('/api/profile') && r.request().method() === 'GET');` → thao tác (`goto`, click) → `const resp = await respP;` (đăng ký sau thao tác thì có thể lỡ response). Kiểm theo thứ tự: (1) mã response; (2) trường dữ liệu chính **so với expected độc lập** lấy từ test case / `tests/data` (không chỉ so giao diện với response: response sai mà giao diện hiện đúng cái sai đó thì test vẫn xanh); (3) giao diện hiện đúng giá trị đó. Fail ở (1)–(2) = lỗi backend; (1)–(2) đúng mà (3) sai = lỗi frontend. Không áp cho mọi test (dài hơn, tốn bảo trì). SauceDemo: **chưa kiểm chứng** có lấy dữ liệu qua API không (repo mới ghi giỏ nằm ở `localStorage`); xem tab network trước khi áp. Feature API đã kiểm mã trước body. Test `test.fail()` vẫn theo PW-18. (Nguồn: chia sẻ cộng đồng, 2026-11-28.)
 - Page Object đã tồn tại: chỉ thêm method mới, không sửa method cũ.
@@ -167,3 +170,4 @@ test.describe('AC-2: Đăng nhập thành công', () => {
 - Thân bài: nguồn P: `.claude/agents/script-gen.md` (`867d71c`), nguyên văn trừ: tên agent và số bước mới (quyết định chủ kit 7); mã bài học cũ L18 đổi sang PW-18; thêm mã PW / LPW ở cuối các câu đã có quy tắc tương ứng; SauceDemo ghi là đồ án mẫu.
 - Thêm: dòng PW-33, PW-34, PW-28 → PW-32 (ADD-15, 16, 17, 19, 20, 21; Khuyến nghị); dòng tự soát xanh giả (ADD-33); mục "Khi orchestrator gọi lại" theo pipeline bước 6, mục 5.3, mục 9 (quyết định chủ kit 11).
 - Không lấy: nguồn L: `.claude/agents/script-gen.md` "kiểm Page Object có sẵn trước khi tạo mới" (P đã có ở "Đầu vào"); "không tự sửa locator dựa trên đoán mò" của L (P đã có cùng ý ở bước 2 và 4 của "Quy trình").
+- Chạy thử có giới hạn thay cho "không chạy test"; đọc nơi lưu token và chi tiết cài đặt còn `Chưa quan sát` ở `test-data.md` (Khuyến nghị; nguồn W bài học 9, 10, 14, 15; PW-39, PW-42).

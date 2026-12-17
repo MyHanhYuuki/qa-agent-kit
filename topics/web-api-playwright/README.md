@@ -3,7 +3,7 @@
 Tài liệu và code mẫu của topic test web và REST API bằng Playwright + TypeScript với đội AI agent.
 
 - **Pipeline**: bước `[0a]`, `[0]` → `[9]`, HITL #0 → #3 và cổng commit / push
-- **Mã**: `PW-01` → `PW-38` (quy tắc), `LPW-01` → `LPW-15` (bài học)
+- **Mã**: `PW-01` → `PW-42` (quy tắc), `LPW-01` → `LPW-21` (bài học)
 - **Đích khi copy**: file md vào `docs/qa-kit/` giữ tên; README này thành `readme-web-api-playwright.md`; `starter/` vào gốc repo
 - **Đã kiểm chứng**: đồ án mẫu, 5 feature (3 web, 2 API), 231 test case, 57 bug
 

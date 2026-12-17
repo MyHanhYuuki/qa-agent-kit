@@ -89,6 +89,22 @@ test.describe('list entries and loading', () => {
     expect(loadTargets(path.join(dir, 'none'), {}).targets).toEqual([]);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+
+  test('a malformed entry stops with its index and the expected shape', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-targets-'));
+    const write = (json: unknown) => fs.writeFileSync(path.join(dir, 'qa-targets.json'), typeof json === 'string' ? json : JSON.stringify(json));
+    write({ targets: ['http://127.0.0.1:4200'] });
+    expect(() => loadTargets(dir, {})).toThrow(/targets\[0\].*"origin"/);
+    write({ targets: [{ origin: 'http://127.0.0.1:4200' }, { role: 'api' }] });
+    expect(() => loadTargets(dir, {})).toThrow(/targets\[1\]/);
+    write({ targets: 'http://127.0.0.1:4200' });
+    expect(() => loadTargets(dir, {})).toThrow(/phải là mảng/);
+    write('{ "targets": [ }');
+    expect(() => loadTargets(dir, {})).toThrow(/không phải JSON hợp lệ/);
+    write({ targets: [], _example_targets: [{ origin: 'http://127.0.0.1:3000', role: 'web' }] });
+    expect(loadTargets(dir, {}).targets).toEqual([]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 });
 
 test.describe('request fixture guard', () => {

@@ -27,7 +27,7 @@ Repo này là bộ kit, không phải đồ án test. Đọc `AGENTS.md` trướ
 - Nguồn P, L, B trích nguyên văn; nguồn O diễn giải, ghi mục, không chép bảng (`core/sources-core.md` mục 5).
 - Tài liệu ngoài không có giấy phép rõ ràng: chỉ lấy ý, viết lại hoàn toàn bằng lời của kit, không trích dẫn, không ghi tên tác giả hay repo, không chép câu, bảng, số minh họa; nội dung đó là ý của kit (K), hiệu lực Khuyến nghị.
 - Hiệu lực: Bắt buộc khi nguồn P, L hoặc K; Khuyến nghị khi chỉ có nguồn O, ý của kit chưa chạy thật hoặc đề xuất chưa chốt.
-- Mã `C-`, `PW-`, `LC-`, `LPW-`, `CK-<bước>-`: không đổi số, không dùng lại số, không chèn; mã mới lấy số trống tiếp theo; quy tắc bỏ thì giữ khối với dòng **Trạng thái** "đã bỏ ở vX.Y" thay vì xoá. Mã gốc ghi ở dòng **Nguồn**.
+- Mã `C-`, `PW-`, `LC-`, `LPW-`, `CK-<bước>-`: theo luật số ở `core/doc-standard-core.md` mục 9 (số trống tiếp theo, không đổi số, không dùng lại số; vị trí khối theo chủ đề; quyết định chủ kit 33). Mã gốc ghi ở dòng **Nguồn**.
 - Một sự thật một nơi: chỗ khác trỏ bằng mã hoặc tên file + mục, không chép lại câu.
 
 ## Văn phong

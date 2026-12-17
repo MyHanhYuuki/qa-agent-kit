@@ -78,6 +78,7 @@ npm run test:api:smoke # chỉ test @smoke của API
 npm run test:ui        # UI mode, chỉ project chromium (web). Lệnh trần `npx playwright test` chạy CẢ 2 project (chromium + api): luôn thêm `--project=`
 npm run test:run -- <feature> --official  # lần chạy CHÍNH THỨC 1 feature (thiếu --official thì script từ chối; chạy thử: npx playwright test <spec> -g …), lưu kết quả vào qa-runs/<feature>/run-results/ (tên file theo giờ UTC)
                                     # Feature -api: tự ghi luôn evidence API (EVIDENCE=1) và dựng lại mục lục evidence
+                                    # --serial=<tag> (web): nhóm có tag chạy sau, 1 worker, cùng một file kết quả (PW-20)
 npm run test:evidence -- <feature> --official  # chạy kèm evidence: ảnh khoanh đỏ + ghi chú + video → qa-runs/<feature>/evidence/
                                     # EVIDENCE_KEEP_VIDEOS=1: chỉ làm mới ảnh + README, giữ video cũ (tránh thêm video trùng vào git).
                                     # CHỈ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó
@@ -111,9 +112,15 @@ Trên Windows, script gọi Playwright không qua shell nên `-g "A|B"` đi nguy
 
 Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi lệnh có `<feature>` truyền **đường dẫn spec + `-g`** cho Playwright (2 bộ lọc áp cùng lúc), nên chỉ đụng tới feature đó.
 
-**`scripts/run-tests.mjs`** (`npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1]`):
+**`scripts/run-tests.mjs`** (`npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--serial=<tag>] [--triggered-by healer-round-1]`):
 
 - từ chối khi thiếu `--official` (hoặc `QA_OFFICIAL_RUN=1`); chọn project theo đuôi `-api`;
+- `--serial=<tag>` (chỉ feature web; hàm `runPlaywright` của `scripts/lib/run-summary.mjs`, dùng chung với `run-evidence.mjs`; Khuyến nghị, W bài học 12):
+  - không có `-g`: nhóm không có tag chạy trước (`--grep-invert <tag>`, số worker theo cấu hình), nhóm có tag chạy sau (`--grep <tag> --workers=1`, thư mục `test-results/serial`, báo cáo HTML `playwright-report/serial`);
+  - hai báo cáo JSON gộp thành một file kết quả; trường `groups` ghi lệnh, số test, mã thoát của từng nhóm;
+  - nhóm không có test nào (tag khớp mọi test hay không khớp test nào): cảnh báo (C-04), bỏ qua nhóm; mã thoát "No tests found" của nhóm ghi ở `groups` kèm `"exit_counted": false`, không tính vào mã thoát của lần chạy; hai nhóm đều không có test thì lần chạy thoát mã 1;
+  - có `-g`: tập con chạy một lần với một worker; không dùng cùng `--grep-invert` do người gọi truyền.
+- `scope` (hàm `scopeOf` của `run-summary.mjs`, chung cho `run-tests.mjs` và `run-evidence.mjs`): `full` chỉ khi không lọc bớt test; có `-g` là `subset:<biểu thức>`, có `--grep-invert` do người gọi truyền là `subset:không <biểu thức>` (lần chạy đó không làm lần chạy gốc của RTM), lần chạy API mặc định bỏ `@full` là `default:không @full`;
 - chạy spec của feature với reporter `line,json,html` và `--trace=retain-on-failure` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt);
 - ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (giờ UTC; phần tóm tắt dùng chung ở `scripts/lib/run-summary.mjs`):
 
@@ -122,6 +129,7 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
   "commit": "<sha7 hoặc null>", "code_hash": "<12 ký tự>", "spec_hashes": { "tests/specs/<feature>.spec.ts": "<12 ký tự>" },
   "summary": { "total": 0, "passed": 0, "failed": 0, "flaky": 0, "skipped": 0, "expected_fail": 0, "env_error": 0 },
   "total_duration_ms": 0,
+  "groups": [ { "group": "không @tag", "args": "...", "total": 0, "exit_code": 1, "exit_counted": false } ],
   "tests": [ { "tc_id": "TC-001", "title": "...", "spec": "tests/specs/<feature>.spec.ts", "status": "passed|failed|timedOut|skipped",
                "expected_status": "passed|failed", "outcome": "expected|unexpected|flaky|skipped",
                "duration_ms": 0, "retry_count": 0, "error": "lỗi đầu tiên", "errors": ["mọi lỗi, kể cả expect.soft"],
@@ -134,7 +142,9 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
   - `tests/data/bugs.ts` không vào phần nào: file chỉ nối `BUG-xx` với mã ticket để đặt tên thư mục evidence, không đổi kết quả nào, và bước 6 thêm dòng vào đó mỗi lần đánh dấu bug;
   - `tests/repro/` (file tái hiện bug của bug-reporter ở bước 6) cũng không vào phần nào: cấu hình chính không nạp chúng, chỉ `playwright.repro.config.ts` nạp (danh sách `NOT_RESULT_CODE` của `run-summary.mjs`; soát QA v0.1 R3-01);
   - test có `test.fail()` fail đúng như mong đợi là bug đã biết: RTM ghi "Failed (bug đã biết)", mẫu lỗi môi trường không đổi nó thành Blocked (R3-02);
-  - `commit` chỉ để tra cứu (bug API, ADD-35).
+  - `commit` chỉ để tra cứu (bug API, ADD-35);
+  - băm gồm mọi byte, kể cả chú thích: sửa chú thích sau lần chạy chính thức cũng làm kết quả hết hiệu lực; sửa nào được làm sau lần chạy chính thức: PW-20 (thông báo của RTM nói rõ điều này).
+- `groups`: chỉ có khi chạy với `--serial`; `exit_counted: false` chỉ có ở nhóm không có test nào.
 - `env_error`: lỗi của test giống lỗi môi trường (mạng, `503`, máy chủ ngủ, hết ngân sách request); RTM ghi Blocked, không ghi Failed (C-08).
 - `trace`: đường dẫn tương đối của trace khi test fail; trace có thể chứa cookie, token: không commit, che trước khi đưa ra ngoài (C-42).
 
@@ -147,7 +157,7 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
   - Lấy mã: `node -e "import('./scripts/lib/run-summary.mjs').then((m) => console.log(m.runIdOf('manual')))"`.
   - Kết quả M2, M7 (agent nhìn thay người) ghi thêm `"needs_human_confirm": true`; chỉ người duyệt xác nhận, rồi orchestrator ghi `"confirmed_by": { "role": "<vai>", "date": "YYYY-MM-DD", "at": "HITL #3" }` theo câu trả lời của người duyệt (pipeline mục 5.1). Chưa có `confirmed_by` thì RTM ghi "Chờ xác nhận (đề xuất: …)", không tính Passed, AC không đạt. (Khuyến nghị; R2-04)
 
-**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature, rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
+**`scripts/run-evidence.mjs`** (`npm run test:evidence -- <feature> --official [-g "..."] [--serial=<tag>] [--index-only]`): bắt buộc có `<feature>`, đặt `EVIDENCE=1`, chạy spec của feature (`--serial` như `run-tests.mjs`), rồi tạo `evidence/README.md` (bảng bug theo ticket, gồm dòng "Tái hiện bằng tay"; bảng mọi TC + kết quả).
 
 - Giữ trace của test fail (`--trace=retain-on-failure`) như `run-tests.mjs` (R2-10).
 - Ghi kết quả lần chạy evidence vào `run-results/evidence-YYYYMMDD-HHMMSS.json` (cùng schema với `run-*.json`).
@@ -182,7 +192,7 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 
 **`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, các lần chạy chính thức trong `run-results/`, `labels.json`, `defects.md` (tiêu đề + trạng thái bug). Chọn kết quả của từng TC:
 
-- **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g` hay lần chạy API bỏ `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1.
+- **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g`, lần chạy có `--grep-invert` hay lần chạy API bỏ `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1, thông báo nhắc `--serial=<tag>` khi có nhóm cần một worker.
 - **Gộp tập con**: các `run-*.json` mới hơn lần gốc (vòng healer, test lại, bước 6) chỉ thay kết quả của **chính các TC đã chạy**, lần mới nhất thắng cho từng TC; TC khác giữ kết quả lần gốc, không thành "Not run". Cột "Lần chạy" ghi lần chạy cho ra kết quả của từng TC.
 - **Kết quả còn hiệu lực (C-05)**: kết quả của một TC từ lần chạy trước còn dùng được khi **file spec của chính TC đó** (`spec_hashes`) và **code dùng chung** (`code_hash`) đều chưa đổi. (Khuyến nghị cho cách chia; R2-01)
   - Code dùng chung đổi: mọi kết quả cũ hết hiệu lực; mục "Lỗi (RTM chưa dùng được)", exit 1, cần lần chạy full mới.
@@ -207,23 +217,25 @@ Xuất:
 - Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, lần chạy, bug), bảng viewpoint ngoài phạm vi.
 - Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed.
 - **Cảnh báo** khi nhãn khác dấu hiệu lỗi môi trường, TC flaky chưa chốt, kết quả làm tay chờ xác nhận, trạng thái bug ngoài vòng đời;
-  - và khi số test của lần chạy gốc khác số TC `automatable`, TC có trong run mà không có trong CSV, TC automatable chưa có kết quả, TC làm tay chưa có kết quả trong `manual-*.json`, bug trong notes chưa có trong `defects.md` (kể cả khi chưa có file này), kết quả của lần chạy evidence mới nhất khác kết quả RTM hoặc evidence chụp trên code cũ (`code_hash` hay `spec_hashes` khác).
+  - và khi lần chạy gốc thiếu TC `automatable` mà lần chạy sau có (so theo TC id: TC `semi-auto` được phép có test);
+  - TC có trong run mà không có trong CSV, TC automatable chưa có kết quả, TC làm tay chưa có kết quả trong `manual-*.json`, bug trong notes chưa có trong `defects.md` (kể cả khi chưa có file này), kết quả của lần chạy evidence mới nhất khác kết quả RTM hoặc evidence chụp trên code cũ (`code_hash` hay `spec_hashes` khác).
 - Escape `|` trong ô bảng, slug anchor theo quy tắc GitHub (giữ chữ có dấu, `_`, `-`).
 - Đọc BUG id ở **câu đầu** cột `notes`; dòng tổng hợp của `defects.md` dạng `| [BUG-xx](...) | … | <trạng thái> |`.
 
-**`scripts/check-docs.mjs`** (`npm run check:docs -- <feature>` hoặc `--repo`): máy kiểm chạy **trước** mỗi lượt review (một lượt review tốn khoảng 150–350 nghìn token); in ✅ / ❌ / ⚠️ kèm `file:dòng`, exit 1 khi có lỗi. 11 kiểm tra:
+**`scripts/check-docs.mjs`** (`npm run check:docs -- <feature>` hoặc `--repo`): máy kiểm chạy **trước** mỗi lượt review (một lượt review tốn khoảng 150–350 nghìn token); in ✅ / ❌ / ⚠️ kèm `file:dòng`, exit 1 khi có lỗi. 12 kiểm tra:
 
 1. Xuống dòng CRLF.
 2. Link Markdown tương đối: file đích có, và không ra ngoài gốc đồ án (link `../` về kit nằm cạnh đồ án là lỗi; SP-21).
 3. Số cột CSV khớp dòng tiêu đề; dòng tiêu đề trùng khuôn ở mục 5 (RTM đọc theo tên cột).
-4. TC id giữa `test-cases.csv` và spec.
+4. TC id giữa `test-cases.csv` và spec; TC `automatable` còn `draft` chưa có test chỉ là cảnh báo (test chỉ viết cho TC đã duyệt ở HITL #2).
 5. Truy vết AC.
 6. BUG id đồng bộ giữa `known-issues.md`, `bugs.ts`, tag, câu đầu `notes`, `defects.md`.
 7. Trạng thái bug đọc được từ `defects.md` và thuộc vòng đời (cùng danh sách `BUG_STATUSES` với `build-rtm.mjs`).
 8. Riêng tư (đường dẫn máy, email, token).
 9. Dòng bảng bị cắt.
 10. Từ cấm (tên mục hỏi đáp phải là "Câu hỏi liên quan", C-32).
-11. Trình bày thân bài (chỉ cảnh báo, [doc-standard-core.md](doc-standard-core.md) mục 7).
+11. Trình bày thân bài (chỉ cảnh báo, [doc-standard-core.md](doc-standard-core.md) mục 7); chữ hẹn theo số bước ("chờ bước n", "quan sát ở bước n") ngoài mục "Lịch sử thay đổi" (chỉ cảnh báo, mục 15).
+12. `intake.md` của bước `[0a]`: có file, mốc `Chốt HITL #0` điền khi đã có bước sau, mục "Đích được phép" có đích, ô `<…>` còn sót (cảnh báo); bảng của `q-and-a.md` cùng một dòng tiêu đề.
 
 **`tests/repro/repro-kit.ts`** + `playwright.repro.config.ts` (`npm run repro -- <feature> [-g "BUG-07"]`): khung tái hiện độc lập, không dùng client / spec của bộ test; ghi ảnh + README vào `qa-runs/<feature>/evidence/bugs/<ticket>_<BUG>/manual/`.
 
@@ -269,16 +281,16 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 
 | File | Chỉnh gì | Vì sao |
 |---|---|---|
-| `package.json`, `package-lock.json` | `name` (`<ten-do-an>`, sửa ở cả hai file); tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile đã kiểm, `npm ci` cài đúng bản; đổi theo C-43 |
-| `qa-targets.json` | Điền từ phiếu setup-env sau HITL #0: `targets` (mỗi đích `{ "origin": "scheme://host:cổng", "role": "…" }`), `loopbackAliases`, `explorationBudget`, `allowedEmails`; có commit, soát như file test | Danh sách đích không phải bí mật, phải soát được (C-47); `QA_ALLOWED_TARGETS` chỉ ghi đè ở CI |
-| `playwright.config.ts` | `testIdAttribute` (mặc định `data-testid`; đồ án mẫu: `data-test`); base URL lấy từ `BASE_URL` / `API_BASE_URL`, không có thì lấy đích thứ nhất / thứ hai của `qa-targets.json` | `testIdAttribute` đặt trong `use` (PW-12) |
+| `package.json`, `package-lock.json` | `name`: `tools/kickoff-copy.mjs` thay ô giữ chỗ `<ten-do-an>` ở cả hai file bằng `--name=<tên-gói>`, mặc định tên thư mục đồ án đã chuẩn hoá; `check-kit --project` báo Lỗi khi còn ô giữ chỗ. Tên tag nhóm tốn request trong `test:api` nếu khác `@full` | Phiên bản gói giữ theo lockfile đã kiểm, `npm ci` cài đúng bản; đổi theo C-43; tên gói giữ chỗ lọt vào đồ án thật khi copy không thay (W bài học 3) |
+| `qa-targets.json` | Điền từ phiếu setup-env sau HITL #0: `targets` (mỗi đích `{ "origin": "scheme://host:cổng", "role": "…" }`, mẫu ở khoá `_example_targets`, điền xong thì xoá khoá này), `loopbackAliases`, `explorationBudget`, `allowedEmails`; có commit, soát như file test | Danh sách đích không phải bí mật, phải soát được (C-47); `QA_ALLOWED_TARGETS` chỉ ghi đè ở CI; phần tử sai dạng (chuỗi URL, thiếu `origin`) làm `loadTargets` dừng với chỉ số phần tử và dạng đúng (W bài học 1) |
+| `playwright.config.ts` | `testIdAttribute` theo ô "Thuộc tính test id" của phiếu setup-env (mặc định `data-testid`; đồ án mẫu: `data-test`); base URL lấy từ `BASE_URL` / `API_BASE_URL`, không có thì lấy đích thứ nhất / thứ hai của `qa-targets.json` | `testIdAttribute` đặt trong `use` (PW-12); smoke của seed kiểm giá trị này |
 | `playwright.repro.config.ts` | `baseURL` (đang là `<BASE_URL>`) | Ô giữ chỗ |
 | `tests/fixtures/index.ts` | Thêm Page Object, tài khoản, fixture điều kiện trước (đã đăng nhập) của hệ thống mới; giữ fixture `context`, `request`, `newContext` (chặn đích), `evidence`, làm chậm CPU | Phần dùng chung đã chạy thật; phần đăng nhập riêng từng hệ thống |
-| `tests/seed.spec.ts` | Thêm kiểm một phần tử riêng của trang chủ hệ thống mới | Seed hiện chỉ kiểm trang trả mã 2xx; C-02 cần đổi `BASE_URL` sai thì fail |
+| `tests/seed.spec.ts` | Thêm kiểm một phần tử riêng của trang chủ hệ thống mới; smoke thứ hai kiểm trang chủ có phần tử mang thuộc tính test id đã cấu hình (có thể đổi sang test id của một phần tử đã biết; hệ thống không có test id thì xoá test này và ghi "không có" ở phiếu) | Seed đầu chỉ kiểm trang trả mã 2xx, C-02 cần đổi `BASE_URL` sai thì fail; thuộc tính test id sai chỉ lộ khi khám phá chờ hết giờ (LPW-16) |
 | `tests/data/bugs.ts` | Thêm dòng `BUG-xx` → mã ticket sau HITL #3 | Bản rỗng cho `evidence.ts`, `known-bug.ts`, `repro-kit.ts` biên dịch được |
 | `tests/utils/target-guard.ts`, `tests/unit/target-guard.unit.ts` | Không chỉnh | Chặn đích C-47 và test đơn vị của nó |
 | `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh | Dùng chung |
-| `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api` | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
+| `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api`; tag của nhóm một worker truyền bằng `--serial=<tag>` lúc chạy, không sửa script | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
 | `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |
 | `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
@@ -330,3 +342,4 @@ Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learn
   - nhãn thắng dấu hiệu lỗi môi trường tự nhận (R2-02); `flaky_closed`, ai ghi `labels.json` (R2-03, R2-09); `needs_human_confirm`, `confirmed_by` (R2-04);
   - `run-evidence.mjs` giữ trace (R2-10); tên file làm tay theo giờ UTC có giây (R2-11); danh sách trạng thái bug (R2-12);
   - link ra ngoài đồ án (SP-21); `.gitignore` trong `starter/` (ST-24).
+- Sửa theo bài học của đồ án đầu tiên dựng từ kit (Khuyến nghị; nguồn W, [sources-core.md](sources-core.md) mục 2.8): `--serial`, `groups`, `scope` của lần chạy có `--grep-invert`, cảnh báo RTM so theo TC id (bài học 12); băm gồm chú thích (bài học 17); TC `draft` ở kiểm 4 (bài học 11); tên gói, `qa-targets.json`, smoke test id ở mục 6 (bài học 1, 3, 4).

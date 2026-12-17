@@ -78,7 +78,7 @@ Received: ..."], "annotations": [{ "type": "...", "description": "..." }] }
 | `summary.passed` | Theo **Playwright** (gồm cả bug đã biết fail đúng dự kiến). Kết quả **theo test case**: Passed = `passed − expected_fail`, Failed = `failed + expected_fail` |
 
 RTM (`npm run rtm`) đọc `status` + `expected_status` để nhận ra "bug có vẻ đã sửa", `env_error` để ghi Blocked khi TC chưa có nhãn (nhãn của agent này luôn thắng), `code_hash` và `spec_hashes` để kiểm kết quả còn khớp code; nhãn flaky và các nhãn khác RTM đọc từ `run-results/labels.json` do agent này ghi (mục "Output"). Đừng bỏ trường nào; schema đầy đủ ở `docs/qa-kit/tooling-web-api-playwright.md` mục 4.
-Sau mỗi lần chạy: **đối chiếu số test đã chạy với số dự kiến** (số TC được giao); lệch thì dừng, chưa kết luận gì (C-04, LPW-04).
+Sau mỗi lần chạy: **đối chiếu số test đã chạy với số dự kiến** (số TC được giao); lệch thì dừng, chưa kết luận gì (C-04, LPW-04). Feature web có nhóm cần một worker: thêm `--serial=@<tag>` vào lệnh chính thức và lệnh evidence (PW-20), rồi đọc dòng "Nhóm" cuối log và trường `groups` của file kết quả; tổng các nhóm bằng số dự kiến, nhóm có tag không có test bị skip vì số worker (LPW-21).
 
 ---
 
@@ -221,3 +221,4 @@ Chụp ảnh từng bước (khung đỏ + "Cần xem") cho mọi TC của featu
 - Sửa sau soát QA v0.1: xác nhận flaky chạy lại 2 lần và chỉ gắn nhãn khi có bằng chứng phía test (SQ-C03, SQ-D02); trace của lần chạy chính thức (SQ-D03); khuôn `triage.md` thêm dòng theo TC và 4 mục (SQ-B03); `labels.json` cho RTM (SQ-A06); công cụ trình duyệt tối thiểu cho test tay, kết quả M2, M7 là đề xuất (SQ-C02).
 - Sửa sau soát QA v0.1 lượt 2: nhãn thắng dấu hiệu lỗi môi trường (R2-02); `flaky_closed` (R2-03); `confirmed_by` (R2-04); người ghi `labels.json` (R2-09); tên file làm tay theo giờ UTC có giây (R2-11).
 - Thêm: Phase 0 (O ISTQB CTFL v4.0.1 mục 5.1.3; ADD-26); đối chiếu số test (C-04); chốt flaky bằng chạy lặp (PW-21; ADD-28 bản QA sửa); nhãn `env-issue`, `spec-gap` và các mục tương ứng trong khuôn `triage.md` (ADD-27 theo kết luận soát QA mục 7; pipeline mục 6.1 giao agent này quyết); dấu hiệu real-bug theo loại (nguồn L: `.claude/agents/executor.md` mục `real-bug`); mục "Bug đã biết" trong khuôn (PW-19).
+- Thêm lệnh `--serial` và đối chiếu số test theo nhóm (Khuyến nghị; nguồn W bài học 12, PW-20).

@@ -132,6 +132,11 @@ Mỗi pipeline có ít nhất bốn cổng của người (HITL #0 → #3) và m
 - Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, rút gọn, thêm đề xuất) **cũng phải qua qa-reviewer** đối chiếu với `q-and-a.md` trước khi đưa người dùng: không sót câu / ý con, đề xuất khớp bản gốc, chỗ orchestrator tự thêm ý phải được nêu rõ (chốt ở đồ án mẫu 2026-11-26).
 - HITL #2 bắt buộc ở mọi đồ án: đây là chỗ duy nhất người duyệt phạm vi trước khi đầu tư automation.
 - Câu trả lời ngắn của người duyệt phải được xác nhận trả lời cho câu nào (C-18).
+- **Ủy quyền cổng**: chủ đồ án (định nghĩa ở `glossary-core.md`, dòng "Chủ đồ án") có thể ủy quyền cho agent quyết một cổng trong phạm vi nêu rõ. (Khuyến nghị; W bài học 18)
+  - Mọi cổng ủy quyền của một feature ghi ở **một** bảng "Cổng ủy quyền" cuối `q-and-a.md` của feature (khung ở `template-intake-core.md`, "Khung q-and-a.md"): cổng (`HITL #0`, `HITL #0 (bổ sung n)`, `HITL #1`, `HITL #2`, `HITL #3`), người được ủy quyền, phạm vi, ngày ủy quyền, hạn xác nhận, ngày xác nhận của chủ đồ án.
+  - Dòng mốc dạng câu ở file gốc (`Chốt HITL #0` ở `intake.md`, `Chốt HITL #1` ở `q-and-a.md`, mốc HITL #3 của topic) chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền"; mốc dạng giá trị máy đọc (topic `web-api-playwright`: cột `status` của `test-cases.csv` ở HITL #2) giữ giá trị của cổng (`approved`), ủy quyền chỉ ghi ở bảng; ngày và hạn chỉ ghi ở bảng.
+  - Cổng ủy quyền chưa có ngày xác nhận thì chưa tính là đóng cho điều kiện xong của feature (review cuối, báo cáo hoàn tất); quá hạn thì orchestrator nêu ở "Cần người dùng quyết" (C-27).
+  - Lý do: quyết định agent đưa ra thay người chưa qua người có quyền; không có hạn và chỗ ghi thì việc xác nhận lại bị bỏ sót.
 
 ### 3.1 Bug bị bác ở HITL #3
 
@@ -197,6 +202,8 @@ Luật của cổng:
   - Một request là mọi request HTTP hay WebSocket gửi tới đích: chuyển trang, tài nguyên trang (script, ảnh, font), lời gọi API; đếm bằng máy kiểm đích của topic.
   - Trước khi đoán URL thì đọc link, route, tài liệu của trang; 3 lần 404 liên tiếp hoặc chạm ngân sách thì dừng, hỏi người duyệt.
   - Số đã dùng ghi ở đầu ra khám phá và phiếu HITL #1.
+  - Phạm vi: ngân sách khám phá tính cho khám phá và thăm dò thêm trước khi viết code test, không áp cho lần chạy chính thức. (Khuyến nghị; W bài học 8)
+  - Giới hạn của lần chạy chính thức đặt riêng ở HITL #0: hệ thống dùng chung theo ngân sách request của topic; hệ thống riêng trên đích loopback được ghi "không giới hạn" khi người duyệt chốt như vậy, vì request không rời máy và không chạm dữ liệu của người khác. (Khuyến nghị; W bài học 8)
 - **Đích phụ phát hiện khi khám phá** (HITL #0 bổ sung): sản phẩm gọi tới đích ngoài danh sách (vd giao diện gọi API ở `localhost:8091` khi danh sách ghi `127.0.0.1:8091`):
   1. Dừng khám phá ngay; không tìm đường vòng, không đổi cấu hình của sản phẩm, không chạy tiếp trong trạng thái bị chặn (quan sát khi bị chặn không dùng làm oracle).
   2. Ghi câu blocking vào `q-and-a.md` mục "Tiếp nhận": đích mới (`scheme://host:cổng`), vai trò, bằng chứng (request nào, từ trang nào, bị chặn lúc nào).
@@ -323,6 +330,8 @@ Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái
   - Chạy thử, chạy bằng server giả (stub), chạy của reviewer: dùng lệnh chạy riêng, ghi kết quả ra thư mục nháp. Ví dụ (đồ án mẫu): `npx playwright test <spec> -g "<TC>" --reporter=json`.
   - Trước mỗi lần chạy có ghi vào thư mục kết quả: nếu `git status` thấy evidence / kết quả chạy **chưa commit**, sao lưu ra thư mục nháp trước.
   - Trước khi chạy một lệnh, biết rõ nó **ghi vào đâu** (LC-15).
+- **Agent viết script chạy thử có giới hạn**: chạy thử test vừa viết trên hệ thống thật để bắt xanh giả trước lượt soát, ra thư mục nháp, số lần có trần và liệt kê trong báo cáo giao việc; cần chạy nhiều hơn thì dừng, orchestrator quyết; lần chạy thử không thay lần chạy chính thức. Quy tắc topic ghi lệnh và trần cụ thể (topic `web-api-playwright`: PW-39). (Khuyến nghị; W bài học 9, 14)
+- **Sau lần chạy chính thức không sửa testware khi không có giao việc** (chú thích, trình bày, đổi tên): kết quả gắn với đúng bản code đã chạy (C-05); sửa có giao việc của bước sửa test, đánh dấu bug đi kèm lần chạy lại. Phạm vi băm và lệnh: quy tắc topic (topic `web-api-playwright`: PW-20). (Khuyến nghị; W bài học 17)
 - **Mặc định chạy tuần tự từng feature** để đỡ tốn hạn mức (chốt ở đồ án mẫu 2026-11-27, sau khi đồ án mẫu chạm hạn mức chi tiêu giữa chừng). Chỉ chạy song song khi người dùng yêu cầu.
 - **Agent chạy song song** (vd 2 feature cùng lúc): mỗi agent dùng **thư mục nháp riêng** (`<scratchpad>/<feature>-<bước>/`), số bug tạm riêng (`BUG-A*`, `BUG-B*`), chỉ sửa file của feature mình; orchestrator chốt các quyết định chung cho cả hai (LC-14: agent của feature sau ghi đè script nháp của feature trước).
 - **Trong lúc chờ người duyệt HITL**: chỉ chuẩn bị phần không phụ thuộc câu trả lời (ví dụ khung Page Object, dữ liệu dùng chung), ở thư mục nháp; không ghi vào thư mục code hay kết quả chính thức trước khi cổng đóng.
@@ -332,12 +341,18 @@ Lý do: reviewer có nghiệp vụ test chuẩn; một kết luận "không tái
 
 - **File trạng thái** (ví dụ (đồ án mẫu): `qa-runs/<feature>/.qa-state.json`): chỉ lưu những thứ **không suy ra được từ file kết quả** (file này không commit):
   ```json
-  { "feature": "<feature>", "kit_version": "v0.1.0", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
+  { "feature": "<feature>", "kit_version": "<vX.Y.Z>", "hitl_pending": null, "heal_counters": {}, "last_run_id": null, "last_error": null }
   ```
   - `hitl_pending`: `"HITL #0"` | `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `"Test lại"` (cổng của luồng test lại: duyệt bộ hồi quy, chốt `Closed` / `Reopened`; mốc ở mục "Kế hoạch test lại" của `triage.md`) | `null`
   - `heal_counters`: `{ "TC-003": 1 }`
   - `kit_version`: phiên bản kit đồ án đang dùng, để biết đồ án chạy theo luật nào. (Khuyến nghị; nguồn L: `.claude/commands/qa-orchestrator.md` trường `pipeline_version`)
-  - Khuôn này trùng từng chữ với khuôn ở lệnh điều phối của topic (ST-14).
+  - `<vX.Y.Z>` điền lúc copy bằng **nhãn phiên bản kit**, tức bản kit thật đã copy; khuôn không ghi cứng một phiên bản vì đồ án mở từ bản kit sau sẽ mang số sai. (Khuyến nghị; W bài học 2)
+    - HEAD của repo kit đúng tag `kit-vX.Y.Z` và mọi file nguồn của bảng copy không có thay đổi chưa commit: nhãn là `vX.Y.Z`.
+    - Ngược lại: `<phiên bản đang làm>-dev+<sha7>`; phiên bản đang làm đọc ở tiêu đề `## vA.B.C (đang làm)` của `CHANGELOG.md` (chỉ ở kit), `sha7` là commit HEAD của kit.
+    - File nguồn có thay đổi chưa commit thì thêm `.dirty` (vd `v0.2.0-dev+1a2b3c4.dirty`) và bản copy vẫn tiếp tục, vì lần chạy thử của chính kit chạy trên cây chưa commit; nhãn `.dirty` cho biết bản kit đó không truy lại được từng byte.
+    - `kickoff-copy.mjs` tính nhãn một lần, ghi vào khuôn trạng thái của lệnh điều phối và dòng **Phiên bản kit** của bản đồ `docs/qa-kit/README.md`, rồi in ra; AI chép đúng nhãn đó vào dòng **Phiên bản kit** của `CLAUDE.md` và mục #1 của `docs/ai-log.md` (CK-KICKOFF-07, 12, 13).
+    - `check-kit.mjs --project` (K21): bản đồ và lệnh điều phối khác nhau là Lỗi (cả hai do script ghi từ một giá trị); nhãn sai dạng, `CLAUDE.md` hay mục #1 của ai-log khác nhãn là Cảnh báo.
+  - Khuôn này trùng từng chữ với khuôn ở lệnh điều phối của topic (ST-14); ở đồ án chỉ khác giá trị `kit_version` đã điền.
 - **Trạng thái từng bước** suy ra từ việc file kết quả đã tồn tại hay chưa, không từ file trạng thái; danh sách "có file nào thì bước nào xong" ở `pipeline-<topic>.md` mục "Chạy tiếp" (topic `web-api-playwright`: mục 8.2 "Chạy tiếp"; lệnh điều phối gọi là "bảng chạy tiếp").
 - **Mốc cổng HITL #0** ở mọi topic: dòng `Chốt HITL #0` ở `intake.md` (mục 3.2).
 - **Mốc cổng nằm trong file có commit**: mỗi cổng HITL để lại một dấu trong file kết quả (topic `web-api-playwright`: dòng `Chốt HITL #1` ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`). Bảng chạy tiếp đọc các dấu này, nên mất file trạng thái (không commit) thì pipeline vẫn không nhảy qua cổng nào. (Khuyến nghị; soát QA v0.1 SQ-E04)
@@ -446,6 +461,7 @@ Trả lời trong chat hoặc sửa file, rồi gõ: "HITL #<n> done" | "HITL #<
 
 - Lệnh của topic thêm dòng riêng của cổng (bảng tóm tắt TC, danh sách bug, mục RoE…); phiếu tóm tắt qua qa-reviewer đối chiếu trước khi gửi (mục 3).
 - Câu trả lời ngắn: xác nhận trả lời cho câu nào (C-18); ghi vào file gốc của cổng, ghi mốc cổng có commit (mục 7), rồi đặt `hitl_pending = null`.
+- Cổng được ủy quyền cho agent: thêm một dòng vào bảng "Cổng ủy quyền" của `q-and-a.md`; dòng mốc chỉ trỏ bảng (mục 3 ý "Ủy quyền cổng").
 - Feedback: gọi lại agent của bước kèm ý kiến, soát lại theo mục 4.1.
 - Duyệt một phần: hỏi lại từng mục còn lại (bác kèm nguyên nhân, hoãn kèm lý do); không đặt `hitl_pending = null` khi còn mục chưa có quyết định. (Khuyến nghị; SQ-E05)
 
@@ -489,3 +505,5 @@ Trả lời trong chat hoặc sửa file, rồi gõ: "HITL #<n> done" | "HITL #<
 - Mục 10: khung bước G-12 (bản gộp hướng dẫn v0.2), quyết định chủ kit 24. Mục 11: K-09 (hướng dẫn QA v0.2 mục 2.4).
 - Mục 12: nguồn P: `.claude/commands/qa-orchestrator.md` (`867d71c`) mục "HITL #1", "HITL #2", "HITL #3", "Vòng lặp healer", "Resume", "Bước 3" (đổi quy ước giữa chừng), viết chung cho mọi topic; luật vòng review, chạy thử, trạng thái vẫn ở mục 4 → 7; cách chia lệnh theo hướng dẫn PM v0.2 mục 3.2.
 - Bỏ so với bản gom: chế độ bỏ qua HITL #2 ("approve-all", L `CLAUDE.md`), xem sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
+- Mục 3.2 ý "Phạm vi" của ngân sách khám phá: bài học của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 2.8).
+- Mục 3 ý "Ủy quyền cổng", mục 7 ô `<vX.Y.Z>` của `kit_version`: bài học 18, 2 của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 2.8).

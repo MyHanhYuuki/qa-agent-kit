@@ -2,7 +2,7 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
@@ -16,6 +16,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `L` | learn-ai-automation-test (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit): `CLAUDE.md`, `MyHanhThem/`, `.claude/`, `kb/`, `README.md` | `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây | Được trích nguyên văn cả thư mục gốc (quyết định chủ kit 3); ưu tiên 2 |
 | `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
+| `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -195,6 +196,30 @@ Mục có đích ở topic hoặc agent:
 - 48 thuật ngữ nhóm Quy trình QA (25), Kỹ thuật thiết kế test case (5), Bug (8), AI agent (10) và 17 thuật ngữ nhóm Git và CI: [glossary-core.md](glossary-core.md), giữ đủ.
 - 35 thuật ngữ nhóm Automation và Playwright (22), API và máy chủ dùng chung (13): `glossary-web-api-playwright.md`, giữ đủ (máy đếm: 100/100 thuật ngữ của bản gom có mặt).
 
+### 2.8 Bài học của đồ án W (đồ án đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | `qa-targets.json` không có ví dụ; phần tử là chuỗi URL thì lỗi khó hiểu | Code mẫu: khoá `_example_targets`, `loadTargets` báo chỉ số và dạng đúng; tooling mục 6 |
+| 2 | Khuôn trạng thái của lệnh điều phối ghi cứng phiên bản kit | Nhãn phiên bản kit (`vX.Y.Z` hay `-dev+sha7[.dirty]`) ở `pipeline-principles-core.md` mục 7; `<vX.Y.Z>` ở lệnh của topic và khung bản đồ; `kickoff-copy.mjs` điền và in; K17, K21; CK-KICKOFF-07, 12, 13 |
+| 3 | Tên gói `<ten-do-an>` không được thay lúc copy | `kickoff-copy.mjs --name`; K21; CK-KICKOFF-07; tooling mục 6 |
+| 4 | Thuộc tính test id sai chỉ lộ khi khám phá chờ hết giờ | Smoke thuộc tính test id ở `tests/seed.spec.ts`; PW-12; phiếu setup-env; pipeline web bước 0; LPW-16 |
+| 5 | Bảng "Tiếp nhận" của `q-and-a.md` theo khuôn cũ | Không đổi: khuôn hiện tại đã đúng; ghi chú chuyển đổi khi nâng kit hoãn ở BL-43 (chỉ ở kit) |
+| 6 | Khám phá SPA tốn khoảng 65 request mỗi phiên mới | Pipeline web bước 1 ý 6; LPW-17 |
+| 7 | Hệ thống không khoá tài khoản như ticket: bug thật, oracle giữ theo ticket | Không đổi: C-48 đã đúng |
+| 8 | Ngân sách request không tách khám phá với lần chạy chính thức | `pipeline-principles-core.md` mục 3.2 ý "Phạm vi"; phiếu setup-env; PW-24; LPW-17; khung `intake.md` mục 6 và phiếu HITL #0 của pipeline web (BL-36) |
+| 9, 14 | script-gen cần chạy thử để bắt xanh giả; số lần chạy thử trước lần chạy chính thức quá nhiều | [pipeline-principles-core.md](pipeline-principles-core.md) mục 6 (ý chung); PW-39; agent script-gen-playwright; pipeline web bước 3; CK-SG-17; LPW-18; bài học 14 ý 2 (lần chạy thử thay lần chạy chính thức) bác ở BL-42 (chỉ ở kit) |
+| 10 | TC đoán nơi lưu token | PW-42; pipeline web bước 2 |
+| 11 | Máy kiểm tài liệu báo lỗi cho TC `draft` chưa có test | `check-docs.mjs` kiểm 4: cảnh báo; tooling mục 4 |
+| 12 | Nhóm cần một worker bị skip ở lần chạy chính thức, RTM cảnh báo sai số test | `--serial` của `run-tests.mjs`, `run-evidence.mjs`; `scope` của lần chạy có `--grep-invert`; RTM so theo TC id; PW-20; CK-EXEC-12; LPW-21 |
+| 13 | Đọc thông báo của lần gửi trước; token giả với điều hướng hash | PW-40, PW-41; CK-SG-15, 16; LPW-19, LPW-20 |
+| 15 | Tài liệu sinh từ khung đọc như ghi chú cá nhân hay lời dặn agent: câu nhắc việc, chữ hẹn theo bước, mã dày đặc | [doc-standard-core.md](doc-standard-core.md) mục 15; mục "Lịch sử thay đổi" ở mọi khung tài liệu; PW-42 và agent test-impl, script-gen-playwright (mục "Giá trị quan sát trên hệ thống"); CK-FINAL-05; K20, K24; `check-docs.mjs` kiểm 11 |
+| 16 | Tài liệu chỉ ghi địa chỉ cục bộ của hệ thống được test, người đọc không mở được | [doc-standard-core.md](doc-standard-core.md) mục 15 quy tắc 6; hai dòng ở khung `intake.md`, kế hoạch test, báo cáo hoàn tất, requirement, `CLAUDE.md` của đồ án; phiếu HITL #0 của pipeline web |
+| 17 | Sửa chú thích trong `tests/` làm kết quả hết hiệu lực | [pipeline-principles-core.md](pipeline-principles-core.md) mục 6 (ý chung); PW-20 (sau lần chạy chính thức chỉ sửa có giao việc của bước 5, 6, kèm lần chạy lại); thông báo của RTM; tooling mục 4 |
+| 18 | Cổng HITL ủy quyền cho agent không có hạn và chỗ ghi xác nhận của chủ đồ án | [pipeline-principles-core.md](pipeline-principles-core.md) mục 3 ý "Ủy quyền cổng", 12.3; bảng "Cổng ủy quyền" của khung `q-and-a.md`; chủ đồ án ở `glossary-core.md`, phiếu setup-env; khung kế hoạch test, báo cáo hoàn tất; pipeline web mục 11; CK-FINAL-06 |
+
+- Bài học 2, 15, 16, 18 thuộc chuẩn tài liệu và khung, đưa về kit ở đợt riêng (`CHANGELOG.md` mục "Bài học đồ án W: chuẩn tài liệu và khung", chỉ ở kit); bài học 8 phần khung `intake.md` (dòng giới hạn request của lần chạy chính thức) cũng ở đợt đó.
+
 ## 3. Sổ xung đột đã giải
 
 Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được chọn, lý do. Thứ tự ưu tiên P → L → O; quyết định chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core.
@@ -271,6 +296,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 
 - **1 → 23**: chốt ngày 2026-12-11 → 2026-12-13 cho đợt hợp nhất v0.1; bản đầy đủ `reviews/decisions-v0.1.md` (chỉ ở kit, không copy sang đồ án).
 - **24 → 29**: chốt ngày 2026-12-13 cho đợt v0.2, chủ kit uỷ quyền project-manager quyết; **30 → 32**: chủ kit chốt ngày 2026-12-14 theo đề xuất tiếp nhận của project-manager; bản đầy đủ `reviews/decisions-v0.2.md`; việc sửa kit theo các quyết định này do cụm 8-0 làm.
+- **33, 34**: chủ kit chốt ngày 2026-12-18 ở vòng sửa sau soát bài học đồ án W (RW-10, RW-11); bảng dưới là bản đầy đủ, việc sửa ghi ở bảng "Xử lý sau review" của `reviews/review-kit-v0.2-lessons-w.md` (chỉ ở kit).
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
@@ -306,6 +332,8 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 30 | Cổng HITL #0 "Tiếp nhận và cho phép" ở core cho mọi topic, luôn trước request đầu tiên tới hệ thống được test; agent `intake` chung cho mọi topic đọc tài liệu và yêu cầu, ghi `intake.md` | RoE của security, cho phép tải của performance là mục của phiếu này, không thêm cổng riêng | `pipeline-principles-core.md`; `agents/intake.md`; `kickoff-checklist-core.md` |
 | 31 | Lần chạy thật trong điều kiện xong của 8-0 chỉ tới HITL #1 (tiếp nhận, bước 0, thiết kế test); chạy trọn tới báo cáo bug để ở lần chạy thử của topic security | Giảm token của 8-0 | Biên bản chạy thử của 8-0 |
 | 32 | Nguồn spec: AI hỏi người dùng spec ở đâu, định dạng hay hệ thống nào; tùy nguồn, AI đề xuất cài MCP liên quan hoặc cách khác để đọc được toàn bộ spec; cài thêm vẫn phải được người dùng đồng ý (C-44) | Không đòi người dùng tự export; không tự cài | `agents/intake.md`; `template-intake-core.md` |
+| 33 | Mã mới đặt ở mục hợp chủ đề; "không chèn" chỉ nói về số: không chen số vào giữa dải đã cấp, không đánh lại số, không dùng lại số | Luật số ghi một nơi, các file khác trỏ về | `doc-standard-core.md` mục 9; `CLAUDE.md` (chỉ ở kit); `rules-core.md`, `rules-<topic>.md` mục 1; `lessons-learned-core.md` mục 3.3 |
+| 34 | Phiên bản ghi một bài học là thứ yếu; phải giữ: AI ở mọi đồ án sau đọc được mọi bài học áp dụng (copy vào mọi đồ án, có trong thứ tự đọc; topic dựng trên topic nền đọc cả bài học, quy tắc của topic nền; ý không riêng công cụ ở file core). Bài học đồ án W ghi ở v0.2.0 | Thứ tự đọc nêu topic nền; ý chung của bài học W có chỗ ở core; máy kiểm K17 | Khung `CLAUDE.md` của đồ án (`kickoff-checklist-core.md` mục 4); `rules-core.md` mục 1; `pipeline-principles-core.md` mục 6; `CHANGELOG.md` (chỉ ở kit) |
 
 ## 7. Mã soát và đề xuất
 
@@ -534,7 +562,8 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 
 ## Nguồn
 
-- Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14).
+- Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14); commit của W đọc bằng `git log -1` lúc đưa bài học về kit (2026-12-18).
+- Mục 2.8: danh sách bài học lúc đóng đồ án W (18 mục), `docs/ai-log.md` và biên bản review của đồ án W.
 - Mục 2, 3: hướng dẫn hợp nhất v0.1 (PM mục 2.1, 2.3, 3.7; QA mục 2.4–2.8, 6, 7) và quyết định chủ kit 1–16; file:dòng đã đối chiếu lại trên nguồn ở commit ghi ở mục 1.
 - Mục 4, 5: hướng dẫn PM mục 3.7; danh sách "đã xem nhưng không đề xuất" của đợt đề xuất bổ sung.
 - Mục 6: danh sách quyết định của chủ kit cho đợt hợp nhất v0.1 (bản lưu `reviews/decisions-v0.1.md`, chỉ ở kit), tóm tắt một dòng mỗi quyết định.

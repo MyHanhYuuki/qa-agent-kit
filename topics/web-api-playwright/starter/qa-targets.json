@@ -1,5 +1,9 @@
 {
   "targets": [],
+  "_example_targets": [
+    { "origin": "http://127.0.0.1:3000", "role": "web under test (shape example: copy approved targets into \"targets\", then delete this key)" },
+    { "origin": "http://127.0.0.1:3001", "role": "API under test" }
+  ],
   "loopbackAliases": true,
   "explorationBudget": 300,
   "allowedEmails": []

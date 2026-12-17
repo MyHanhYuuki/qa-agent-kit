@@ -5,7 +5,7 @@ Khung trống của kế hoạch kiểm thử: test cái gì, bằng cách nào,
 - **Khung**: ISO/IEC/IEEE 29119-3 (Test Plan), rút gọn theo kế hoạch đã dùng ở đồ án mẫu
 - **Dùng khi**: mở đồ án, trước feature đầu tiên (CK-KICKOFF-14)
 - **Ví dụ đã điền**: `example-test-plan-<topic>.md`
-- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md`; O ISTQB 5.1.3; ý từ A
+- **Nguồn**: nguồn P: `docs/ke-hoach-kiem-thu.md`; O ISTQB 5.1.3; ý của kit (K)
 
 ## Cách dùng
 
@@ -13,7 +13,8 @@ Khung trống của kế hoạch kiểm thử: test cái gì, bằng cách nào,
 2. Điền theo bảng "Hướng dẫn điền theo mục"; mục không áp dụng thì ghi "Không áp dụng" kèm lý do, không xoá mục.
 3. Mở đầu file theo [doc-standard-core.md](doc-standard-core.md) mục 1, 5 (dòng `ke-hoach-kiem-thu.md`).
 4. Ghi "Thời điểm viết" ở `## Ghi chú`: viết trước khi test hay tổng hợp lại sau khi test (hồi cứu).
-5. qa-reviewer soát kế hoạch theo họ CK-PLAN (agent qa-reviewer), ghi `reviews/review-test-plan.md` ở gốc repo đồ án; người duyệt chốt trạng thái (CK-KICKOFF-17). (Khuyến nghị; R2-13)
+5. qa-reviewer soát kế hoạch theo họ CK-PLAN (agent qa-reviewer), ghi `reviews/review-test-plan.md` ở gốc repo đồ án; người duyệt chốt trạng thái (CK-KICKOFF-17). (Khuyến nghị; soát v0.1 lượt 2 của qa-reviewer, R2-13)
+6. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: kế hoạch nêu trạng thái hiện tại; mỗi lần sửa ghi một dòng ở mục "Lịch sử thay đổi" (ngày, thay đổi, lý do). (Khuyến nghị; W bài học 15)
 
 ## Khung
 
@@ -44,6 +45,8 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 | <hệ thống> | <tính năng> | `<feature>` (<ticket>) | <…> | <dự kiến / đã test> |
 
 ### 2.1 <Hệ thống>
+- **Bản công khai để tham khảo**: <link công khai của cùng phiên bản; không có thì repo nguồn; không có cả hai: "Không có">
+- **Môi trường chạy test**: <nơi test chạy; lý do khi khác bản công khai>
 - <tài khoản test, vai; điểm rủi ro đặc thù (phiên, dữ liệu dùng chung, đặt lại dữ liệu)>
 
 ## 3. Phân tích rủi ro và chiến lược theo tính năng
@@ -143,6 +146,7 @@ Cách dùng:
 - Không còn test chập chờn chưa rõ nguyên nhân.
 - CI xanh: <ngưỡng thời gian của PR và của bộ đầy đủ>; 0 test flaky (pass nhờ retry) trong báo cáo CI gần nhất.
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
+- Mọi dòng của bảng "Cổng ủy quyền" ở `q-and-a.md` của từng feature có ngày xác nhận của chủ đồ án.
 - Trạng thái nhóm 1: <đạt / không đạt>.
 
 **Nhóm 2: tiêu chí sẵn sàng phát hành (chất lượng sản phẩm)**
@@ -182,6 +186,7 @@ Quy tắc giao tiếp:
 - Báo tiến độ 4 phần: Đã xong (kèm kết quả kiểm chứng), Đang làm, Sắp làm, Cần người dùng quyết.
 - Quyết định của feature ghi vào `q-and-a.md`; quyết định cấp dự án và sai sót của AI ghi vào `docs/ai-log.md`.
 - Mọi commit / push phải được người dùng xác nhận trước.
+- <Cổng dự kiến ủy quyền cho agent (khi có): cổng, phạm vi; mỗi lần ủy quyền ghi ở bảng "Cổng ủy quyền" của `q-and-a.md`>
 
 ## 11. Rủi ro dự án và cách xử lý
 | Rủi ro | Cách xử lý |
@@ -203,6 +208,11 @@ Quy tắc giao tiếp:
 
 ## Phụ lục: biên bản họp khởi động
 <thông tin buổi họp, chương trình, bảng quyết định, bảng việc cần làm theo `kickoff-checklist-core.md` mục 6>
+
+## Lịch sử thay đổi
+| Ngày | Phiên bản | Thay đổi | Lý do |
+|---|---|---|---|
+| <yyyy-mm-dd> | <1.0> | <bản đầu> | <…> |
 ````
 
 ## Hướng dẫn điền theo mục
@@ -210,7 +220,7 @@ Quy tắc giao tiếp:
 | Mục | Điền gì | Ví dụ (đồ án mẫu) | Quy tắc liên quan |
 |---|---|---|---|
 | 1 | Bối cảnh: có PO / dev thật không; ai viết requirement, ai trả lời câu hỏi | Web demo và API demo công khai, có bug cố ý; requirement do QA lead viết thành ticket SD-1xx, RB-1xx | C-17, C-18 |
-| 2 | Mỗi tính năng một dòng, mã feature theo `pipeline-<topic>.md` | `saucedemo-login-screen` (SD-101), `restful-booker-booking-api` (RB-102) | C-20 |
+| 2 | Mỗi tính năng một dòng, mã feature theo `pipeline-<topic>.md`; mục 2.1 ghi bản công khai để tham khảo và môi trường chạy test thành hai dòng (`doc-standard-core.md` mục 15) | `saucedemo-login-screen` (SD-101), `restful-booker-booking-api` (RB-102) | C-20 |
 | 3 | Chấm K × A trước khi thiết kế test; ghi lý do từng ô | Thanh toán: K 3 × A 3 = 9 Cao (tiền, đơn hàng, 63 tổ hợp giỏ); đồ án mẫu chấm hồi cứu, đã ghi là thiếu sót | C-46 |
 | 4 | Ghi cả phần ngoài phạm vi để biết đã cân nhắc | Hiệu năng, bảo mật chuyên sâu, mobile thật: chỉ ghi quan sát | |
 | 5 | Oracle, bug đã biết, tái hiện độc lập, CI, lịch chạy | PR chạy kiểm kiểu + lint + `@smoke`; nhánh chính chạy đủ bộ web; API đầy đủ hằng tuần | C-09, C-13 |
@@ -221,7 +231,7 @@ Quy tắc giao tiếp:
 | 7 | Tiêu chí bắt đầu theo ISTQB: đủ tài nguyên, có testware, chất lượng ban đầu đạt (vd smoke pass); tiêu chí kết thúc 2 nhóm; tạm dừng, chạy lại | Nhóm 1 đạt, nhóm 2 không đạt (3 Critical + 16 High còn Open) | C-08, `pipeline-principles-core.md` mục 8 |
 | 8 | Mốc theo đợt, sản phẩm bàn giao từng mốc | Theo bài học 1 → 11 | |
 | 9 | Vai và RACI; PO / dev giả định thì ghi rõ | Severity do QA chốt; priority ghi "đề xuất, PO chốt" | `pipeline-principles-core.md` mục 1.1 |
-| 10 | Bảng HITL của topic (người nhận file gì, người quyết, đầu ra) | HITL #3 nhận `triage.md` + review executor, đầu ra là danh sách bug được duyệt kèm severity | C-27, C-35 |
+| 10 | Bảng HITL của topic (người nhận file gì, người quyết, đầu ra); cổng ủy quyền cho agent ghi ở bảng "Cổng ủy quyền" của `q-and-a.md` (`pipeline-principles-core.md` mục 3) | HITL #3 nhận `triage.md` + review executor, đầu ra là danh sách bug được duyệt kèm severity | C-27, C-35 |
 | 11 | Rủi ro dự án (không phải rủi ro sản phẩm) | Hạn mức token AI chạm giữa chừng; agent chạy song song ghi đè nháp; phụ thuộc gói | C-43, LC-14 |
 | 12 | Giả định và câu hỏi mở có người trả lời và hạn | Bản cục bộ của hệ thống có cùng hành vi với bản công khai không | |
 
@@ -237,3 +247,4 @@ Quy tắc giao tiếp:
 - Ý ghi lý do cho ngoài phạm vi và biện pháp cho rủi ro: ý của kit (K), Khuyến nghị.
 - Sửa sau soát v0.1 lượt 2: "Cách dùng" ý 5 trỏ họ CK-PLAN và `reviews/review-test-plan.md` (R2-13).
 - Sửa ở v0.2 (cụm 8-0): mục 5.2 "Cỡ mẫu và số lần lặp", 6.1 "Giới hạn tác động lên hệ thống được test" (K-12; mục con để giữ số mục 1–12 của P); dòng HITL #0 ở mục 10 (quyết định chủ kit 30).
+- Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 2.1 (bài học 16); cổng ủy quyền ở mục 7 và 10 (bài học 18); mục "Lịch sử thay đổi", cách dùng ý 6 (bài học 15). Dòng **Nguồn** của mở đầu ghi K thay cho mã nguồn đã gỡ (chính sách nguồn ở [sources-core.md](sources-core.md) mục 5).

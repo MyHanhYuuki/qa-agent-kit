@@ -2,10 +2,10 @@
 
 Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng với web, API và Playwright, giữ nguyên văn nhật ký gốc, mỗi sự cố một mã `LPW-nn`.
 
-- **Số mục**: 15 (`LPW-01` → `LPW-15`), theo ngày xảy ra
+- **Số mục**: 21 (`LPW-01` → `LPW-21`), theo ngày xảy ra
 - **Bài học chung**: [lessons-learned-core.md](lessons-learned-core.md) (quy ước, vòng đưa bài học về kit)
 - **Dùng khi**: qa-reviewer, script-gen-playwright, executor-playwright, healer-playwright đọc trước khi làm
-- **Nguồn**: nguồn P: `docs/ai-log.md`; bảng L1–L21 của qa-reviewer; nguồn P: `docs/audit-test-fail-l18.md`
+- **Nguồn**: nguồn P: `docs/ai-log.md`; bảng L1–L21 của qa-reviewer; nguồn P: `docs/audit-test-fail-l18.md`; nguồn W (LPW-16 → 21)
 
 ## Quy ước
 
@@ -31,6 +31,12 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 | LPW-13 | không ghi (RB-101); rà soát 2026-11-29 | Test bug đã biết có phần đang đúng (RB-101 review-test-impl D1) | – | (Biến thể web hợp lệ: assertion phần đúng mang `CORRECT` "(dự kiến đúng)" + `gateThenFail()` ở cuối test, `tests/utils/known-bug.ts`: cổng chỉ lọc lỗi `CORRECT`, không phải `toHaveLength(0)`) `test.fail()` gọi **ở đâu trong test cũng đánh dấu cả test** là "dự kiến fail": lỗi `expect.soft` của phần **đang đúng** ghi trước đó (vd đăng nhập sai mà được cấp token) cũng thành "fail như dự kiến", test xanh (RB-101 review-test-impl D1) | (không ghi) | Test bug có phần kiểm đang đúng: gửi mọi biến thể → `expect.soft` phần đang đúng → **cổng cứng** `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần bug. Hoặc tách phần đang đúng thành TC dương tính riêng |
 | LPW-14 | 2026-11-27 → 28 | Ước lượng request RB-102 | Ước lượng ~864 request (cả `@full`), ~778 mặc định | Chạy thử script-gen thực tế **1015** request (+17 %, ngoài biên ±15 %): dọn dẹp lấy token mới cho **từng** booking (157 booking), TC tốn request chưa gắn `@full` | qa-reviewer (D1, B2); dùng chung 1 token cho cả lượt dọn, tag `@full` cho TC-013, TC-067 và mặc định bỏ nhóm này; đo lại lần chính thức: 977 (cả `@full`), ~889 mặc định | Ước lượng số request: đo lại sau lần chạy đầu, có biên sai số, tính cả dọn dẹp |
 | LPW-15 | 2026-11-29 | `defects.md` RB-101 và file tái hiện | Tạo file bằng công cụ trên Windows | Lưu **CRLF** (197 / 344 dòng), `build-rtm.mjs` tách theo `\n` nên đọc **0/4** trạng thái bug mà không báo lỗi (RB-102: 20/20) | qa-reviewer phát hiện; đổi sang LF; thêm `npm run check:docs` (8 kiểm tra tự động, chạy trước khi nộp review), bài học L20 | Chạy `npm run check:docs` trước khi nộp và trước khi review |
+| LPW-16 | 2026-12-16 | Khám phá web của đồ án đầu tiên dựng từ kit | Viết script khám phá dùng `getByTestId` | Code mẫu đặt `testIdAttribute: 'data-testid'`, hệ thống dùng `data-test`; sai cấu hình chỉ lộ khi locator chờ hết 30 giây ở bước khám phá | Đổi `testIdAttribute` theo hệ thống; đề xuất đưa vào kit | Thuộc tính test id điền ở phiếu setup-env trước khám phá; smoke bước 0 kiểm một phần tử mang thuộc tính đó (PW-12) |
+| LPW-17 | 2026-12-16 → 17 | Khám phá SPA trong ngân sách request | Chạy script khám phá trên hệ thống chạy cục bộ | Phiên khám phá đầu tiên dùng khoảng 930 request (trước khi có ngân sách); lần thăm dò sau dùng khoảng 450 request trong một phiên, vượt ngân sách 300; mỗi phiên mới của SPA tốn khoảng 65 request | Ghi ở `intake.md` và triage; chủ đồ án chấp nhận hồi tố | Đo chi phí một phiên mới trước khi lập kế hoạch; gom nhiều thao tác trong một lần tải trang, gọi API trực tiếp (pipeline web bước 1; PW-24) |
+| LPW-18 | 2026-12-16 | Viết assertion thông báo sai định dạng email | Dùng biểu thức `/valid email/` | Biểu thức khớp nhầm câu "Invalid email or password", test xanh giả | AI tự phát hiện khi tự chạy thử lúc viết code; sửa bằng `\b` | script-gen-playwright chạy thử có giới hạn trước khi giao (PW-39); biểu thức khớp thông báo phải loại được câu gần giống |
+| LPW-19 | 2026-12-16 | Test token giả của kiểm soát truy cập | Viết test đặt token giả rồi mở trang tài khoản bằng `page.goto('/#/account')` | Chỉ đổi hash nên ứng dụng không khởi động lại, guard luôn chuyển về trang đăng nhập: test xanh giả | review script-gen phát hiện; sửa bằng `about:blank` rồi tải đầy đủ; kiểm đột biến bằng token thật, test đỏ | Phiên giả mạo trên SPA: khởi động lại ứng dụng, kiểm đột biến một lần (PW-41) |
+| LPW-20 | 2026-12-16 | Test luồng gửi đăng nhập nhiều lần trong một phiên | Viết `submit()` chờ sự kiện response rồi chờ phần tử thông báo | Thông báo của lần gửi trước còn trên trang, lệnh chờ xong ngay, test đọc chữ cũ | review script-gen phát hiện (Lớn); `submit()` chờ response của chính lần gửi kết thúc, assertion tự thử lại, kiểm thêm body | Mỗi lần gửi chờ response của chính lần đó trước khi đọc thông báo (PW-40) |
+| LPW-21 | 2026-12-16 → 17 | Lần chạy chính thức có nhóm cần một worker | – | `test:run` chạy cả spec với số worker mặc định nên nhóm khoá tài khoản bị skip; tách hai lệnh thì RTM lấy lần chạy thiếu nhóm làm gốc, cảnh báo 15 khác 18 | review script-gen phát hiện; orchestrator giao hai lệnh, đếm tổng bằng tay | Nhóm cần cài đặt worker riêng chạy bằng `--serial=<tag>` trong cùng lần chạy chính thức (PW-20) |
 
 ## 2. Chi tiết
 
@@ -181,6 +187,64 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Lặp lại**: đồ án thứ hai (nguồn B ai-log #4, 2026-12-08): sửa hàng loạt tài liệu bằng `write_text` của Python trên Windows, file chuyển sang CRLF mà không báo; xử lý: thêm `.gitattributes` (`eol=lf`) và kiểm CRLF trong máy kiểm tài liệu. Sự cố không dùng Playwright nên bài học đúng cho mọi topic; mã giữ ở đây (một sự cố một mã), core trỏ từ `doc-standard-core.md` mục 12.
 - **Nguồn**: P ai-log #19; P qa-reviewer L20 (phần 1); B ai-log #4
 
+### LPW-16. Thuộc tính test id sai chỉ lộ khi khám phá
+
+- **Chuyện xảy ra**: code mẫu đặt `testIdAttribute: 'data-testid'`; hệ thống được test dùng `data-test`. Phiếu setup-env có ô "Thuộc tính test id" nhưng chưa điền trước khám phá, smoke của bước 0 chỉ kiểm trang chủ trả mã 2xx. Locator `getByTestId` đầu tiên của script khám phá chờ tới hết 30 giây mới báo không thấy phần tử.
+- **Xử lý**: đổi `testIdAttribute` theo thuộc tính thật của hệ thống.
+- **Bài học**: cấu hình sai không báo lỗi thì phải có một kiểm tra rẻ chạy sớm. Smoke ở bước 0 kiểm trang chủ có phần tử mang thuộc tính test id đã cấu hình; ô trên phiếu điền trước khi khám phá.
+- **Quy tắc liên quan**: PW-12
+- **Nguồn**: W bài học 4
+
+### LPW-17. Khám phá SPA tốn request hơn ước lượng
+
+- **Chuyện xảy ra**:
+  - phiên khám phá đầu tiên dùng khoảng 930 request trên hệ thống chạy cục bộ, trước khi ngân sách khám phá được chốt;
+  - một lần thăm dò sau đó đọc các trang con của tài khoản dùng khoảng 450 request trong một phiên, vượt ngân sách 300 request;
+  - đo lại cho thấy mỗi phiên trình duyệt mới của SPA tốn khoảng 65 request (script, style, font, ảnh, lời gọi API lúc khởi động); 18 TC mở phiên mới cho từng biến thể ước khoảng 3.000 request cho một lần chạy chính thức.
+- **Xử lý**: ghi số request đã dùng vào `intake.md` và triage; chủ đồ án chấp nhận hồi tố; các phiên sau gom nhiều thao tác trong một lần tải trang và gọi API trực tiếp để lấy dữ liệu, nằm trong ngân sách 300.
+- **Bài học**: với SPA, chi phí chính là số lần tải trang đầu, không phải số thao tác. Đo một phiên mới trước khi lập kế hoạch khám phá; ngân sách khám phá không dùng cho lần chạy chính thức, giới hạn của lần chạy chính thức đặt riêng.
+- **Quy tắc liên quan**: PW-09, PW-24; `pipeline-principles-core.md` mục 3.2 (ngân sách khám phá)
+- **Nguồn**: W ai-log #2, #6 (viết gọn, bỏ tên hệ thống); W bài học 6, 8
+
+### LPW-18. Biểu thức thông báo khớp nhầm câu gần giống
+
+- **Chuyện xảy ra**: assertion của thông báo sai định dạng email dùng biểu thức `/valid email/`. Câu "Invalid email or password" chứa chuỗi "valid email", nên test xanh khi trang hiện thông báo khác.
+- **Phát hiện**: AI tự phát hiện khi tự chạy thử lúc viết code test, trước lượt soát; kit lúc đó ghi script-gen "không chạy test".
+- **Xử lý**: sửa biểu thức bằng `\b` trong `tests/data/messages.ts`, có chú thích lý do.
+- **Bài học**: lần chạy thử của người viết code bắt được xanh giả mà đọc code dễ bỏ qua; lần chạy đó cần giới hạn để không thành nhiều lần chạy thử trước lần chạy chính thức.
+- **Quy tắc liên quan**: PW-39; C-02
+- **Nguồn**: W ai-log #5; W bài học 9, 14
+
+### LPW-19. Đổi hash không khởi động lại SPA, test token giả xanh giả
+
+- **Chuyện xảy ra**: test token giả ghi token vào storage của trình duyệt rồi mở trang tài khoản bằng `page.goto('/#/account')` khi đang ở trang đăng nhập. Chỉ phần sau dấu `#` đổi, nên đây là điều hướng trong cùng tài liệu; ứng dụng không khởi động lại, không đọc token giả, guard luôn chuyển về trang đăng nhập. Test xanh dù sản phẩm có nhận token giả hay không.
+- **Phát hiện**: review script-gen (Lớn).
+- **Xử lý**: mở `about:blank`, kiểm đã ở trang trống, rồi tải đầy đủ trang tài khoản; kiểm đột biến bằng token thật, test đỏ như yêu cầu; sau đó kiểm đột biến cổng `CORRECT` của PW-18 một lần.
+- **Bài học**: test phiên giả mạo trên SPA chỉ có nghĩa khi ứng dụng khởi động lại với giá trị giả; kiểm đột biến một lần chứng minh test fail được.
+- **Quy tắc liên quan**: PW-41; PW-18; C-02
+- **Nguồn**: W ai-log #4; W review script-gen L1, N10
+
+### LPW-20. Đọc thông báo của lần gửi trước
+
+- **Chuyện xảy ra**: luồng khoá tài khoản gửi đăng nhập sai nhiều lần trong cùng phiên. `submit()` chờ sự kiện response (có header là xong, giao diện chưa chắc đã xử lý body), rồi chờ phần tử thông báo; thông báo của lần trước vẫn hiện nên lệnh chờ xong ngay và hàm đọc thông báo trả chữ cũ.
+- **Phát hiện**: review script-gen (Lớn).
+- **Xử lý**: `submit()` đăng ký chờ response trước khi bấm, chờ response của mọi lời gọi của lần gửi kết thúc, rồi mới chờ dấu hiệu kết quả; kiểm thông báo bằng assertion tự thử lại; TC khoá kiểm thêm body của chính lần gửi.
+- **Bài học**: trong vòng lặp gửi form, dấu hiệu "đã xong" phải thuộc về chính lần gửi; phần tử còn lại từ lần trước không phải dấu hiệu.
+- **Quy tắc liên quan**: PW-40
+- **Nguồn**: W review script-gen L2; W bài học 13
+
+### LPW-21. Nhóm một worker bị skip ở lần chạy chính thức
+
+- **Chuyện xảy ra**:
+  - nhóm khoá tài khoản cần một worker (seed lại dữ liệu, khoá tài khoản dùng chung trong nhóm) nên tự skip khi số worker khác 1;
+  - `npm run test:run -- <feature> --official` chạy cả spec với số worker mặc định, nhóm này bị skip;
+  - lần chạy chính thức phải tách hai lệnh (`--grep-invert <tag>`, rồi `--grep <tag> --workers=1`); script ghi lần đầu là `full`, RTM lấy nó làm lần chạy gốc và cảnh báo số test (15) khác số TC automatable (18), dù sau khi gộp mọi TC đều có kết quả.
+- **Phát hiện**: review script-gen (Nhỏ); cảnh báo của RTM ở bước 7.
+- **Xử lý**: orchestrator giao executor hai lệnh và đếm tổng số test bằng tay; triage ghi giới hạn của script RTM.
+- **Bài học**: cài đặt worker là phần của lần chạy chính thức; script phải chạy các nhóm trong một lần chạy và một file kết quả, và lần chạy đã lọc bớt test không được ghi là `full`.
+- **Quy tắc liên quan**: PW-20; C-04
+- **Nguồn**: W review script-gen N8; W bài học 12
+
 ## Nguồn
 
 - Mục 1, 2: nguồn P: `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; nguồn P: `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào".
@@ -188,3 +252,4 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - Cột "Lần sau soi chỗ nào" của mục không có dòng L: rút từ dòng "Bài học" hoặc "Xử lý" của cùng mục ai-log, trỏ mã quy tắc.
 - LPW-13: thêm tóm tắt nguồn P: `docs/audit-test-fail-l18.md` mục 1, 2, 4 (số liệu và mẫu 5 bước giữ nguyên văn).
 - Gộp cặp ai-log và L: #9 với L2, L3; #10 với L4, L5; #14 với L15; #19 với L20 (phần CRLF). Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
+- LPW-16 → LPW-21: nguồn W ([sources-core.md](sources-core.md) mục 1, 2.8): `docs/ai-log.md` #2, #4, #5, #6 và biên bản review script-gen của đồ án, viết gọn; tên hệ thống, tên feature và địa chỉ cục bộ của đồ án không ghi vào kit.

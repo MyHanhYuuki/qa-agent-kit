@@ -1,11 +1,11 @@
 # Chuẩn tài liệu (doc-standard-core)
 
-Quy ước trình bày file Markdown của đồ án và của kit: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, ký hiệu, README thư mục.
+Quy ước trình bày file Markdown của đồ án và của kit: mở đầu, thân bài, nguồn, mã, file agent, sơ đồ, ghi file bằng script, ký hiệu, README thư mục, giọng văn.
 
 - **Áp dụng cho**: mọi file md của đồ án và của kit
 - **Máy kiểm**: máy kiểm tài liệu của topic; ở repo kit: `tools/check-kit.mjs`
 - **Quy tắc liên quan**: C-29 đến C-34 ([rules-core.md](rules-core.md))
-- **Nguồn**: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–14)
+- **Nguồn**: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (mục 1–7); K (mục 8–14); W (mục 15)
 
 ## 1. Khung chung
 
@@ -30,7 +30,7 @@ Quy tắc:
 5. **Không đổi tên heading có sẵn** (link `file.md#anchor` từ file khác, RTM trỏ tới `### BUG-xx: …`). Heading mới không được trùng tên heading có sẵn trong file.
 6. **Không mất thông tin**: mọi thứ bỏ khỏi phần mở đầu được chuyển (viết gọn lại, giữ nguyên số liệu, mã, link) vào một mục `##` ở mục 3, hoặc vào mục có sẵn đúng chủ đề. Khi chuyển, sửa luôn câu dẫn chiếu kiểu "xem phần đầu `x.md`" ở file khác (trừ file review: biên bản giữ nguyên).
 7. **Parser phải đọc như cũ**: không thêm dòng bắt đầu bằng `- **AC-n**:` ngoài mục AC, không thêm dòng bảng bắt đầu bằng `| BUG-xx` / `| [BUG-xx]`, không thêm heading `### BUG-xx:` ngoài bug report. Chạy máy kiểm tài liệu và script RTM của topic (đồ án mẫu: `npm run check:docs -- <feature>` và `npm run rtm -- <feature>`): số liệu `rtm.md` không đổi.
-8. Giọng văn: tài liệu nghiệp vụ, trung tính. Không nhắc tới đối tượng đọc hay mục đích trình bày dự án.
+8. Giọng văn: tài liệu nghiệp vụ, trung tính. Không nhắc tới đối tượng đọc hay mục đích trình bày dự án. Quy tắc đầy đủ ở mục 15.
 
 ## 2. Bộ nhãn dùng chung
 
@@ -50,7 +50,7 @@ Quy tắc:
 | `## Quy ước` | ký hiệu, ý nghĩa trạng thái / cột / mã cần để đọc bảng chính | ngay trước bảng chính (được phép đứng ngay sau phần mở đầu) |
 | `## Phương pháp` | cách làm, cách kiểm, lần chạy, tái hiện, công cụ, số request | sau nội dung chính |
 | `## Ghi chú` | quyết định, quy tắc áp dụng, lưu ý bảo mật, ghi chú lẻ | cuối file (trước `## Lịch sử thay đổi`) |
-| `## Lịch sử thay đổi` | "sửa sau review…", chạy lại, bổ sung theo ngày | cuối cùng |
+| `## Lịch sử thay đổi` | "sửa sau review…", chạy lại, bổ sung theo ngày; mỗi dòng: ngày, thay đổi, lý do (mục 15) | cuối cùng |
 
 Tên mục cụ thể hơn được phép khi chủ đề rõ (vd `## Quy tắc biến thể và cấp số`, `## Thông tin lần chạy`, `## Môi trường và chuẩn bị chung`).
 
@@ -65,7 +65,7 @@ Thư mục kết quả của feature ở đồ án mẫu là `qa-runs/<feature>/
 | `q-and-a.md` | Phiếu hỏi đáp duy nhất của feature: ai hỏi, ai trả lời, ở HITL nào; chia theo màn hình / endpoint | Tổng hợp (dòng · câu · blocking · Answered / Open · tham chiếu); Chốt (HITL, ngày); Liên quan | Ý nghĩa trạng thái, cột "Loại", mã O / IMP / BUG / TVP, cột "Đề xuất" → `## Quy ước`; quy tắc chung không hỏi lại, bug không phụ thuộc câu trả lời → `## Quy tắc chung (không hỏi PO)`; "sửa sau review" → `## Lịch sử thay đổi` |
 | `known-issues.md` | Bug và vấn đề thấy trong lúc phân tích, trước khi chạy test; mỗi bug phải có test bắt được | Bug (số lượng, dải BUG id, số trống tiếp theo); Severity (High / Medium / Low); Trạng thái (HITL xác nhận); Bước sau (`defects.md`); Nguồn | Quy tắc biến thể / số mới, số tạm → `## Quy tắc biến thể và cấp số`; ý nghĩa cột → câu dẫn dưới `## Bug đã biết…`; tóm tắt HITL → mục `## Quyết định HITL #n` có sẵn |
 | `improvements.md` | Đề xuất cải tiến: không phải bug theo AC, gửi PO xem xét đưa vào backlog | Số đề xuất (IMP-01 → n, theo mức ưu tiên); Trạng thái (HITL chốt là cải tiến); Liên quan | Bảng chính → `## Danh sách đề xuất`; giải thích quyết định HITL → `## Ghi chú`; "sửa sau review" → `## Lịch sử thay đổi` |
-| `test-data.md` | Danh mục dữ liệu test: mỗi TD-xx mô tả dữ liệu, giá trị và TC dùng nó | Mã dữ liệu (TD-01 → n, MSG-01 → n); Thông tin đăng nhập (chỉ tên biến môi trường); Expected theo HITL nào; Kiểm trên hệ thống thật (số lượt, ngày); Liên quan | Ký hiệu + quy tắc mật khẩu → `## Quy ước`; bảng chính → `## Danh mục dữ liệu`; nhật ký kiểm trên hệ thống thật → `## Kiểm lại trên API thật` (web: `## Kiểm lại trên trang thật`) |
+| `test-data.md` | Danh mục dữ liệu test: mỗi TD-xx mô tả dữ liệu, giá trị và TC dùng nó | Mã dữ liệu (TD-01 → n, MSG-01 → n); Thông tin đăng nhập (chỉ tên biến môi trường); Expected theo HITL nào; Kiểm trên hệ thống thật (số lượt, ngày); Liên quan | Ký hiệu + quy tắc mật khẩu → `## Quy ước`; bảng chính → `## Danh mục dữ liệu`; nhật ký kiểm trên hệ thống thật → `## Kiểm lại trên API thật` (web: `## Kiểm lại trên trang thật`); chi tiết cài đặt chưa quan sát → `## Giá trị quan sát trên hệ thống` (mục 15) |
 | `triage.md` | Báo cáo phân loại kết quả lần chạy chính thức `<run>` | Phạm vi (feature, loại lần chạy); Kết quả (TC, Passed / Failed, flaky, script-issue, bug mới); Môi trường (env, request, dọn dẹp); Quyết định (HITL #3); Nguồn (file run) | Lệnh, thời gian, tên lần chạy, thống kê teardown → `## Thông tin lần chạy` (sau `## Summary`) |
 | `defects.md` | Bug report của các defect đã duyệt ở HITL #3; mỗi bug có bước tái hiện, mong đợi / thực tế, bằng chứng | Số bug + dải id; Severity; Priority; Trạng thái; Người báo / ngày; Bằng chứng (lần chạy + tái hiện độc lập); Liên quan | Môi trường, điều kiện trước, khối `bash` chuẩn bị, dữ liệu chung, tần suất → `## Môi trường và chuẩn bị chung` (ngay sau `## Tổng hợp`); lần chạy, evidence, tái hiện độc lập, biến thể mới → `## Phương pháp và bằng chứng`; ticket tạm, quan hệ biến thể với feature khác → `## Ghi chú` |
 | `rtm.md` (sinh bởi script RTM của topic) | Do script in | Lần chạy; Nguồn | Không sửa tay |
@@ -80,7 +80,7 @@ Tên file là của đồ án mẫu; đồ án mới giữ vai của file, đặ
 
 | File | Câu mô tả | Khối số liệu chính | Chuyển xuống |
 |---|---|---|---|
-| `tong-quan-du-an.md` | Hồ sơ dự án: mục đích, công cụ, tiến độ theo bài, số liệu nổi bật | Cập nhật; Phạm vi (hệ thống đã test); Số liệu (TC, bug, feature); Liên quan (kế hoạch kiểm thử, quy trình) | "Đọc file này đầu tiên", phân biệt với kế hoạch → `## Ghi chú` hoặc mục 1 |
+| `tong-quan-du-an.md` | Hồ sơ dự án: mục đích, công cụ, tiến độ theo bài, số liệu nổi bật | Cập nhật; Phạm vi (hệ thống đã test, hai dòng bản công khai và môi trường chạy test theo mục 15); Số liệu (TC, bug, feature); Liên quan (kế hoạch kiểm thử, quy trình) | "Đọc file này đầu tiên", phân biệt với kế hoạch → `## Ghi chú` hoặc mục 1 |
 | `ke-hoach-kiem-thu.md` (khung: [template-test-plan-core.md](template-test-plan-core.md)) | Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết | Phiên bản · Ngày; Người duyệt · Trạng thái; Phạm vi (hệ thống); Khung (ISO/IEC/IEEE 29119-3, rút gọn); Liên quan (thuật ngữ) | "Thời điểm viết", phân biệt với hồ sơ dự án → `## Ghi chú` |
 | Tài liệu quy trình, `mcp.md` | Giải thích quy trình / cấu hình, nêu nguồn chuẩn | Cập nhật; Nguồn chuẩn (luật gốc, khi lệch thì nguồn đúng); File đối chiếu; Phạm vi | Câu giải thích dài → mục 1 |
 | `test-summary-report.md` (tiếng Anh ở đồ án mẫu; khung: [template-test-completion-report-core.md](template-test-completion-report-core.md)) | One sentence: what was tested, which results | Prepared by · Date; Scope (lessons, systems); Results (TC, Passed / Failed, bugs by severity); Source | Method notes → `## Notes` |
@@ -161,7 +161,7 @@ Kiểm:
 
 | Loại | Mã | Ví dụ | Thứ tự số |
 |---|---|---|---|
-| Quy tắc core | `C-nn` | `C-07` | v0.1: theo thứ tự mục trong file; về sau: số trống tiếp theo, không chèn |
+| Quy tắc core | `C-nn` | `C-07` | v0.1: theo thứ tự mục trong file; về sau: số trống tiếp theo (luật số dưới bảng) |
 | Quy tắc topic | `PW-nn` (topic `web-api-playwright`) | `PW-03` | như trên |
 | Bài học core | `LC-nn` | `LC-05` | theo ngày xảy ra |
 | Bài học topic | `LPW-nn` | `LPW-02` | theo ngày xảy ra |
@@ -170,7 +170,11 @@ Kiểm:
 | Quy tắc, bài học của topic v0.2 | `SEC-` / `LSEC-` (`security-web-api`), `PF-` / `LPF-` (`performance-k6`), `DB-` / `LDB-` (`database-sql`), `MOB-` / `LMOB-` (`mobile-appium`), `AI-` / `LAI-` (`ai-chatbot-llm`); ghi ở nhãn **Mã topic** của pipeline | `SEC-03`, `LPF-01` | như quy tắc, bài học core; mỗi topic bắt đầu từ `-01` |
 | Topic sau | mã viết tắt 2–3 chữ ghi trong pipeline của topic; bài học thêm chữ `L` phía trước | `XY-nn`, `LXY-nn` | |
 
-- Không đổi số, không dùng lại số; quy tắc bỏ thì để khối với dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do`.
+- **Luật số** (nơi duy nhất; file khác trỏ về đây; Bắt buộc, quyết định chủ kit 33):
+  - mã mới lấy số trống tiếp theo; không đổi số, không dùng lại số, không chèn;
+  - "không chèn" nói về **số**: không chen một số vào giữa dải đã cấp, không đánh lại số;
+  - **vị trí** của khối mới theo chủ đề: khối đặt ở mục hợp nội dung, nên số trong một file có thể không liền thứ tự (vd PW-39 đặt sau PW-20);
+  - quy tắc bỏ thì để khối với dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do`.
 - Không dùng `LLM-` làm tiền tố của kit (trùng mã OWASP `LLM01:2026`); không dùng `PERF-` (4 chữ).
 - **Họ checklist của qa-reviewer** (G-13):
   - họ chung ở agent qa-reviewer (`CK-PLAN`, `CK-REQ`, `CK-TD`, `CK-HITL`, `CK-TI`, `CK-DEF`, `CK-RT`, `CK-FINAL`, `CK-CR`, `CK-CI`, họ tiếp nhận `CK-INT`); họ riêng của topic ở `checklist-<topic>.md` của topic;
@@ -290,9 +294,43 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 - **Link đúng ở cả hai chỗ**: README được copy chỉ làm link Markdown tới file **cùng thư mục mà sau khi copy vẫn nằm cùng `docs/qa-kit/`** (README của `core/` link file core, README của topic link file md của topic), bằng tên trần. Mọi file khác (agent, lệnh, code mẫu, file của thư mục khác) ghi tên trong dấu \`…\`, không làm link. README chỉ ở kit được dùng đường dẫn tương đối trong kit.
 - **Bản đồ của đồ án**: `docs/qa-kit/README.md` sinh lúc mở đồ án từ khung `template-qa-kit-map-core.md` (khung không copy giữ tên).
 
+## 15. Giọng văn của tài liệu
+
+Tài liệu của đồ án là hồ sơ nghiệp vụ: người trong đội hay người đọc chuyên môn đọc, hiểu và chia sẻ được mà không cần biết pipeline hay cuộc trao đổi đã tạo ra nó. Tài liệu viết như lời nhắc, xen lịch sử các bước hay dày mã nội bộ thì chỉ người viết đọc được. (Khuyến nghị; W bài học 15, 16)
+
+- **Áp dụng cho**: file kết quả của feature, `intake.md`, kế hoạch test, báo cáo hoàn tất, README và `docs/` của đồ án (trừ `docs/qa-kit/`); ở kit: khung `template-*` (tài liệu của đồ án dựng từ đó).
+- **Không áp dụng cho**: file agent, lệnh điều phối, `CLAUDE.md` (lời dặn cho agent); biên bản ở `reviews/` (giữ nguyên theo ngày); README, file core và file topic khác của kit (danh mục quy tắc tra theo mã, mã nguồn tra ở `sources-core.md`; theo mục 1–14).
+- Máy kiểm vẫn cảnh báo chữ hẹn theo bước ở mọi file copy vào `docs/qa-kit/` (K20 của kit), để máy kiểm tài liệu của đồ án không cảnh báo từ ngày đầu.
+
+Quy tắc:
+
+1. **Trình bày sự thật, không nhắc việc.** Thân bài ghi định nghĩa, giá trị đã biết, quy tắc kèm lý do. Câu nhắc ("nhớ kiểm lại", "đọc sau"), việc phải làm tiếp và lời dặn agent không ghi vào tài liệu; lời dặn agent chỉ nằm ở file agent, lệnh điều phối và `CLAUDE.md`.
+2. **Thân bài là trạng thái hiện tại.** Giá trị chưa biết ghi bằng trạng thái ở đúng chỗ của nó, không ghi tên bước sẽ điền.
+   - Ví dụ: chi tiết cài đặt chưa quan sát nằm ở mục `## Giá trị quan sát trên hệ thống` của `test-data.md`; cột Trạng thái nhận `Chưa quan sát` hoặc `Đã quan sát` kèm căn cứ (`O-xx`, lần chạy, ngày).
+   - Diễn biến (sửa sau review, chạy lại, đổi quyết định) vào mục `## Lịch sử thay đổi` ở cuối file (mục 3); mỗi dòng: ngày, thay đổi, lý do.
+3. **Mã nội bộ giải thích ở lần đầu.** Mã quy tắc, bài học, checklist (`C-nn`, `PW-nn`, `CK-…`) lần đầu xuất hiện trong một tài liệu đi kèm vài chữ nói nội dung. Một câu không xếp quá hai mã liền nhau; cần nhiều mã thì đưa vào cột hay dòng **Căn cứ** riêng. Mã sản phẩm của feature (`AC-n`, `TC-xxx`, `BUG-xx`) đã giải thích ở `## Quy ước` thì dùng thẳng.
+4. **Câu đầy đủ, giọng trung tính**: có chủ ngữ, không lối nói chuyện, không xưng hô ("mình", "bạn"), không viết tắt kiểu ghi chú.
+5. **Tiêu đề nói nội dung, mỗi ý một dòng** (mục 7).
+6. **Hệ thống được test nêu bằng hai dòng tách bạch** ở mọi tài liệu giới thiệu hệ thống cho người đọc (README của đồ án, `intake.md`, kế hoạch test, báo cáo hoàn tất), vì người đọc không mở được địa chỉ cục bộ:
+   - **Bản công khai để tham khảo**: link công khai của cùng phiên bản; không có thì repo nguồn; không có cả hai thì ghi "Không có".
+   - **Môi trường chạy test**: nơi test thật sự chạy; khác bản công khai thì ghi lý do (vd tránh tác động lên hệ thống dùng chung, cần dữ liệu đặt lại được).
+
+Mẫu:
+
+| Không đạt: ghi chú, nhắc việc | Đạt: trình bày cho đội |
+|---|---|
+| `Token lưu ở đâu thì đợi lúc viết code đọc lại rồi sửa TC-007 (PW-42, LPW-19, CK-SG-16).` | Dòng của bảng "Giá trị quan sát trên hệ thống": `Nơi lưu token phiên` · `Chưa quan sát` · `TC-007 kiểm hành vi đăng nhập, không phụ thuộc nơi lưu`. Căn cứ ghi một lần: test case không đoán chi tiết cài đặt chưa quan sát (PW-42). |
+| `TC-005 sửa lại sau review lượt 2 vì reviewer thấy expected hẹp, giờ nhận cả 400.` | Thân bài: `Kết quả mong đợi: HTTP 400 hoặc danh sách rỗng (câu trả lời Q4).` Mục "Lịch sử thay đổi": `2026-12-10` · `TC-005 nhận cả hai kết quả` · `khớp câu trả lời Q4, theo review test-impl`. |
+
+Kiểm:
+
+- **Người**: qa-reviewer ở review cuối (CK-FINAL-05).
+- **Máy**: máy kiểm tài liệu của topic cảnh báo câu hẹn theo số bước ngoài mục "Lịch sử thay đổi" (đồ án mẫu: `npm run check:docs`, kiểm tra 11, chỉ cảnh báo); ở repo kit, `tools/check-kit.mjs` K24 báo Lỗi khi câu đó nằm trong khung tài liệu, file agent hay lệnh điều phối.
+
 ## Nguồn
 
 - Mục 14: quyết định chủ kit 22 (nguồn K).
+- Mục 9 "Luật số": quyết định chủ kit 33 (soát bài học W, RW-10).
 - Mục 1–7: nguồn P: `docs/chuan-mo-dau-tai-lieu.md` (commit `867d71c`), nguyên văn trừ: tiêu đề và phần mở đầu của file (viết lại cho kit); đường dẫn, lệnh của đồ án mẫu đổi thành dạng chung kèm "đồ án mẫu"; link tới `qa-runs/` đổi thành chữ; mức review ở mục 4 đổi sang chữ (quyết định chủ kit 8); khung bài học ở mục 6 bỏ biểu tượng.
 - Mục 8, 9, 11: hướng dẫn hợp nhất v0.1 của PM (mục 2.2–2.7, 5.2) và quyết định chủ kit 5, 12, 13 (nguồn K); 4 dòng `classDef` từ nguồn P: `docs/ai-agent-workflow.md` mục 2.
 - Mục 10: chuẩn file agent của hướng dẫn hợp nhất v0.1 (nguồn K); quyết định chủ kit 7.
@@ -300,3 +338,4 @@ Mỗi thư mục của kit có `README.md` nói thư mục chứa gì và nối 
 - Sửa ở v0.2 (cụm 8-0): mục 8 nguồn B (quyết định chủ kit 25), mã chuẩn ngoài (K-05); mục 9 tiền tố topic v0.2 (G-01, hướng dẫn PM v0.2 mục 1.5), họ checklist (G-13), `RN-nn` (đề xuất tiếp nhận của PM, quyết định chủ kit 30).
 - Mục 13: quyết định chủ kit 8, 13; nguồn P: `docs/ke-hoach-kiem-thu.md` mục 10 (nhãn tiến độ bằng chữ).
 - Mục 9 ý cuối: ADD-02 theo kết luận soát QA.
+- Mục 15: bài học 15, 16 của đồ án W ([sources-core.md](sources-core.md) mục 2.8); viết bằng lời của kit, mẫu không đạt / đạt là ví dụ dựng lại, không chép từ đồ án.

@@ -83,6 +83,7 @@ Bảng tra nhanh thuật ngữ đúng với mọi kiểu test và thuật ngữ 
 | **AI agent** | AI được giao vai trò cụ thể, có công cụ riêng, tự làm nhiều bước | `test-design`, `healer-playwright` |
 | **Orchestrator** | Thành phần điều phối, gọi các agent theo thứ tự | `/qa-orchestrator` |
 | **HITL** (Human-in-the-loop) | Điểm quy trình tự động dừng lại để người duyệt | HITL #1, #2, #3 |
+| **Chủ đồ án** | Người có quyền quyết cao nhất ở các cổng HITL của một đồ án; tên ghi ở dòng **Người duyệt** của `CLAUDE.md` đồ án và ô "Chủ đồ án" của phiếu setup-env. Chỉ chủ đồ án ủy quyền một cổng cho agent và điền ngày xác nhận ở bảng "Cổng ủy quyền" của `q-and-a.md` (`pipeline-principles-core.md` mục 3) | Người dùng mở đồ án, đóng vai QA lead |
 | **Tiếp nhận, HITL #0** | Bước `[0a]` của mọi topic: agent `intake` đọc lời yêu cầu và tài liệu sẵn có, ghi `intake.md` (phạm vi, đích được phép, câu hỏi); HITL #0 "Tiếp nhận và cho phép" là cổng người duyệt chốt phiếu đó, luôn trước request đầu tiên tới hệ thống (`pipeline-principles-core.md` mục 3.2) | Chưa dùng ở đồ án mẫu (thêm ở v0.2) |
 | **Danh sách đích được phép** (allowlist) | Các host được phép gửi request, tải, quét; chốt ở HITL #0, ghi vào phiếu setup-env; ngoài danh sách (bên thứ ba, production chưa cho phép) thì máy chặn (C-47) | `127.0.0.1:3000` của hệ thống chạy cục bộ |
 | **`RN-nn`** (ghi chú của người yêu cầu) | Mỗi lưu ý của người yêu cầu trong `intake.md` một mã, kèm loại (phạm vi, ràng buộc, trọng tâm, thông tin) và chỗ kiểm, để truy được tới viewpoint, TC | `RN-01`: không dùng tài khoản quản trị (ràng buộc) |

@@ -15,6 +15,8 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 4. Tài khoản chỉ ghi tên và vai; mật khẩu, token chỉ ở `.env` (C-39). Tên tài khoản có thể là email demo công khai; email đó vào danh sách email được phép của đồ án để máy kiểm riêng tư không chặn (topic `web-api-playwright`: `allowedEmails` của `qa-targets.json`).
 5. Tài liệu nguồn có bí mật: không chép, ghi "file + mục có bí mật", đề xuất tên biến; ghi vào rủi ro dự án là bí mật đã lộ, đề xuất thu hồi hoặc đổi, nêu trong phiếu HITL #0 ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.2).
 6. Một yêu cầu trải nhiều topic: mỗi topic một `intake.md`, người duyệt chọn thứ tự.
+7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: ô chưa biết ghi `Thiếu` hay `Giả định`, không ghi bước sẽ điền; thay đổi sau HITL #0 ghi ở mục "Lịch sử thay đổi".
+8. Cổng được ủy quyền cho agent (HITL #0, kể cả bổ sung, #1, #2, #3): dòng mốc dạng câu chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền", mốc dạng giá trị (cột `status`) giữ giá trị; người được ủy quyền, phạm vi, ngày, hạn và ngày xác nhận của chủ đồ án ghi ở bảng "Cổng ủy quyền" cuối `q-and-a.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3); không có cổng ủy quyền thì bảng ghi "Không có".
 
 ## Khung
 
@@ -26,7 +28,7 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 - **Người yêu cầu**: <tên / vai>, <ngày>
 - **Topic**: <topic> (lý do ở mục 3)
 - **Trạng thái**: <chờ HITL #0 / đã chốt>
-- **Chốt HITL #0**: <ngày>, <người duyệt> (gộp: "gộp HITL #1, <ngày>, <người duyệt>")
+- **Chốt HITL #0**: <ngày>, <người duyệt> (gộp: "gộp HITL #1, <ngày>, <người duyệt>"; ủy quyền: "ủy quyền cho <agent>, xem bảng Cổng ủy quyền của q-and-a.md")
 
 ## 1. Yêu cầu nguyên văn
 > <lời yêu cầu, chép nguyên văn; đường dẫn máy, email riêng thay bằng `<…>` kèm "(đã che)">
@@ -42,7 +44,8 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 | Feature | <tên theo quy ước của `pipeline-<topic>.md`> | <…> | <Xác nhận / Giả định (AI đặt theo quy ước) / Thiếu> |
 | Topic | <topic>; lý do: <công cụ, loại đích> | <…> | <…> |
 | Công cụ | <…> | <…> | <…> |
-| URL môi trường | <URL>; loại <test / staging / production>; <dùng chung / riêng> | <…> | <…> |
+| Bản công khai để tham khảo | <link công khai của cùng phiên bản; không có thì repo nguồn; không có cả hai: "Không có"> | <…> | <…> |
+| Môi trường chạy test | <URL>; loại <test / staging / production>; <dùng chung / riêng>; <lý do khi khác bản công khai> | <…> | <…> |
 | Tài khoản | <tên tài khoản, vai>; biến bí mật <TÊN_BIẾN> | <…> | <…> |
 
 ## 4. Nguồn spec
@@ -63,6 +66,7 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 
 - Bí danh loopback (khi có đích cục bộ): <`localhost`, `127.0.0.1`, `::1` cùng cổng là một đích: có / không>
 - Ngân sách request khám phá: <số, đề xuất>
+- Giới hạn request của lần chạy chính thức: <số mỗi lần chạy, hoặc "không giới hạn" cho đích loopback riêng; tách khỏi ngân sách khám phá>
 
 ## 7. Ghi chú của người yêu cầu
 | Mã | Nguyên văn | Loại | Kiểm ở đâu |
@@ -89,6 +93,11 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 
 ## 12. Mục thêm của topic (khi topic cần)
 <RoE (security), cho phép tải (performance): khung ở `pipeline-<topic>.md` mục 5.1>
+
+## Lịch sử thay đổi
+| Ngày | Thay đổi | Lý do |
+|---|---|---|
+| <yyyy-mm-dd> | <…> | <…> |
 ````
 
 ## Hướng dẫn điền theo mục
@@ -104,6 +113,8 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 | 8 | Thứ tự ưu tiên tạm khi mâu thuẫn và khi nào là blocking | `pipeline-principles-core.md` mục 3.2 |
 | 11 | Chỉ ô đọc được từ tài liệu; ô khác ghi `Thiếu`, hỏi một lần ở HITL #0 | C-19 |
 
+- Mục 3: hệ thống được test ghi hai dòng tách bạch, bản công khai để tham khảo và môi trường chạy test, kèm lý do khi khác nhau (`doc-standard-core.md` mục 15).
+- Mục 6: giới hạn request của lần chạy chính thức là dòng riêng, không tính vào ngân sách khám phá; đích loopback riêng có thể ghi "không giới hạn" (`pipeline-principles-core.md` mục 3.2).
 - Con số "khoảng 8 file" là Khuyến nghị, chỉnh sau lần chạy thử của kit. (Khuyến nghị; đề xuất tiếp nhận của PM mục 2.3)
 
 ## Khung q-and-a.md
@@ -116,7 +127,7 @@ Một phiếu câu hỏi cho cả feature (C-19); mọi mục dùng cùng một 
 Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời ở HITL #0, mục "Bước 1" ở HITL #1.
 
 - **Chốt HITL #0**: <ngày>, <người duyệt>
-- **Chốt HITL #1**: <ngày>, <người duyệt>
+- **Chốt HITL #1**: <ngày>, <người duyệt> (ủy quyền: "ủy quyền cho <agent>, xem bảng Cổng ủy quyền")
 - **Tổng hợp**: N câu (blocking: <Qn>) · Answered a · Open b
 
 ## Tiếp nhận (HITL #0)
@@ -136,13 +147,25 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 
 ### Câu hỏi non-blocking
 (cùng bảng)
+
+## Cổng ủy quyền
+| Cổng | Người được ủy quyền | Phạm vi | Ngày ủy quyền | Hạn xác nhận | Ngày xác nhận của chủ đồ án |
+|---|---|---|---|---|---|
+| <HITL #0 / HITL #0 (bổ sung n) / HITL #1 / HITL #2 / HITL #3; không có thì ghi "Không có"> | <agent> | <quyết gì> | <yyyy-mm-dd> | <yyyy-mm-dd> | <yyyy-mm-dd; trống khi chưa xác nhận> |
+
+## Lịch sử thay đổi
+| Ngày | Thay đổi | Lý do |
+|---|---|---|
+| <yyyy-mm-dd> | <…> | <…> |
 ````
 
 - Agent `intake` ghi mục "Tiếp nhận"; test-design ghi mục "Bước 1"; câu mới sau HITL #1 (`spec-gap`) thêm mục "Sau HITL #1" cùng bảng.
 - Người tạo câu điền Câu hỏi, Context, Đề xuất, Ảnh hưởng, để `Open`; người duyệt điền Trả lời, đổi sang `Answered`.
+- Bảng "Cổng ủy quyền" là nơi duy nhất ghi ủy quyền cổng của feature (`pipeline-principles-core.md` mục 3): orchestrator thêm dòng khi chủ đồ án ủy quyền, chủ đồ án điền ngày xác nhận; review cuối (CK-FINAL-06) và báo cáo hoàn tất đọc bảng này.
 
 ## Nguồn
 
 - Khung và hướng dẫn điền: đề xuất tiếp nhận của project-manager mục 2.2 → 2.5, 4 (bản lưu `reviews/proposal-intake-v0.2-pm.md`, chỉ ở kit); quyết định chủ kit 30 (cổng HITL #0, agent `intake`), 32 (nguồn spec, cách đọc, cài thêm phải được đồng ý).
 - Mục 6, 12: quyết định chủ kit 25, 30 (RoE, cho phép tải là mục của phiếu HITL #0).
 - Sửa sau chạy thử cụm 8-0: đích `scheme://host:cổng`, bí danh loopback, ngân sách khám phá (mục 6), che phần riêng tư trong nguyên văn (mục 1), nhãn tên do AI đặt (mục 3), bí mật lộ, email demo, khung `q-and-a.md` gộp mục "Tiếp nhận" với bước 1: soát cụm 8-0 R8-01, R8-07, R8-09, R8-12, R8-15 → R8-17 (`reviews/review-kit-v0.2-8-0.md`, chỉ ở kit).
+- Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 3 (bài học 16), giới hạn request của lần chạy chính thức ở mục 6 (bài học 8, BL-36), ủy quyền HITL #0 và dòng xác nhận (bài học 18), mục "Lịch sử thay đổi" và cách dùng ý 7 (bài học 15).

@@ -221,6 +221,8 @@ Review cấp repo: `reviews/review-test-plan.md` của đồ án.
 - [ ] **CK-FINAL-02** Số liệu khớp giữa `test-cases.csv`, `triage.md`, `defects.md`, `rtm.md` (tự đếm lại, C-14)
 - [ ] **CK-FINAL-03** Mọi link tương đối mở được; không còn tên cũ sau khi đổi tên; quét thông tin cá nhân và bí mật sạch (C-39)
 - [ ] **CK-FINAL-04** Feature dùng được làm mẫu cho feature sau
+- [ ] **CK-FINAL-05** Tài liệu của feature đọc được như hồ sơ cho đội (`docs/qa-kit/doc-standard-core.md` mục 15): thân bài là trạng thái hiện tại, không câu nhắc việc hay hẹn theo bước, diễn biến ở mục "Lịch sử thay đổi", mã nội bộ có giải thích ở lần đầu; hệ thống được test nêu bằng hai dòng bản công khai và môi trường chạy test (Khuyến nghị; W bài học 15, 16)
+- [ ] **CK-FINAL-06** Mọi dòng của bảng "Cổng ủy quyền" ở `q-and-a.md` có người được ủy quyền, phạm vi, hạn xác nhận và ngày xác nhận của chủ đồ án; ngày còn trống thì điều kiện xong của feature chưa đạt (`docs/qa-kit/pipeline-principles-core.md` mục 3) (Khuyến nghị; W bài học 18)
 
 ### Báo cáo hoàn tất (CK-CR; bước 9) (Khuyến nghị; ADD-07, TPL-01)
 - [ ] **CK-CR-01** Theo khung `docs/qa-kit/template-test-completion-report-core.md` (CTFL v4.0.1 mục 5.3.2): tiêu chí ra từng dòng, sai lệch so với kế hoạch, trở ngại, số liệu, rủi ro và bug chưa sửa, bài học
@@ -287,3 +289,4 @@ Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 th
 - Mục 1 ý 14: ADD-02 bản QA sửa. Mục 3.2: thêm giám sát và điều khiển (O ISTQB CTFL v4.0.1 mục 1.4.1; F-35).
 - Sửa ở v0.2 (cụm 8-0): `tools:` bỏ công cụ MCP, ghép lúc copy theo `mcp-<topic>.md` mục 3 (CK-KICKOFF-21); họ CK-SG, CK-EXEC, CK-HEAL, CK-API và lệnh riêng của ý 12, 13 chuyển nguyên văn sang `checklist-web-api-playwright.md`, mã giữ nguyên (hướng dẫn PM v0.2 mục 3.7; G-13 của bản gộp hướng dẫn v0.2); họ mới CK-INT (quyết định chủ kit 30).
 - Mục 8: thay bảng L1 – L21 bằng lời dẫn tới file bài học của kit (hướng dẫn hợp nhất v0.1 của PM mục 4.2; L `MyHanhThem/README.md`: mục 8 để trống cho từng dự án).
+- CK-FINAL-05, 06: bài học 15, 16, 18 của đồ án đầu tiên dựng từ kit (nguồn W, `docs/qa-kit/sources-core.md` mục 2.8); mã mới lấy số trống tiếp theo của họ.

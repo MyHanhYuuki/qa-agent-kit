@@ -25,7 +25,7 @@ flowchart LR
     TO[/"topics/topic/<br/>pipeline, rules, lessons, setup-env"/]
     ST[/"topics/topic/starter/<br/>code mẫu"/]
     CM["commands/<br/>qa-orchestrator"]
-    AS["agents/<br/>7 agent"]
+    AS["agents/<br/>9 agent"]
     CK(["tools/check-kit.mjs"])
     RV[/"reviews/<br/>biên bản soát kit"/]
     LOG[/"CHANGELOG.md, BACKLOG.md"/]

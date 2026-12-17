@@ -9,7 +9,7 @@ Khung trống của `docs/qa-kit/README.md`: bản đồ file kit đã copy vào
 
 ## Cách dùng
 
-1. Copy **chỉ phần trong khối khung** dưới (giữa hai dòng ` ```` `) vào `docs/qa-kit/README.md`, thay mọi ô giữ chỗ: `<vX.Y.Z>` (phiên bản kit), `<topic>`, `<số agent>`; phần "Cách dùng" và "Nguồn" của file mẫu này không copy.
+1. Copy **chỉ phần trong khối khung** dưới (giữa hai dòng ` ```` `) vào `docs/qa-kit/README.md`, thay mọi ô giữ chỗ: `<vX.Y.Z>` (nhãn phiên bản kit, [pipeline-principles-core.md](pipeline-principles-core.md) mục 7), `<topic>`, `<số agent>`; phần "Cách dùng" và "Nguồn" của file mẫu này không copy.
    - `<br/>` trong sơ đồ Mermaid là ngắt dòng, không phải ô giữ chỗ: giữ nguyên.
    - Tên agent không có ô giữ chỗ: sơ đồ ghi chung `.claude/agents/`, danh sách agent nằm ở nhãn **Agent tham gia** của `pipeline-<topic>.md`.
 2. Bảng "File trong `docs/qa-kit/`" ghi đúng file đã copy; sơ đồ giữ nguyên hình khối; topic có thư mục kết quả khác `qa-runs/<feature>/` thì đổi tên thư mục trong sơ đồ theo `pipeline-<topic>.md`.
@@ -133,7 +133,7 @@ Câu hỏi hay gặp và nơi trả lời (số mục theo topic <topic>).
 ## Không sửa ở đây
 
 - Không sửa tài liệu trong `docs/qa-kit/` khi đang làm đồ án; ghi đề xuất vào `docs/ai-log.md`.
-- Phiên bản kit đã copy ghi ở `CLAUDE.md` và mục #1 của `docs/ai-log.md`.
+- Nhãn phiên bản kit đã copy ghi ở `CLAUDE.md` và mục #1 của `docs/ai-log.md`, cùng giá trị dòng **Phiên bản kit** ở trên.
 ````
 
 ## Nguồn

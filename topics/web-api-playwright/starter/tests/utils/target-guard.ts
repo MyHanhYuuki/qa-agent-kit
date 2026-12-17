@@ -21,6 +21,8 @@ import type { APIRequestContext, BrowserContext } from '@playwright/test';
 export type TargetFile = {
   /** Approved targets, one origin each: `http://127.0.0.1:4200`. Role and evidence live in intake.md section 6. */
   targets: { origin: string; role?: string }[];
+  /** Shape example shipped with the starter; never read as a target. Delete it once `targets` is filled. */
+  _example_targets?: { origin: string; role?: string }[];
   /** localhost ≡ 127.0.0.1 ≡ [::1] on the same scheme and port (HITL #0 question). Default true. */
   loopbackAliases?: boolean;
   /** Exploration request budget of step 1 (HITL #0); informative for the counter. */
@@ -60,12 +62,35 @@ export function parseTarget(entry: string): string {
 
 export type TargetConfig = { targets: string[]; loopbackAliases: boolean; explorationBudget?: number };
 
+const ENTRY_FORMAT = '{ "origin": "scheme://host:cổng", "role": "…" }';
+
+/**
+ * Origins of the `targets` array of qa-targets.json. Every entry must be an object with a string `origin`; anything else
+ * (a bare URL string, a missing origin) stops with the index and the expected shape, instead of a TypeError later.
+ */
+export function originsOf(targets: unknown, file = TARGETS_FILE): string[] {
+  if (targets === undefined) return [];
+  if (!Array.isArray(targets)) throw new Error(`${file}: "targets" phải là mảng dạng [${ENTRY_FORMAT}] (C-47).`);
+  return targets.map((t: unknown, i) => {
+    const origin = t && typeof t === 'object' && !Array.isArray(t) ? (t as { origin?: unknown }).origin : undefined;
+    if (typeof origin !== 'string') throw new Error(`${file}: targets[${i}] = ${JSON.stringify(t)} sai dạng: mỗi đích là ${ENTRY_FORMAT} (C-47).`);
+    return origin;
+  });
+}
+
 /** Reads QA_ALLOWED_TARGETS (override) or qa-targets.json from the project root (cwd). Missing file → empty list. */
 export function loadTargets(cwd = process.cwd(), env: NodeJS.ProcessEnv = process.env): TargetConfig {
   const file = path.join(cwd, TARGETS_FILE);
-  const json: Partial<TargetFile> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  let json: Partial<TargetFile> = {};
+  if (fs.existsSync(file)) {
+    try {
+      json = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      throw new Error(`${TARGETS_FILE} không phải JSON hợp lệ: ${(e as Error).message} (C-47).`);
+    }
+  }
   const fromEnv = (env.QA_ALLOWED_TARGETS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-  const raw = fromEnv.length ? fromEnv : (json.targets ?? []).map((t) => t.origin);
+  const raw = fromEnv.length ? fromEnv : originsOf(json.targets);
   return { targets: raw.map(parseTarget), loopbackAliases: json.loopbackAliases !== false, explorationBudget: json.explorationBudget };
 }
 
@@ -87,7 +112,7 @@ export function assertAllowedUrl(url: string, cfg: TargetConfig = config()): voi
 /** Throws before any test runs when the list is empty or a base URL points outside it. */
 export function assertTargets(urls: (string | undefined)[], cfg: TargetConfig = config()): void {
   if (!cfg.targets.length) {
-    throw new Error(`Danh sách đích trống: ghi ${TARGETS_FILE} từ phiếu setup-env (sau HITL #0) hoặc đặt QA_ALLOWED_TARGETS (C-47).`);
+    throw new Error(`Danh sách đích trống: ghi "targets" của ${TARGETS_FILE} từ phiếu setup-env (sau HITL #0), mỗi đích ${ENTRY_FORMAT} (mẫu ở khoá "_example_targets"), hoặc đặt QA_ALLOWED_TARGETS (C-47).`);
   }
   const bad = urls.filter((u): u is string => !!u && !isAllowedUrl(u, cfg));
   if (bad.length) throw new Error(`Base URL ngoài danh sách đích được phép (C-47): ${bad.join(', ')}. Được phép: ${cfg.targets.join(', ')}`);

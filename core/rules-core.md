@@ -15,10 +15,10 @@ Quy tắc làm việc đúng với mọi kiểu test, hợp nhất từ đồ á
   - **Khuyến nghị**: chỉ có nguồn O hoặc ý của kit chưa chạy thật, hoặc đề xuất soát của kit chưa được chủ kit chốt. Agent làm theo khi điều kiện áp dụng có mặt; bỏ qua thì ghi lý do trong file đầu ra của bước.
 - **Nguồn**: mã nguồn (P, L, O, K, B) định nghĩa ở [sources-core.md](sources-core.md) mục 1. Mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer) ghi ở dòng này; tìm `R14` hay `#19` bằng grep là ra.
 - Chi tiết riêng của đồ án mẫu (SauceDemo, Restful Booker, `BUG-61`, ngày chốt quyết định) chỉ nằm ở dòng **Vì sao** hoặc dòng có chữ "Ví dụ (đồ án mẫu)"; đồ án mới thay bằng giá trị của mình.
-- Mã không đổi số, không dùng lại số. Quy tắc bỏ thì giữ khối, thêm dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do` và liệt kê ở mục 14.
+- Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9 (số trống tiếp theo, không đổi, không dùng lại; khối đặt theo chủ đề). Quy tắc bỏ thì giữ khối, thêm dòng `- **Trạng thái**: đã bỏ ở vX.Y, lý do` và liệt kê ở mục 14.
 - Mức phát hiện của review viết bằng chữ: **Nghiêm trọng**, **Lớn**, **Nhỏ**, **Nghi ngờ** (định nghĩa ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 4). Severity của bug (Critical / High / Medium / Low) là thang khác (C-16).
 - **Thứ tự hiệu lực giữa các file**: khi hai file của kit nói khác nhau về cùng một việc, file đứng trước thắng:
-  1. `rules-core.md` và `rules-<topic>.md` (giữa hai file này: quy tắc topic thắng, lý do ghi ở quy tắc topic);
+  1. `rules-core.md` và `rules-<topic>.md` (giữa hai file này: quy tắc topic thắng, lý do ghi ở quy tắc topic); topic có **Topic nền** thì `rules-<topic nền>.md` cũng copy và đọc, xếp giữa core và topic (quyết định chủ kit 34);
   2. `pipeline-principles-core.md` và `pipeline-<topic>.md` (giữa hai file này: file topic thắng);
   3. lệnh điều phối `qa-orchestrator.md`;
   4. file agent.
@@ -374,15 +374,16 @@ Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác
 - **Quy tắc**: **Trình bày tài liệu chuẩn, đọc vào hiểu ngay**, theo [doc-standard-core.md](doc-standard-core.md):
   - Mở đầu mọi file Markdown theo [doc-standard-core.md](doc-standard-core.md): sau `# Tiêu đề` là 1 câu mô tả + 3–6 dòng `- **Nhãn**: giá trị` (≤ ~80 từ), không `>`, không emoji; chi tiết đặt ở mục `##` riêng. Không viết câu về đối tượng đọc ("cho ai xem").
   - Lịch sử, quyết định, phương pháp chuyển xuống mục `## Quy ước` / `## Phương pháp` / `## Ghi chú` / `## Lịch sử thay đổi`, không xóa.
-  - Thân bài theo mục 7 của chuẩn đó (máy kiểm tài liệu của topic cảnh báo khi sai trình bày; đồ án mẫu: `npm run check:docs` có 11 kiểm tra, kiểm tra số 11 cảnh báo khi sai trình bày).
+  - Thân bài theo mục 7 của chuẩn đó (máy kiểm tài liệu của topic cảnh báo khi sai trình bày; đồ án mẫu: `npm run check:docs` có 12 kiểm tra, kiểm tra số 11 cảnh báo khi sai trình bày).
   - Mỗi ý một dòng (≤ ~300 ký tự). Từ 3 ý cùng loại thì dùng danh sách: `1.` cho bước, `-` cho ý ngang hàng; không viết `1. … · 2. …` hay `Bước 3: … Bước 4: …` liền một dòng.
   - Các khối `**Nhãn**:` cách nhau 1 dòng trống; ý con lùi lề; tô đậm chỉ số liệu / kết luận chính.
   - Ý con lùi lề tối đa 2 cấp; ô bảng ≤ ~300 ký tự.
   - Sửa trình bày thì kiểm "không đổi chữ" và sinh lại RTM phải ra số cũ.
+  - Giọng văn theo mục 15 của chuẩn đó: thân bài là trạng thái hiện tại, không câu nhắc việc hay chữ hẹn theo bước, mã nội bộ giải thích ở lần đầu. (Khuyến nghị; W bài học 15)
 - **Vì sao**: đầu file là khối trích dẫn 100–1500 từ trộn đủ thứ, bug report một nhãn một dòng dài 1700 ký tự đọc "một lèo"; người dùng (2026-12-01) đánh giá thiếu chuyên nghiệp.
 - **Kiểm bằng**: máy kiểm tài liệu của topic; reviewer ở mọi lượt review (nguyên tắc 9 của luật vận hành, [pipeline-principles-core.md](pipeline-principles-core.md) mục 2).
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Quy ước tài liệu" ý 2, 3; L R31
+- **Nguồn**: P `CLAUDE.md` "Quy ước tài liệu" ý 2, 3; L R31; W bài học 15 (ý giọng văn)
 
 ### C-30. Ngôn ngữ tài liệu theo quy ước của đồ án
 - **Quy tắc**: Ngôn ngữ tài liệu ghi trong `CLAUDE.md` của đồ án và dùng thống nhất. Ví dụ (đồ án mẫu): tài liệu tiếng Việt; README và báo cáo tổng kết (`docs/test-summary-report.md`) tiếng Anh.

@@ -3,7 +3,7 @@
 Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwright: code test, kết quả chạy, vòng healer, test API, cùng lệnh máy kiểm và chạy thử của reviewer.
 
 - **Ai dùng**: qa-reviewer, đọc cùng họ chung ở agent qa-reviewer mục 5
-- **Họ**: `CK-SG` (14), `CK-EXEC` (11), `CK-HEAL` (4), `CK-API` (9); mã giữ nguyên như v0.1
+- **Họ**: `CK-SG` (17), `CK-EXEC` (12), `CK-HEAL` (4), `CK-API` (9); mã của v0.1 giữ nguyên
 - **Đích khi copy**: `docs/qa-kit/checklist-web-api-playwright.md`
 - **Họ chung** (`CK-PLAN`, `CK-REQ`, `CK-TD`, `CK-HITL`, `CK-TI`, `CK-DEF`, `CK-RT`, `CK-FINAL`, `CK-CR`, `CK-CI`, `CK-INT`): agent qa-reviewer
 
@@ -47,6 +47,9 @@ Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwr
   - assertion chỉ kiểm có tồn tại (`toBeDefined`, `toBeTruthy` trên status) mà không kiểm giá trị; expected tính bằng chính công thức sản phẩm dùng; `expect` nằm trong `catch`; mock / route giả chính thứ đang test (PW-30); mọi TC của một luồng đều là đường thành công;
   - câu hỏi nhanh: "đổi `>=` thành `>` hay bỏ một bước ghi ở sản phẩm thì test này có đỏ không?" Mức do reviewer chấm như mọi phát hiện.
 - [ ] **CK-SG-14** Thao tác ghi thành công kiểm bằng nguồn độc lập (PW-33); fixture dọn dữ liệu sau khi đã lưu evidence, dọn lỗi phải báo (PW-34). (Khuyến nghị)
+- [ ] **CK-SG-15** Gửi form nhiều lần trong một phiên: mỗi lần chờ response của chính lần gửi rồi mới đọc thông báo; thông báo kiểm bằng assertion tự thử lại, có dấu hiệu chỉ lần này có (PW-40, LPW-20). (Khuyến nghị)
+- [ ] **CK-SG-16** Test phiên giả mạo (token, cookie giả) khởi động lại ứng dụng bằng một lần tải trang đầy đủ, không chỉ đổi hash; có bằng chứng kiểm đột biến một lần (PW-41, LPW-19). (Khuyến nghị)
+- [ ] **CK-SG-17** Báo cáo giao việc liệt kê các lần chạy thử của script-gen-playwright (lệnh, số test, kết quả, số request) và số lần nằm trong giới hạn của PW-39; không lần nào ghi vào `qa-runs/`. (Khuyến nghị)
 
 ## 3. Kết quả chạy (CK-EXEC; executor-playwright)
 
@@ -63,6 +66,7 @@ Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwr
 - [ ] **CK-EXEC-09** Kết quả của lần chạy evidence (`run-results/evidence-*.json`) khớp kết quả RTM dùng; evidence chụp trên đúng code hiện tại. (Khuyến nghị; soát QA v0.1 SQ-A03)
 - [ ] **CK-EXEC-10** Test tay: mỗi TC làm tay có lý do M1–M7, phiên trình duyệt mới, kết quả trong `manual-*.json` và mục "Chạy tay" của `triage.md`; kết quả M2, M7 có người duyệt xác nhận (`confirmed_by` trong `manual-*.json`; RTM không còn "Chờ xác nhận"). (Khuyến nghị; soát QA v0.1 SQ-B02, SQ-C02, R2-04)
 - [ ] **CK-EXEC-11** Phase 0 đã chạy trước lần chạy chính thức; không đạt thì cả lần chạy ghi Blocked (môi trường), có lệnh và lỗi nguyên văn, `labels.json` gắn `env-issue`. (Khuyến nghị; soát QA v0.1 SQ-B02)
+- [ ] **CK-EXEC-12** Nhóm cần cài đặt worker riêng chạy trong cùng lần chạy chính thức bằng `--serial=<tag>`: file kết quả có `groups`, tổng số test các nhóm bằng số dự kiến, nhóm có tag không bị skip vì số worker (PW-20, LPW-21). (Khuyến nghị)
 
 ## 4. Vòng healer (CK-HEAL; healer-playwright) (Khuyến nghị; F-07)
 
@@ -97,4 +101,5 @@ Dòng của họ chung (agent qa-reviewer mục 5) ghi "quy tắc topic"; ở to
 - Mục 2 → 5: chuyển nguyên văn từ agent qa-reviewer mục 5 (kit v0.1.0; gốc: nguồn P: `.claude/agents/qa-reviewer.md` (`867d71c`), checklist thêm mã `CK-<bước>-nn` theo quyết định chủ kit 5); mã không đổi; dòng dài của CK-SG-10, 11, 13, CK-EXEC-03 tách ý thành dòng con, giữ chữ.
 - Mục 1: nguyên văn ý 12, 13 của agent qa-reviewer mục 1 (nguồn P), phần lệnh riêng của topic; ý 13 tách dòng con.
 - Mục 6: phần riêng của topic chuyển từ CK-TD-09, CK-TI-07, CK-DEF-08, CK-CI-01 của agent qa-reviewer (v0.2 cụm 8-0 phần C1), mã không đổi.
+- CK-SG-15 → 17, CK-EXEC-12: bài học của nguồn W (PW-39, PW-40, PW-41, PW-20), mã mới lấy số trống tiếp theo của họ.
 - Lý do tách: hướng dẫn PM v0.2 mục 3.1, 3.7; G-13 của bản gộp hướng dẫn v0.2; quyết định chủ kit 24. Các dòng thêm của v0.1 (CK-SG-13, 14, CK-EXEC-06 → 11, CK-HEAL, CK-API-08, 09) giữ nguồn như ở agent qa-reviewer v0.1: [sources-core.md](sources-core.md) mục 7.

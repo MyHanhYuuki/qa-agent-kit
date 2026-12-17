@@ -8,10 +8,12 @@
 // Inputs: qa-runs/<feature>/**, tests/specs/<feature>.spec.ts, tests/repro/<feature>.repro.ts (optional), tests/data/bugs.ts
 // Checks (each prints ✅ / ❌ ERROR / ⚠️ WARN with file:line, exit code 1 if any ERROR):
 //   1 line endings (CRLF)   2 relative markdown links (target exists, stays inside the project)   3 CSV column count
-//   4 TC ids csv <-> spec   5 AC traceability   6 BUG ids across files
+//   4 TC ids csv <-> spec (an automatable TC still `draft` without a test is a WARN, not an ERROR)   5 AC traceability
+//   6 BUG ids across files
 //   7 bug status: readable AND one value of the bug life cycle (BUG_STATUSES, same rule as build-rtm)   8 privacy
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
-//   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines
+//   11 body layout, WARN only (docs/qa-kit/doc-standard-core.md section 7): long prose line, inline list, glued **Label** lines;
+//      a placeholder bound to a pipeline step ("chờ bước 3", "quan sát ở bước 3") outside "## Lịch sử thay đổi" (section 15)
 //   12 intake.md of step [0a] (template-intake-core.md): file present; "Chốt HITL #0" mark filled once later steps exist;
 //      "Đích được phép" lists at least one target; unfilled <…> cells (WARN); q-and-a.md tables use the one header
 //   Check 8 allows e-mails of reserved test domains (RFC 2606 / 6761: example.com/.net/.org, .test, .invalid, .example,
@@ -242,6 +244,8 @@ function checkTcIds(c) {
   for (const tc of tcs) {
     if (tc.automation_feasibility !== 'automatable') continue;
     const n = inSpec(tc.tc_id).length ? inSpec(tc.tc_id) : literal(tc.tc_id);
+    // A draft TC (not approved at HITL #2) may have no test yet: script-gen writes code for approved TCs only.
+    if (!n.length && tc.status === 'draft') { out.push(warn(`${c.rel(csvFile)}:${tc.line}`, `${tc.tc_id} còn draft, chưa có test (chờ duyệt ở HITL #2)`)); continue; }
     if (n.length !== 1) out.push(err(`${c.rel(csvFile)}:${tc.line}`, `${tc.tc_id} automatable nhưng spec có ${n.length} test (cần đúng 1)${n.length ? ` ở dòng ${n.map((x) => x.line).join(', ')}` : ''}`));
   }
   for (const t of tests) if (!csvIds.has(t.id)) out.push(err(`${c.rel(c.specPath)}:${t.line}`, `${t.id} có trong spec nhưng không có trong test-cases.csv`));
@@ -388,17 +392,25 @@ function checkForbidden(c) {
 // docs/qa-kit/doc-standard-core.md section 7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
 // Scope: hand-written docs only. Skipped: reviews/ (dated records), evidence/ and rtm.md (generated), .claude/ (agent rules).
 const LAYOUT_MAX = 400; // visible chars of one prose line (outside tables / code; link targets not counted)
+// doc-standard-core.md section 15: the body states the current status; a value not known yet is a status ("Chưa quan sát"),
+// not a promise tied to a step number. History lines may name steps.
+// Same literal as tools/check-kit.mjs of the kit (its check K20 compares the two). Inline code spans are skipped (a quoted
+// sentence); gate names ("chờ HITL #0") are valid status values, not promises.
+const STEP_PLACEHOLDER = /(?<!\p{L})(?:(?:chờ|đợi|đọc|bổ sung|quan sát|điền|xem lại|cập nhật)(?: lại)? (?:ở |tại |sau |đến |tới )?bước \[?\d|(?:chờ|đợi) (?:đến |tới |sau )?(?:lúc|khi) viết (?:code|script)|sẽ (?:\p{L}+ ){1,3}(?:ở |tại |sau )bước \[?\d)/iu;
 function checkLayout(c) {
   const out = [];
   const skip = (f) => /[\\/](reviews|evidence|\.claude)[\\/]/.test(f) || /[\\/]rtm\.md$/.test(f);
   const isLabel = (s) => /^\*\*[^*]+\*\*/.test(s);
   for (const f of c.files.filter((x) => ext(x) === '.md' && !skip(x))) {
     const lines = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').split('\n');
-    let fence = false;
+    let fence = false, history = false;
     lines.forEach((ln, i) => {
       if (/^\s*(```|~~~)/.test(ln)) { fence = !fence; return; }
-      if (fence || /^\s*(\||#|<a )/.test(ln) || !ln.trim()) return;
+      if (!fence && /^## /.test(ln)) history = /^## (Lịch sử thay đổi|Change history)/i.test(ln);
       const where = `${c.rel(f)}:${i + 1}`;
+      const promise = !fence && !history && !/^\s*#/.test(ln) && ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER);
+      if (promise) out.push(warn(where, `chữ hẹn theo bước "${promise[0]}": ghi trạng thái hiện tại (vd "Chưa quan sát"), diễn biến vào "## Lịch sử thay đổi" (doc-standard-core.md mục 15)`));
+      if (fence || /^\s*(\||#|<a )/.test(ln) || !ln.trim()) return;
       const shown = ln.replace(/\]\(<?[^)>]*>?\)/g, ']').length; // a link [text](url) counts as [text]
       const items = Math.max((ln.match(/(?:^|[\s:·(])\d{1,2}\. (?=\S)/g) || []).length, (ln.match(/[Bb]ước \d/g) || []).length);
       if (shown > LAYOUT_MAX) out.push(warn(where, `dòng văn xuôi ${shown} ký tự (> ${LAYOUT_MAX}): tách mỗi ý một dòng hoặc dùng danh sách`));

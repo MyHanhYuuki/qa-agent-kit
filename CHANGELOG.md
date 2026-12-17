@@ -28,21 +28,21 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục | Số | Dải mã, ghi chú |
 |---|---|---|
 | Quy tắc core | 50 | `C-01` → `C-50` (+4) |
-| Quy tắc topic web-api-playwright | 38 | không đổi; PW-07 trỏ C-48 |
+| Quy tắc topic web-api-playwright | 42 | `PW-01` → `PW-42`; PW-07 trỏ C-48; +4 ở đợt bài học đồ án W (PW-39 → PW-42) |
 | Bài học core | 24 | `LC-01` → `LC-24` (+5, nguồn B) |
-| Bài học topic web-api-playwright | 15 | không đổi; LPW-15 thêm dòng **Lặp lại** |
+| Bài học topic web-api-playwright | 21 | `LPW-01` → `LPW-21`; LPW-15 thêm dòng **Lặp lại**; +6 ở đợt bài học đồ án W (LPW-16 → LPW-21) |
 | Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
 | Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
 | Sơ đồ theo topic web-api-playwright | 9 | trong `topics/web-api-playwright/` |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
 | Sơ đồ Mermaid | 19 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2) |
-| Mục checklist của qa-reviewer | 94 | +7 (`CK-INT-01` → `07`); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Mục checklist của qa-reviewer | 100 | +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
 | Họ mã checklist của qa-reviewer | 15 | +1 (`CK-INT`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 9 | +2 (`intake`, `project-manager`) |
 | Lệnh điều phối | 1 | `commands/qa-orchestrator-web-api-playwright.md`, copy thành `/qa-orchestrator` |
-| File trong kit | 92 | +12 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`) |
+| File trong kit | 93 | +13 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`; đợt bài học W: `reviews/review-kit-v0.2-lessons-w.md`) |
 
 **Thêm**
 
@@ -140,6 +140,92 @@ Một lần chạy thử kickoff thật trên Toolshop cục bộ tới HITL #1,
 - Code mẫu: bỏ Page Object, tài khoản, URL, biến `RB_*` và mã ticket của hệ thống cũ khỏi fixture, cấu hình, chú thích script; `testIdAttribute` mặc định `data-testid`; ESLint chặn `browser.newContext()` trực tiếp; repro-kit gắn chặn đích (R8-03, R8-05).
 - Agent: `intake` (đích, tên feature, che nguyên văn, bí mật lộ, khuôn câu hỏi), `test-design` (khuôn `q-and-a.md` trỏ core), `project-manager` ("Dùng khi" ở đồ án chỉ khi topic liệt kê, R8-22).
 - Phiếu setup-env: đích `scheme://host:cổng`, bí danh loopback, ngân sách khám phá, email demo, thiếu tác giả commit (R8-19); tooling mục 2, 3, 6; README code mẫu (câu "khám phá qua MCP" ghi chưa kiểm chứng, R8-23); `tools/README.md` (K25); `reviews/README.md`.
+
+### Bài học đồ án W: topic và code mẫu (2026-12-18)
+
+Đưa về kit bài học phần topic và code mẫu của đồ án đầu tiên dựng từ kit (nguồn W mới, `core/sources-core.md` mục 1, 2.8): bài học 1, 3, 4, 6, 8–14, 17; bài học 5, 7 không cần đổi; bài học 2, 15, 16, 18 (chuẩn tài liệu và khung) ở đợt riêng. Quy tắc và bài học mới có hiệu lực Khuyến nghị vì mới gặp ở một đồ án (`core/lessons-learned-core.md` mục 3.3).
+
+- **Số liệu**: quy tắc topic 42 (+4), bài học topic 21 (+6), mục checklist của qa-reviewer 98 (+4); bảng ở mục "Cụm 8-0 phần A" ghi tổng hiện tại (`node tools/check-kit.mjs --stats`)
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --name=trial-web-lessons`; `npm ci`, typecheck, lint 0 lỗi; 16 test đơn vị pass; `check:docs` 0 lỗi; `check-kit --project` 0 Lỗi; hệ thống mẫu chạy cục bộ: smoke thuộc tính test id đỏ với `data-testid`, xanh với thuộc tính thật; `test:run --serial` ghi một file, 2 + 1 test, nhóm có tag không bị skip
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; kiểm mới của K21 (tên gói giữ chỗ) đã chứng minh báo Lỗi bằng bản copy sửa tạm ngoài repo
+
+**Thêm**
+
+- PW-39 script-gen-playwright chạy thử có giới hạn (một lần mỗi nhóm, chạy lại riêng test đã sửa); lần chạy chính thức vẫn của executor-playwright, vì lần chạy thử không có file kết quả, `code_hash` và do người viết code tự chấm (bài học 9, 14).
+- PW-40 gửi form nhiều lần trong một phiên: chờ response của chính lần gửi; PW-41 phiên giả mạo trên SPA: tải lại đầy đủ từ trang trống, kiểm đột biến một lần (bài học 13); PW-42 test case không đoán chi tiết cài đặt chưa quan sát (bài học 10).
+- LPW-16 → LPW-21: thuộc tính test id sai chỉ lộ khi khám phá, khám phá SPA tốn request, biểu thức khớp nhầm câu gần giống, đổi hash không khởi động lại SPA, đọc thông báo của lần gửi trước, nhóm một worker bị skip.
+- CK-SG-15 → 17, CK-EXEC-12 ở `checklist-web-api-playwright.md`.
+- Code mẫu: `--serial=<tag>` cho `run-tests.mjs` và `run-evidence.mjs` (hàm `runPlaywright` ở `scripts/lib/run-summary.mjs`: hai nhóm, một file kết quả, trường `groups`); smoke thứ hai của `tests/seed.spec.ts` kiểm thuộc tính test id; khoá `_example_targets` trong `qa-targets.json`; `loadTargets` báo chỉ số và dạng đúng khi phần tử sai dạng hay file không phải JSON, có test đơn vị.
+- `tools/kickoff-copy.mjs --name` đặt tên gói `package.json`, `package-lock.json` (mặc định: tên thư mục đã chuẩn hoá); K21 báo Lỗi khi còn `<ten-do-an>`.
+- Nguồn W ở `core/sources-core.md` mục 1, bảng đích mục 2.8.
+
+**Sửa**
+
+- `run-tests.mjs`: lần chạy có `--grep-invert` do người gọi truyền ghi `scope` `subset:không <biểu thức>`, không còn là `full`; `build-rtm.mjs` so lần chạy gốc theo TC id thay cho so số test, thông báo hết hiệu lực nói rõ sửa chú thích cũng tính, thông báo thiếu lần chạy full nhắc `--serial` (bài học 12, 17).
+- `check-docs.mjs` kiểm 4: TC `automatable` còn `draft` chưa có test là cảnh báo, không phải lỗi (bài học 11).
+- PW-12 smoke kiểm thuộc tính test id; PW-20 nhóm một worker chạy bằng `--serial`, không sửa `tests/` sau lần chạy chính thức (chọn luật thay cho bỏ chú thích khỏi băm, lý do ở khối); PW-24 ước lượng request của web tính theo số phiên mới.
+- `pipeline-principles-core.md` mục 3.2: ngân sách khám phá không áp cho lần chạy chính thức; giới hạn của lần chạy chính thức đặt riêng ở HITL #0, đích loopback riêng được ghi "không giới hạn" (bài học 8).
+- Pipeline web: bước 0 (tên gói, smoke test id), bước 1 (chi phí một phiên mới, cách tiết kiệm request), bước 2 (PW-42), bước 3 (dòng "Chạy thử", lượt 2 đọc `git diff`, TC `draft`), bước 4 (`--serial`), bảng vai.
+- Phiếu setup-env: ô thuộc tính test id điền trước khám phá, ô giới hạn request của lần chạy chính thức, ô ngân sách khám phá chỉ cho khám phá; tooling mục 3, 4, 6; README code mẫu; agent script-gen-playwright, executor-playwright; `agents/README.md`; CK-KICKOFF-07; `tools/README.md`.
+- BL-36 → BL-38 mới.
+
+### Bài học đồ án W: chuẩn tài liệu và khung (2026-12-18)
+
+Đưa về kit bài học 2, 15, 16, 18 của đồ án W (`core/sources-core.md` mục 2.8) và nhận BL-36. Tài liệu sinh từ khung phải đọc được như hồ sơ cho đội: trạng thái hiện tại trong thân bài, diễn biến ở mục "Lịch sử thay đổi", không câu nhắc việc hay chữ hẹn theo bước. Phần thêm có hiệu lực Khuyến nghị vì mới gặp ở một đồ án.
+
+- **Số liệu**: mục checklist của qa-reviewer 100 (+2: CK-FINAL-05, 06); họ `CK-FINAL` 6; quy tắc, bài học, mục checklist mở và đóng đồ án không đổi (`node tools/check-kit.mjs --stats`)
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --name=trial-voice` (59 file, khuôn trạng thái của lệnh điều phối mang `v0.1.0`); `npm ci`, typecheck, lint 0 lỗi; 16 test đơn vị pass; `check:docs` 0 lỗi, 0 cảnh báo; `check-kit --project` 0 Lỗi, 0 Cảnh báo; bản copy đã xoá
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; kiểm mới đã chứng minh bằng dữ liệu hỏng dựng tạm ngoài repo rồi xoá: K17 (số cứng ở `kit_version`), K24 (chữ hẹn theo bước trong file agent), K20 (cùng mẫu ở file copy, Cảnh báo), K21 (`<vX.Y.Z>` còn ở lệnh điều phối của bản copy), `check-docs.mjs` kiểm 11 (hai cảnh báo ở thân bài, không cảnh báo dòng ở mục "Lịch sử thay đổi")
+
+**Thêm**
+
+- `doc-standard-core.md` mục 15 "Giọng văn của tài liệu": trình bày sự thật thay cho lời nhắc, lời dặn agent chỉ ở file agent, lệnh điều phối, `CLAUDE.md`; thân bài là trạng thái hiện tại, diễn biến vào "Lịch sử thay đổi"; mã nội bộ giải thích ở lần đầu, không xếp quá hai mã trong một câu; câu đầy đủ, giọng trung tính; hai dòng "Bản công khai để tham khảo" và "Môi trường chạy test"; mẫu không đạt / đạt (bài học 15, 16).
+- `pipeline-principles-core.md` mục 3 ý "Ủy quyền cổng": người được ủy quyền, hạn xác nhận, dòng `Xác nhận của chủ đồ án`; cổng chưa xác nhận chưa tính là đóng cho điều kiện xong của feature; mục 12.3 ghi mốc của cổng ủy quyền (bài học 18).
+- CK-FINAL-05 (tài liệu của feature theo mục 15), CK-FINAL-06 (cổng ủy quyền đã xác nhận) ở agent qa-reviewer; pipeline web mục 11 thêm một dòng điều kiện xong.
+- Mục "Giá trị quan sát trên hệ thống" của `test-data.md` (khuôn ở agent test-impl): chi tiết cài đặt chưa quan sát ghi trạng thái `Chưa quan sát` / `Đã quan sát` kèm căn cứ.
+- Khung `intake.md`: hai dòng bản công khai và môi trường chạy test (mục 3), dòng giới hạn request của lần chạy chính thức tách khỏi ngân sách khám phá (mục 6, BL-36), dòng ủy quyền và xác nhận ở mốc HITL #0, mục "Lịch sử thay đổi"; khung `q-and-a.md` cùng dạng mốc ủy quyền và mục "Lịch sử thay đổi".
+- Khung kế hoạch test (mục 2.1 hai dòng, mục 7 tiêu chí cổng ủy quyền, mục 10 dòng ủy quyền, "Lịch sử thay đổi"), khung báo cáo hoàn tất (mục 2 hai dòng, tiêu chí cổng ủy quyền, "Change history"), khung requirement web (hai dòng ở mở đầu, "Lịch sử thay đổi"), khung `CLAUDE.md` của đồ án (hai dòng thay dòng "Hệ thống test").
+- Máy kiểm: K24 báo Lỗi khi khung tài liệu, file agent, lệnh điều phối hay file `pipeline-`, `rules-`, `checklist-`, `tooling-`, `setup-env-` của topic có chữ hẹn theo bước; K20 cảnh báo cùng mẫu ở file copy vào `docs/qa-kit/`; K17 báo số cứng ở `kit_version`; K21 báo `<vX.Y.Z>` còn ở lệnh điều phối của bản copy. Code mẫu: `check-docs.mjs` kiểm 11 cảnh báo chữ hẹn theo bước ngoài mục "Lịch sử thay đổi".
+- BL-39 (khung README gốc của đồ án), BL-40 (máy kiểm dòng xác nhận của cổng ủy quyền), BL-41 (máy đếm mã nội bộ dày đặc).
+
+**Sửa**
+
+- Khuôn trạng thái ở `pipeline-principles-core.md` mục 7 và lệnh điều phối của topic web: `kit_version` là `<vX.Y.Z>`; `kickoff-copy.mjs` điền phiên bản kit lúc copy; CK-KICKOFF-07 kiểm (bài học 2).
+- PW-42, agent script-gen-playwright, thẻ bước 2 của pipeline web: chi tiết cài đặt chưa quan sát ghi ở mục "Giá trị quan sát trên hệ thống" thay cho chữ hẹn theo bước; mã và hiệu lực không đổi.
+- Pipeline web mục 5.1: phiếu HITL #0 có bản công khai, môi trường chạy test và giới hạn request của lần chạy chính thức; phiếu HITL #1 không xưng hô.
+- Lượt văn phong có chọn lọc ở tài liệu người đọc của kit: dòng **Nguồn** của khung kế hoạch test và báo cáo hoàn tất ghi K thay cho mã nguồn đã gỡ; số kiểm tra của `check-docs.mjs` sửa thành 12 (`rules-core.md` C-29, tooling mục 4 thêm kiểm 12); sơ đồ ở `README.md` ghi 9 agent; `core/README.md` dòng `doc-standard-core.md` thêm giọng văn.
+- `doc-standard-core.md` mục 1 ý 8, mục 3, 4, 5 trỏ mục 15; C-29 thêm ý giọng văn (Khuyến nghị, hiệu lực của C-29 không đổi); `tools/README.md` (K17, K20, K21, K24), `core/sources-core.md` mục 2.8 (dòng 2, 15, 16, 18; dòng 8 thêm BL-36), BL-36 đã nhận.
+
+### Vòng sửa sau soát bài học W (2026-12-18)
+
+Vòng sửa duy nhất sau lượt soát 1 của hai đợt bài học W ([reviews/review-kit-v0.2-lessons-w.md](reviews/review-kit-v0.2-lessons-w.md), RW-01 → RW-11, bảng "Xử lý sau review" ở cuối biên bản). Chủ kit chốt quyết định 33, 34 cho RW-10, RW-11. Bài học về giữa một đợt topic ghi vào phiên bản đang làm, nên bài học đồ án W ghi ở v0.2.0; điều phải giữ là mọi đồ án sau đọc được bài học áp dụng (quyết định chủ kit 34), không phải số phiên bản.
+
+- **Số liệu**: file trong kit 93 (+1 biên bản soát); quyết định chủ kit 34 (+2: 33, 34); quy tắc, bài học, mục checklist không đổi (quy tắc topic 42, bài học topic 21, mục checklist của qa-reviewer 100, mục mở và đóng đồ án 29, sơ đồ 19; `node tools/check-kit.mjs --stats`); BACKLOG 49 mục (+8: BL-42 → BL-49)
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --name=fix-trial` từ cây chưa commit: 59 file, script in `Phiên bản kit: v0.2.0-dev+01581a9.dirty`, cùng nhãn ở bản đồ và khuôn trạng thái; `npm ci`, typecheck, lint 0 lỗi; 16 test đơn vị pass; `check:docs --repo` 0 lỗi, 0 cảnh báo; `check-kit --project` 0 Lỗi, 0 Cảnh báo. Spec giả không dùng mạng (đích cho phép `127.0.0.1:4200`): `test:run --serial=@nope` (nhóm 2 rỗng) và `--serial=@grp` (nhóm 1 rỗng) thoát 0, 2 test, nhóm rỗng ghi `exit_code` 1 kèm `exit_counted: false`; `test:run --grep-invert @grp` ghi `scope` `subset:không @grp`; `test:evidence --grep-invert @nope` ghi `scope` `subset:không @nope`. Bản copy đã xoá
+- **Nhãn từ tag**: bản clone tạm ngoài repo, commit toàn bộ và tag `kit-v9.9.9`: nhãn `v9.9.9`; sửa một file nguồn của bảng copy: `v0.2.0-dev+<sha7>.dirty`; sửa file không copy (`BACKLOG.md`): vẫn `v9.9.9`. Bản clone đã xoá
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; kiểm mới chứng minh bằng dữ liệu hỏng dựng tạm ngoài repo rồi xoá: K20 (biểu thức của `check-docs.mjs` khác một chữ; câu "Không đạt" của mục 15 bị sửa), K24 (chữ hẹn ở `rules-core.md`, ở `mcp-web-api-playwright.md`), K17 (mục "Đọc trước" thiếu bài học topic nền; bản copy thiếu `lessons-learned-web-api-playwright.md`), K21 (lệnh điều phối khác bản đồ: Lỗi; `CLAUDE.md` và mục #1 của ai-log khác nhãn: Cảnh báo)
+
+**Thêm**
+
+- Nhãn phiên bản kit ([pipeline-principles-core.md](core/pipeline-principles-core.md) mục 7): `vX.Y.Z` khi HEAD đúng tag `kit-vX.Y.Z` và file nguồn của bảng copy sạch; ngược lại `<phiên bản đang làm>-dev+<sha7>`, thêm `.dirty` khi file nguồn có thay đổi chưa commit (chọn thêm `.dirty` thay cho dừng, vì lần chạy thử của kit chạy trên cây chưa commit). `kickoff-copy.mjs` tính một lần, ghi vào bản đồ và khuôn trạng thái, in ra để chép vào `CLAUDE.md` và mục #1 của ai-log; K21 so các chỗ đó (RW-01).
+- Bảng "Cổng ủy quyền" cuối khung `q-and-a.md` (cổng gồm HITL #0 bổ sung, #1, #2, #3; người được ủy quyền, phạm vi, ngày, hạn, ngày xác nhận của chủ đồ án); dòng mốc chỉ trỏ bảng; "Chủ đồ án" định nghĩa ở `glossary-core.md`, ô ở phiếu setup-env (RW-03).
+- Hàm `scopeOf` dùng chung ở `run-summary.mjs` cho `run-tests.mjs` và `run-evidence.mjs`; nhóm `--serial` không có test bỏ qua kèm cảnh báo, mã thoát "No tests found" ghi ở `groups` với `exit_counted: false`, không tính vào mã thoát của lần chạy (RW-06).
+- `pipeline-principles-core.md` mục 6: hai ý chung của bài học W (agent viết script chạy thử có giới hạn; không sửa testware khi không có giao việc sau lần chạy chính thức), trỏ PW-39, PW-20 (quyết định chủ kit 34).
+- Quyết định chủ kit 33 (luật số: vị trí khối theo chủ đề, "không chèn" chỉ nói về số), 34 (mọi đồ án đọc mọi bài học áp dụng) ở `sources-core.md` mục 6.
+- Máy kiểm: K17 kiểm bản copy giả lập có `rules-`, `lessons-learned-` của core, topic, topic nền và mục "Đọc trước" của khung `CLAUDE.md` nêu đủ; K20 kiểm `STEP_PLACEHOLDER` trùng từng chữ với `check-docs.mjs` của code mẫu và bắt câu "Không đạt" của mục 15; K21 kiểm nhãn phiên bản kit.
+- BL-42 (bác W14 ý 2), BL-43 (hoãn ghi chú chuyển đổi khi nâng kit, W5), BL-44 (hoãn bắt mốc cổng trong chữ hẹn), BL-45 (hoãn áp mục 15 cho mọi file core, topic của kit). Bốn điểm Nhỏ của lượt 2: BL-46 (nhãn ngay sau phát hành và tag theo topic), BL-47 (`.dirty` tính cả `kickoff-copy.mjs`), BL-48 (độ rộng mẫu K24), BL-49 (`scope` của lần chạy bằng chứng API).
+
+**Sửa**
+
+- PW-20: sau lần chạy chính thức chỉ cấm sửa không có giao việc (chú thích, trình bày, đổi tên); sửa có giao việc của bước 5, 6 và vòng sửa testware vẫn làm, kèm lần chạy lại RTM yêu cầu; phạm vi băm khớp `run-summary.mjs` (`tests/data/bugs.ts`, `tests/repro/` ngoài băm); tooling mục 4 trỏ PW-20 (RW-02).
+- `pipeline-principles-core.md` mục 3, 12.3; khung `intake.md`; CK-FINAL-06; khung kế hoạch test, báo cáo hoàn tất; pipeline web mục 11: trỏ bảng "Cổng ủy quyền"; bỏ dòng `Xác nhận của chủ đồ án` khỏi dòng mốc (RW-03).
+- Biểu thức chữ hẹn theo bước (K20, K24, `check-docs.mjs` kiểm 11): thêm "đợi", "lại", "đến / tới", "chờ / đợi lúc viết code", "sẽ … ở bước n"; bỏ qua đoạn trong dấu `` ` ``; mốc cổng không thêm (BL-44). K24 kiểm thêm `pipeline-principles-core.md`, `rules-core.md`, `doc-standard-core.md`, `kickoff-checklist-core.md`, `guide-`, `mcp-` của topic (RW-04, RW-05).
+- CK-KICKOFF-07: phần thêm (tên gói, nhãn phiên bản kit) ghi "(Khuyến nghị)"; K21 báo Cảnh báo cho tên gói giữ chỗ và `<vX.Y.Z>` còn ở lệnh điều phối; chỉ bản đồ khác lệnh điều phối là Lỗi, vì cả hai do script ghi từ một giá trị (RW-09). CK-KICKOFF-12, 13 và khung `CLAUDE.md`, ai-log ghi nhãn script in ra (RW-01).
+- `doc-standard-core.md` mục 15: phạm vi là tài liệu của đồ án và khung `template-*` của kit; README, file core, topic khác của kit để BL-45; LPW-17 bỏ mã phiên nội bộ; khung kế hoạch test giải thích R2-13 (RW-08).
+- Luật số một nơi ở `doc-standard-core.md` mục 9; `CLAUDE.md` của kit, `rules-core.md`, `rules-web-api-playwright.md` mục 1, `lessons-learned-core.md` mục 3.3 trỏ về (RW-10, quyết định chủ kit 33).
+- Thứ tự đọc ở khung `CLAUDE.md` của đồ án và `AGENTS.md` mục 1 nêu `rules-` và `lessons-learned-` của topic nền; `rules-core.md` mục 1 xếp quy tắc topic nền giữa core và topic (RW-11, quyết định chủ kit 34).
+- Lượt soát 2 (RW2-01): mốc dạng giá trị máy đọc của cổng ủy quyền (cột `status` của `test-cases.csv` ở HITL #2) giữ giá trị của cổng, chỉ mốc dạng câu ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền" (`pipeline-principles-core.md` mục 3, khung `intake.md` ý 8).
+- `CHANGELOG.md` "Cách đánh số"; BL-37, BL-40 sửa câu; `core/sources-core.md` mục 2.8 (dòng 2, 5, 9 và 14, 17, 18); `tools/README.md` (K17, K20, K21, K24, `kickoff-copy.mjs`); `reviews/README.md` thêm dòng biên bản soát.
 
 ## v0.1.0 (2026-12-13)
 

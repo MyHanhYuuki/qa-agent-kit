@@ -155,3 +155,94 @@ export function summarize(j, meta) {
     tests,
   };
 }
+
+/**
+ * Scope of one run (run-tests.mjs and run-evidence.mjs use the same rule; schema: tooling-web-api-playwright.md section 4).
+ * `args` are the caller's Playwright arguments BEFORE the script adds its own default --grep-invert:
+ *   -g / --grep X                → "subset:X"
+ *   --grep-invert X (caller)     → "subset:không X" (a run that leaves tests out is never the RTM base run), except @full
+ *                                  on an API feature, which is the default
+ *   API feature without --include-full → "default:không @full"; otherwise "full".
+ */
+export function scopeOf(args, { api = false, includeFull = false } = {}) {
+  const valueAt = (i) => (args[i].includes('=') ? args[i].slice(args[i].indexOf('=') + 1) : args[i + 1]);
+  const g = args.findIndex((a) => a === '-g' || a === '--grep' || a.startsWith('--grep='));
+  if (g >= 0) return `subset:${valueAt(g)}`;
+  const inv = args.findIndex((a) => a === '--grep-invert' || a.startsWith('--grep-invert='));
+  if (inv >= 0 && !(api && valueAt(inv) === '@full')) return `subset:không ${valueAt(inv)}`;
+  return api && !includeFull ? 'default:không @full' : 'full';
+}
+
+/**
+ * Run the Playwright CLI (no shell, PW-10) for one official run, optionally in two groups (`serial`, run-tests.mjs and
+ * run-evidence.mjs `--serial=<tag>`): tests that need their own worker setting (one worker: a seed, an account lockout)
+ * carry a tag; without an explicit -g the run is
+ *   group 1: every test except the tagged ones (`--grep-invert <tag>`, workers as configured), then
+ *   group 2: the tagged ones (`--grep <tag> --workers=1`, own output and HTML report folder so group 1 stays readable).
+ * With an explicit -g / --grep the subset runs once with --workers=1 (a small rerun, the tag group may be inside it).
+ * The two JSON reports are merged (suites concatenated, durations summed): ONE run file, ONE run id, scope "full" when
+ * nothing else is filtered, so the RTM base run holds every test (no warning on a part run).
+ * A group with no test is skipped with a warning: its exit code is kept in `groups` with `exit_counted: false`.
+ * Returns { status, json, groups }: status = worst counted exit code, json = merged report or null, groups = per-group info.
+ */
+export function runPlaywright({ cli, spec, args, reporter, env, rawFile, serial = null }) {
+  const isGrep = (a) => a === '-g' || a === '--grep' || a.startsWith('--grep=');
+  const hasInvert = args.some((a) => a === '--grep-invert' || a.startsWith('--grep-invert='));
+  if (serial && hasInvert) throw new Error('--serial dùng cùng --grep-invert không được (Playwright nhận một --grep-invert): bỏ một trong hai.');
+  const noWorkers = (list) => {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] === '--workers' || list[i] === '-j') i++;
+      else if (!list[i].startsWith('--workers=') && !/^-j\d/.test(list[i])) out.push(list[i]);
+    }
+    return out;
+  };
+  const plan = !serial
+    ? [{ name: 'all', args, raw: rawFile, extraEnv: {} }]
+    : args.some(isGrep)
+      ? [{ name: 'subset, 1 worker', args: [...noWorkers(args), '--workers=1'], raw: rawFile, extraEnv: {} }]
+      : [
+          { name: `không ${serial}`, args: [...args, '--grep-invert', serial], raw: rawFile.replace(/\.json$/, '-1.json'), extraEnv: {} },
+          {
+            name: `${serial}, 1 worker`,
+            args: [...noWorkers(args), '--grep', serial, '--workers=1', '--output=test-results/serial'],
+            raw: rawFile.replace(/\.json$/, '-2.json'),
+            extraEnv: { PLAYWRIGHT_HTML_OUTPUT_DIR: 'playwright-report/serial' },
+          },
+        ];
+  let status = 0;
+  const reports = [];
+  const groups = [];
+  for (const g of plan) {
+    if (plan.length > 1) console.log(`\n▶ Nhóm ${groups.length + 1}/${plan.length}: ${g.name}`);
+    const run = spawnSync(process.execPath, [cli, 'test', spec, `--reporter=${reporter}`, ...g.args], {
+      stdio: 'inherit',
+      env: { ...process.env, ...env, ...g.extraEnv, PLAYWRIGHT_JSON_OUTPUT_NAME: g.raw },
+    });
+    const j = fs.existsSync(g.raw) ? JSON.parse(fs.readFileSync(g.raw, 'utf8')) : null;
+    if (fs.existsSync(g.raw)) fs.rmSync(g.raw);
+    let total = 0;
+    const count = (s) => { (s.suites ?? []).forEach(count); for (const sp of s.specs ?? []) total += sp.tests.filter((t) => t.projectName !== 'api-teardown').length; };
+    (j?.suites ?? []).forEach(count);
+    // A --serial group with no test (the tag matches every test or none): Playwright exits 1 with "No tests found". That
+    // exit code is recorded for the group but not counted in the run's exit code when the only error is "No tests found";
+    // the other group's result stands. Any other error of an empty group still counts.
+    const empty = plan.length > 1 && !total;
+    const errs = (j?.errors ?? []).map((e) => String(e.message ?? e));
+    const onlyNoTests = empty && !!j && errs.length > 0 && errs.every((m) => /No tests found/i.test(m));
+    if (empty) console.warn(`⚠️  Nhóm "${g.name}" không có test nào (tag ${serial} khớp mọi test hoặc không khớp test nào): ${onlyNoTests ? 'bỏ qua nhóm, mã thoát của nhóm không tính vào lần chạy' : 'nhóm có lỗi khác, mã thoát vẫn tính'}; kiểm tag của --serial (C-04).`);
+    const counted = !onlyNoTests;
+    if (counted) status = Math.max(status, run.status ?? 1);
+    groups.push({ group: g.name, args: g.args.filter((a) => !a.startsWith('--project')).join(' '), total, exit_code: run.status ?? 1, ...(counted ? {} : { exit_counted: false }) });
+    if (j) reports.push(counted ? j : { ...j, errors: [] });
+  }
+  if (groups.length > 1 && groups.every((g) => g.exit_counted === false)) status = 1; // no group ran a test
+  if (!reports.length) return { status, json: null, groups };
+  const json = reports.reduce((a, b) => ({
+    ...a,
+    suites: [...(a.suites ?? []), ...(b.suites ?? [])],
+    errors: [...(a.errors ?? []), ...(b.errors ?? [])],
+    stats: { ...a.stats, duration: (a.stats?.duration ?? 0) + (b.stats?.duration ?? 0) },
+  }));
+  return { status, json, groups: plan.length > 1 ? groups : null };
+}

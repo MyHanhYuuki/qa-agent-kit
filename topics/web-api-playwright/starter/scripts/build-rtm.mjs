@@ -55,7 +55,7 @@ function build(dir, feature) {
   const runs = listRuns(/^run-.*\.json$/).map(readRun);
   const baseAt = runs.findLastIndex((r) => r.scope === 'full');
   if (baseAt < 0) {
-    console.error(`❌ ${feature}: chưa có lần chạy chính thức scope "full" trong run-results/ (npm run test:run -- ${feature} --official${feature.endsWith('-api') ? ' --include-full' : ''}); không sinh RTM.`);
+    console.error(`❌ ${feature}: chưa có lần chạy chính thức scope "full" trong run-results/ (npm run test:run -- ${feature} --official${feature.endsWith('-api') ? ' --include-full' : ' [--serial=@tag khi có nhóm cần 1 worker]'}); lần chạy có -g hay --grep-invert là tập con, không làm gốc được; không sinh RTM.`);
     process.exitCode = 1;
     return;
   }
@@ -116,10 +116,11 @@ function build(dir, feature) {
   const fullCmd = `npm run test:run -- ${feature} --official${feature.endsWith('-api') ? ' --include-full' : ''}`;
   const sharedStale = [...new Set(Object.values(autoOf).filter((a) => a.stale === 'shared').map((a) => a.file))];
   if (base.code_hash && base.code_hash !== nowShared && !sharedStale.includes(base.file)) sharedStale.unshift(base.file);
-  for (const f of sharedStale) errors.push(`${f}: code test dùng chung (fixtures, pages, utils, api, data, cấu hình) đã đổi sau lần chạy này (code_hash ${used.find((r) => r.file === f).code_hash} ≠ ${nowShared}): mọi kết quả cũ hết hiệu lực, chạy lại full: ${fullCmd} (C-05)`);
+  // The hash covers every byte of the test code, comments included: a comment-only edit also makes results stale.
+  for (const f of sharedStale) errors.push(`${f}: code test dùng chung (fixtures, pages, utils, api, data, cấu hình) đã đổi sau lần chạy này (code_hash ${used.find((r) => r.file === f).code_hash} ≠ ${nowShared}; mọi thay đổi tính, kể cả chỉ sửa chú thích): mọi kết quả cũ hết hiệu lực, chạy lại full: ${fullCmd}, hoặc hoàn lại thay đổi nếu chỉ là chú thích (C-05, PW-20)`);
   const specStale = {};
   for (const [tc, a] of Object.entries(autoOf)) if (a.stale === 'spec') (specStale[a.spec] ??= []).push(tc);
-  for (const [spec, list] of Object.entries(specStale)) errors.push(`${spec} đã đổi sau lần chạy cho ra kết quả của ${list.join(', ')}: chạy lại riêng các TC này: npm run test:run -- ${feature} --official -g "${list.join('|')}" (gộp theo từng TC; C-05)`);
+  for (const [spec, list] of Object.entries(specStale)) errors.push(`${spec} đã đổi sau lần chạy cho ra kết quả của ${list.join(', ')} (kể cả khi chỉ sửa chú thích): chạy lại riêng các TC này: npm run test:run -- ${feature} --official -g "${list.join('|')}" (gộp theo từng TC; C-05, PW-20)`);
   const defects = has('defects.md') ? read('defects.md') : '';
   const bugTitle = Object.fromEntries([...defects.matchAll(/^### (BUG-\d+): (.+)$/gm)].map((m) => [m[1], m[2]]));
   // Summary table row: | [BUG-01](...) | ... | <status> |
@@ -135,8 +136,12 @@ function build(dir, feature) {
 
   // 2. Sanity checks: the RTM must not silently hide missing or extra results
   const auto = tcs.filter((tc) => tc.automation_feasibility === 'automatable');
-  // Only automatable TCs are in a run; manual-only / semi-auto TCs are compared with manual-*.json.
-  if (base.summary?.total !== undefined && base.summary.total !== auto.length) warnings.push(`Số test trong lần chạy gốc ${base.file} (${base.summary.total}) khác số TC automatable trong test-cases.csv (${auto.length})`);
+  // Compared by TC id, not by count: a semi-auto TC with an automated part may be in the run too (check-docs warns on it),
+  // and a run split into groups is ONE run file with every group (run-tests.mjs --serial), so the base holds them all.
+  // An automatable TC missing from the base run but found in a later subset means the base was not really full.
+  const inBase = new Set(base.tests.map((t) => t.tc_id));
+  const lateOnly = auto.filter((tc) => !inBase.has(tc.tc_id) && autoOf[tc.tc_id]).map((tc) => `${tc.tc_id} (${autoOf[tc.tc_id].run})`);
+  if (lateOnly.length) warnings.push(`Lần chạy gốc ${base.file} không có TC automatable: ${lateOnly.join(', ')}; kết quả lấy từ lần chạy sau. Nhóm cần cài đặt worker riêng thì chạy trong cùng lần chạy gốc bằng --serial=<tag>`);
   // A base run labelled env-issue is blocking (pipeline step 4: env-issue blocks the run): every result of it is Blocked,
   // so it cannot be the base of step 7 (R2-15).
   if (labels[idOf(base)]?.run === 'env-issue') errors.push(`Lần chạy gốc ${base.file} gắn env-issue (lỗi môi trường): mọi kết quả của nó là Blocked, không làm gốc được; chạy lại full khi môi trường sống: ${fullCmd}`);

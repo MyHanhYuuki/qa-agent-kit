@@ -26,9 +26,9 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 Ở đồ án, sau khi copy (khung `CLAUDE.md` của đồ án, [kickoff-checklist-core.md](core/kickoff-checklist-core.md) mục 4):
 
 1. `CLAUDE.md` của đồ án.
-2. `docs/qa-kit/rules-core.md`, rồi `docs/qa-kit/rules-<topic>.md`.
+2. `docs/qa-kit/rules-core.md`, rồi `docs/qa-kit/rules-<topic nền>.md` (khi có topic nền), rồi `docs/qa-kit/rules-<topic>.md`.
 3. `docs/qa-kit/pipeline-principles-core.md`, rồi `docs/qa-kit/pipeline-<topic>.md`.
-4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic>.md`.
+4. `docs/qa-kit/lessons-learned-core.md`, rồi `docs/qa-kit/lessons-learned-<topic nền>.md` (khi có topic nền), rồi `docs/qa-kit/lessons-learned-<topic>.md`.
 5. `docs/qa-kit/doc-standard-core.md`.
 6. Khi cần: `tooling-<topic>.md`, `guide-*`, `mcp-<topic>.md`, `glossary-*`, `template-*`, `sources-core.md` trong `docs/qa-kit/`; chưa biết file nào ở đâu: bản đồ `docs/qa-kit/README.md`, rồi `readme-*.md` của nhóm cần tra.
 

@@ -1,6 +1,7 @@
 // Run ONE feature's tests in evidence mode, then rebuild that feature's evidence index.
 // Usage: npm run test:evidence -- <feature> --official [-g "TC-028|TC-033"] [other playwright args]
 //        npm run test:evidence -- <feature> --index-only     (only rebuild evidence/README.md, no test run)
+// --serial=@tag: same two groups as run-tests.mjs (tagged tests last, one worker), one result file. Web features only.
 // API features (*-api): `api` project, README per TC with request / response summaries (masked), no screenshot.
 //   The @bad-login group is EXCLUDED by default (--grep-invert @bad-login, PW-24: it runs once per session
 //   with test:run); add --include-bad-login to run it here anyway (counts in the session budget).
@@ -9,12 +10,11 @@
 // An evidence run is an official run too: its results go to qa-runs/<feature>/run-results/evidence-YYYYMMDD-HHMMSS.json
 // (same schema as run-*.json), so build-rtm.mjs can compare them with the run the RTM uses.
 // Works on Windows, macOS, Linux.
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { csv } from './lib/csv.mjs';
-import { runIdOf, summarize } from './lib/run-summary.mjs';
+import { runIdOf, runPlaywright, scopeOf, summarize } from './lib/run-summary.mjs';
 
 const [feature, ...args] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
@@ -30,6 +30,15 @@ const includeBadLogin = args.includes('--include-bad-login');
 const includeFull = args.includes('--include-full');
 const explicitGrep = args.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too
 const official = args.includes('--official') || process.env.QA_OFFICIAL_RUN === '1';
+let serial = null;
+for (let i = args.length - 1; i >= 0; i--) {
+  if (args[i].startsWith('--serial=')) serial = args.splice(i, 1)[0].slice('--serial='.length);
+  else if (args[i] === '--serial') serial = args.splice(i, 2)[1];
+}
+if ((serial !== null && !serial) || (serial && isApi)) {
+  console.error(serial ? '--serial chỉ cho feature web: project api đã chạy 1 worker (PW-25).' : '--serial cần tag: --serial=@tên-nhóm');
+  process.exit(2);
+}
 for (const flag of ['--index-only', '--include-bad-login', '--include-full', '--official']) if (args.includes(flag)) args.splice(args.indexOf(flag), 1);
 // LC-15: running tests here overwrites qa-runs/<feature>/evidence/ → official runs only (--index-only rebuilds the
 // index from existing files and runs no test, so it stays allowed).
@@ -38,6 +47,8 @@ if (!indexOnly && !official) {
   process.exit(2);
 }
 if (!args.some((a) => a === '--project' || a.startsWith('--project='))) args.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
+// Scope from the caller's arguments, before the default exclusions below (same rule as run-tests.mjs, scopeOf).
+const scope = scopeOf(args, { api: isApi, includeFull });
 if (isApi && !indexOnly) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
   if (skip.length) {
@@ -54,9 +65,6 @@ if (!indexOnly) {
     if (args[i].startsWith('--reporter=')) args.splice(i, 1);
     else if (args[i] === '--reporter') args.splice(i, 2);
   }
-  const gAt = args.findIndex((a) => a === '-g' || a === '--grep' || a.startsWith('--grep='));
-  const grepValue = gAt < 0 ? '' : args[gAt].startsWith('--grep=') ? args[gAt].slice('--grep='.length) : args[gAt + 1];
-  const scope = gAt >= 0 ? `subset:${grepValue}` : isApi && !includeFull ? 'default:không @full' : 'full';
   const runId = runIdOf('evidence');
   const outDir = path.join('qa-runs', feature, 'run-results');
   fs.mkdirSync(outDir, { recursive: true });
@@ -64,18 +72,21 @@ if (!indexOnly) {
   // Same trace rule as run-tests.mjs: keep the trace of every failed test (field `trace`; sensitive data, C-42).
   if (!args.some((a) => a === '--trace' || a.startsWith('--trace='))) args.push('--trace=retain-on-failure');
   const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');
-  const run = spawnSync(process.execPath, [cli, 'test', spec, '--reporter=line,json', ...args], {
-    stdio: 'inherit',
-    env: { ...process.env, EVIDENCE: '1', PLAYWRIGHT_JSON_OUTPUT_NAME: raw },
-  });
-  status = run.status ?? 1;
+  let run;
+  try {
+    run = runPlaywright({ cli, spec, args, reporter: 'line,json', env: { EVIDENCE: '1' }, rawFile: raw, serial });
+  } catch (e) {
+    console.error(`⛔ ${e.message}`);
+    process.exit(2);
+  }
+  status = run.status;
   if (status !== 0) {
     console.error(`\n⚠️  Playwright exit code ${status}: có test Failed hoặc KHÔNG có test nào chạy. Đọc kỹ log ở trên trước khi tin evidence.\n`);
   }
-  if (fs.existsSync(raw)) {
-    const summary = summarize(JSON.parse(fs.readFileSync(raw, 'utf8')), { runId, triggeredBy: 'evidence', scope, browser: isApi ? 'none (api)' : 'chromium', project: isApi ? 'api' : 'chromium' });
+  if (run.json) {
+    const summary = summarize(run.json, { runId, triggeredBy: 'evidence', scope, browser: isApi ? 'none (api)' : 'chromium', project: isApi ? 'api' : 'chromium' });
+    if (run.groups) summary.groups = run.groups;
     fs.writeFileSync(path.join(outDir, `${runId}.json`), JSON.stringify(summary, null, 2) + '\n');
-    fs.rmSync(raw);
     console.log(`Kết quả lần chạy evidence: ${outDir.replace(/\\/g, '/')}/${runId}.json (build-rtm.mjs so với lần chạy RTM dùng)`);
   } else console.warn('⚠️  Không có kết quả JSON của lần chạy evidence: RTM không so được kết quả evidence.');
 }

@@ -5,7 +5,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 - **Khung**: 8 mục của báo cáo đã dùng ở đồ án mẫu, đối chiếu ISTQB CTFL v4.0.1 mục 5.3.2
 - **Dùng khi**: kết thúc đợt test, sau RTM và review cuối (CK-CLOSE-05)
 - **Người lập / soát**: orchestrator lập, qa-reviewer soát, người duyệt duyệt
-- **Nguồn**: nguồn P: `docs/test-summary-report.md`; O ISTQB; ý từ A
+- **Nguồn**: nguồn P: `docs/test-summary-report.md`; O ISTQB; ý của kit (K)
 
 ## Cách dùng
 
@@ -15,6 +15,8 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 4. Tỉ lệ có mẫu số bằng 0 ghi `N/A`; tỉ lệ đạt luôn đặt cạnh độ phủ (C-15, Khuyến nghị).
 5. Test bug đã biết ghi Failed, không gộp vào Passed (C-13).
 6. Người lập khác người soát: orchestrator lập thì qa-reviewer soát, không tự soát báo cáo của mình. (Khuyến nghị; K soát QA v0.1, AGT-01 bản sửa)
+7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: báo cáo nêu kết quả và căn cứ, không kể lại diễn biến các bước; sửa sau khi phát hành báo cáo ghi ở mục "Change history". (Khuyến nghị; W bài học 15)
+8. Dòng nào của bảng "Cổng ủy quyền" ở `q-and-a.md` chưa có ngày xác nhận của chủ đồ án thì tiêu chí kết thúc nhóm 1 chưa đạt ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3). (Khuyến nghị; W bài học 18)
 
 ## Khung
 
@@ -42,6 +44,8 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 **Planned, not done (Dự kiến, chưa làm)**: <…>
 
 ## 2. Môi trường (Environment)
+- **Public reference build (Bản công khai để tham khảo)**: <link công khai của cùng phiên bản; không có thì repo nguồn; không có cả hai: "Không có">
+- **Test environment (Môi trường chạy test)**: <nơi test chạy; lý do khi khác bản công khai>
 - <trình duyệt / công cụ, phiên bản; hệ thống test dùng chung hay riêng>
 - <CI: nền tảng, số worker, retry; PR chạy gì, nhánh chính chạy gì>
 
@@ -81,6 +85,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 |---|---|---|---|
 | <100 % AC có TC> | <100 %> | <…> | <Đạt / Không> |
 | <không còn Critical / High Open, trừ bug đã chấp nhận rủi ro> | <0> | <…> | <…> |
+| <dòng của bảng "Cổng ủy quyền" ở `q-and-a.md` đã có ngày xác nhận của chủ đồ án> | <mọi dòng> | <…> | <…> |
 
 **Unresolved risks and open defects (Rủi ro chưa xử lý, bug chưa sửa)**: <danh sách, quyết định, người chịu trách nhiệm>
 
@@ -101,6 +106,11 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 ## Notes (Ghi chú)
 - <dự án, thời điểm cập nhật, ngày chấm lại severity / priority>
 - Numbers come from <RTM, defects, test-cases, lần chạy chính thức>.
+
+## Change history (Lịch sử thay đổi)
+| Date | Change | Reason |
+|---|---|---|
+| <yyyy-mm-dd> | <…> | <…> |
 ````
 
 ## Đối chiếu với ISTQB CTFL v4.0.1 mục 5.3.2
@@ -130,3 +140,4 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 - Khung: nguồn P: `docs/test-summary-report.md` (commit `867d71c`), giữ tên và thứ tự mục 1–8, "Notes", nhãn mở đầu (Prepared by, Scope, Results, Defects, Source); số liệu của đồ án mẫu chuyển sang mục "Ví dụ (đồ án mẫu)".
 - Thêm theo ISTQB CTFL v4.0.1 mục 5.3.2 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf, đã đọc trong đợt soát QA): bảng đánh giá tiêu chí kết thúc, sai lệch so với kế hoạch, trở ngại, rủi ro chưa xử lý; TPL-01.
 - Thêm theo kết luận soát QA (AGT-01 bản sửa): người lập khác người soát, số liệu sinh bằng script; cột Blocked / Not run và tách pass lần đầu với flaky (TPL-01); phụ lục cho đội AI agent.
+- Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 2 (bài học 16); tiêu chí cổng ủy quyền đã xác nhận, cách dùng ý 8 (bài học 18); mục "Change history", cách dùng ý 7 (bài học 15). Dòng **Nguồn** của mở đầu ghi K thay cho mã nguồn đã gỡ.

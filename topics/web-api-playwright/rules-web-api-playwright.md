@@ -3,7 +3,7 @@
 Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ án đã chạy thật và nguồn ngoài đã kiểm, mỗi quy tắc một mã `PW-nn`; đọc sau `rules-core.md`.
 
 - **Áp dụng cho**: orchestrator, agent của topic `web-api-playwright`, người làm cùng
-- **Mã**: `PW-01` → `PW-38`
+- **Mã**: `PW-01` → `PW-42`
 - **Hiệu lực**: Bắt buộc hoặc Khuyến nghị (cách đọc ở [rules-core.md](rules-core.md) mục 1)
 - **Khi trái quy tắc core**: quy tắc topic thắng, lý do ghi trong khối
 - **Cách làm chi tiết**: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md)
@@ -14,7 +14,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - Mã nguồn P, L, O, K, B định nghĩa ở [sources-core.md](sources-core.md) mục 1; mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer) ghi ở dòng **Nguồn**.
 - Lệnh, tên thư mục, tag của đồ án mẫu (`npm run …`, `qa-runs/<feature>/`, `@bad-login`, `@full`, `RB_*`) là ví dụ; đồ án mới đặt giá trị của mình ở phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) và `CLAUDE.md` của đồ án.
 - Không lặp quy tắc core: chỗ nào core đã nói thì khối ở đây chỉ thêm phần thao tác Playwright và trỏ mã `C-nn`.
-- Mã không đổi số, không dùng lại số; quy tắc bỏ thì giữ khối, thêm dòng **Trạng thái** và liệt kê ở mục 9.
+- Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9 (khối đặt theo chủ đề, nên PW-39 → PW-42 nằm ở mục hợp nội dung); quy tắc bỏ thì giữ khối, thêm dòng **Trạng thái** và liệt kê ở mục 9.
 
 ## 2. Code test
 
@@ -104,9 +104,19 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 ### PW-12. Cấu hình thiết bị và test id đặt đúng chỗ
 - **Quy tắc**: `devices[...]` ghi đè `viewport` đặt ở cấp trên: đặt trong project hoặc trong option video. `testIdAttribute` đặt trong `use` của config, truyền vào `browser.newContext()` không có tác dụng.
 - **Vì sao**: cấu hình đặt sai chỗ bị bỏ qua mà không báo lỗi.
-- **Kiểm bằng**: người sửa cấu hình chạy thử một test dùng `getByTestId` và một test đo kích thước; reviewer khi PR đổi `playwright.config.ts`.
+- **Kiểm bằng**: máy: smoke `@smoke` của code mẫu kiểm trang chủ có ít nhất một phần tử mang thuộc tính test id đã cấu hình (`tests/seed.spec.ts`), chạy ở bước 0 trước khám phá (Khuyến nghị; LPW-16); người sửa cấu hình chạy thử một test dùng `getByTestId` và một test đo kích thước; reviewer khi PR đổi `playwright.config.ts`.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: L R23
+- **Nguồn**: L R23; W bài học 4 (smoke kiểm thuộc tính test id)
+
+### PW-40. Gửi nhiều lần trong một phiên: đọc kết quả của chính lần gửi
+- **Quy tắc**:
+  - Luồng gửi một form nhiều lần trong cùng phiên (đăng nhập sai liên tiếp, khoá sau N lần, gửi lại sau lỗi): mỗi lần gửi đăng ký chờ response của chính lần đó **trước** khi bấm, chờ response kết thúc, rồi mới đọc thông báo hay trạng thái trên trang.
+  - Kiểm thông báo bằng web-first assertion so với nội dung mong đợi của lần gửi này (`toHaveText`, `not.toHaveText`), không đọc một lần bằng `textContent()` / `innerText()` ngay khi phần tử thông báo hiện.
+  - Thông báo của lần trước và lần này có thể giống nhau thì kiểm thêm một dấu hiệu chỉ lần này có (body của response lần này, bộ đếm, thông báo cũ biến mất trước).
+- **Vì sao**: phần tử thông báo của lần gửi trước còn trên trang nên lệnh chờ "thông báo hiện" xong ngay và test đọc chữ cũ; test của luồng khoá tài khoản xanh hay đỏ theo thông báo của lần trước, không phải lần đang kiểm (LPW-20).
+- **Kiểm bằng**: reviewer ở review script-gen (mọi vòng lặp gửi form, CK-SG-15).
+- **Hiệu lực**: Khuyến nghị
+- **Nguồn**: W bài học 13; W review script-gen L2
 
 ## 3. Thiết kế test và oracle trên web, API
 
@@ -137,6 +147,25 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Kiểm bằng**: reviewer ở review test-impl và script-gen (checklist API của qa-reviewer).
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: nguồn P: `docs/learning/10-test-api.md` "Ngoài thực tế", "Lỗi hay gặp", "Checklist"; nguồn P: `docs/huong-dan-automation.md` mục 4 "Công cụ test API"
+
+### PW-41. Phiên giả mạo trên SPA: khởi động lại ứng dụng, kiểm đột biến một lần
+- **Quy tắc**:
+  - Test ghi token, cookie hay trạng thái phiên giả (token sai, hết hạn, của người khác) rồi kiểm kiểm soát truy cập: sau khi ghi giá trị giả, ứng dụng phải khởi động lại để đọc giá trị đó, bằng một lần tải trang đầy đủ từ trang trống (`about:blank`, rồi `page.goto` tới trang cần kiểm) hoặc trang mới trong context đã có giá trị giả.
+  - Đổi phần sau dấu `#` (điều hướng trong cùng tài liệu) hay bấm link nội bộ không khởi động lại SPA: ứng dụng giữ trạng thái phiên trong bộ nhớ nên test không kiểm được giá trị giả.
+  - Mỗi test kiểu này kiểm đột biến một lần ở lần chạy thử: thay giá trị giả bằng giá trị thật (test có cổng của PW-18 thì cố ý làm sai phần `CORRECT`), test phải đỏ; kết quả ghi vào bảng "Xử lý sau review" hay báo cáo giao việc.
+- **Vì sao**: test token giả mở trang tài khoản bằng cách đổi hash; ứng dụng không khởi động lại, guard luôn chuyển về trang đăng nhập, test xanh dù sản phẩm sai (LPW-19).
+- **Kiểm bằng**: reviewer ở review script-gen (CK-SG-16); bằng chứng kiểm đột biến của bên sửa.
+- **Hiệu lực**: Khuyến nghị
+- **Nguồn**: W bài học 13; W ai-log #4; W review script-gen L1, N10
+
+### PW-42. Test case không đoán chi tiết cài đặt chưa quan sát
+- **Quy tắc**:
+  - Test case và `test-data.md` không ghi chi tiết cài đặt chưa ai quan sát (nơi lưu token: `localStorage`, `sessionStorage` hay cookie; tên khoá; tên cookie; endpoint phụ). Test case mô tả hành vi không phụ thuộc chi tiết đó; chi tiết cần biết là một dòng của mục `## Giá trị quan sát trên hệ thống` trong `test-data.md`, cột Trạng thái `Chưa quan sát` ([doc-standard-core.md](doc-standard-core.md) mục 15).
+  - Ở bước 3, script-gen-playwright đọc giá trị thật trên hệ thống, ghi vào dòng đó (giá trị, Trạng thái `Đã quan sát`, căn cứ: `O-xx` hay lần chạy thử và ngày) và báo orchestrator sửa chữ của TC khi cần; expected không đổi.
+- **Vì sao**: TC ghi token nằm ở `localStorage` trong khi giao diện giữ ở `sessionStorage`; tên test và tài liệu nói sai, phải sửa sau review. Đoán trước chi tiết cài đặt làm TC sai mà không thêm giá trị kiểm thử.
+- **Kiểm bằng**: reviewer ở review test-impl (chi tiết cài đặt có quan sát `O-xx` hoặc nằm ở mục "Giá trị quan sát trên hệ thống" với trạng thái `Chưa quan sát`).
+- **Hiệu lực**: Khuyến nghị
+- **Nguồn**: W bài học 10, 15 (dạng mục "Giá trị quan sát trên hệ thống" thay cho chữ hẹn theo bước); W review script-gen N1, N6
 
 ## 4. Bug đã biết
 
@@ -180,10 +209,33 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
   - Lần chạy chính thức một feature chỉ do executor-playwright chạy, bằng lệnh ghi kết quả có cờ chính thức (đồ án mẫu: `npm run test:run -- <feature> --official`, `npm run test:evidence -- <feature> --official`, `npm run test:stability -- <feature> --official`; thiếu `--official` thì script từ chối).
   - Chạy thử, chạy với server giả, chạy của reviewer: `npx playwright test <spec> -g "<TC>"`, ghi ra thư mục nháp.
   - Lệnh trần `npx playwright test` chạy mọi project (web và API): luôn thêm `--project=`.
-- **Vì sao**: một lần chạy thử đã đè evidence thật chưa commit (LC-15); lệnh trần gửi nhóm test API tốn request lên máy chủ công khai. Nguyên tắc chung ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 6.
+  - Nhóm test cần cài đặt worker riêng (một worker vì seed lại dữ liệu hay khoá tài khoản) gắn một tag và chạy trong **cùng** lần chạy chính thức bằng `--serial=<tag>` của script: nhóm còn lại chạy trước, nhóm có tag chạy sau với một worker, một file kết quả. (Khuyến nghị; LPW-21)
+    - Không tách thành hai lần chạy bằng `--grep-invert` và `--grep`: lần chạy có `--grep-invert` là tập con, không làm lần chạy gốc của RTM.
+  - Sau lần chạy chính thức, sửa không có giao việc trong `tests/`, `playwright.config.ts`, `package.json`, `package-lock.json` (chú thích, trình bày, đổi tên) không làm cho tới khi RTM và review cuối xong; sửa đó ghi vào bảng "Xử lý sau review" để làm ở lần sửa sau. (Khuyến nghị)
+    - Sửa có giao việc vẫn làm: healer-playwright sửa test ở bước 5; ở bước 6 script-gen-playwright đánh dấu test của bug đã duyệt, bug-reporter ghi `tests/data/bugs.ts` và `tests/repro/`; vòng sửa testware của orchestrator. Mỗi sửa đổi băm đi kèm lần chạy lại mà RTM yêu cầu (C-05).
+    - Phạm vi băm (`run-summary.mjs`): `spec_hashes` cho từng file spec; `code_hash` cho mọi file khác của `tests/` cùng `playwright.config.ts`, `package.json`, `package-lock.json`. `tests/data/bugs.ts` và `tests/repro/` nằm ngoài cả hai, nên ghi vào đó ở bước 6 không làm kết quả hết hiệu lực ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4).
+- **Vì sao**:
+  - một lần chạy thử đã đè evidence thật chưa commit (LC-15); lệnh trần gửi nhóm test API tốn request lên máy chủ công khai; nguyên tắc chung ở [pipeline-principles-core.md](pipeline-principles-core.md) mục 6;
+  - nhóm một worker tách thành hai lệnh làm RTM lấy lần chạy thiếu nhóm làm gốc và cảnh báo sai số test (LPW-21);
+  - máy băm cả chú thích vì bỏ chú thích TypeScript cho đúng cần trình phân tích cú pháp, lọc bằng biểu thức dễ cắt nhầm chuỗi có `//`; luật "không sửa khi không có giao việc sau lần chạy chính thức" rẻ và chắc hơn; sửa có giao việc của bước 5, 6 là một phần của pipeline nên được giữ, kèm lần chạy lại.
 - **Kiểm bằng**: máy: script từ chối khi thiếu cờ; reviewer đối chiếu `triggered_by` của file kết quả.
 - **Hiệu lực**: Bắt buộc
-- **Nguồn**: P `CLAUDE.md` "Lệnh"; nguồn P: `docs/ai-agent-workflow.md` mục 5 luật 3; nguồn P: `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước"
+- **Nguồn**: P `CLAUDE.md` "Lệnh"; nguồn P: `docs/ai-agent-workflow.md` mục 5 luật 3; nguồn P: `.claude/commands/qa-orchestrator.md` mục "Review sau mỗi bước"; W bài học 12, 17 và W review script-gen N8 (hai ý cuối)
+
+### PW-39. script-gen-playwright chạy thử có giới hạn; lần chạy chính thức vẫn của executor-playwright
+- **Quy tắc**:
+  - script-gen-playwright được chạy thử test vừa viết trên hệ thống thật trước khi giao, theo dạng chạy thử của PW-20 (kết quả ra thư mục nháp, không ghi `qa-runs/`), để bắt xanh giả và lỗi chờ trước lượt soát.
+  - Giới hạn: một lần cho mỗi nhóm chạy (nhóm thường; nhóm `--serial` một worker), sau đó chỉ chạy lại riêng test đã sửa (`-g`), mỗi test tối đa 2 lần sau sửa. Kiểm đột biến (PW-18, PW-41) là một lần chạy một test, tính riêng.
+  - Cần chạy nhiều hơn (nghi chập chờn, `--repeat-each`): dừng, ghi nghi vấn vào báo cáo giao việc; orchestrator quyết, việc đo ổn định theo PW-21.
+  - Báo cáo giao việc liệt kê từng lần chạy thử: lệnh, số test, kết quả, số request khi đích có giới hạn (C-47).
+  - Lần chạy chính thức vẫn do executor-playwright chạy bằng script có cờ `--official`, sau khi luật trước lần chạy chính thức cho phép ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.2). Lần chạy thử của script-gen không thay lần chạy chính thức, kể cả khi code không đổi; sau lượt soát không thêm lần chạy thử toàn bộ, lần chạy toàn bộ kế tiếp là lần chạy chính thức.
+- **Vì sao**:
+  - không chạy thì xanh giả chỉ lộ ở lần chạy chính thức (biểu thức `/valid email/` khớp nhầm câu "Invalid email or password", bắt được nhờ tự chạy, LPW-18);
+  - chạy không giới hạn thì số lần chạy thử trước lần chạy chính thức phình ra (tự chạy, chạy lại sau sửa, điều tra chập chờn 8 lần, kiểm đột biến) và tốn request của đích;
+  - lần chạy chính thức giữ ở executor-playwright vì lần chạy thử không có file kết quả, `code_hash`, trace theo hợp đồng script và do chính người viết code tự chấm; tách người viết và người chạy chính thức giữ bằng chứng độc lập (LC-15).
+- **Kiểm bằng**: reviewer ở review script-gen (danh sách lần chạy thử trong báo cáo giao việc, CK-SG-17); máy: `run-results/` chỉ có file do script chính thức ghi (`triggered_by`).
+- **Hiệu lực**: Khuyến nghị
+- **Nguồn**: W bài học 9, 14; W ai-log #5; K (ý của kit: lần chạy chính thức giữ ở executor-playwright)
 
 ### PW-21. Flaky: lọc nhanh bằng chạy lại 2 lần, chốt bằng chạy lặp
 - **Quy tắc**:
@@ -229,6 +281,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
   - Ước lượng số request trước lần chạy, đo lại sau lần chạy đầu, có biên sai số, tính cả dọn dẹp; ghi vào `test-data.md`.
   - Thao tác nhạy cảm (đồ án mẫu: đăng nhập sai) có ngân sách đếm theo **ngày UTC** trong file tạm ngoài thư mục kết quả; vượt thì test **từ chối gửi** (đỏ, không phải "fail như dự kiến"); chỉ mở lại khi người dùng đồng ý (đồ án mẫu: `RB_BAD_LOGIN_RESET=1`).
   - Nhóm TC tốn nhiều request gắn tag riêng và mặc định bị bỏ (đồ án mẫu: `@full`; nhóm đăng nhập sai `@bad-login` chỉ chạy một lần mỗi buổi bằng lần chạy chính thức).
+  - Ước lượng của test web tính cả tài nguyên trang: số phiên trình duyệt mới × số request của một lần tải trang đầu (đo một lần bằng `requestCounter` của chặn đích), cộng lời gọi API. SPA đo được khoảng 65 request mỗi phiên mới, nên bộ test web mỗi TC mở vài phiên mới có thể cần vài nghìn request cho một lần chạy chính thức. (Khuyến nghị; W bài học 8, LPW-17)
 - **Vì sao**: số request là tài nguyên của người khác; ước lượng 864 mà thực tế 1015 (+17 %) vì dọn dẹp lấy token mới cho từng bản ghi (LPW-14).
 - **Kiểm bằng**: máy: bộ đếm ngân sách từ chối gửi; annotation `requests` của từng test; reviewer cộng số request ở review script-gen.
 - **Hiệu lực**: Bắt buộc
@@ -397,6 +450,7 @@ Chưa có quy tắc nào bị bỏ ở v0.1.
 
 - Mục 2–7: khối mã `PW-nn`, nguồn ghi ở từng khối. Câu chữ của P `CLAUDE.md` mục "Quy ước viết test" (7 ý), "Bắt đầu chức năng mới" ý 5, 6 và của L `MyHanhThem/yeu-cau-build-he-thong-qa.md` mục 3.3 (R18–R23) giữ nguyên văn; chi tiết của đồ án mẫu (`data-test`, `tests/data/bugs.ts`, `RB_*`, `@bad-login`, `@full`) chuyển thành "Ví dụ (đồ án mẫu)".
 - Mục 8: đề xuất bổ sung ADD-15 đến ADD-23, ADD-31, ADD-32 theo kết luận soát QA (quyết định chủ kit 6), lời văn của kit, viết từ danh sách đề xuất.
+- PW-39 → PW-42 và các ý gắn "W bài học n" ở PW-12, PW-20, PW-24: bài học của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 1, 2.8); mỗi khối đặt ở mục theo chủ đề, số mã theo thứ tự cấp; hiệu lực Khuyến nghị vì mới gặp ở một đồ án.
 - Bảng đối chiếu R2, R6, R18–R23, lời dặn 5–8 sang mã: [sources-core.md](sources-core.md) mục 2.
 - Không lặp ở đây: chạy thử lệnh (C-01), số liệu do script (C-14), tự làm việc tự kiểm được (C-17), gộp PR (C-38), cài thêm phải hỏi (C-44), test phải fail được (C-02), biến thể bug (C-06).
 - Đổi có chủ đích so với bản gom: bỏ khung chia theo nguồn (kiểu "Nguồn X1"); mục "Tối ưu thời gian" của L chuyển sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 13; khối "Lệnh" chuyển sang [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3; "Bắt đầu chức năng mới" ý 1–4, 7 chuyển sang pipeline mục 7.
