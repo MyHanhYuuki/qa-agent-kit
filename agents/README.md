@@ -2,10 +2,10 @@
 
 Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude Code, được copy vào `.claude/agents/` của đồ án theo bảng "Agent tham gia" của pipeline topic.
 
-- **Agent**: 9 (intake, 6 agent theo bước, qa-reviewer, project-manager)
+- **Agent**: 10 (intake, 7 agent theo bước, qa-reviewer, project-manager)
 - **Đích khi copy**: `.claude/agents/<tên>.md`, `intake` luôn copy; README này thành `readme-agents.md`
 - **Chuẩn file agent**: `doc-standard-core.md` mục 10
-- **Tên**: agent gắn công cụ có hậu tố (`-playwright`); agent chung giữ tên
+- **Tên**: agent gắn công cụ có hậu tố (`-playwright`, `-zap`); agent chung giữ tên
 - **Điều phối**: `/qa-orchestrator` (`commands/`); agent không gọi nhau
 
 ## Mục tiêu
@@ -24,6 +24,7 @@ Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude
 | `test-impl.md` | Bước [2]: test case và dữ liệu test, mỗi TC truy vết về AC | Sau HITL #1 | như trên | như trên |
 | `script-gen-playwright.md` | Bước [3]: Page Object và spec Playwright, kiểm locator trên trình duyệt thật | Sau HITL #2; sửa code khi orchestrator giao | như trên | như trên |
 | `executor-playwright.md` | Bước [4]: lần chạy chính thức, phân loại test fail, evidence, test tay | Sau luật trước lần chạy chính thức; chạy lại sau healer; test lại sau khi bug được sửa | như trên | như trên |
+| `executor-zap.md` | Bước [4z] của topic `security-web-api`: chạy ZAP trong Docker qua script kiểm đích, RoE, file luật; xác minh từng cảnh báo, ghi `alerts.csv` | Quét thụ động trước bước [4], quét chủ động và xác minh sau bước [4] của feature bảo mật; quét lại khi test lại | như trên | như trên |
 | `healer-playwright.md` | Bước [5]: sửa tối thiểu code test của TC `script-issue`, tối đa 2 vòng mỗi TC | `triage.md` có `script-issue` | như trên | như trên |
 | `bug-reporter.md` | Bước [6]: tái hiện độc lập bug đã duyệt, thử biến thể, viết `defects.md` | Sau HITL #3 | như trên | như trên |
 | `qa-reviewer.md` | Soát tĩnh đầu ra của một bước theo checklist `CK-<bước>-nn` (họ chung ở agent, họ riêng ở `checklist-<topic>.md`), chỉ báo cáo | Sau [0a], mỗi bước, mỗi vòng healer, review cuối [8], báo cáo hoàn tất [9] | như trên | như trên |

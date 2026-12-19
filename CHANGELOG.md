@@ -34,15 +34,20 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
 | Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
 | Sơ đồ theo topic web-api-playwright | 9 | trong `topics/web-api-playwright/` |
+| Quy tắc topic security-web-api | 15 | `SEC-01` → `SEC-15` (cụm 8a) |
+| Bài học topic security-web-api | 0 | khung `LSEC-nn` (cụm 8a) |
+| Agent theo topic security-web-api | 8 | nhãn **Agent tham gia**, gồm `executor-zap` (cụm 8a) |
+| Họ checklist theo topic security-web-api | 1 | `CK-SEC` (cụm 8a) |
+| Sơ đồ theo topic security-web-api | 4 | trong `topics/security-web-api/` (cụm 8a) |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
-| Sơ đồ Mermaid | 19 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2) |
-| Mục checklist của qa-reviewer | 100 | +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
-| Họ mã checklist của qa-reviewer | 15 | +1 (`CK-INT`) |
+| Sơ đồ Mermaid | 23 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
+| Mục checklist của qa-reviewer | 113 | +13 ở cụm 8a (`CK-SEC-01` → `13`); +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Họ mã checklist của qa-reviewer | 16 | +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
-| Agent | 9 | +2 (`intake`, `project-manager`) |
-| Lệnh điều phối | 1 | `commands/qa-orchestrator-web-api-playwright.md`, copy thành `/qa-orchestrator` |
-| File trong kit | 93 | +13 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`; đợt bài học W: `reviews/review-kit-v0.2-lessons-w.md`) |
+| Agent | 10 | +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
+| Lệnh điều phối | 2 | `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
+| File trong kit | 113 | +19 ở cụm 8a, +1 biên bản soát cụm 8a; +13 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`; đợt bài học W: 1 biên bản soát) |
 
 **Thêm**
 
@@ -226,6 +231,42 @@ Vòng sửa duy nhất sau lượt soát 1 của hai đợt bài học W ([revie
 - Thứ tự đọc ở khung `CLAUDE.md` của đồ án và `AGENTS.md` mục 1 nêu `rules-` và `lessons-learned-` của topic nền; `rules-core.md` mục 1 xếp quy tắc topic nền giữa core và topic (RW-11, quyết định chủ kit 34).
 - Lượt soát 2 (RW2-01): mốc dạng giá trị máy đọc của cổng ủy quyền (cột `status` của `test-cases.csv` ở HITL #2) giữ giá trị của cổng, chỉ mốc dạng câu ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền" (`pipeline-principles-core.md` mục 3, khung `intake.md` ý 8).
 - `CHANGELOG.md` "Cách đánh số"; BL-37, BL-40 sửa câu; `core/sources-core.md` mục 2.8 (dòng 2, 5, 9 và 14, 17, 18); `tools/README.md` (K17, K20, K21, K24, `kickoff-copy.mjs`); `reviews/README.md` thêm dòng biên bản soát.
+
+### Cụm 8a: topic security-web-api (2026-12-19)
+
+Topic thứ hai của v0.2: kiểm thử bảo mật động web và REST API trên hệ thống chạy cục bộ (OWASP Juice Shop), Playwright và ZAP trong Docker, topic nền `web-api-playwright` (quyết định chủ kit 24 → 27, 30). Viết theo hướng dẫn PM, QA v0.2 và bản gộp; mã tạm của hướng dẫn đổi thành mã chính thức (`rules-security-web-api.md` mục "Nguồn").
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): quy tắc topic 15 (`SEC-01` → `SEC-15`), bài học topic 0, họ checklist 1 (`CK-SEC-01` → `13`), agent theo topic 8, sơ đồ của topic 4; agent 10 (+1), lệnh điều phối 2 (+1), sơ đồ Mermaid 23 (+4), mục checklist của qa-reviewer 113 (+13), file trong kit 112 (+19); BACKLOG 50 mục (+1)
+- **Nguồn O mới** (đọc 2026-12-19): OWASP WSTG v4.2, tài liệu ZAP, OWASP Juice Shop, FIRST CVSS v4.0, Docker Desktop networking (`core/sources-core.md` mục 2.9)
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs` (72 file, nhãn `v0.2.0-dev+ed10143.dirty`, lớp công cụ của topic nền); `npm ci`, typecheck, lint 0 lỗi; 22 test đơn vị pass (6 của máy kiểm đích: host lạ, cổng khác, danh sách trống bị chặn); `check:docs --repo` 0 lỗi; `check-kit --project` 0 Lỗi. Juice Shop 20.5.0 tại `127.0.0.1:3000`: `check-target` chặn bản demo công khai (mã 1), `run-zap.mjs` từ chối đích ngoài danh sách, RoE hết hạn, dòng IGNORE thiếu lý do, `--active` khi RoE không cho; quét thụ động chính thức qua `host.docker.internal` (ảnh ZAP ghim digest) 133 giây, 8 cảnh báo (Medium 2, Low 3, Informational 3), mọi URL trong báo cáo ở đích đã kiểm; spec mẫu 3 test pass như "fail dự kiến" của ca hiệu chuẩn, bỏ một dòng `known-vulns.ts` thì test đỏ đúng assertion `API5:2023`. Smoke thuộc tính test id của topic nền fail (Juice Shop không dùng `data-testid`): thêm ô ở phiếu setup-env và dòng ở tooling mục 6. Container Juice Shop dựng lại sau lần chạy; bản copy đã xoá
+
+**Thêm**
+
+- `topics/security-web-api/`: README, pipeline (bước phụ `[4z]`, 3 sơ đồ, bảng cổng, nhãn `false-positive`, `needs-manual-verify`, `out-of-scope`, bảng chạy tiếp), rules `SEC-01` → `SEC-15` (SEC-01, SEC-02, SEC-03 Bắt buộc theo quyết định chủ kit 25), lessons-learned (khung, bài học đã có mã áp cho topic), checklist `CK-SEC`, setup-env (hai dòng hệ thống được test: bản công khai để tham khảo, môi trường chạy test), tooling, glossary, khung RoE.
+- Code mẫu: `scripts/check-target.mjs` (máy kiểm đích cho công cụ ngoài Playwright), `scripts/run-zap.mjs` (ZAP trong Docker sau khi kiểm đích, RoE, file luật, digest; `run.json`), `security/zap/settings.json`, `security/zap/rules.tsv`, spec mẫu `API1:2023`, `API3:2023`, `API5:2023` cho Juice Shop với ca hiệu chuẩn (`known-vulns.ts`, `gateThenFail` của topic nền), test đơn vị của máy kiểm đích. Không chép đè file nào của topic nền; Juice Shop, ZAP chỉ ghi tên ảnh, digest, link.
+- `agents/executor-zap.md` (bước `[4z]`), `commands/qa-orchestrator-security-web-api.md`.
+
+**Sửa**
+
+- Máy kiểm: K4 bỏ qua ở góc nhìn topic file của topic nền không được copy; K22 bỏ qua `package-lock.json` và test đơn vị của máy kiểm đích (phải nêu host lạ để chứng minh bị chặn); K21 lấy bảng lớp công cụ của topic nền khi topic không có bảng, như `kickoff-copy.mjs`. Ba kiểm chứng minh bằng dữ liệu hỏng dựng tạm ngoài repo rồi xoá: URL công khai trong code mẫu vẫn Lỗi K22, link tới pipeline của topic nền từ file topic nền được copy vẫn Lỗi K4, `tools:` thiếu một công cụ vẫn Lỗi K21.
+- Topic nền: link tới `pipeline-web-api-playwright.md`, `setup-env-web-api-playwright.md` trong `guide-`, `mcp-`, `rules-`, `template-requirement-`, `tooling-web-api-playwright.md` (12 chỗ) thành tên trong dấu `…`, vì hai file đó không copy sang đồ án dùng topic nền; pipeline của topic bảo mật nêu file tương ứng.
+- `core/lessons-learned-core.md` mục Nguồn: bỏ mã tạm `LSEC` cũ (nay là tiền tố thật của topic); `core/sources-core.md` dòng O, mục 2.9; bảng copy ở `AGENTS.md`, `kickoff-checklist-core.md` nêu `executor-zap`; README của kit, `agents/`, `commands/`, `topics/`; `tools/README.md` (K4, K21, K22).
+- BACKLOG: BL-06, BL-30 nhận; BL-21 nhận một phần; BL-27, BL-35, BL-49 sửa lý do hay điều kiện; BL-50 mới (phần tùy chọn của topic chưa viết).
+
+### Vòng sửa sau soát cụm 8a (2026-12-19)
+
+Lượt soát duy nhất của topic `security-web-api` (project-manager và qa-reviewer, một lượt; R8A-01 → R8A-15: Nghiêm trọng 1, Lớn 3, Nhỏ 11) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8a.md`, bảng "Xử lý sau review".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 113 (+1 biên bản soát); BACKLOG 52 mục (+2); quy tắc, checklist, sơ đồ không đổi
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs` (72 file); `npm ci`, typecheck, lint 0 lỗi; 23 test đơn vị pass (7 của máy kiểm đích); `check:docs --repo` 0 lỗi; `check-kit --project` 0 Lỗi; lần chạy chính thức `test:run -- juice-shop-basket-authz-api --official` chạy spec mẫu ở project `api` (3 ca hiệu chuẩn là bug đã biết); `run-zap.mjs` từ chối server ngoài trong tài liệu OpenAPI (JSON, YAML, Swagger 2.0), `--minutes` sai, dòng `OUTOFSCOPE` thiếu lý do, và xoá container khi hết giờ. Container Juice Shop dựng lại sau lần chạy; bản copy đã xoá
+
+**Sửa**
+
+- Spec của feature ở `tests/specs/<feature>.spec.ts`, tên feature thêm `-api` khi chỉ qua API, theo các script chạy của topic nền; `tests/security/` giữ `known-vulns.ts` và spec mẫu (R8A-01).
+- `[4z]` hai phần: quét thụ động trước `[4]`, quét chủ động và xác minh cảnh báo sau `[4]`, theo SEC-04: pipeline (sơ đồ 2.1, thẻ bước, bảng chạy tiếp), lệnh điều phối, `executor-zap.md`, `agents/README.md` (R8A-02).
+- `run-zap.mjs`: container mang tên, xoá khi hết giờ (`-T` không giới hạn quét chủ động); chế độ `api` kiểm mọi địa chỉ server khai trong tài liệu OpenAPI; `--minutes` 1 → `maxMinutes`; lỗi `qa-targets.json` mã 2; dòng `OUTOFSCOPE` cần lý do và người duyệt ở dòng chú thích trên; `run.json` ghi `targetsFrom`, `timedOut`. `check-target.mjs` dừng mã 2 khi đích không phải `scheme://host:cổng`, thêm test đơn vị (R8A-03 → R8A-07).
+- Tài liệu: SEC-02, SEC-04, tooling mục 4 (cách mạng của Docker Engine trên Linux, giới hạn thời gian, hợp đồng mới); glossary (quét thụ động, BOPLA, CWE); setup-env (OpenAPI của Juice Shop, phạm vi WSTG theo số mục, tên feature); README code mẫu và spec mẫu (dựng lại container sau test ghi dữ liệu); README topic (README của topic nền không copy) (R8A-08 → R8A-13).
+- BACKLOG: BL-51 đường sinh danh sách luật ZAP, BL-52 thu hẹp phần bỏ qua của K22 (R8A-14, R8A-15).
 
 ## v0.1.0 (2026-12-13)
 

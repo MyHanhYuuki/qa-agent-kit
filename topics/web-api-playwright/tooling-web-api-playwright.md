@@ -315,7 +315,7 @@ Không copy từ đồ án mẫu: `qa-runs/` của hệ thống cũ, `docs/learn
 
 ## 7. Agent và orchestrator
 
-- Vai, đầu vào, đầu ra và việc cấm của từng agent: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 3; nội dung đầy đủ trong file agent; phần riêng của topic cho agent chung ở thẻ bước (mục 4 của pipeline).
+- Vai, đầu vào, đầu ra và việc cấm của từng agent: `pipeline-web-api-playwright.md` mục 3; nội dung đầy đủ trong file agent; phần riêng của topic cho agent chung ở thẻ bước (mục 4 của pipeline).
 - Lớp công cụ ghép vào `tools:` của agent chung lúc copy: [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 3; checklist riêng của qa-reviewer: [checklist-web-api-playwright.md](checklist-web-api-playwright.md).
 - `/qa-orchestrator <feature>`: gọi agent theo thứ tự các bước, gọi `qa-reviewer` sau mỗi bước, dừng ở 4 HITL, #0 → #3 (lưu trạng thái vào `qa-runs/<feature>/.qa-state.json`, không commit), đếm vòng healer, cuối cùng in tóm tắt (số TC, Passed/Failed, số bug, % AC đạt) và đề xuất commit.
 - Mẫu báo cáo review của qa-reviewer theo mục (A Phát hiện mới · B Thiếu sót · C Không nhất quán · D Sai kỹ thuật · E Quy trình), mỗi mục là bảng `# · Vấn đề · Bằng chứng · Mức · Đề xuất`; mức viết bằng chữ ([doc-standard-core.md](doc-standard-core.md) mục 13).

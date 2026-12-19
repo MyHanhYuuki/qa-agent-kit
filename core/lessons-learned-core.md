@@ -370,4 +370,4 @@ flowchart LR
 - Gộp cặp ai-log và L: #8 với L1, L7; #13 với L12; #16 với L19; #18 với L20 (phần mong đợi); #22 với L21. Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
 - Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức là ý của kit (K).
 - Phân loại core / topic giữ như bản gom (#12, #23 ở core); sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
-- LC-20 → LC-24, dòng **Lặp lại** của LC-17: nguồn B: `docs/ai-log.md` (commit `bbdc77a`) phần "Tổng hợp", nguyên văn ở khối chi tiết; ngày đổi sang `yyyy-mm-dd`; dòng tổng hợp rút gọn để ô bảng ngắn; phân loại core theo đề xuất QA v0.2 K-10 và G-08 (mã tạm LSEC-03, LAI-16, LPF-01, LPF-02, LAI-15 thành LC-20 → LC-24).
+- LC-20 → LC-24, dòng **Lặp lại** của LC-17: nguồn B: `docs/ai-log.md` (commit `bbdc77a`) phần "Tổng hợp", nguyên văn ở khối chi tiết; ngày đổi sang `yyyy-mm-dd`; dòng tổng hợp rút gọn để ô bảng ngắn; phân loại core theo đề xuất QA v0.2 K-10 và G-08; năm mã tạm của hướng dẫn QA v0.2 thành LC-20 → LC-24.

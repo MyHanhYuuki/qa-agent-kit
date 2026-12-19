@@ -2,8 +2,8 @@
 
 Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của một kiểu test với một công cụ, đọc cùng tài liệu core.
 
-- **Topic có sẵn**: 1 (`web-api-playwright`)
-- **Topic dự kiến v0.2**: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm`
+- **Topic có sẵn**: 2 (`web-api-playwright`, `security-web-api`)
+- **Topic dự kiến v0.2**: `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm`
 - **Quy ước tên**: `<đối tượng>-<công cụ>`; tên file `<loại>-<topic>.<đuôi>`
 - **Chỉ ở kit**: README này không copy sang đồ án; README của từng topic thì có (`readme-<topic>.md`)
 
@@ -17,13 +17,14 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
 | `web-api-playwright/` | Topic test web (màn hình, luồng người dùng) và REST API bằng Playwright + TypeScript; pipeline [0] → [9], quy tắc `PW-nn`, bài học `LPW-nn`, code mẫu | Người dùng cần test web hay API bằng Playwright | AI mở đồ án; agent sau khi copy | Người giữ kit |
+| `security-web-api/` | Topic kiểm thử bảo mật động web và REST API chạy cục bộ, Playwright + ZAP trong Docker, topic nền `web-api-playwright`; pipeline có `[4z]`, quy tắc `SEC-nn`, bài học `LSEC-nn`, khung RoE, code mẫu | Người dùng cần kiểm thử bảo mật web hay API | AI mở đồ án; agent sau khi copy | Người giữ kit |
 
 ## Lộ trình
 
 | Topic | Đối tượng, công cụ | Phiên bản dự kiến |
 |---|---|---|
 | `web-api-playwright` | Web và REST API, Playwright + TypeScript | v0.1 (có sẵn) |
-| `security-web-api` | Bảo mật web và API (OWASP) | v0.2 |
+| `security-web-api` | Bảo mật web và API (OWASP), Playwright + ZAP | v0.2 (có sẵn) |
 | `performance-k6` | Hiệu năng, k6 | v0.2 |
 | `database-sql` | Cơ sở dữ liệu, SQL | v0.2 |
 | `mobile-appium` | Ứng dụng di động, Appium | v0.2 |

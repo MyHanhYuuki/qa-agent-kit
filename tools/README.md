@@ -68,7 +68,7 @@ Nhãn và mục máy kiểm đọc ở mỗi topic:
 | K1 | Mở đầu: `# Tiêu đề`, 1 câu một dòng, 3–6 nhãn (miễn `CLAUDE.md`); chuẩn ~80 từ, máy cho dung sai tới 85 từ rồi mới Cảnh báo | Lỗi / Cảnh báo |
 | K2 | File văn bản có CRLF | Lỗi |
 | K3 | Emoji trong md ngoài ✅ ❌ ⚠️ (mũi tên, ký hiệu chữ không tính) | Lỗi |
-| K4 | Link và anchor: file chỉ ở kit kiểm tại kit; file được copy kiểm trên bản copy giả lập (agent → `.claude/agents/`, md core và topic → `docs/qa-kit/`, README → `readme-*.md`) | Lỗi |
+| K4 | Link và anchor: file chỉ ở kit kiểm tại kit; file được copy kiểm trên bản copy giả lập (agent → `.claude/agents/`, md core và topic → `docs/qa-kit/`, README → `readme-*.md`); file của topic nền không copy theo topic (pipeline, setup-env, example) chỉ kiểm ở topic của nó | Lỗi |
 | K5 | Đường dẫn máy, email ngoài `users.noreply.github.com` / `example.*`, chuỗi giống khoá | Lỗi |
 | K6 | Mã `C-`, `LC-`, mã topic, `CK-<bước>-` trùng; thiếu nhãn **Mã topic**; hai topic cùng tiền tố hay tiền tố trùng họ core, mã sản phẩm; khối ở file topic không mang tiền tố đã khai; một họ `CK-` ở hai file; khối thiếu nhãn bắt buộc; mã được trỏ tới mà không có; số nhảy (Cảnh báo) | Lỗi |
 | K7 | Tiêu đề khung cũ theo nguồn (kiểu "Nguồn X1", "Nguồn bổ sung", "nguyên văn từ") | Lỗi |
@@ -86,7 +86,7 @@ Nhãn và mục máy kiểm đọc ở mỗi topic:
 | K19 | Mọi "quyết định chủ kit n" được trích có dòng ở `sources-core.md` mục 6; mọi mã soát, đề xuất (`F-`, `D-`, `PM-`, `ADD-`, `AGT-`, `TPL-`, `SQ-`, `SP-`, `ST-`) có dòng ở mục 7 (bỏ qua `reviews/`) | Lỗi |
 | K20 | File md copy vào `docs/qa-kit/` không làm máy kiểm tài liệu của đồ án cảnh báo (kiểm 11 của `check-docs.mjs`): dòng văn xuôi > 400 ký tự, bước đánh số viết liền, khối **Nhãn** dính dòng trước, chữ hẹn theo số bước: Cảnh báo; biểu thức dùng chung (ghi chú dưới bảng): Lỗi | Lỗi / Cảnh báo |
 | K21 | Chỉ với `--project` (bỏ qua **Thư mục bỏ qua**): đủ file theo bảng copy, agent ngoài topic, `tools:` = gốc + lớp, README ở `.claude/`, `<…>` ở bản đồ, link gãy, ra ngoài đồ án, đường dẫn máy: Lỗi; tên gói, `<…>` ở lệnh, file kit bị sửa, nhắc file chỉ ở kit: Cảnh báo; nhãn phiên bản kit (ghi chú) | Lỗi / Cảnh báo |
-| K22 | Topic có `- **Tác động lên đích**: có …`: URL đích trong code mẫu (của topic và topic nền, trừ dòng chú thích) và ở dòng URL / đích / host của phiếu setup-env là `localhost`, `127.0.0.1`, `::1`, tên dịch vụ Docker hay ô giữ chỗ; code mẫu có `check-target.*` | Lỗi |
+| K22 | Topic có `- **Tác động lên đích**: có …`: URL đích trong code mẫu (topic và topic nền; trừ chú thích, lockfile, test đơn vị `*.unit.ts`) và ở dòng URL / đích / host của phiếu setup-env là `localhost`, `127.0.0.1`, `::1`, tên dịch vụ Docker hay ô giữ chỗ; code mẫu có `check-target.*` | Lỗi |
 | K23 | Tiền tố của kit trùng mã chuẩn ngoài (`LLM`, `API`, `ASI`, `WSTG`, `ASVS`, `MASVS`, `MASTG`, `CWE`, `CAPEC`): Lỗi; `LLM0n`, `ASI0n` không kèm năm (`:2026`) trên dòng không ghi năm: Cảnh báo | Lỗi / Cảnh báo |
 | K24 | Văn phong và nguồn cấm, ở mọi file md, mjs, js, ts của kit kể cả `reviews/` (trừ chính `check-kit.mjs`): tên một nguồn ngoài đã gỡ và tên repo của nguồn đó, mã nguồn cũ trong thứ tự ưu tiên, các câu trích lời trò chuyện hay kể lại trao đổi đã biết; chữ hẹn theo số bước (ghi chú dưới bảng) | Lỗi |
 | K25 | Code mẫu chạy được ngay sau copy (gồm topic nền): `package.json` có `package-lock.json`; import tương đối trong `.ts`, `.mjs`, `.js` trỏ tới file có trong code mẫu; không còn tên của nhãn **Tên hệ thống cũ** (`tooling-<topic>.md` mục 6), trừ README và lockfile | Lỗi |
@@ -99,7 +99,7 @@ Nhãn và mục máy kiểm đọc ở mỗi topic:
 
 ## Liên hệ với thư mục khác
 
-- `kickoff-copy.mjs` và K21 đọc cùng bảng lớp công cụ (`mcp-<topic>.md` mục 3, hoặc `tooling-<topic>.md` mục 7) theo cùng cách; sửa cách đọc thì sửa cả hai cùng commit.
+- `kickoff-copy.mjs` và K21 đọc cùng bảng lớp công cụ (`mcp-<topic>.md` mục 3, hoặc `tooling-<topic>.md` mục 7) theo cùng cách, topic không có bảng thì lấy bảng của topic nền; sửa cách đọc thì sửa cả hai cùng commit.
 - Đọc mọi thư mục của kit; quy tắc copy giả lập lấy theo bảng copy ở [kickoff-checklist-core.md](../core/kickoff-checklist-core.md) mục 2 và quyết định chủ kit 22.
 - [CLAUDE.md](../CLAUDE.md) của kit: chạy máy kiểm trước mỗi commit; [CHANGELOG.md](../CHANGELOG.md): số liệu lấy từ `--stats`.
 - Mã K1 → K15 theo hướng dẫn hợp nhất v0.1 của PM (mục 6.3, "Quyết định mức phát hiện"); K16 → K18 theo quyết định chủ kit 18, 22; K19 → K21 và đổi K10, K11, K13, K14, K17 theo soát v0.1 (SP-01, SP-05, SP-13 → SP-16, ST-02; `reviews/response-kit-v0.1.md`); lượt 2: K11 thân với thân và trần đã duyệt, K13 bỏ `[ ]` hai phía, K21 link ra ngoài đồ án, cờ thiếu giá trị, `--project` chỉ in K21, K19 nhận họ mã `R2-nn` (SP-16, SP-21 → SP-23, ST-25); v0.2 (cụm 8-0 phần B, C1): đọc theo topic ở K6, K8, K9, K15 → K18, K21; K22, K23 mới (hướng dẫn PM v0.2 mục 1.8); K24 mới ở đợt biên tập trước khi công bố (`CLAUDE.md` mục "Văn phong"); bài học đồ án W (chuẩn tài liệu và khung): K17 khuôn trạng thái, K20 và K24 chữ hẹn theo bước, K21 `<vX.Y.Z>` ở lệnh điều phối.

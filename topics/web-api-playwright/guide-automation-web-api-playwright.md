@@ -5,7 +5,7 @@ Cách bộ test Playwright + TypeScript được dựng, chạy và mở rộng,
 - **Phạm vi**: `tests/`, `scripts/`, `playwright.config.ts`, `.github/workflows/playwright.yml`
 - **Ví dụ (đồ án mẫu)**: SauceDemo (web, project `chromium`) · Restful Booker (API, project `api`)
 - **Quy tắc**: [rules-web-api-playwright.md](rules-web-api-playwright.md) (mã `PW-nn`); file này nói cách làm
-- **Liên quan**: [tooling-web-api-playwright.md](tooling-web-api-playwright.md) · [mcp-web-api-playwright.md](mcp-web-api-playwright.md) · [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md)
+- **Liên quan**: [tooling-web-api-playwright.md](tooling-web-api-playwright.md) · [mcp-web-api-playwright.md](mcp-web-api-playwright.md) · `pipeline-web-api-playwright.md`
 
 ## Quy ước
 
@@ -446,7 +446,7 @@ Ghi chú:
 - `status`: điều thật sự xảy ra (`passed`, `failed`, `timedOut`).
 - `expected_status: "failed"`: test bug đã biết (`test.fail()`).
 - `outcome`: phán quyết của Playwright (`expected`, `unexpected`, `flaky`).
-- Dòng tóm tắt in "Passed theo TC" và "Failed theo TC" đã tính bug đã biết là Failed. Cách phân loại: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 6.
+- Dòng tóm tắt in "Passed theo TC" và "Failed theo TC" đã tính bug đã biết là Failed. Cách phân loại: `pipeline-web-api-playwright.md` mục 6.
 
 ## 7. CI
 
@@ -989,7 +989,7 @@ Nguồn: https://docs.github.com/en/actions/reference/security/secure-use, https
 
 ### 13.6 Điều tra một lần fail theo thứ tự
 
-Thứ tự giúp không kết luận vội; mỗi bước để lại bằng chứng cho `triage.md` (bổ sung [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 6):
+Thứ tự giúp không kết luận vội; mỗi bước để lại bằng chứng cho `triage.md` (bổ sung `pipeline-web-api-playwright.md` mục 6):
 
 1. Xác định TC id và tầng (web hay API), mở test case gốc.
 2. Xem lỗi xảy ra **trước hay sau** request đầu tiên tới sản phẩm: lỗi ở fixture trước khi gửi request (không mở được cổng, không có quyền) là môi trường, ghi Blocked (C-08).
@@ -997,7 +997,7 @@ Thứ tự giúp không kết luận vội; mỗi bước để lại bằng ch�
 4. Mở báo cáo và trace (`npx playwright show-report`, trace viewer): thao tác, DOM trước / sau, network, console.
 5. Chạy riêng TC đó, rồi chạy lặp, rồi chạy cùng bộ song song (lần chạy thử, PW-20) để tách lỗi chờ, lỗi dữ liệu dùng chung, bug của sản phẩm.
 6. Gán nhãn và ghi bằng chứng đã che token, dữ liệu cá nhân (C-42).
-7. Sau khi sửa: chạy lại TC fail và các TC cùng Page Object / helper / endpoint (luồng test lại, [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 9).
+7. Sau khi sửa: chạy lại TC fail và các TC cùng Page Object / helper / endpoint (luồng test lại, `pipeline-web-api-playwright.md` mục 9).
 
 Nguồn: https://playwright.dev/docs/trace-viewer; ý của kit (K).
 

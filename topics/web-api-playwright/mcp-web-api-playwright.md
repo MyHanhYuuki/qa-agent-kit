@@ -5,7 +5,7 @@ Giải thích MCP là gì, topic cấu hình MCP server nào, agent nào đượ
 - **Nguồn chuẩn**: `.mcp.json` của đồ án · dòng `tools:` của `.claude/agents/*.md` · phiên bản `@playwright/test` trong `package-lock.json`
 - **Phạm vi**: 1 MCP server (`playwright-test`) · 6 agent có công cụ trình duyệt, test-impl không có
 - **Số liệu**: đồ án mẫu, 2026-11-30
-- **Liên quan**: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) · [tooling-web-api-playwright.md](tooling-web-api-playwright.md)
+- **Liên quan**: `pipeline-web-api-playwright.md` · [tooling-web-api-playwright.md](tooling-web-api-playwright.md)
 
 ## Quy ước
 

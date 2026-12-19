@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/zaproxy/zaproxy:stable@sha256:<digest>",
+  "network": "host-alias",
+  "hostAlias": "host.docker.internal",
+  "targetContainer": "",
+  "spiderMinutes": 1,
+  "maxMinutes": 10,
+  "roeFile": "security/rules-of-engagement.md",
+  "rulesFile": "security/zap/rules.tsv"
+}

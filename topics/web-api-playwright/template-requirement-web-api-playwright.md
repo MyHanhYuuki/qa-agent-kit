@@ -2,7 +2,7 @@
 
 Khung trống cho `qa-runs/<feature>/requirement/requirement.md`: ticket của một màn hình hay một nhóm endpoint, có user story, AC đúng dạng máy đọc được và các điểm chưa rõ.
 
-- **Dùng ở**: đầu vào của bước 1 ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 4); CK-KICKOFF-16
+- **Dùng ở**: đầu vào của bước 1 (`pipeline-web-api-playwright.md` mục 4); CK-KICKOFF-16
 - **Dạng AC bắt buộc**: `- **AC-n**: …`, mỗi AC một dòng (RTM đọc theo dạng này); mở đầu file theo [doc-standard-core.md](doc-standard-core.md) mục 4
 - **Ví dụ đã điền**: mục "Ví dụ (đồ án mẫu)" ở cuối file
 

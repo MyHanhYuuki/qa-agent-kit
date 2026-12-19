@@ -12,7 +12,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 
 - Khối `### PW-nn. <tên>` có 5 nhãn như quy tắc core: **Quy tắc**, **Vì sao**, **Kiểm bằng**, **Hiệu lực**, **Nguồn** ([rules-core.md](rules-core.md) mục 1).
 - Mã nguồn P, L, O, K, B định nghĩa ở [sources-core.md](sources-core.md) mục 1; mã gốc (R1–R31, lời dặn n, ai-log #n, L-n của qa-reviewer) ghi ở dòng **Nguồn**.
-- Lệnh, tên thư mục, tag của đồ án mẫu (`npm run …`, `qa-runs/<feature>/`, `@bad-login`, `@full`, `RB_*`) là ví dụ; đồ án mới đặt giá trị của mình ở phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) và `CLAUDE.md` của đồ án.
+- Lệnh, tên thư mục, tag của đồ án mẫu (`npm run …`, `qa-runs/<feature>/`, `@bad-login`, `@full`, `RB_*`) là ví dụ; đồ án mới đặt giá trị của mình ở phiếu `setup-env-web-api-playwright.md` và `CLAUDE.md` của đồ án.
 - Không lặp quy tắc core: chỗ nào core đã nói thì khối ở đây chỉ thêm phần thao tác Playwright và trỏ mã `C-nn`.
 - Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9 (khối đặt theo chủ đề, nên PW-39 → PW-42 nằm ở mục hợp nội dung); quy tắc bỏ thì giữ khối, thêm dòng **Trạng thái** và liệt kê ở mục 9.
 
@@ -62,7 +62,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 
 ### PW-07. Không sửa expected hay skip test để che bug
 - **Quy tắc**: **Không bao giờ sửa expected hay dùng `test.skip`/`fixme` để che bug.** Agent sửa test (healer-playwright) chỉ sửa script-issue.
-- **Vì sao**: test bị sửa cho xanh làm mất dấu bug đã biết; healer mặc định của Playwright được phép trả về test bị skip khi cho rằng chức năng hỏng, đồ án mẫu tự viết healer để cấm việc này ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 14).
+- **Vì sao**: test bị sửa cho xanh làm mất dấu bug đã biết; healer mặc định của Playwright được phép trả về test bị skip khi cho rằng chức năng hỏng, đồ án mẫu tự viết healer để cấm việc này (`pipeline-web-api-playwright.md` mục 14).
 - **Kiểm bằng**: máy: lint `playwright/no-skipped-test` với `disallowFixme: true` (thiếu tùy chọn này thì `test.fixme()` lọt; đã thử với eslint-plugin-playwright 2.12.2, soát QA v0.1 SQ-D04); reviewer ở review script-gen và review sau vòng healer.
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: P `CLAUDE.md` "Quy ước viết test" ý 7; L R21
@@ -228,7 +228,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
   - Giới hạn: một lần cho mỗi nhóm chạy (nhóm thường; nhóm `--serial` một worker), sau đó chỉ chạy lại riêng test đã sửa (`-g`), mỗi test tối đa 2 lần sau sửa. Kiểm đột biến (PW-18, PW-41) là một lần chạy một test, tính riêng.
   - Cần chạy nhiều hơn (nghi chập chờn, `--repeat-each`): dừng, ghi nghi vấn vào báo cáo giao việc; orchestrator quyết, việc đo ổn định theo PW-21.
   - Báo cáo giao việc liệt kê từng lần chạy thử: lệnh, số test, kết quả, số request khi đích có giới hạn (C-47).
-  - Lần chạy chính thức vẫn do executor-playwright chạy bằng script có cờ `--official`, sau khi luật trước lần chạy chính thức cho phép ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 5.2). Lần chạy thử của script-gen không thay lần chạy chính thức, kể cả khi code không đổi; sau lượt soát không thêm lần chạy thử toàn bộ, lần chạy toàn bộ kế tiếp là lần chạy chính thức.
+  - Lần chạy chính thức vẫn do executor-playwright chạy bằng script có cờ `--official`, sau khi luật trước lần chạy chính thức cho phép (`pipeline-web-api-playwright.md` mục 5.2). Lần chạy thử của script-gen không thay lần chạy chính thức, kể cả khi code không đổi; sau lượt soát không thêm lần chạy thử toàn bộ, lần chạy toàn bộ kế tiếp là lần chạy chính thức.
 - **Vì sao**:
   - không chạy thì xanh giả chỉ lộ ở lần chạy chính thức (biểu thức `/valid email/` khớp nhầm câu "Invalid email or password", bắt được nhờ tự chạy, LPW-18);
   - chạy không giới hạn thì số lần chạy thử trước lần chạy chính thức phình ra (tự chạy, chạy lại sau sửa, điều tra chập chờn 8 lần, kiểm đột biến) và tốn request của đích;
@@ -244,7 +244,7 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
     - Chưa loại trừ được nguyên nhân phía sản phẩm (race, tranh chấp dữ liệu): gắn `real-bug` kèm tần suất x/N và đưa HITL #3 ("không chắc thì chọn real-bug" của executor-playwright).
     - Danh sách test `flaky` luôn có trong phiếu HITL #3 để người duyệt thấy.
   - Nhãn flaky không chặn bước sau nhưng **chặn điều kiện xong** của feature: không còn test chập chờn chưa rõ nguyên nhân (Bắt buộc; P kế hoạch test mục 7, sổ xung đột dòng 21).
-  - Cách chốt, thẻ "Chốt flaky" ở [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 4 (Khuyến nghị; K soát QA v0.1 F-12, SQ-E01, ADD-28 bản QA sửa; O: playwright.dev/docs/test-retries):
+  - Cách chốt, thẻ "Chốt flaky" ở `pipeline-web-api-playwright.md` mục 4 (Khuyến nghị; K soát QA v0.1 F-12, SQ-E01, ADD-28 bản QA sửa; O: playwright.dev/docs/test-retries):
     - orchestrator giao executor-playwright chạy lặp không retry bằng lệnh ổn định (đồ án mẫu: `npm run test:stability -- <feature> --official 10 -g "TC-xxx"`, web thêm `--cpu 4`), giữ trace lần fail;
     - so trace lần fail với lần pass, ghi ít nhất 2 giả thuyết và phép thử loại trừ, tìm nguyên nhân gốc (lời dặn 5);
     - kết quả ra đúng một đường: lỗi code test → bước 5; lỗi sản phẩm → `real-bug` x/N, HITL #3; chưa rõ → người duyệt quyết (cách ly theo PW-31 hoặc điều tra tiếp).
@@ -453,4 +453,4 @@ Chưa có quy tắc nào bị bỏ ở v0.1.
 - PW-39 → PW-42 và các ý gắn "W bài học n" ở PW-12, PW-20, PW-24: bài học của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 1, 2.8); mỗi khối đặt ở mục theo chủ đề, số mã theo thứ tự cấp; hiệu lực Khuyến nghị vì mới gặp ở một đồ án.
 - Bảng đối chiếu R2, R6, R18–R23, lời dặn 5–8 sang mã: [sources-core.md](sources-core.md) mục 2.
 - Không lặp ở đây: chạy thử lệnh (C-01), số liệu do script (C-14), tự làm việc tự kiểm được (C-17), gộp PR (C-38), cài thêm phải hỏi (C-44), test phải fail được (C-02), biến thể bug (C-06).
-- Đổi có chủ đích so với bản gom: bỏ khung chia theo nguồn (kiểu "Nguồn X1"); mục "Tối ưu thời gian" của L chuyển sang [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 13; khối "Lệnh" chuyển sang [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3; "Bắt đầu chức năng mới" ý 1–4, 7 chuyển sang pipeline mục 7.
+- Đổi có chủ đích so với bản gom: bỏ khung chia theo nguồn (kiểu "Nguồn X1"); mục "Tối ưu thời gian" của L chuyển sang `pipeline-web-api-playwright.md` mục 13; khối "Lệnh" chuyển sang [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3; "Bắt đầu chức năng mới" ý 1–4, 7 chuyển sang pipeline mục 7.

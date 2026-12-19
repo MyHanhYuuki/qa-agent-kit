@@ -3,8 +3,8 @@
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
 - **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
-- **Topic**: `web-api-playwright`; 5 topic dự kiến ở v0.2
-- **Agent**: 9, cùng lệnh điều phối `/qa-orchestrator` theo topic
+- **Topic**: `web-api-playwright`, `security-web-api`; 4 topic dự kiến ở v0.2
+- **Agent**: 10, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
@@ -59,11 +59,12 @@ flowchart LR
 | Thư mục, file | Nội dung | README |
 |---|---|---|
 | `AGENTS.md` | Cửa vào cho AI: thứ tự đọc, chọn topic, bảng copy, thêm topic, đưa bài học về kit | |
-| `agents/` | Kho agent: intake (tiếp nhận), 6 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
+| `agents/` | Kho agent: intake (tiếp nhận), 7 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
 | `commands/` | Mỗi topic một lệnh điều phối, copy thành `/qa-orchestrator` | [commands/README.md](commands/README.md) |
 | `core/` | Quy tắc `C-nn`, nguyên tắc pipeline, bài học `LC-nn`, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu | [core/README.md](core/README.md) |
 | `topics/` | Mỗi thư mục con một topic | [topics/README.md](topics/README.md) |
 | `topics/web-api-playwright/` | Pipeline `[0a]`, `[0]` → `[9]`, checklist riêng của qa-reviewer, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
+| `topics/security-web-api/` | Kiểm thử bảo mật web và API trên hệ thống cục bộ, topic nền `web-api-playwright`: pipeline có `[4z]`, quy tắc `SEC-nn`, checklist `CK-SEC`, khung RoE, máy kiểm đích, script ZAP trong Docker | [topics/security-web-api/README.md](topics/security-web-api/README.md) |
 | `tools/` | Máy kiểm của kit, script copy kit sang đồ án | [tools/README.md](tools/README.md) |
 | `reviews/` | Biên bản soát kit theo phiên bản | [reviews/README.md](reviews/README.md) |
 | `CHANGELOG.md`, `BACKLOG.md`, `CLAUDE.md` | Lịch sử phiên bản; việc hoãn, bác; quy ước khi sửa kit | |
@@ -73,7 +74,7 @@ flowchart LR
 | Topic | Đối tượng, công cụ | Trạng thái |
 |---|---|---|
 | `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
-| `security-web-api` | Bảo mật web và API | Dự kiến v0.2 |
+| `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
 | `performance-k6` | Hiệu năng, k6 | Dự kiến v0.2 |
 | `database-sql` | Cơ sở dữ liệu, SQL | Dự kiến v0.2 |
 | `mobile-appium` | Ứng dụng di động, Appium | Dự kiến v0.2 |

@@ -3,7 +3,7 @@
 Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, copy đúng file sang đồ án mới, rồi làm theo pipeline của topic.
 
 - **Kit gồm**: agent, lệnh `/qa-orchestrator` theo topic, tài liệu core và topic
-- **Topic có sẵn**: `web-api-playwright` (web và REST API, Playwright)
+- **Topic có sẵn**: `web-api-playwright` (web, API), `security-web-api` (bảo mật)
 - **Người dùng đưa**: yêu cầu test, URL, tài liệu, lưu ý
 - **Phiên bản**: v0.1.0; v0.2.0 đang làm
 - **Chỉ ở kit**: file này không copy sang đồ án
@@ -39,7 +39,8 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 | Người dùng muốn test | Topic |
 |---|---|
 | Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
-| Bảo mật web và API, hiệu năng, cơ sở dữ liệu, ứng dụng di động, chatbot dùng LLM | dự kiến: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` (chưa có, viết topic trước) |
+| Bảo mật web và REST API (OWASP) trên hệ thống chạy cục bộ, Playwright + ZAP | `security-web-api` (có sẵn; topic nền `web-api-playwright`) |
+| Hiệu năng, cơ sở dữ liệu, ứng dụng di động, chatbot dùng LLM | dự kiến: `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` (chưa có, viết topic trước) |
 | Kiểu test chưa có topic | Không tự chế pipeline: báo người dùng, đề xuất viết topic mới trước (CK-KICKOFF-01; mục 5) |
 
 Topic đề xuất ghi ở ô "Topic" của `intake.md`, kèm lý do; người duyệt chốt ở HITL #0.
@@ -99,7 +100,7 @@ flowchart LR
 
 | Từ kit | Tới đồ án |
 |---|---|
-| `agents/<tên>.md`: agent `intake` (mọi topic) và agent của topic theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md`; dòng `tools:` của agent chung ghép công cụ của topic theo `mcp-<topic>.md` mục 3 (hoặc `tooling-<topic>.md` mục 7) (CK-KICKOFF-21) |
+| `agents/<tên>.md`: agent `intake` (mọi topic) và agent của topic theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer; `security-web-api` thêm executor-zap) | `.claude/agents/<tên>.md`; dòng `tools:` của agent chung ghép công cụ của topic theo `mcp-<topic>.md` mục 3 (hoặc `tooling-<topic>.md` mục 7) (CK-KICKOFF-21) |
 | `agents/README.md` | `docs/qa-kit/readme-agents.md` |
 | `commands/qa-orchestrator-<topic>.md` (lệnh điều phối của topic; orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` (đổi tên khi copy; người dùng vẫn gõ `/qa-orchestrator`) |
 | `commands/README.md` | `docs/qa-kit/readme-commands.md` |

@@ -90,7 +90,7 @@ flowchart TD
 
 | Từ kit | Tới đồ án |
 |---|---|
-| `agents/<tên>.md`: agent `intake` (mọi topic) và agent của topic theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer) | `.claude/agents/<tên>.md`; dòng `tools:` của agent chung ghép công cụ của topic theo `mcp-<topic>.md` mục 3 (hoặc `tooling-<topic>.md` mục 7) (CK-KICKOFF-21) |
+| `agents/<tên>.md`: agent `intake` (mọi topic) và agent của topic theo nhãn **Agent tham gia** của `pipeline-<topic>.md` (topic `web-api-playwright`: test-design, test-impl, script-gen-playwright, executor-playwright, healer-playwright, bug-reporter, qa-reviewer; `security-web-api` thêm executor-zap) | `.claude/agents/<tên>.md`; dòng `tools:` của agent chung ghép công cụ của topic theo `mcp-<topic>.md` mục 3 (hoặc `tooling-<topic>.md` mục 7) (CK-KICKOFF-21) |
 | `agents/README.md` | `docs/qa-kit/readme-agents.md` |
 | `commands/qa-orchestrator-<topic>.md` (lệnh điều phối của topic; orchestrator là lệnh `/qa-orchestrator`, không phải file agent) | `.claude/commands/qa-orchestrator.md` (đổi tên khi copy; người dùng vẫn gõ `/qa-orchestrator`) |
 | `commands/README.md` | `docs/qa-kit/readme-commands.md` |

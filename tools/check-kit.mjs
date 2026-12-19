@@ -295,6 +295,9 @@ function checkLinks(t) {
   for (const f of MD) {
     if (/^topics\//.test(f) && !f.startsWith(`topics/${t}/`) && !(TOPIC[t].base && f.startsWith(`topics/${TOPIC[t].base}/`)) && f !== 'topics/README.md') continue;
     const dest = copyDest(f, t);
+    // A base-topic file that the copy of t leaves out (its pipeline, setup-env, example, README) is checked in its own
+    // topic's view only.
+    if (!dest && TOPIC[t].base && f.startsWith(`topics/${TOPIC[t].base}/`)) continue;
     const lines = linesOf(f), mask = fenceMask(lines);
     lines.forEach((l, i) => {
       if (mask[i]) return;
@@ -937,7 +940,10 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
   const hostsIn = (s) => [...s.matchAll(/\bhttps?:\/\/([^/\s'"`)\]>,]+)/gi)].map((m) => m[1].replace(/:\d+$/, '').replace(/^[^@]*@/, ''));
   for (const t of TOPICS.filter((x) => TOPIC[x].impact)) {
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
-    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md'));
+    // Not target defaults: the lockfile (package registry URLs) and unit tests of a target guard, which must name
+    // off-list hosts to prove they are blocked (topic security-web-api, first topic with a base topic and an impact).
+    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md')
+      && !f.endsWith('/package-lock.json') && !/\/tests\/unit\/[^/]+\.unit\.ts$/.test(f));
     if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check-target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
     for (const f of code) linesOf(f).forEach((l, i) => {
       if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs
@@ -1055,7 +1061,9 @@ if (PROJECT) {
       }
       for (const x of pAll.filter((y) => /^\.claude\/agents\/[^/]+\.md$/.test(y))) if (!copiedAgents.includes(path.posix.basename(x, '.md'))) err('K21', x, 'agent ngoài danh sách "Agent tham gia" của topic');
       // tools: of each copied agent = kit tools + topic tool layer for shared agents (CK-KICKOFF-21).
-      const layer = toolLayer(t);
+      // Same fallback as tools/kickoff-copy.mjs: a topic without its own tool table takes the table of its base topic.
+      const own = toolLayer(t);
+      const layer = own.file || !TOPIC[t].base ? own : toolLayer(TOPIC[t].base);
       for (const a of copiedAgents) {
         const d = `.claude/agents/${a}.md`;
         if (!has.has(d) || !agentTools[a]) continue;
