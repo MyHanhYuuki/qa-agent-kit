@@ -83,7 +83,7 @@ Mỗi bước: đọc thẻ bước ở `pipeline-security-web-api.md` mục 4, 
 | Máy kiểm code | `npm run typecheck`, `npm run lint` (0 error) | agent của bước |
 | Kiểm đích | `node scripts/check-target.mjs <url>` | mọi agent trước request |
 | Lần chạy chính thức của test | `npm run test:run -- <feature> --official` | chỉ executor-playwright |
-| Lần quét chính thức | `node scripts/run-zap.mjs --mode=baseline --feature=<feature>` (API: `--mode=api --api-def=<URL>`) | chỉ executor-zap |
+| Lần quét chính thức | `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --official` (API: `--mode=api --api-def=<URL> --official`) | chỉ executor-zap |
 | Chạy thử, quét thử | `npx playwright test tests/specs/<feature>.spec.ts -g "<TC>"`; `run-zap.mjs … --draft`; kết quả ra thư mục nháp | mọi agent khác |
 | RTM | `npm run rtm -- <feature>` | orchestrator |
 

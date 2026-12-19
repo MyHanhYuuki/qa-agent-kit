@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Locator, Page, TestInfo } from '@playwright/test';
+import type { APIResponse, Locator, Page, TestInfo } from '@playwright/test';
 import { BUG_TICKETS } from '../data/bugs';
 
 /** Evidence is only captured when EVIDENCE=1 (npm run test:evidence). Normal runs and CI stay fast. */
@@ -107,6 +107,19 @@ export class Evidence {
     this.rows.push(`| ${this.step} | ${name} | ${opts.note ?? ''} | ![${file}](${file}) |`);
   }
 
+  /**
+   * Record one API step (no screenshot): method, path, status and the start of the response body, masked (PW-26).
+   * API tests call it after each request worth showing; the README table lists the steps in order.
+   */
+  async api(name: string, method: string, res: APIResponse, opts: { note?: string } = {}) {
+    if (!EVIDENCE_ENABLED) return;
+    this.step++;
+    const url = new URL(res.url());
+    const body = maskSecrets(await res.text().catch(() => '')).replace(/\s+/g, ' ').replace(/`/g, "'").slice(0, 200);
+    const cell = (v: string) => v.replace(/\|/g, '\\|');
+    this.rows.push(`| ${this.step} | ${cell(name)}: \`${method.toUpperCase()} ${cell(url.pathname)}\` → HTTP ${res.status()} | ${cell(opts.note ?? '')} | ${body ? `\`${cell(body)}\`` : '–'} |`);
+  }
+
   /** Called by the fixture after the test: save video + README. */
   async finish(page: Page) {
     if (!EVIDENCE_ENABLED) return;
@@ -165,7 +178,7 @@ export class Evidence {
         : '(chỉ quay video cho test có bug hoặc kết quả bất thường)'
       }`,
       '',
-      '| Bước | Thao tác | Cần xem | Ảnh |',
+      this.rows.some((r) => r.includes('→ HTTP ')) ? '| Bước | Thao tác | Cần xem | Ảnh / đầu body (đã che) |' : '| Bước | Thao tác | Cần xem | Ảnh |',
       '|---|---|---|---|',
       ...this.rows,
       '',
@@ -173,6 +186,13 @@ export class Evidence {
     ].join('\n');
     for (const d of [this.dir, ...this.bugDirs]) fs.writeFileSync(path.join(d, 'README.md'), readme);
   }
+}
+
+/** Mask tokens, passwords and cookies in an evidence text (PW-26): JWT-like values and the values of secret-named keys. */
+export function maskSecrets(text: string) {
+  return text
+    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]*/g, '***')
+    .replace(/("(?:[\w-]*token|password|passwordRepeat|authorization|cookie|secret)"\s*:\s*)"[^"]*"/gi, '$1"***"');
 }
 
 function slug(s: string) {

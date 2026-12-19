@@ -48,7 +48,7 @@ Họ checklist của qa-reviewer chỉ dùng cho topic web và API bằng Playwr
   - câu hỏi nhanh: "đổi `>=` thành `>` hay bỏ một bước ghi ở sản phẩm thì test này có đỏ không?" Mức do reviewer chấm như mọi phát hiện.
 - [ ] **CK-SG-14** Thao tác ghi thành công kiểm bằng nguồn độc lập (PW-33); fixture dọn dữ liệu sau khi đã lưu evidence, dọn lỗi phải báo (PW-34). (Khuyến nghị)
 - [ ] **CK-SG-15** Gửi form nhiều lần trong một phiên: mỗi lần chờ response của chính lần gửi rồi mới đọc thông báo; thông báo kiểm bằng assertion tự thử lại, có dấu hiệu chỉ lần này có (PW-40, LPW-20). (Khuyến nghị)
-- [ ] **CK-SG-16** Test phiên giả mạo (token, cookie giả) khởi động lại ứng dụng bằng một lần tải trang đầy đủ, không chỉ đổi hash; có bằng chứng kiểm đột biến một lần (PW-41, LPW-19). (Khuyến nghị)
+- [ ] **CK-SG-16** Test phiên giả mạo (token, cookie giả) khởi động lại ứng dụng bằng một lần tải trang đầy đủ, không chỉ đổi hash; token sửa chữ ký đổi ký tự ở giữa chữ ký, không đổi ký tự cuối; có bằng chứng kiểm đột biến một lần (PW-41, LPW-19, LPW-23). (Khuyến nghị)
 - [ ] **CK-SG-17** Báo cáo giao việc liệt kê các lần chạy thử của script-gen-playwright (lệnh, số test, kết quả, số request) và số lần nằm trong giới hạn của PW-39; không lần nào ghi vào `qa-runs/`. (Khuyến nghị)
 
 ## 3. Kết quả chạy (CK-EXEC; executor-playwright)
@@ -93,7 +93,7 @@ Dòng của họ chung (agent qa-reviewer mục 5) ghi "quy tắc topic"; ở to
 
 - CK-TD-09: thao tác tạo dữ liệu đã thử đủ 4 cách (PW-14).
 - CK-TI-07: bug đã biết của trang feature khác theo từng tài khoản (PW-15).
-- CK-DEF-08: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; lần chạy chính thức `-g` các TC đó; typecheck, lint 0 error.
+- CK-DEF-08: đúng PW-17, PW-18, đạt CK-SG-06, CK-SG-11; test vừa đưa vào danh sách bug đã biết có mọi assertion của phần còn đúng mang `CORRECT` (LPW-22, Khuyến nghị); lần chạy chính thức `-g` các TC đó; typecheck, lint 0 error.
 - CK-CI-01: PW-27, PW-36.
 
 ## Nguồn

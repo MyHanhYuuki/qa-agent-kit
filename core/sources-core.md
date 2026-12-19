@@ -2,11 +2,11 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B, W (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W, S (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
-- **Mốc**: kit v0.1, hợp nhất 2026-12-11 từ bản gom `ccf6531`
+- **Mốc**: kit v0.1, bản gom `ccf6531` (2026-12-11)
 
 ## 1. Mã nguồn
 
@@ -17,6 +17,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; topic `security-web-api`: OWASP WSTG v4.2, tài liệu ZAP, OWASP Juice Shop, FIRST CVSS v4.0, Docker Desktop (mục 2.9) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
+| `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học lúc đóng đồ án đánh số 1–22 | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3) |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -220,11 +221,40 @@ Mục có đích ở topic hoặc agent:
 
 - Bài học 2, 15, 16, 18 thuộc chuẩn tài liệu và khung, đưa về kit ở đợt riêng (`CHANGELOG.md` mục "Bài học đồ án W: chuẩn tài liệu và khung", chỉ ở kit); bài học 8 phần khung `intake.md` (dòng giới hạn request của lần chạy chính thức) cũng ở đợt đó.
 
+### 2.10 Bài học của đồ án S (đồ án bảo mật đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | Code mẫu mang sẵn kết luận về lỗ hổng của hệ thống mẫu, oracle mất độc lập | Code mẫu của topic bảo mật: bỏ spec mẫu, `KNOWN_VULNS` rỗng kèm `closeKnown()`; khung TC phân quyền ở tooling của topic mục 6; LSEC-01 |
+| 2 | RTM không nhận lần chạy API thiếu `--include-full` dù spec không có test `@full` | `scopeOf` của `run-summary.mjs` chỉ tính tag mà spec có; tooling web mục 4; BL-49 nhận cùng đợt (lần chạy bằng chứng bỏ `@bad-login`) |
+| 3 | Khuôn `alerts.csv` thiếu trạng thái cho cảnh báo đúng mà không vi phạm SR và cảnh báo Informational | SEC-05; pipeline bảo mật mục 2.2, 6.1; tooling của topic mục 5; agent executor-zap |
+| 4 | TC loại quét phải có AC và tự viết `manual-*.json` | Pipeline bảo mật bước 2, 4z; khuôn `manual-<UTC>.json` ở tooling của topic mục 5; agent executor-zap. Script không tự ghi file: kết quả chỉ có sau khi xác minh cảnh báo |
+| 5 | Bảng phủ chuẩn phải lập tay | `build-rtm.mjs` bảng "Theo mã chuẩn" từ cột `tags`; tooling web mục 4; pipeline bảo mật bước 7 |
+| 6 | `run-zap.mjs` không có `--official`, ngược quy ước của `test:run` | `run-zap.mjs` đòi đúng một trong `--official`, `--draft`; tooling của topic mục 3, 4; executor-zap; lệnh điều phối |
+| 7 | README bằng chứng API hứa request / response từng bước mà bảng trống | `evidence.api()`, `maskSecrets()` ở `tests/utils/evidence.ts`; câu "Nội dung" của mục lục; tooling web mục 4 |
+| 8 | SEC-11 không có máy kiểm | `run-zap.mjs` chạy ZAP với `-silent`, `run.json` ghi `zapOptions`; SEC-11; tooling của topic mục 4; tách mạng container hoãn ở BL-55 (chỉ ở kit) |
+| 9 | Spider đi theo `robots.txt` vào khu vực lời giải | LSEC-03; mẫu dòng `OUTOFSCOPE` ở `rules.tsv`; tooling của topic mục 6; executor-zap |
+| 10 | Quét thụ động có âm tính giả | LSEC-02; SEC-05, SEC-06 (lớp không 5xx); pipeline bảo mật bước 2; khung TC |
+| 11 | Đưa test nhiều endpoint vào danh sách bug đã biết mà chưa đổi nhãn phần đúng | LPW-22; PW-18; CK-DEF-08 (checklist web mục 6); pipeline bảo mật bước 6 |
+| 12 | Đổi ký tự cuối của chữ ký base64url | LPW-23; PW-41; CK-SG-16; pipeline bảo mật bước 3 |
+| 13 | Không có helper giới nhịp và đếm request theo RoE | Hoãn ở BL-53 (chỉ ở kit) |
+| 14 | Mong đợi hẹp hơn câu trả lời đã duyệt lộ ở lần chạy thử, chưa có luồng sửa | [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1; dòng **Lặp lại** của LC-16; pipeline bảo mật bước 3 |
+| 15 | Hai chỗ xếp `security-requirements.md` vào hai bước khác nhau | Phiếu setup-env của topic mục 5 (bước 1) |
+| 16 | Một request đọc phiên bản trước HITL #0 | [template-intake-core.md](template-intake-core.md) ý 9; phiếu setup-env và pipeline bảo mật bước 0a |
+| 17 | Code mẫu không có `.gitattributes` | `.gitattributes` ở code mẫu của topic nền; tooling web mục 6; README code mẫu |
+| 18 | Kiểm âm của seed không chạy được bằng chỉ đổi `BASE_URL` | Pipeline web và bảo mật bước 0 (lệnh đủ biến) |
+| 19 | Máy kiểm tài liệu không đọc file riêng của topic bảo mật | Hoãn ở BL-54 (chỉ ở kit) |
+| 20 | Review của bước đầu cần `Phiên bản soát` khi repo chưa có commit | Agent qa-reviewer nguyên tắc 14; [doc-standard-core.md](doc-standard-core.md) mục 9 (`trước commit đầu`) |
+| 21 | AC và câu SR lặp nhau vì máy kiểm chỉ đọc AC | Hoãn ở BL-56 (chỉ ở kit) |
+| 22 | Máy kiểm đích và `run-zap.mjs` chạy đúng ngay lần đầu | Không đổi |
+
+- Mọi phần thêm từ nguồn S có hiệu lực Khuyến nghị; chi tiết lỗ hổng của hệ thống được test ở lại đồ án.
+
 ### 2.9 Nguồn O của topic `security-web-api` (đọc 2026-12-19)
 
 | Nguồn | Trang | Dùng ở |
 |---|---|---|
-| OWASP API Security Top 10 2023 | https://owasp.org/API-Security/editions/2023/en/0x11-t10/ (chuyển tới api-security.owasp.org) | SEC-07, SEC-10; glossary; spec mẫu `API1:2023`, `API3:2023`, `API5:2023` |
+| OWASP API Security Top 10 2023 | https://owasp.org/API-Security/editions/2023/en/0x11-t10/ (chuyển tới api-security.owasp.org) | SEC-07, SEC-10; glossary; khung TC phân quyền ở tooling của topic mục 6 |
 | OWASP WSTG v4.2 (bản ổn định; v5.0 đang viết; CC BY-SA 4.0) | https://owasp.org/www-project-web-security-testing-guide/ , https://wstg.owasp.org/v4.2/ (WSTG-ATHZ-04, WSTG-INPV-01) | SEC-03, SEC-07, SEC-10 |
 | ZAP (Apache-2.0): Docker, Baseline Scan, API Scan, Full Scan | https://www.zaproxy.org/docs/docker/about/ , https://www.zaproxy.org/docs/docker/baseline-scan/ , https://www.zaproxy.org/docs/docker/api-scan/ , https://www.zaproxy.org/docs/docker/full-scan/ | SEC-02, SEC-04, SEC-05, SEC-12; tooling mục 4; `run-zap.mjs` |
 | ZAP: Automation Framework, job activeScan, giấy phép | https://www.zaproxy.org/docs/automate/automation-framework/ , https://www.zaproxy.org/docs/desktop/addons/automation-framework/job-ascan/ , https://github.com/zaproxy/zaproxy | SEC-04; tooling mục 1 |

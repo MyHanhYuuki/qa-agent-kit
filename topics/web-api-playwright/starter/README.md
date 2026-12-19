@@ -17,6 +17,7 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 
 | File | Là gì | Dùng khi nào | Ai đọc, ai ghi | Chỉnh cho hệ thống mới |
 |---|---|---|---|---|
+| `.gitattributes` | Lưu văn bản LF ở mọi máy (`* text=auto eol=lf`), ảnh và video nhị phân | Copy cùng code mẫu (file ẩn), trước commit đầu | Người dựng dự án | Không chỉnh |
 | `.gitignore` | Không commit gói, `.env` (trừ `.env.example`), kết quả chạy thô, file trạng thái `.qa-state.json` | Copy cùng code mẫu (file ẩn), trước commit đầu | Người dựng dự án | Thêm dòng cho thư mục riêng của đồ án |
 | `package.json` | Lệnh npm và gói dùng khi phát triển | Bước 0; mọi lệnh `npm run …` | Người dựng dự án ghi; mọi agent chạy lệnh | `name` do `kickoff-copy.mjs --name` đặt lúc copy; tag nhóm tốn request trong `test:api` |
 | `package-lock.json` | Phiên bản gói đã kiểm, cho `npm ci` | Bước 0, CI | npm | `name` đặt cùng `package.json` lúc copy; đổi gói theo C-43 |

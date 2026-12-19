@@ -148,6 +148,12 @@ Người duyệt bác một bug thì orchestrator ghi lý do và chuyển theo n
 | Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về test-impl sửa expected của TC → máy kiểm, qa-reviewer soát riêng TC đó (Khuyến nghị; SQ-E03) → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → soát theo mục 4.3 → chạy lại. Agent sửa test (healer-playwright) không sửa expected | Bắt buộc (K quyết định 11) |
 | Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | Khuyến nghị (K soát QA v0.1, F-06) |
 
+Expected sai cũng có thể lộ trước HITL #3, ở lần chạy thử của bước viết code (mong đợi hẹp hơn câu trả lời đã duyệt, LC-16). Khi đó không chờ lần chạy chính thức: (Khuyến nghị; S bài học 14)
+
+1. agent viết code dừng TC đó, ghi câu hỏi mới ở `q-and-a.md` (mong đợi hiện tại, câu trả lời đã duyệt, đề xuất sửa);
+2. người duyệt trả lời như một HITL #1 thu nhỏ, mốc `Chốt HITL #1 (bổ sung n)`;
+3. sửa câu yêu cầu, AC, expected của TC và code trong cùng một commit; qa-reviewer soát riêng phần sửa theo mục 4.3, rồi mới tới lần chạy chính thức.
+
 ### 3.2 HITL #0: tiếp nhận và cho phép
 
 Cổng chung cho mọi topic, luôn trước request đầu tiên tới hệ thống được test (K quyết định 30). Agent `intake` chỉ đọc lời yêu cầu và tài liệu, ghi `intake.md` theo [template-intake-core.md](template-intake-core.md); không mở trình duyệt, không gửi request.

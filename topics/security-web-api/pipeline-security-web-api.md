@@ -86,7 +86,7 @@ flowchart TD
 
 ### 2.2 Vòng đời một cảnh báo máy quét
 
-Sơ đồ cho thấy một cảnh báo ZAP đi tới kết luận nào; chỉ `real-bug` thành bug report.
+Sơ đồ cho thấy một cảnh báo ZAP đi tới kết luận nào (cột `status` của `alerts.csv`); chỉ `real-bug` thành bug report.
 
 ```mermaid
 stateDiagram-v2
@@ -94,6 +94,12 @@ stateDiagram-v2
     unverified --> real_bug: tái hiện được, vi phạm security-requirements
     unverified --> false_positive: không tái hiện, ghi lý do
     unverified --> needs_manual_verify: công cụ không kết luận được
+    unverified --> spec_gap: đúng, không vi phạm câu SR nào
+    unverified --> info: mức Informational, không lộ dữ liệu
+    unverified --> out_of_scope: URL hay kỹ thuật ngoài RoE
+    spec_gap --> [*]: câu hỏi mới hay improvements.md
+    info --> [*]
+    out_of_scope --> [*]
     needs_manual_verify --> real_bug: test tay xác nhận
     needs_manual_verify --> false_positive: test tay bác
     false_positive --> ignored: dòng IGNORE có lý do, người duyệt
@@ -105,6 +111,7 @@ stateDiagram-v2
 
 - Cảnh báo `unverified` và `needs_manual_verify` không vào HITL #3, không đếm là bug (SEC-05).
 - Dòng IGNORE của `rules.tsv` chỉ sau khi đã kết luận dương tính giả, có lý do và người duyệt.
+- `spec_gap` (tên cột là `spec-gap`): cảnh báo đúng về kỹ thuật (vd thiếu một header bảo vệ) nhưng không câu nào của `security-requirements.md` đòi; thành câu hỏi mới hay mục cải tiến, không thành bug cho tới khi có câu SR. `info`: cảnh báo mức Informational không lộ dữ liệu, ghi không cần request tái hiện; lộ dữ liệu thì xác minh như cảnh báo khác (SEC-05). (Khuyến nghị; S bài học 3)
 
 ### 2.3 Kiểm đích trước mỗi lần chạy
 
@@ -167,13 +174,17 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 | Cổng | HITL #0, phiếu gồm RoE; mọi feature mới kiểm RoE còn hạn, đổi phạm vi thì HITL #0 bổ sung |
 | Xong khi | `intake.md` có `Chốt HITL #0`; RoE có `Duyệt RoE`, `Hạn RoE`; đích vào `qa-targets.json` |
 
+- Phiên bản của hệ thống được test đọc từ ảnh Docker (`docker image inspect`: nhãn, digest) hay để sau HITL #0: lệnh Docker không gửi request tới đích, còn một `GET` đọc phiên bản là request tới đích ([template-intake-core.md](template-intake-core.md) ý 9). (Khuyến nghị; S bài học 16)
+
 ### Bước 0: Dựng dự án
 
 | Trường | Nội dung |
 |---|---|
 | Việc | Copy kit; chạy hệ thống được test bằng ảnh ghim digest, cổng chỉ trên `127.0.0.1`; điền `security/zap/settings.json` (digest ZAP, cách tới đích); chỉnh theo [tooling-security-web-api.md](tooling-security-web-api.md) mục 6 |
 | Lệnh | `npm ci`, `npm run typecheck`, `npm run lint`, `npm run test:unit` (gồm máy kiểm đích), `npm run test:smoke`; `node scripts/check-target.mjs <đích>` và một URL lạ (phải bị chặn); quét thụ động thử `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --draft` |
-| Xong khi | Seed pass, đổi `BASE_URL` sai thì seed fail (C-02); URL lạ bị chặn; quét thử ra `run.json` có digest |
+| Xong khi | Seed pass, đổi `BASE_URL` sai thì seed fail (C-02, lệnh ở ý dưới bảng); URL lạ bị chặn; quét thử ra `run.json` có digest |
+
+- Kiểm âm của seed (C-02): `BASE_URL` và `QA_ALLOWED_TARGETS` cùng trỏ một cổng loopback không dùng (vd `http://127.0.0.1:3999`), rồi `npm run test:smoke`, seed phải fail; chỉ đổi `BASE_URL` thì `playwright.config.ts` dừng trước khi chạy vì đích ngoài danh sách, không kiểm được seed. (Khuyến nghị; S bài học 18)
 
 ### Bước 1: test-design → HITL #1
 
@@ -186,11 +197,15 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 - Mỗi TC âm có đối chứng dương; ba lớp oracle (SEC-06); mã chuẩn ở cột `tags`.
 - `authz-matrix.csv` đủ trục (SEC-07); `payloads.md` mỗi payload một nguồn (SEC-03).
 - TC loại quét (ZAP) ghi `automation_feasibility = semi-auto`, `notes` nêu chế độ quét; kế hoạch quét chủ động (khi RoE cho) duyệt cùng HITL #2.
+- TC loại quét trỏ một AC của requirement viết từ SEC-05 (vd "lần quét thụ động không có cảnh báo High; mọi cảnh báo Medium trở lên có kết luận đã xác minh trước HITL #3"), vì máy kiểm tài liệu đòi `linked_ac` có trong requirement; kết quả của TC ghi ở `manual-<UTC>.json` theo khuôn ở [tooling-security-web-api.md](tooling-security-web-api.md) mục 5, nếu không RTM báo TC làm tay chưa có kết quả. (Khuyến nghị; S bài học 4)
+- Mỗi TC phân quyền có lớp "không 5xx, không stack trace" cho mọi request của TC, vì quét thụ động có âm tính giả với trang lỗi (LSEC-02).
 
 ### Bước 3: script-gen-playwright → luật trước lần chạy chính thức
 
 - Spec ở `tests/specs/<feature>.spec.ts` (đường dẫn mà `run-tests.mjs`, `check-docs.mjs`, `build-rtm.mjs` của topic nền đọc), qua fixture có chặn đích của topic nền; lỗ hổng đã biết ở `known-vulns.ts`, đóng bằng `gateThenFail` (SEC-06, PW-18).
 - Chạy thử ra thư mục nháp; chứng minh ca hiệu chuẩn: bỏ một dòng `known-vulns.ts` ở bản nháp thì test đỏ đúng assertion của lỗ hổng.
+- Token giả đổi ký tự ở giữa phần chữ ký, không đổi ký tự cuối (LPW-23).
+- Lần chạy thử lộ mong đợi hẹp hơn câu trả lời đã duyệt (LC-16): sửa trước lần chạy chính thức theo [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1 (câu hỏi mới, HITL thu nhỏ, sửa câu SR, AC, TC và code trong cùng commit).
 
 ### Bước 4: executor-playwright (test có chủ đích)
 
@@ -203,8 +218,8 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 |---|---|
 | Agent | executor-zap |
 | Điều kiện vào | RoE còn hạn; ảnh ZAP ghim digest. Quét thụ động: sau luật trước lần chạy chính thức, trước bước 4. Quét chủ động: sau bước 4 |
-| Việc | Trước bước 4: quét thụ động chính thức, quét API chế độ an toàn khi có OpenAPI. Sau bước 4: quét chủ động chỉ khi RoE cho và HITL #2 đã duyệt kế hoạch quét (SEC-04); đánh mã `ALR-nnn`, xác minh bằng request tái hiện qua máy kiểm đích, ghi `alerts.csv` |
-| Đầu ra | `run-results/zap-<mode>-<UTC>/`, `alerts.csv`, mục "Quét" của `triage.md` |
+| Việc | Trước bước 4: quét thụ động chính thức, quét API chế độ an toàn khi có OpenAPI. Sau bước 4: quét chủ động chỉ khi RoE cho và HITL #2 đã duyệt kế hoạch quét (SEC-04); đánh mã `ALR-nnn`, xác minh bằng request tái hiện qua máy kiểm đích, ghi `alerts.csv`; lần quét chính thức có cờ `--official` |
+| Đầu ra | `run-results/zap-<mode>-<UTC>/`, `alerts.csv`, mục "Quét" của `triage.md`, `run-results/manual-<UTC>.json` (kết quả của TC loại quét) |
 | Xong khi | Mọi cảnh báo Medium trở lên có kết luận hay `needs-manual-verify`; sau quét chủ động: báo orchestrator để dựng lại container (SEC-12) |
 | Review | `reviews/review-executor-zap.md` (CK-SEC-06, 07, 11, 12) |
 
@@ -216,10 +231,11 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 
 - Bug report thêm: mã chuẩn kèm phiên bản, CWE khi xác định được, vector CVSS v4.0 tùy chọn (SEC-09), điều kiện khai thác; bằng chứng tối thiểu, đã che (SEC-08).
 - Bug của ứng dụng huấn luyện: thêm vào `known-vulns.ts` loại `bug` trỏ `BUG-xx` thay cho loại `calibration` khi trùng.
+- Đưa một TC vào `known-vulns.ts`: soát lại từng assertion của phần đang đúng trong TC đó và gắn `CORRECT`; TC nhiều endpoint có phần đúng và phần bug thì phần đúng không gắn `CORRECT` sẽ bị `test.fail()` che khi hồi quy (PW-18, LPW-22).
 
 ### Bước 7, 8, 9
 
-- RTM bằng `npm run rtm -- <feature>` ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4); báo cáo thêm bảng phủ chuẩn (mục WSTG, mã `APIn:2023` × TC × kết quả).
+- RTM bằng `npm run rtm -- <feature>` ([tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4); RTM có bảng theo mã chuẩn từ cột `tags` (mã WSTG, `APIn:2023` × TC × kết quả), báo cáo hoàn tất chép bảng đó.
 - Review cuối thêm họ `CK-SEC`; cổng commit: không push bằng chứng chưa che, payload ngoài `payloads.md`.
 - Hoàn tất: báo cáo có mục "Rủi ro còn lại"; huỷ, dựng lại container; xoay vòng bí mật đã dùng.
 
@@ -263,10 +279,13 @@ Cách công cụ trong container tới đích: [bí danh host của Docker | m�
 | `false-positive` | Lỗi bộ đo (của máy quét) | Cảnh báo không tái hiện được | Ghi lý do ở `alerts.csv`; IGNORE khi người duyệt đồng ý |
 | `needs-manual-verify` | Lỗi bộ đo (chưa kết luận) | Công cụ không đủ để kết luận | Test tay; không vào HITL #3 |
 | `out-of-scope` | Thiếu đặc tả | Cảnh báo ở URL hay kỹ thuật ngoài RoE | Ghi, không xác minh thêm; RoE đổi thì HITL #0 bổ sung |
+| `info` | Không phải lỗi | Cảnh báo mức Informational không lộ dữ liệu | Ghi ở `alerts.csv`, không cần request tái hiện (Khuyến nghị; S bài học 3) |
+
+- Cột `status` của `alerts.csv` dùng các nhãn `real-bug`, `false-positive`, `needs-manual-verify`, `spec-gap`, `out-of-scope`, `info` và `unverified` (chưa xác minh); `spec-gap` của cảnh báo là cảnh báo đúng mà không câu SR nào đòi (mục 2.2).
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
 
-- Tên feature `<hệ thống>-<nhóm chức năng>`, thêm hậu tố `-api` khi test chỉ qua API (vd `juice-shop-basket-authz-api`), như topic nền: `run-tests.mjs` chọn project `api` theo hậu tố này. Spec ở `tests/specs/<feature>.spec.ts`; `tests/security/` giữ `known-vulns.ts` và spec mẫu.
+- Tên feature `<hệ thống>-<nhóm chức năng>`, thêm hậu tố `-api` khi test chỉ qua API (vd `juice-shop-basket-authz-api`), như topic nền: `run-tests.mjs` chọn project `api` theo hậu tố này. Spec ở `tests/specs/<feature>.spec.ts`; `tests/security/` giữ `known-vulns.ts`.
 - Mã của feature: như topic nền (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `BUG-xx`), thêm `SR-nn` (câu yêu cầu bảo mật), `AZ-nnn` (ô ma trận phân quyền), `ALR-nnn` (cảnh báo máy quét), `PL-nn` (payload).
 
 ## 8. Nơi lưu kết quả, trạng thái, chạy tiếp

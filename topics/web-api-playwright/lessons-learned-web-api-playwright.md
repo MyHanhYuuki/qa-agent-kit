@@ -2,10 +2,10 @@
 
 Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng với web, API và Playwright, giữ nguyên văn nhật ký gốc, mỗi sự cố một mã `LPW-nn`.
 
-- **Số mục**: 21 (`LPW-01` → `LPW-21`), theo ngày xảy ra
+- **Số mục**: 23 (`LPW-01` → `LPW-23`), theo ngày xảy ra
 - **Bài học chung**: [lessons-learned-core.md](lessons-learned-core.md) (quy ước, vòng đưa bài học về kit)
 - **Dùng khi**: qa-reviewer, script-gen-playwright, executor-playwright, healer-playwright đọc trước khi làm
-- **Nguồn**: nguồn P: `docs/ai-log.md`; bảng L1–L21 của qa-reviewer; nguồn P: `docs/audit-test-fail-l18.md`; nguồn W (LPW-16 → 21)
+- **Nguồn**: P `docs/ai-log.md`, `docs/audit-test-fail-l18.md`; bảng L1–L21 của qa-reviewer; W (LPW-16 → 21), S (LPW-22, 23)
 
 ## Quy ước
 
@@ -37,6 +37,8 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 | LPW-19 | 2026-12-16 | Test token giả của kiểm soát truy cập | Viết test đặt token giả rồi mở trang tài khoản bằng `page.goto('/#/account')` | Chỉ đổi hash nên ứng dụng không khởi động lại, guard luôn chuyển về trang đăng nhập: test xanh giả | review script-gen phát hiện; sửa bằng `about:blank` rồi tải đầy đủ; kiểm đột biến bằng token thật, test đỏ | Phiên giả mạo trên SPA: khởi động lại ứng dụng, kiểm đột biến một lần (PW-41) |
 | LPW-20 | 2026-12-16 | Test luồng gửi đăng nhập nhiều lần trong một phiên | Viết `submit()` chờ sự kiện response rồi chờ phần tử thông báo | Thông báo của lần gửi trước còn trên trang, lệnh chờ xong ngay, test đọc chữ cũ | review script-gen phát hiện (Lớn); `submit()` chờ response của chính lần gửi kết thúc, assertion tự thử lại, kiểm thêm body | Mỗi lần gửi chờ response của chính lần đó trước khi đọc thông báo (PW-40) |
 | LPW-21 | 2026-12-16 → 17 | Lần chạy chính thức có nhóm cần một worker | – | `test:run` chạy cả spec với số worker mặc định nên nhóm khoá tài khoản bị skip; tách hai lệnh thì RTM lấy lần chạy thiếu nhóm làm gốc, cảnh báo 15 khác 18 | review script-gen phát hiện; orchestrator giao hai lệnh, đếm tổng bằng tay | Nhóm cần cài đặt worker riêng chạy bằng `--serial=<tag>` trong cùng lần chạy chính thức (PW-20) |
+| LPW-22 | 2026-12-19 | Đưa test nhiều endpoint vào danh sách bug đã biết | Đánh dấu test bằng cổng `gateThenFail` sau HITL #3 | Test có phần đúng (vài endpoint) và phần bug; assertion của phần đúng chưa mang `CORRECT` nên cổng không canh, hồi quy ở endpoint đang đúng bị `test.fail()` che | Đổi nhãn phần đúng sang `CORRECT` trong cùng commit đánh dấu | Đưa test vào danh sách bug đã biết: soát từng assertion của phần còn đúng (PW-18, CK-DEF-08) |
+| LPW-23 | 2026-12-19 | Test token giả sửa chữ ký | Viết token giả bằng cách đổi ký tự cuối của chữ ký | Ký tự cuối của chuỗi base64url có thể chỉ mang bit đệm: chữ ký sau giải mã có thể không đổi, test token giả xanh giả | Review script-gen phát hiện; đổi ký tự ở giữa chữ ký | Token giả: ký tự đổi nằm giữa chữ ký; kiểm đột biến một lần (PW-41) |
 
 ## 2. Chi tiết
 
@@ -245,6 +247,24 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - **Quy tắc liên quan**: PW-20; C-04
 - **Nguồn**: W review script-gen N8; W bài học 12
 
+### LPW-22. Đưa test nhiều endpoint vào danh sách bug đã biết mà chưa đổi nhãn phần đúng
+
+- **Chuyện xảy ra**: một TC kiểm cùng một luật phân quyền trên nhiều endpoint; sau HITL #3, một endpoint có bug đã duyệt, các endpoint khác đúng. Assertion của các endpoint đúng viết như assertion thường (chưa mang `CORRECT`), nên `gateThenFail` không canh chúng: một hồi quy ở endpoint đang đúng sẽ thành "fail như dự kiến".
+- **Phát hiện**: khi đánh dấu test bug đã biết ở bước 6, trước lần chạy chính thức các TC đó.
+- **Xử lý**: đổi tên assertion của phần đúng sang `CORRECT` trong cùng commit đánh dấu.
+- **Bài học**: nhãn `CORRECT` đặt lúc viết code dựa trên dự đoán; khi bug được duyệt, phần nào còn đúng phải xét lại và gắn nhãn, nhất là ở test nhiều endpoint.
+- **Quy tắc liên quan**: PW-18; CK-DEF-08
+- **Nguồn**: S commit đánh dấu bug sau HITL #3; S bài học 11
+
+### LPW-23. Đổi ký tự cuối của chữ ký base64url, token giả có thể vẫn hợp lệ
+
+- **Chuyện xảy ra**: test token giả đổi ký tự cuối của phần chữ ký. Với chuỗi base64url không đệm, ký tự cuối có thể chỉ mang vài bit đệm bị bỏ khi giải mã; đổi ký tự đó có thể cho lại đúng chữ ký, token vẫn hợp lệ và test có thể xanh giả.
+- **Phát hiện**: review script-gen (Lớn).
+- **Xử lý**: đổi một ký tự ở giữa chữ ký.
+- **Bài học**: dữ liệu giả phải chắc chắn khác dữ liệu thật sau khi giải mã; với token, sửa ở giữa chữ ký và kiểm đột biến một lần.
+- **Quy tắc liên quan**: PW-41; C-02
+- **Nguồn**: S ai-log #4; S review script-gen B2; S bài học 12
+
 ## Nguồn
 
 - Mục 1, 2: nguồn P: `docs/ai-log.md` (commit `867d71c`) phần "Tổng hợp" và "Chi tiết", nguyên văn; nguồn P: `.claude/agents/qa-reviewer.md` mục 8 (bảng L1–L21), nguyên văn trong dòng "Lỗi đã lọt" và cột "Lần sau soi chỗ nào".
@@ -253,3 +273,4 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học chỉ đúng v�
 - LPW-13: thêm tóm tắt nguồn P: `docs/audit-test-fail-l18.md` mục 1, 2, 4 (số liệu và mẫu 5 bước giữ nguyên văn).
 - Gộp cặp ai-log và L: #9 với L2, L3; #10 với L4, L5; #14 với L15; #19 với L20 (phần CRLF). Bảng đầy đủ ở [sources-core.md](sources-core.md) mục 2.
 - LPW-16 → LPW-21: nguồn W ([sources-core.md](sources-core.md) mục 1, 2.8): `docs/ai-log.md` #2, #4, #5, #6 và biên bản review script-gen của đồ án, viết gọn; tên hệ thống, tên feature và địa chỉ cục bộ của đồ án không ghi vào kit.
+- LPW-22, LPW-23: nguồn S ([sources-core.md](sources-core.md) mục 1, 2.10), viết gọn; tên feature, endpoint của đồ án không ghi vào kit.

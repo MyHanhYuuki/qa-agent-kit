@@ -17,7 +17,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử bảo m�
 
 | Ô | Giá trị | Bắt buộc | Ví dụ (OWASP Juice Shop) | Dùng ở đâu |
 |---|---|---|---|---|
-| Tên, phiên bản của hệ thống được test | | Có | OWASP Juice Shop 20.5.0 | RoE, kế hoạch test, báo cáo |
+| Tên, phiên bản của hệ thống được test; phiên bản đọc từ ảnh Docker (`docker image inspect`: nhãn, digest), không gửi request tới đích trước HITL #0 | | Có | OWASP Juice Shop 20.5.0 | RoE, kế hoạch test, báo cáo (Khuyến nghị cho cách đọc phiên bản; S bài học 16) |
 | Bản công khai để tham khảo: trang dự án và repo nguồn, cho người đọc tài liệu | | Có | Trang dự án https://owasp.org/www-project-juice-shop/ ; repo nguồn https://github.com/juice-shop/juice-shop (giấy phép MIT) | README, kế hoạch test, báo cáo ([doc-standard-core.md](doc-standard-core.md) mục 15 quy tắc 6); chỉ để đọc, không gửi request kiểm thử |
 | Môi trường chạy test: đích cục bộ `scheme://host:cổng` và lý do khác bản công khai | | Có | `http://127.0.0.1:3000`; lý do: ứng dụng tự mô tả là không an toàn, bản demo công khai không dành cho tấn công, một máy chủ chỉ cho một người dùng, dữ liệu đặt lại khi khởi động lại container | `qa-targets.json`, RoE mục 1 |
 | Danh sách đích được phép: mỗi đích `scheme://host:cổng`, kèm vai trò; bên thứ ba, bản demo công khai ghi "không" | | Có | `http://127.0.0.1:3000` (web và API); bên thứ ba: không | `qa-targets.json` (có commit), RoE mục 1; máy kiểm đích ([tooling-security-web-api.md](tooling-security-web-api.md) mục 4) |
@@ -70,7 +70,7 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mụ
 1. Kiểm phiếu: mọi ô Bắt buộc có giá trị, không chứa mật khẩu hay token (CK-KICKOFF-02, 03); RoE có dòng duyệt và hạn (SEC-01).
 2. Copy kit (`kickoff-copy.mjs --topic=security-web-api`), kiểm bản copy (CK-KICKOFF-07 → 10).
 3. Bước 0 theo [pipeline-security-web-api.md](pipeline-security-web-api.md) mục 4 (thẻ "Bước 0") và [tooling-security-web-api.md](tooling-security-web-api.md) mục 6.
-4. `CLAUDE.md`, `docs/ai-log.md`, kế hoạch test (hai dòng hệ thống được test: bản công khai để tham khảo, môi trường chạy test), `security-requirements.md`, requirement của feature đầu (CK-KICKOFF-12 → 17).
+4. `CLAUDE.md`, `docs/ai-log.md`, kế hoạch test (hai dòng hệ thống được test: bản công khai để tham khảo, môi trường chạy test), requirement của feature đầu (CK-KICKOFF-12 → 17). `security-requirements.md` không viết ở đây: test-design viết nháp ở bước 1, duyệt ở HITL #1 (SEC-15; S bài học 15).
 
 ## Nguồn
 

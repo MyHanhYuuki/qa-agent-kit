@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // ZAP scan in Docker for one feature (tooling-security-web-api.md section 4; rules SEC-01, SEC-02, SEC-04, SEC-05, SEC-12).
 // Usage:
-//   node scripts/run-zap.mjs --mode=baseline --feature=<feature> [--target=<url>] [--minutes=<n>] [--draft]
-//   node scripts/run-zap.mjs --mode=api --feature=<feature> --api-def=<url of the OpenAPI document> [--active] [--draft]
+//   node scripts/run-zap.mjs --mode=baseline --feature=<feature> (--official | --draft) [--target=<url>] [--minutes=<n>]
+//   node scripts/run-zap.mjs --mode=api --feature=<feature> --api-def=<url of the OpenAPI document> (--official | --draft) [--active]
+//   --official       official scan: output under qa-runs/<feature>/ (executor-zap only); same flag as test:run (LC-15)
 //   --mode=baseline  zap-baseline.py: spider + passive scan, no attack (ZAP docs "Baseline Scan")
 //   --minutes=<n>    spider minutes of the baseline (whole number, 1 .. maxMinutes of settings.json)
 //   --mode=api       zap-api-scan.py -f openapi; without --active it adds -S (safe mode: no active scan, SEC-04)
@@ -16,7 +17,8 @@
 // zap-<mode>-<UTC stamp>/ with report.html, report.json, the rules file used and run.json (command, image digest, target,
 // duration, exit code). Time limit: -T bounds only the ZAP start-up and the passive-scan wait (ZAP docs), so the script
 // names the container and removes it (docker rm -f) when the run passes maxMinutes + 5 minutes; the scan never outlives
-// the limit. One summary line is printed. Docker context: the DOCKER_CONTEXT variable of the Docker CLI.
+// the limit. ZAP starts with -silent (no unsolicited request: update check, news, add-on list; SEC-11), recorded in
+// run.json. One summary line is printed. Docker context: the DOCKER_CONTEXT variable of the Docker CLI.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,14 +29,16 @@ const opt = (n) => {
   const a = args.find((x) => x === `--${n}` || x.startsWith(`--${n}=`));
   return a === undefined ? undefined : a.includes('=') ? a.slice(a.indexOf('=') + 1) : true;
 };
-const KNOWN = ['mode', 'feature', 'target', 'api-def', 'minutes', 'active', 'draft'];
+const KNOWN = ['mode', 'feature', 'target', 'api-def', 'minutes', 'active', 'draft', 'official'];
 for (const a of args) if (!a.startsWith('--') || !KNOWN.includes(a.slice(2).split('=')[0])) stop(`Cờ lạ: ${a}`, 2);
 function stop(msg, code = 1) {
   console.error(msg);
   process.exit(code);
 }
 
-const MODE = opt('mode'), FEATURE = opt('feature'), DRAFT = !!opt('draft'), ACTIVE = !!opt('active');
+const MODE = opt('mode'), FEATURE = opt('feature'), DRAFT = !!opt('draft'), OFFICIAL = !!opt('official'), ACTIVE = !!opt('active');
+// Official and trial runs are named explicitly, as with test:run (LC-15): a missing flag never writes into qa-runs/
+if (DRAFT === OFFICIAL) stop('Cần đúng một trong hai cờ: --official (lần quét chính thức, ghi qa-runs/) hoặc --draft (quét thử, ghi test-results/)', 2);
 if (!['baseline', 'api'].includes(MODE)) stop('Cần --mode=baseline hoặc --mode=api', 2);
 if (typeof FEATURE !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(FEATURE)) stop('Cần --feature=<feature> (chữ thường, số, -)', 2);
 if (MODE === 'baseline' && ACTIVE) stop('--active chỉ dùng với --mode=api; quét chủ động toàn trang không có trong code mẫu (SEC-04)', 2);
@@ -142,7 +146,9 @@ fs.copyFileSync(S.rulesFile, path.join(out, 'rules.tsv'));
 const zapArgs = MODE === 'baseline'
   ? ['zap-baseline.py', '-t', scanUrl(TARGET), '-m', String(minutes)]
   : ['zap-api-scan.py', '-t', scanUrl(API_DEF), '-f', 'openapi', ...(ACTIVE ? [] : ['-S'])];
-zapArgs.push('-c', 'rules.tsv', '-r', 'report.html', '-J', 'report.json', '-T', String(S.maxMinutes), '-I');
+// -silent: ZAP makes no unsolicited request (check for updates, news, add-on list), so data stays local (SEC-11)
+const ZAP_OPTIONS = '-silent';
+zapArgs.push('-c', 'rules.tsv', '-r', 'report.html', '-J', 'report.json', '-T', String(S.maxMinutes), '-I', '-z', ZAP_OPTIONS);
 const container = `zap-${FEATURE}-${stamp}`.toLowerCase();
 const cmd = ['run', '--rm', '--name', container, ...netArgs, '-v', `${out}:/zap/wrk/:rw`, '-t', image, ...zapArgs];
 const started = Date.now();
@@ -165,7 +171,7 @@ if (fs.existsSync(report)) {
 const record = {
   mode: MODE, active: ACTIVE, draft: DRAFT, feature: FEATURE, target: TARGET, scannedUrl: scanUrl(MODE === 'api' ? API_DEF : TARGET),
   image, imageDigest, network: S.network, rulesFile: S.rulesFile, roeApproved: approved[1], roeUntil: until[1],
-  startedAt: new Date(started).toISOString(), durationSec, exitCode: run.status, timedOut, targetsFrom,
+  zapOptions: ZAP_OPTIONS, startedAt: new Date(started).toISOString(), durationSec, exitCode: run.status, timedOut, targetsFrom,
   command: `docker ${cmd.join(' ').replace(out, '<run folder>')}`, alertsByRisk: counts,
 };
 fs.writeFileSync(path.join(out, 'run.json'), `${JSON.stringify(record, null, 2)}\n`);

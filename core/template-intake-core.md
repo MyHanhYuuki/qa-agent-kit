@@ -17,6 +17,7 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 6. Một yêu cầu trải nhiều topic: mỗi topic một `intake.md`, người duyệt chọn thứ tự.
 7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: ô chưa biết ghi `Thiếu` hay `Giả định`, không ghi bước sẽ điền; thay đổi sau HITL #0 ghi ở mục "Lịch sử thay đổi".
 8. Cổng được ủy quyền cho agent (HITL #0, kể cả bổ sung, #1, #2, #3): dòng mốc dạng câu chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền", mốc dạng giá trị (cột `status`) giữ giá trị; người được ủy quyền, phạm vi, ngày, hạn và ngày xác nhận của chủ đồ án ghi ở bảng "Cổng ủy quyền" cuối `q-and-a.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3); không có cổng ủy quyền thì bảng ghi "Không có".
+9. Thông tin môi trường lúc tiếp nhận (phiên bản, hệ thống có chạy không) chỉ đọc từ nguồn không gửi request tới đích: tài liệu, lệnh quản lý container (`docker ps`, `docker image inspect` đọc nhãn và digest của ảnh). Ô chỉ đọc được bằng request tới đích (phiên bản do hệ thống trả về) ghi `Thiếu` và đọc sau HITL #0 (C-47). (Khuyến nghị; S bài học 16)
 
 ## Khung
 

@@ -120,7 +120,8 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
   - hai báo cáo JSON gộp thành một file kết quả; trường `groups` ghi lệnh, số test, mã thoát của từng nhóm;
   - nhóm không có test nào (tag khớp mọi test hay không khớp test nào): cảnh báo (C-04), bỏ qua nhóm; mã thoát "No tests found" của nhóm ghi ở `groups` kèm `"exit_counted": false`, không tính vào mã thoát của lần chạy; hai nhóm đều không có test thì lần chạy thoát mã 1;
   - có `-g`: tập con chạy một lần với một worker; không dùng cùng `--grep-invert` do người gọi truyền.
-- `scope` (hàm `scopeOf` của `run-summary.mjs`, chung cho `run-tests.mjs` và `run-evidence.mjs`): `full` chỉ khi không lọc bớt test; có `-g` là `subset:<biểu thức>`, có `--grep-invert` do người gọi truyền là `subset:không <biểu thức>` (lần chạy đó không làm lần chạy gốc của RTM), lần chạy API mặc định bỏ `@full` là `default:không @full`;
+- `scope` (hàm `scopeOf` của `run-summary.mjs`, chung cho `run-tests.mjs` và `run-evidence.mjs`): `full` chỉ khi không lọc bớt test; có `-g` là `subset:<biểu thức>`, có `--grep-invert` do người gọi truyền là `subset:không <biểu thức>` (lần chạy đó không làm lần chạy gốc của RTM);
+  - lần chạy bỏ nhóm mặc định (API: `@full` khi thiếu `--include-full`; lần chạy evidence: `@bad-login` khi thiếu `--include-bad-login`) là `default:không <tag>`, chỉ với tag mà spec thật sự có: spec không có test `@full` thì lần chạy API mặc định là `full` (Khuyến nghị; S bài học 2; BL-49);
 - chạy spec của feature với reporter `line,json,html` và `--trace=retain-on-failure` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt);
 - ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (giờ UTC; phần tóm tắt dùng chung ở `scripts/lib/run-summary.mjs`):
 
@@ -189,10 +190,11 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 - Lưu `evidence/all-cases/TC-xxx/` (ảnh, `video.webm`, README: kết quả Passed/Failed theo C-13, tags, thời điểm, bảng các bước).
 - Test có tag `@BUG-xx` copy thêm vào `evidence/bugs/<ticket>_BUG-xx/TC-xxx/` (ticket lấy từ `tests/data/bugs.ts`, chưa có thì `[id_bug_n]`). Thư mục feature = tên file spec.
 - Video chỉ quay cho TC có bug hoặc kết quả bất thường (`EVIDENCE_ALL_VIDEOS=1` để quay hết).
+- Test API (không có trang) gọi `evidence.api(tên, phương thức, response, { note })` sau mỗi request cần làm bằng chứng: một dòng bảng ghi phương thức, đường dẫn, mã trả về và 200 ký tự đầu của body, token và giá trị của khoá bí mật che bằng `***` (`maskSecrets`, PW-26). Test không gọi thì README chỉ có kết quả và annotation; mục lục evidence ghi đúng như vậy (Khuyến nghị; S bài học 7).
 
 **`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, các lần chạy chính thức trong `run-results/`, `labels.json`, `defects.md` (tiêu đề + trạng thái bug). Chọn kết quả của từng TC:
 
-- **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g`, lần chạy có `--grep-invert` hay lần chạy API bỏ `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1, thông báo nhắc `--serial=<tag>` khi có nhóm cần một worker.
+- **Lần chạy gốc**: `run-*.json` mới nhất có `scope: full` (không bao giờ là tập con `-g`, lần chạy có `--grep-invert` hay lần chạy API bỏ `@full` khi spec có test `@full`). Chưa có lần chạy full thì không sinh RTM, exit 1, thông báo nhắc `--serial=<tag>` khi có nhóm cần một worker.
 - **Gộp tập con**: các `run-*.json` mới hơn lần gốc (vòng healer, test lại, bước 6) chỉ thay kết quả của **chính các TC đã chạy**, lần mới nhất thắng cho từng TC; TC khác giữ kết quả lần gốc, không thành "Not run". Cột "Lần chạy" ghi lần chạy cho ra kết quả của từng TC.
 - **Kết quả còn hiệu lực (C-05)**: kết quả của một TC từ lần chạy trước còn dùng được khi **file spec của chính TC đó** (`spec_hashes`) và **code dùng chung** (`code_hash`) đều chưa đổi. (Khuyến nghị cho cách chia; R2-01)
   - Code dùng chung đổi: mọi kết quả cũ hết hiệu lực; mục "Lỗi (RTM chưa dùng được)", exit 1, cần lần chạy full mới.
@@ -214,7 +216,7 @@ Xuất:
   - So cả ô, không phân biệt hoa thường, được thêm ghi chú trong ngoặc: "Reopened (not fixed)" là `Reopened`.
   - Giá trị khác (gõ sai như "Clsoed") tính là đang mở, kèm cảnh báo; `check-docs` kiểm 7 báo lỗi.
 - **Bug đang mở**: mọi trạng thái trừ `Closed`, `Rejected`, `Duplicate`; bug `Fixed` / `Retest` ghi thêm dòng "chờ test xác nhận", bug `Deferred` ghi dòng riêng.
-- Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, lần chạy, bug), bảng viewpoint ngoài phạm vi.
+- Bảng theo AC, bảng theo màn hình (khi có cột `screen`), bảng theo mã chuẩn (khi cột `tags` có mã `APIn:yyyy` hay `WSTG-XXXX-nn`; topic `security-web-api`, Khuyến nghị; S bài học 5), bảng chi tiết (AC, viewpoint, TC + link evidence, kỹ thuật, tự động, kết quả, lần chạy, bug), bảng viewpoint ngoài phạm vi.
 - Ghi chú: test `test.fail()` Playwright ghi passed, RTM ghi Failed.
 - **Cảnh báo** khi nhãn khác dấu hiệu lỗi môi trường, TC flaky chưa chốt, kết quả làm tay chờ xác nhận, trạng thái bug ngoài vòng đời;
   - và khi lần chạy gốc thiếu TC `automatable` mà lần chạy sau có (so theo TC id: TC `semi-auto` được phép có test);
@@ -294,7 +296,7 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 | `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |
 | `eslint.config.mjs`, `tsconfig.json` | Không chỉnh; thêm luật lint chỉ khi gặp lỗi thật | Chỉ bật luật gắn với lỗi đã gặp |
 
-Phải tự tạo (không có trong `starter/`; `.gitignore` có sẵn):
+Phải tự tạo (không có trong `starter/`; `.gitignore`, `.gitattributes` có sẵn):
 
 - `tests/pages/`, `tests/specs/`, `tests/data/users.ts`, `tests/data/messages.ts`.
 - `tests/fixtures/api.ts`, `tests/api/` khi có feature API (ý tưởng của client: [guide-automation-web-api-playwright.md](guide-automation-web-api-playwright.md) mục 4).
@@ -306,7 +308,7 @@ Phải tự tạo (không có trong `starter/`; `.gitignore` có sẵn):
   - script khám phá: `guardContext()`, in `requestCounter` (request đã gửi / bị chặn) để so với ngân sách khám phá.
 - Chưa kiểm chứng: trang mở bằng `browser_navigate` của MCP ngoài `planner_setup_page` có đi qua chặn đích của fixture không (BACKLOG của kit, chỉ ở kit); khám phá qua MCP chỉ dùng trang của seed.
 - `.gitignore` đã có trong `starter/` (`node_modules/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, `.env`, `.env.*` trừ `.env.example`, `.claude/settings.local.json`, `CLAUDE.local.md`, `qa-runs/**/.qa-state.json`, `qa-runs/**/run-results/raw-*.json`): copy cùng code mẫu, thêm dòng khi đồ án có thư mục riêng cần bỏ. (ST-24)
-- `.gitattributes` (`* text=auto eol=lf`, file nhị phân `binary`).
+- `.gitattributes` đã có trong `starter/` (`* text=auto eol=lf`, ảnh và video `binary`): máy Windows có `core.autocrlf=true` vẫn checkout LF, kiểm 1 của `check-docs.mjs` không báo CRLF (Khuyến nghị; S bài học 17; LPW-15).
 - `.mcp.json` (server `playwright-test`; Windows `cmd /c npx playwright run-test-mcp-server`, macOS / Linux `npx`; [mcp-web-api-playwright.md](mcp-web-api-playwright.md) mục 2).
 - `.github/workflows/playwright.yml` (PW-27, PW-36).
 - `CLAUDE.md` của đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 4), README.

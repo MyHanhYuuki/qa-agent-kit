@@ -4,3 +4,7 @@
 # chạy khi thiếu. Sinh danh sách luật đầy đủ: thêm cờ -g của ZAP ở lần chạy thử, không chép bảng từ nguồn khác.
 # Loại URL khỏi phạm vi: <mã luật>	OUTOFSCOPE	<regex>; "*" áp cho mọi luật. Cột thứ ba là biểu thức chính quy, nên
 # "lý do:" và "duyệt:" ghi ở dòng chú thích ngay trên dòng OUTOFSCOPE; run-zap.mjs từ chối khi thiếu.
+# Lần quét thử: đọc danh sách URL của report.json; spider đi theo robots.txt và sitemap, nên có thể vào khu vực ngoài
+# phạm vi (lời giải của ứng dụng huấn luyện, SEC-15; dữ liệu của người khác). Mỗi khu vực một dòng, ví dụ (bỏ dấu # đầu):
+# # <đường dẫn>: <vì sao ngoài phạm vi>; lý do: <…>; duyệt: <người>, <ngày>
+# *	OUTOFSCOPE	^https?://[^/]+/<đường dẫn>(/.*)?$

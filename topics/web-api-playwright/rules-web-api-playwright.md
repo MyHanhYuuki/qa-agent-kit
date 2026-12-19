@@ -152,11 +152,12 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
 - **Quy tắc**:
   - Test ghi token, cookie hay trạng thái phiên giả (token sai, hết hạn, của người khác) rồi kiểm kiểm soát truy cập: sau khi ghi giá trị giả, ứng dụng phải khởi động lại để đọc giá trị đó, bằng một lần tải trang đầy đủ từ trang trống (`about:blank`, rồi `page.goto` tới trang cần kiểm) hoặc trang mới trong context đã có giá trị giả.
   - Đổi phần sau dấu `#` (điều hướng trong cùng tài liệu) hay bấm link nội bộ không khởi động lại SPA: ứng dụng giữ trạng thái phiên trong bộ nhớ nên test không kiểm được giá trị giả.
+  - Token giả bằng cách sửa chữ ký: đổi một ký tự ở giữa phần chữ ký, không đổi ký tự cuối; ký tự cuối của chuỗi base64url có thể chỉ mang bit đệm, đổi nó có thể cho lại đúng chữ ký sau giải mã và test xanh giả (LPW-23).
   - Mỗi test kiểu này kiểm đột biến một lần ở lần chạy thử: thay giá trị giả bằng giá trị thật (test có cổng của PW-18 thì cố ý làm sai phần `CORRECT`), test phải đỏ; kết quả ghi vào bảng "Xử lý sau review" hay báo cáo giao việc.
 - **Vì sao**: test token giả mở trang tài khoản bằng cách đổi hash; ứng dụng không khởi động lại, guard luôn chuyển về trang đăng nhập, test xanh dù sản phẩm sai (LPW-19).
 - **Kiểm bằng**: reviewer ở review script-gen (CK-SG-16); bằng chứng kiểm đột biến của bên sửa.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: W bài học 13; W ai-log #4; W review script-gen L1, N10
+- **Nguồn**: W bài học 13; W ai-log #4; W review script-gen L1, N10; S bài học 12 (ý chữ ký)
 
 ### PW-42. Test case không đoán chi tiết cài đặt chưa quan sát
 - **Quy tắc**:
@@ -190,8 +191,9 @@ Quy tắc chỉ đúng với web, API và Playwright, hợp nhất từ đồ á
     5. `expect.soft` phần bug.
   - Không gọi `test.fail()` trong vòng lặp trước cổng. Kiểm đột biến cổng một lần: cố tình làm sai phần đúng ở lần chạy thử (web: `page.route()` hoặc sửa `localStorage` trong test nháp, không commit), test phải đỏ.
   - Thay thế: tách phần đang đúng thành TC dương tính riêng.
+  - Đưa một test có sẵn vào danh sách bug đã biết sau HITL #3 (bước 6): soát lại từng assertion của phần còn đúng và gắn `CORRECT` trong cùng lần sửa; test nhiều endpoint có phần đúng và phần bug mà phần đúng không mang `CORRECT` thì cổng không canh, hồi quy ở endpoint đang đúng bị `test.fail()` che (LPW-22). (Khuyến nghị; S bài học 11)
 - **Vì sao**: `test.fail()` gọi ở đâu cũng đánh dấu cả test là "dự kiến fail", lỗi của phần đang đúng ghi trước đó cũng thành "fail như dự kiến" (LPW-13). Rà soát ở đồ án mẫu: 41 lời gọi, 22 rủi ro cao lúc soát.
-- **Kiểm bằng**: reviewer ở review script-gen (mọi test có `@BUG-xx`); script chạy test cảnh báo khi phần `CORRECT` bị lỗi trong test bug.
+- **Kiểm bằng**: reviewer ở review script-gen (mọi test có `@BUG-xx`) và CK-DEF-08 ở bước 6; script chạy test cảnh báo khi phần `CORRECT` bị lỗi trong test bug.
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: P `CLAUDE.md` "Bắt đầu chức năng mới" ý 5; nguồn P: `docs/audit-test-fail-l18.md` mục 3, 7; P qa-reviewer L18; nguồn P: `docs/learning/10-test-api.md` mục 3
 

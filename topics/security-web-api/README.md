@@ -25,7 +25,7 @@ Tài liệu và code mẫu của topic kiểm thử bảo mật động web và 
 | `tooling-security-web-api.md` | Công nghệ, cây thư mục thêm, lệnh, hợp đồng `check-target.mjs`, `run-zap.mjs`, khuôn `authz-matrix.csv`, `alerts.csv`, việc cần chỉnh | Bước 0; khi chạy quét | Mọi agent, người dựng dự án | Người giữ kit |
 | `template-rules-of-engagement-security-web-api.md` | Khung RoE `security/rules-of-engagement.md` | `[0a]`, HITL #0 | intake, orchestrator, người duyệt | Đồ án điền; kit giữ khung |
 | `glossary-security-web-api.md` | Thuật ngữ bảo mật của topic | Gặp thuật ngữ lạ | Mọi người | Người giữ kit |
-| `starter/` | Máy kiểm đích cho công cụ ngoài Playwright, script chạy ZAP trong Docker, cấu hình ZAP, spec mẫu phân quyền cho Juice Shop, test đơn vị | Bước 0 | Người dựng dự án | Người giữ kit; đồ án chỉnh bản copy |
+| `starter/` | Máy kiểm đích cho công cụ ngoài Playwright, script chạy ZAP trong Docker, cấu hình ZAP, danh sách lỗ hổng đã biết bắt đầu rỗng, test đơn vị | Bước 0 | Người dựng dự án | Người giữ kit; đồ án chỉnh bản copy |
 
 ## Thứ tự đọc và file nào dẫn tới file nào
 

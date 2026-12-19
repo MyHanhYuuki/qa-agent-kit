@@ -95,7 +95,7 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mụ
 4. Bước 0 (CK-KICKOFF-11):
    - ghi `qa-targets.json` từ ô danh sách đích, bí danh loopback, ngân sách khám phá, email được phép;
    - dựng dự án từ code mẫu (`npm ci`; tên gói đã đặt lúc copy bằng `kickoff-copy.mjs --name`), chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 bằng giá trị của phiếu (`testIdAttribute`, kiểm riêng của seed, tên biến, tag ngân sách); tạo `.env.example` chỉ có tên biến;
-   - chạy `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke` (gồm smoke thuộc tính test id, trước mọi khám phá); đổi `BASE_URL` sai thì seed phải fail; CI xanh.
+   - chạy `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke` (gồm smoke thuộc tính test id, trước mọi khám phá); đổi `BASE_URL` sai thì seed phải fail (lệnh ở thẻ bước 0 của pipeline); CI xanh.
 5. Viết `CLAUDE.md` của đồ án theo khung ở [kickoff-checklist-core.md](kickoff-checklist-core.md) mục 4: lệnh của mục 3 tooling, tên feature, số `BUG-xx` bắt đầu, tác giả commit, người duyệt (CK-KICKOFF-12).
 6. Tạo `docs/ai-log.md` với mục đầu tiên: phiên bản kit, topic, ngày (CK-KICKOFF-13).
 7. Viết kế hoạch test từ [template-test-plan-core.md](template-test-plan-core.md), lấy phạm vi, ngân sách, người duyệt từ phiếu; ví dụ đã điền ở [example-test-plan-web-api-playwright.md](example-test-plan-web-api-playwright.md) (CK-KICKOFF-14, 15).

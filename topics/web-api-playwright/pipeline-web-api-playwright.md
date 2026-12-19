@@ -235,7 +235,9 @@ Mỗi bước là một thẻ cùng khung. Sau **mỗi** bước có sinh testwa
 | Điều kiện vào | HITL #0 đã duyệt; phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md) đã điền (CK-KICKOFF-02 → 06) |
 | Việc | CK-KICKOFF-11: dựng từ code mẫu đã copy nguyên (có lockfile, tên gói đặt lúc copy), ghi `qa-targets.json` từ phiếu setup-env, chỉnh theo [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 6 (test id, seed, Page Object) |
 | Lệnh | `npm ci`, `npx playwright install chromium`, `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:smoke` |
-| Xong khi | `npx playwright test --project=chromium` chạy seed pass, gồm smoke thuộc tính test id (PW-12; trước mọi khám phá của bước 1), đổi `BASE_URL` sai thì seed fail (C-02), CI xanh; `CLAUDE.md` của đồ án viết ngay sau bước này (CK-KICKOFF-12) |
+| Xong khi | `npx playwright test --project=chromium` chạy seed pass, gồm smoke thuộc tính test id (PW-12; trước mọi khám phá của bước 1), đổi `BASE_URL` sai thì seed fail (C-02, lệnh ở ý dưới bảng), CI xanh; `CLAUDE.md` của đồ án viết ngay sau bước này (CK-KICKOFF-12) |
+
+- Kiểm âm của seed (C-02): `BASE_URL` và `QA_ALLOWED_TARGETS` cùng trỏ một cổng loopback không dùng (vd `http://127.0.0.1:3999`), rồi `npm run test:smoke`, seed phải fail; chỉ đổi `BASE_URL` thì `playwright.config.ts` dừng trước khi chạy vì đích ngoài danh sách, không kiểm được seed. (Khuyến nghị; S bài học 18)
 
 ### Bước 1: test-design → HITL #1
 

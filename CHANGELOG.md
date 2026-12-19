@@ -30,12 +30,12 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Quy tắc core | 50 | `C-01` → `C-50` (+4) |
 | Quy tắc topic web-api-playwright | 42 | `PW-01` → `PW-42`; PW-07 trỏ C-48; +4 ở đợt bài học đồ án W (PW-39 → PW-42) |
 | Bài học core | 24 | `LC-01` → `LC-24` (+5, nguồn B) |
-| Bài học topic web-api-playwright | 21 | `LPW-01` → `LPW-21`; LPW-15 thêm dòng **Lặp lại**; +6 ở đợt bài học đồ án W (LPW-16 → LPW-21) |
+| Bài học topic web-api-playwright | 23 | `LPW-01` → `LPW-23`; LPW-15 thêm dòng **Lặp lại**; +6 ở đợt bài học đồ án W (LPW-16 → LPW-21); +2 ở đợt bài học đồ án S (LPW-22, LPW-23) |
 | Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
 | Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
 | Sơ đồ theo topic web-api-playwright | 9 | trong `topics/web-api-playwright/` |
 | Quy tắc topic security-web-api | 15 | `SEC-01` → `SEC-15` (cụm 8a) |
-| Bài học topic security-web-api | 0 | khung `LSEC-nn` (cụm 8a) |
+| Bài học topic security-web-api | 3 | `LSEC-01` → `LSEC-03` (đợt bài học đồ án S); khung ở cụm 8a |
 | Agent theo topic security-web-api | 8 | nhãn **Agent tham gia**, gồm `executor-zap` (cụm 8a) |
 | Họ checklist theo topic security-web-api | 1 | `CK-SEC` (cụm 8a) |
 | Sơ đồ theo topic security-web-api | 4 | trong `topics/security-web-api/` (cụm 8a) |
@@ -267,6 +267,36 @@ Lượt soát duy nhất của topic `security-web-api` (project-manager và qa-
 - `run-zap.mjs`: container mang tên, xoá khi hết giờ (`-T` không giới hạn quét chủ động); chế độ `api` kiểm mọi địa chỉ server khai trong tài liệu OpenAPI; `--minutes` 1 → `maxMinutes`; lỗi `qa-targets.json` mã 2; dòng `OUTOFSCOPE` cần lý do và người duyệt ở dòng chú thích trên; `run.json` ghi `targetsFrom`, `timedOut`. `check-target.mjs` dừng mã 2 khi đích không phải `scheme://host:cổng`, thêm test đơn vị (R8A-03 → R8A-07).
 - Tài liệu: SEC-02, SEC-04, tooling mục 4 (cách mạng của Docker Engine trên Linux, giới hạn thời gian, hợp đồng mới); glossary (quét thụ động, BOPLA, CWE); setup-env (OpenAPI của Juice Shop, phạm vi WSTG theo số mục, tên feature); README code mẫu và spec mẫu (dựng lại container sau test ghi dữ liệu); README topic (README của topic nền không copy) (R8A-08 → R8A-13).
 - BACKLOG: BL-51 đường sinh danh sách luật ZAP, BL-52 thu hẹp phần bỏ qua của K22 (R8A-14, R8A-15).
+
+### Bài học đồ án S: topic bảo mật và code mẫu (2026-12-20)
+
+Đưa về kit bài học của đồ án bảo mật đầu tiên dựng từ kit (nguồn S mới, `core/sources-core.md` mục 1, 2.10; kit `v0.2.0-dev+494ad2f`, chạy `[0a]` → `[9]` một feature). Quyết định từng bài học: 18 nhận, 3 hoãn (BL-53, BL-54, BL-56), một ghi nhận điểm tốt không đổi (bài học 22); bài học 8 nhận phần máy kiểm, phần tách mạng hoãn ở BL-55. Theo quyết định chủ kit 34, bài học áp cho mọi topic vào core (luồng sửa expected trước lần chạy chính thức, ý 9 của khung `intake.md`, nhãn `Phiên bản soát` trước commit đầu), bài học web vào topic nền (`scope`, `evidence.api()`, bảng mã chuẩn của RTM, `.gitattributes`, kiểm âm của seed, LPW-22, LPW-23), phần riêng bảo mật vào topic `security-web-api`. Phần thêm có hiệu lực Khuyến nghị vì mới gặp ở một đồ án; chi tiết lỗ hổng của hệ thống được test không vào kit.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): bài học topic security-web-api 3 (+3, `LSEC-01` → `03`), bài học topic web-api-playwright 23 (+2, `LPW-22`, `23`); quy tắc core 50, quy tắc topic 42 và 15, mục checklist của qa-reviewer 113, mục mở và đóng đồ án 29, sơ đồ Mermaid 23, file trong kit 113 không đổi (code mẫu bỏ một spec, thêm `.gitattributes`); BACKLOG 56 mục (+4: BL-53 → BL-56; BL-49 nhận)
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --topic=security-web-api` (72 file, nhãn `v0.2.0-dev+494ad2f.dirty`, `.gitattributes` có ở bản copy, `tests/security/` chỉ còn `known-vulns.ts`); `npm ci`, typecheck, lint 0 lỗi; 23 test đơn vị pass; `check:docs --repo` 0 lỗi, 0 cảnh báo; `check-kit --project` 0 Lỗi, 0 Cảnh báo. Juice Shop cục bộ, chỉ request đọc và đăng nhập sai (không dựng lại container): spec API không có `@full` chạy `test:run --official` không cờ thì `scope` `full`; thêm test `@full` thì `default:không @full`; `test:evidence --official --include-full` trên spec có `@bad-login` ghi `default:không @bad-login`; README bằng chứng có dòng `POST … → HTTP 401` và đầu body; `maskSecrets` che token JWT, `token`, `password`, giữ email; RTM có bảng "Theo mã chuẩn" ở `rtm.md` và `rtm-report.html`; `run-zap.mjs` thiếu cờ hay có cả hai cờ thoát 2; quét thụ động thử với `-z -silent` thoát 0 (40 giây, Medium 2, Informational 1), `run.json` ghi `zapOptions`; kiểm âm của seed: chỉ đổi `BASE_URL` thì dừng ở cấu hình, đổi cả `QA_ALLOWED_TARGETS` thì seed fail `ERR_CONNECTION_REFUSED`. Bản copy đã xoá
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` 0 Lỗi (sơ đồ 2.2 của pipeline bảo mật đổi); không thêm kiểm mới
+
+**Thêm**
+
+- Nguồn S ở `core/sources-core.md` mục 1, bảng quyết định từng bài học ở mục 2.10.
+- LSEC-01 (code mẫu mang kết luận về hệ thống được test), LSEC-02 (quét thụ động âm tính giả), LSEC-03 (spider đi theo `robots.txt` vào khu vực lời giải); LPW-22 (đưa test nhiều endpoint vào danh sách bug đã biết mà chưa đổi nhãn phần đúng), LPW-23 (đổi ký tự cuối của chữ ký base64url); dòng **Lặp lại** của LC-16.
+- `pipeline-principles-core.md` mục 3.1: luồng sửa expected lộ ở lần chạy thử trước lần chạy chính thức (câu hỏi mới, HITL #1 bổ sung, sửa câu yêu cầu, AC, TC, code cùng commit) (bài học 14).
+- Code mẫu của topic nền: `evidence.api()` và `maskSecrets()` cho bằng chứng API (bài học 7); bảng "Theo mã chuẩn" của `build-rtm.mjs` (bài học 5); `.gitattributes` (bài học 17).
+- Code mẫu của topic bảo mật: `closeKnown()` ở `known-vulns.ts`; mẫu dòng `OUTOFSCOPE` ở `rules.tsv` (bài học 9); `run-zap.mjs` cờ `--official`, ZAP chạy với `-silent`, `run.json` ghi `zapOptions` (bài học 6, 8).
+- Tooling của topic bảo mật: khuôn `manual-<UTC>.json` của TC loại quét, trạng thái `spec-gap`, `out-of-scope`, `info` của `alerts.csv` (bài học 3, 4); khung TC phân quyền qua API ở mục 6 (bài học 1, 10).
+- Khung `intake.md` ý 9: thông tin môi trường lúc tiếp nhận chỉ đọc từ nguồn không gửi request tới đích (bài học 16).
+- BL-53 → BL-56.
+
+**Sửa**
+
+- Code mẫu của topic bảo mật trung tính: bỏ `tests/security/authz-sample-api.spec.ts`, `KNOWN_VULNS` bắt đầu rỗng; README code mẫu, README topic, tooling mục 2, 6, `sources-core.md` mục 2.9 (bài học 1).
+- `scopeOf` (`run-summary.mjs`, dùng ở `run-tests.mjs`, `run-evidence.mjs`): nhóm bỏ mặc định chỉ tính khi spec có tag đó; tooling web mục 4 (bài học 2, BL-49).
+- Mục lục bằng chứng API ghi đúng nội dung (bài học 7).
+- SEC-05 (trạng thái cảnh báo, âm tính giả), SEC-06 (lớp không 5xx), SEC-11 (máy kiểm `-silent`); pipeline bảo mật: sơ đồ 2.2, bảng 6.1, thẻ bước 0a, 0, 2, 3, 4z, 6, 7, mục 7; agent executor-zap; lệnh điều phối của topic (bài học 3, 4, 6, 9, 10, 11, 12, 16).
+- PW-18 (đổi nhãn phần đúng khi đưa test vào danh sách bug đã biết), PW-41 (chữ ký token giả), CK-SG-16, CK-DEF-08 ở checklist web mục 6 (bài học 11, 12).
+- Pipeline web và bảo mật bước 0: lệnh kiểm âm của seed đủ biến (bài học 18); phiếu setup-env của topic bảo mật mục 1, 5 (bài học 15, 16).
+- Agent qa-reviewer nguyên tắc 14, `doc-standard-core.md` mục 9: `Phiên bản soát` ghi `trước commit đầu` khi repo chưa có commit (bài học 20).
+- BL-49 nhận.
 
 ## v0.1.0 (2026-12-13)
 

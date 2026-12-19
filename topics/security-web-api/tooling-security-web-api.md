@@ -36,8 +36,7 @@ scripts/
 tests/specs/
   <feature>.spec.ts        spec của feature (đường dẫn của run-tests.mjs; hậu tố -api: project api của topic nền)
 tests/security/
-  known-vulns.ts           lỗ hổng đã biết: bug đã duyệt hay ca hiệu chuẩn (SEC-06)
-  authz-sample-api.spec.ts spec mẫu cho Juice Shop (mục 6)
+  known-vulns.ts           lỗ hổng đã biết (bắt đầu rỗng): bug đã duyệt hay ca hiệu chuẩn; closeKnown() (SEC-06)
 tests/unit/check-target.unit.ts   test đơn vị của máy kiểm đích
 qa-runs/<feature>/
   security-requirements.md câu yêu cầu bảo mật kiểm được (SEC-15); repo một bản thì đặt ở gốc docs/
@@ -54,8 +53,8 @@ qa-runs/<feature>/
 | Lệnh của topic nền (typecheck, lint, test đơn vị, smoke, lần chạy chính thức, RTM, máy kiểm tài liệu) | như [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 3 | như topic nền |
 | Kiểm đích trước công cụ ngoài Playwright | `node scripts/check-target.mjs <url> [...]` | mọi agent, trước request |
 | Quét thụ động (thử) | `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --draft` | executor-zap, qa-reviewer |
-| Quét thụ động (chính thức) | `node scripts/run-zap.mjs --mode=baseline --feature=<feature>` | chỉ executor-zap |
-| Quét API chế độ an toàn / chủ động | `node scripts/run-zap.mjs --mode=api --feature=<feature> --api-def=<URL OpenAPI> [--active]` | chỉ executor-zap; `--active` khi RoE cho phép |
+| Quét thụ động (chính thức) | `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --official` | chỉ executor-zap |
+| Quét API chế độ an toàn / chủ động | `node scripts/run-zap.mjs --mode=api --feature=<feature> --api-def=<URL OpenAPI> --official [--active]` (quét thử: `--draft` thay `--official`) | chỉ executor-zap; `--active` khi RoE cho phép |
 | Test bảo mật qua API | `npx playwright test tests/specs/<feature>.spec.ts -g "<TC>"` (chạy thử); lần chính thức `npm run test:run -- <feature> --official` của topic nền | script-gen-playwright (thử), executor-playwright (chính thức) |
 | Dựng lại hệ thống được test sau đợt tấn công | `docker rm -f <tên>` rồi lệnh chạy ở phiếu setup-env (ảnh ghim digest) | executor-zap, sau khi báo orchestrator |
 
@@ -71,6 +70,7 @@ qa-runs/<feature>/
 
 **`scripts/run-zap.mjs`**:
 
+- Cờ bắt buộc, đúng một trong hai: `--official` (lần quét chính thức, ghi `qa-runs/`) hay `--draft` (quét thử, ghi `test-results/`); cùng quy ước với `test:run` của topic nền (LC-15). (Khuyến nghị; S bài học 6)
 - Kiểm trước khi chạy, dừng khi không đạt:
   - đích và URL OpenAPI qua máy kiểm đích (SEC-02);
   - RoE có `Duyệt RoE`, `Hạn RoE` còn hạn; `--active` chỉ khi `Quét chủ động` ghi được phép (SEC-01, SEC-04);
@@ -80,9 +80,10 @@ qa-runs/<feature>/
 - Container không tới được `127.0.0.1` của máy chủ (tài liệu Docker của ZAP); lựa chọn ghi ở RoE mục 1:
   - `network: "host-alias"` đổi tên host loopback của đích đã kiểm thành `hostAlias` (mặc định `host.docker.internal` của Docker Desktop; script thêm `--add-host <alias>:host-gateway`), giữ cổng;
   - `network: "container"` chạy ZAP trong mạng của container `targetContainer`, URL giữ nguyên; dùng cách này với Docker Engine trên Linux, nơi cổng chỉ mở trên `127.0.0.1` của máy chủ không tới được qua cầu mạng.
+- ZAP chạy với tùy chọn `-silent` (truyền qua `-z`): không gửi request tự phát (kiểm cập nhật, tin tức, danh sách add-on), để dữ liệu của đợt test không rời máy qua ZAP (SEC-11); `run.json` ghi `zapOptions`. Container vẫn ở mạng mặc định của Docker; tách mạng hoàn toàn chưa có trong code mẫu (BL-55 của kit). (Khuyến nghị; S bài học 8)
 - Giới hạn thời gian: `-m` phút spider (`--minutes`, 1 → `maxMinutes`); `-T` chỉ giới hạn lúc ZAP khởi động và chờ quét thụ động (tài liệu ZAP), không giới hạn quét chủ động; vì vậy container mang tên riêng và script xoá nó (`docker rm -f`) khi lần chạy quá `maxMinutes + 5` phút.
 - Ra: `qa-runs/<feature>/run-results/zap-<mode>-<UTC>/` (lần thử: `test-results/zap-draft/<feature>/…`) gồm `report.html`, `report.json`, bản `rules.tsv` đã dùng, `zap-output.txt` và `run.json`; một dòng tóm tắt.
-  - `run.json`: chế độ, đích, URL đã quét, ảnh, digest thật, thời lượng, mã thoát, lệnh với thư mục kết quả thay bằng `<run folder>`, số cảnh báo theo mức, nguồn danh sách đích `targetsFrom` (`qa-targets.json` hay biến `QA_ALLOWED_TARGETS`).
+  - `run.json`: chế độ, đích, URL đã quét, ảnh, digest thật, thời lượng, mã thoát, lệnh với thư mục kết quả thay bằng `<run folder>`, số cảnh báo theo mức, tùy chọn ZAP `zapOptions`, nguồn danh sách đích `targetsFrom` (`qa-targets.json` hay biến `QA_ALLOWED_TARGETS`).
 - Mã thoát: 0 xong (có `-I`: cảnh báo WARN không làm lỗi), 1 có luật FAIL bị chạm, 2 đầu vào sai, 3 lỗi khác (ZAP, Docker, hết giờ).
 
 ## 5. Khuôn CSV
@@ -108,7 +109,18 @@ alr_id,run_folder,plugin_id,name,risk,urls,status,evidence,bug_id,notes
 ALR-001,zap-baseline-20261219T141300Z,10021,"X-Content-Type-Options Header Missing",Low,3,false-positive,"…",-,"lý do: …"
 ```
 
-- `status`: `unverified` | `real-bug` | `false-positive` | `needs-manual-verify`; chỉ `real-bug` có `bug_id` sau HITL #3.
+- `status`: `unverified` | `real-bug` | `false-positive` | `needs-manual-verify` | `spec-gap` | `out-of-scope` | `info` (nghĩa ở [pipeline-security-web-api.md](pipeline-security-web-api.md) mục 2.2, 6.1); chỉ `real-bug` có `bug_id` sau HITL #3. Cảnh báo mức Informational không lộ dữ liệu ghi `info`, không cần request tái hiện. (Khuyến nghị cho `spec-gap`, `info`; S bài học 3)
+
+**Kết quả của TC loại quét** (`run-results/manual-<UTC>.json`, executor-zap ghi sau khi xác minh cảnh báo; cùng schema `tests[]` với kết quả làm tay của topic nền, [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4):
+
+```
+{ "run_id": "manual-20261219-161543", "triggered_by": "executor-zap", "scope": "manual",
+  "tests": [ { "tc_id": "TC-012", "status": "passed", "expected_status": "passed", "errors": [],
+               "reason": "M1", "steps": ["zap-baseline-20261219T161000Z: High 0; Medium 2 đã kết luận (alerts.csv)"],
+               "screenshots": [] } ] }
+```
+
+- `status`: `passed` khi đạt AC của TC (vd không cảnh báo High, mọi cảnh báo Medium trở lên đã kết luận), `failed` khi có `real-bug` đã duyệt, `blocked` khi lần quét lỗi môi trường; `reason` `M1` là mã lý do làm tay của agent executor-playwright (TC `semi-auto`). Script không tự ghi file này vì kết quả chỉ có sau khi xác minh cảnh báo. (Khuyến nghị; S bài học 4)
 
 ## 6. Code mẫu: việc cần chỉnh
 
@@ -122,12 +134,32 @@ Code mẫu của topic này chỉ thêm file, không chép đè file nào của 
 | `qa-targets.json` (topic nền) | Đích cục bộ đã duyệt ở HITL #0 (ví dụ (Juice Shop): `http://127.0.0.1:3000`, một đích cho cả web và API) | Mọi công cụ đọc cùng danh sách (C-47, SEC-02) |
 | `security/rules-of-engagement.md` | Tạo từ khung RoE sau HITL #0 | `run-zap.mjs` đọc dòng duyệt, hạn, quét chủ động (SEC-01) |
 | `security/zap/settings.json` | `image` thay `<digest>` bằng digest đã kiểm (`docker image inspect`); `network`, `hostAlias` hay `targetContainer` theo phiếu setup-env; `maxMinutes` theo RoE | Ảnh ghim digest (SEC-12); cách container tới đích |
-| `security/zap/rules.tsv` | Thêm dòng sau khi xác minh cảnh báo, mỗi dòng IGNORE / INFO có lý do và người duyệt | SEC-05 |
-| `tests/security/authz-sample-api.spec.ts`, `known-vulns.ts` | Mẫu cho Juice Shop: ba test API1, API3, API5 với ca hiệu chuẩn. Hệ thống khác: viết spec của feature theo cùng ba lớp, xoá mẫu, làm rỗng `KNOWN_VULNS` | Hình dạng oracle ba lớp (SEC-06) dùng lại được; endpoint là của Juice Shop |
+| `security/zap/rules.tsv` | Thêm dòng sau khi xác minh cảnh báo, mỗi dòng IGNORE / INFO có lý do và người duyệt; sau lần quét thử, dòng `OUTOFSCOPE` cho khu vực spider tìm qua `robots.txt` hay sitemap mà nằm ngoài phạm vi (lời giải của ứng dụng huấn luyện), lý do và người duyệt ở dòng chú thích trên (mẫu ở cuối file) | SEC-05, SEC-15, LSEC-03 |
+| `tests/security/known-vulns.ts` | Không chỉnh khi copy: `KNOWN_VULNS` bắt đầu rỗng; thêm dòng chỉ từ quyết định của đồ án (HITL #3 cho `bug`, kế hoạch test cho `calibration`) | Kit không mang kết luận nào về hệ thống được test, để oracle độc lập (SEC-15, LSEC-01) |
 | `scripts/check-target.mjs`, `scripts/run-zap.mjs`, `tests/unit/check-target.unit.ts` | Không chỉnh | Máy kiểm của quy tắc an toàn |
 | `.gitignore` (topic nền) | Không chỉnh: lần quét thử ghi trong `test-results/` đã bỏ qua | Kết quả thử không vào `qa-runs/` (PW-39) |
 
 Phải tự tạo: `security-requirements.md`, `payloads.md`, `authz-matrix.csv`, `alerts.csv` của feature; spec của feature ở `tests/specs/<feature>.spec.ts`; cấu hình quét chủ động bằng Automation Framework khi RoE cho phép (job `activeScan` có `maxScanDurationInMins`).
+
+Khung một TC phân quyền qua API (SEC-06), để chép vào spec của feature; endpoint, tài khoản và helper là của đồ án, viết từ thao tác hộp đen và câu SR đã duyệt. Kit không kèm spec mẫu chạy được trên một hệ thống cụ thể (S bài học 1).
+
+```ts
+import { test, expect } from '../fixtures';
+import { CORRECT } from '../utils/known-bug';
+import { closeKnown } from '../security/known-vulns';
+
+test('TC-xxx <vai A> không <thao tác> <tài nguyên> của <vai B> (APIn:2023, WSTG-ATHZ-04) @security', async ({ request, evidence }) => {
+  // Điều kiện trước, đối chứng dương: chủ sở hữu thao tác được trên tài nguyên của mình (tên assertion mang CORRECT)
+  // Lớp 1: A thao tác trên tài nguyên của B
+  const res = await request.get('/<đường dẫn>/<id của B>', { headers: { Authorization: 'Bearer <token của A>' } });
+  await evidence.api('A đọc tài nguyên của B', 'GET', res);
+  expect.soft(res.status(), `không 5xx ${CORRECT}`).toBeLessThan(500);
+  expect.soft(await res.text(), `không lộ stack trace ${CORRECT}`).not.toMatch(/\bat \S+ \(.+:\d+:\d+\)/);
+  expect.soft([401, 403], 'APIn:2023: từ chối theo SR-nn').toContain(res.status());
+  // Lớp 2: chủ sở hữu B đọc lại trạng thái, so với trước khi gửi
+  closeKnown('TC-xxx'); // cuối test; chỉ có tác dụng khi TC có dòng trong KNOWN_VULNS
+});
+```
 
 ## 7. Agent và orchestrator
 

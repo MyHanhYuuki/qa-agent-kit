@@ -162,15 +162,19 @@ export function summarize(j, meta) {
  *   -g / --grep X                → "subset:X"
  *   --grep-invert X (caller)     → "subset:không X" (a run that leaves tests out is never the RTM base run), except @full
  *                                  on an API feature, which is the default
- *   API feature without --include-full → "default:không @full"; otherwise "full".
+ *   default exclusions of the script (API: @full without --include-full; evidence run: @bad-login without
+ *   --include-bad-login) → "default:không <tags>", but only for the tags the spec really carries (`specText`): a spec
+ *   with no @full test loses nothing, so its default API run is "full" and can be the RTM base run; otherwise "full".
  */
-export function scopeOf(args, { api = false, includeFull = false } = {}) {
+export function scopeOf(args, { api = false, includeFull = false, defaultSkip = [], specText = null } = {}) {
   const valueAt = (i) => (args[i].includes('=') ? args[i].slice(args[i].indexOf('=') + 1) : args[i + 1]);
   const g = args.findIndex((a) => a === '-g' || a === '--grep' || a.startsWith('--grep='));
   if (g >= 0) return `subset:${valueAt(g)}`;
   const inv = args.findIndex((a) => a === '--grep-invert' || a.startsWith('--grep-invert='));
   if (inv >= 0 && !(api && valueAt(inv) === '@full')) return `subset:không ${valueAt(inv)}`;
-  return api && !includeFull ? 'default:không @full' : 'full';
+  const carries = (tag) => specText === null || new RegExp(`${tag}(?![\\w-])`).test(specText);
+  const left = [...defaultSkip, ...(api && !includeFull ? ['@full'] : [])].filter(carries);
+  return left.length ? `default:không ${left.join(' ')}` : 'full';
 }
 
 /**

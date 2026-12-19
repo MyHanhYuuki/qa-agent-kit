@@ -48,7 +48,9 @@ if (!indexOnly && !official) {
 }
 if (!args.some((a) => a === '--project' || a.startsWith('--project='))) args.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
 // Scope from the caller's arguments, before the default exclusions below (same rule as run-tests.mjs, scopeOf).
-const scope = scopeOf(args, { api: isApi, includeFull });
+// Default exclusions count only for tags the spec carries: --include-full without --include-bad-login on a spec with
+// @bad-login tests is "default:không @bad-login", never "full" (BL-49).
+const scope = scopeOf(args, { api: isApi, includeFull, defaultSkip: isApi && !includeBadLogin ? ['@bad-login'] : [], specText: fs.readFileSync(spec, 'utf8') });
 if (isApi && !indexOnly) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
   if (skip.length) {
@@ -142,7 +144,7 @@ if (fs.existsSync(evDir)) {
     `- **Số liệu**: ${cases.length} test case · ${list('bugs').length} thư mục bug`,
     ...(isApi
       ? [
-          '- **Nội dung**: request / response từng bước và dòng "Cần xem"; token, mật khẩu che bằng `***`',
+          '- **Nội dung**: kết quả, annotation và các bước API test ghi bằng `evidence.api()` (phương thức, đường dẫn, mã trả về, đầu body đã che token, mật khẩu bằng `***`); test không gọi `evidence.api()` thì bảng bước trống',
           ...(hasBadLogin ? ['- **Nhóm `@bad-login`**: lấy từ lần chạy có nhóm này, mặc định không chạy lại (PW-24)'] : []),
         ]
       : ['- **Nội dung**: ảnh khung đỏ và dòng "Cần xem"; test case có bug có thêm video']),

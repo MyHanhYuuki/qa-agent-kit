@@ -186,6 +186,17 @@ function build(dir, feature) {
     return { screen, total: list.length, passed, failed, other: list.length - passed - failed, bugs: [...new Set(list.flatMap(bugsOf))] };
   });
 
+  // Standard coverage (topic security-web-api, SEC-10): one row per standard code found in the `tags` column of
+  // test-cases.csv (OWASP API Security Top 10 `APIn:yyyy`, OWASP WSTG `WSTG-XXXX-nn`); no such tag → no table.
+  const STD = /^(API\d+:\d{4}|WSTG-[A-Z]+-\d+)$/;
+  const STDS = [...new Set(tcs.flatMap((tc) => split(tc.tags).filter((t) => STD.test(t))))].sort();
+  const perStd = STDS.map((std) => {
+    const list = tcs.filter((tc) => split(tc.tags).includes(std)).map((tc) => ({ ...tc, result: resultOf[tc.tc_id] ?? 'Not run' }));
+    const passed = list.filter((r) => r.result === 'Passed').length;
+    const failed = list.filter((r) => r.result.startsWith('Failed')).length;
+    return { std, tcs: list.map((r) => r.tc_id), passed, failed, other: list.length - passed - failed, bugs: [...new Set(list.flatMap(bugsOf))] };
+  });
+
   // 3. Matrix: one row per (AC, TC). A TC linked to 2 ACs appears under both.
   // AC is "pass" only if EVERY linked TC is plainly Passed. Skipped / flaky / not run / "bug seems fixed" → needs a look.
   const perAc = acs.map((ac) => {
@@ -286,6 +297,17 @@ function build(dir, feature) {
           '',
         ]
       : []),
+    ...(perStd.length
+      ? [
+          '## Theo mã chuẩn',
+          '> Mã chuẩn lấy từ cột `tags` của test-cases.csv; một TC mang nhiều mã được đếm ở mỗi mã.',
+          '',
+          '| Mã chuẩn | TC | Passed | Failed | Khác | Bug |',
+          '|---|---|---|---|---|---|',
+          ...perStd.map((g) => `| ${c(g.std)} | ${g.tcs.join(', ')} | ${g.passed} | ${g.failed} | ${g.other} | ${g.bugs.map(mdBug).join(', ') || '–'} |`),
+          '',
+        ]
+      : []),
     '## Chi tiết',
     hasScreen ? '| AC | Viewpoint | Test case | Màn hình | Kỹ thuật | Tự động | Kết quả | Lần chạy | Bug |' : '| AC | Viewpoint | Test case | Kỹ thuật | Tự động | Kết quả | Lần chạy | Bug |',
     hasScreen ? '|---|---|---|---|---|---|---|---|---|' : '|---|---|---|---|---|---|---|---|',
@@ -340,6 +362,9 @@ ${perAc.map((a) => `<tr><td>${a.id}</td><td>${esc(a.text)}</td><td>${esc(vpCount
 </table></div>
 ${hasScreen ? `<h2>Theo màn hình</h2><div class="wrap"><table><tr><th>Màn hình</th><th>TC đi qua</th><th>Passed</th><th>Failed</th><th>Khác</th><th>Bug</th></tr>
 ${perScreen.map((g) => `<tr><td>${esc(g.screen)}</td><td>${g.total}</td><td>${g.passed}</td><td>${g.failed}</td><td>${g.other}</td><td class="nw">${g.bugs.map(htmlBug).join(', ') || '–'}</td></tr>`).join('\n')}
+</table></div>` : ''}
+${perStd.length ? `<h2>Theo mã chuẩn</h2><div class="wrap"><table><tr><th>Mã chuẩn</th><th>TC</th><th>Passed</th><th>Failed</th><th>Khác</th><th>Bug</th></tr>
+${perStd.map((g) => `<tr><td>${esc(g.std)}</td><td>${g.tcs.join(', ')}</td><td>${g.passed}</td><td>${g.failed}</td><td>${g.other}</td><td class="nw">${g.bugs.map(htmlBug).join(', ') || '–'}</td></tr>`).join('\n')}
 </table></div>` : ''}
 <h2>Chi tiết</h2><div class="wrap"><table><tr><th>AC</th><th>Viewpoint</th><th>Test case</th>${hasScreen ? '<th>Màn hình</th>' : ''}<th>Kỹ thuật</th><th>Tự động</th><th>Kết quả</th><th>Lần chạy</th><th>Bug</th></tr>
 ${perAc.flatMap((a) => a.rows.map((r) => { const ev = evidence(r.tc_id); return `<tr><td>${a.id}</td><td>${r.viewpoint_id}</td><td>${ev ? `<a href="${ev}">${r.tc_id}</a>` : r.tc_id} ${esc(r.title)}</td>${hasScreen ? `<td>${esc(r.screen || '–')}</td>` : ''}<td>${esc(r.technique || '–')}</td><td>${esc(r.automation_feasibility)}</td><td class="${cls(r.result)}">${esc(shown(r.tc_id, r.result))}</td><td class="nw">${esc(sourceOf(r.tc_id))}</td><td class="nw">${r.bugs.map(htmlBug).join(', ') || '–'}</td></tr>`; })).join('\n')}

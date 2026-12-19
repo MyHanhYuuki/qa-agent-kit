@@ -185,7 +185,7 @@ Kiểm:
 - Mã của sản phẩm trong đồ án (`AC-n`, `TVP-xxx`, `TC-xxx`, `Qn`, `O-xx`, `IMP-xx`, `TD-xx`, `BUG-xx`) ghi ở `pipeline-<topic>.md` mục "Bắt đầu feature mới"; mã chung mọi topic: `RN-nn` (ghi chú của người yêu cầu, ở `intake.md`, [template-intake-core.md](template-intake-core.md)).
 - Tài liệu chỗ khác chỉ trỏ bằng mã hoặc tên file + mục, không chép lại câu; agent được chép lại quy tắc cần ngay lúc làm, dòng chép ghi mã (vd "Không sửa expected để che bug (PW-nn)").
 - **Trích dẫn bằng chứng** trong review, triage, bug report (Khuyến nghị; ADD-02 bản QA sửa):
-  - giữ dạng `file:dòng` hoặc ID (nguyên tắc "Không tin, phải kiểm" của qa-reviewer); thêm nhãn `- **Phiên bản soát**: <sha7>` ở đầu file review;
+  - giữ dạng `file:dòng` hoặc ID (nguyên tắc "Không tin, phải kiểm" của qa-reviewer); thêm nhãn `- **Phiên bản soát**: <sha7>` ở đầu file review (repo chưa có commit: `trước commit đầu`; S bài học 20);
   - khi trỏ code, ghi thêm mốc bền (TC id, tên test, `file :: tên hàm`) vì sửa file là số dòng lệch;
   - bên sửa không tìm thấy chỗ được trỏ thì tìm theo mốc bền trước, không kết luận "không có lỗi".
 

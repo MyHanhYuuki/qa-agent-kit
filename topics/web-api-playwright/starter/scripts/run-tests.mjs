@@ -60,10 +60,12 @@ if (includeFull) rest.splice(fullAt, 1);
 // -g X, --grep X and --grep=X all pick TCs explicitly (--grep= was once missed, so @full TCs were dropped)
 const isGrep = (a) => a === '-g' || a === '--grep' || a.startsWith('--grep=');
 const explicitGrep = rest.some(isGrep);
-// 'full' only when nothing is filtered out; the default API run drops @full (the RTM never uses it as the base run).
+// 'full' only when nothing is filtered out; the default API run drops @full (the RTM never uses it as the base run),
+// unless the spec has no @full test at all: then nothing is dropped and the run is 'full' (a second official run was
+// once needed only to add --include-full to a spec without @full).
 // A --grep-invert given by the caller leaves tests out, so that run is a subset too (two hand-made group runs gave a
 // "full" base run without the second group); split groups with --serial instead. Same rule as run-evidence.mjs (scopeOf).
-const scope = scopeOf(rest, { api: isApi, includeFull });
+const scope = scopeOf(rest, { api: isApi, includeFull, specText: fs.readFileSync(spec, 'utf8') });
 if (isApi && !includeFull && !explicitGrep) rest.push('--grep-invert', '@full');
 
 const runId = runIdOf('run'); // UTC, same clock as the run name inside the API data

@@ -60,13 +60,15 @@ Quy tắc riêng của kiểm thử bảo mật động web và REST API, mỗi 
 
 ### SEC-05. Cảnh báo máy quét chưa phải bug; luật IGNORE có lý do và người duyệt
 - **Quy tắc**:
-  - Mỗi cảnh báo được đánh mã `ALR-nnn`, xác minh bằng request tái hiện có bằng chứng trước HITL #3; kết luận: `real-bug`, `false-positive` (ghi lý do), `needs-manual-verify`.
+  - Mỗi cảnh báo được đánh mã `ALR-nnn`, xác minh bằng request tái hiện có bằng chứng trước HITL #3; kết luận: `real-bug`, `false-positive` (ghi lý do), `needs-manual-verify`, `spec-gap` (đúng nhưng không câu SR nào đòi: câu hỏi mới hay mục cải tiến), `out-of-scope` (nhãn ở [pipeline-security-web-api.md](pipeline-security-web-api.md) mục 6.1).
+  - Cảnh báo mức Informational không lộ dữ liệu ghi `info`, không cần request tái hiện. (Khuyến nghị cho `spec-gap`, `info`; S bài học 3)
+  - Luật quét báo không có cảnh báo không chứng minh hệ thống không có lỗi đó: quét thụ động có âm tính giả; điều kiện cần chứng minh thì viết test có chủ đích (LSEC-02).
   - Cảnh báo chưa xác minh không vào HITL #3 và không đếm là bug.
   - Mỗi dòng IGNORE hay INFO của `security/zap/rules.tsv` có "lý do:" và "duyệt:"; không IGNORE cả nhóm luật để bớt nhiễu. Nới luật để lần quét "xanh" là đổi oracle (C-48).
 - **Vì sao**: máy quét báo dương tính giả; báo nhầm làm mất niềm tin như bug báo nhầm khi khám phá (LPW-02); file luật nới dần che lỗi.
 - **Kiểm bằng**: máy: `run-zap.mjs` từ chối file luật thiếu lý do; qa-reviewer CK-SEC-07 và `git diff` của file luật.
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: O ZAP Baseline Scan (file cấu hình WARN / IGNORE / FAIL / INFO); P LPW-02 (ý); C-48
+- **Nguồn**: O ZAP Baseline Scan (file cấu hình WARN / IGNORE / FAIL / INFO); P LPW-02 (ý); C-48; S bài học 3, 10
 
 ### SEC-13. Thử giới hạn và vét cạn với số lần nhỏ, không chạy từ chối dịch vụ
 - **Quy tắc**:
@@ -82,13 +84,13 @@ Quy tắc riêng của kiểm thử bảo mật động web và REST API, mỗi 
 
 ### SEC-06. Oracle bảo mật có lớp trạng thái và ca hiệu chuẩn
 - **Quy tắc**:
-  - Mỗi TC bảo mật kiểm ba lớp: (1) mã trả về và rò rỉ (phản hồi không chứa dữ liệu người khác, hash, stack trace, đường dẫn máy); (2) trạng thái đọc lại bằng chủ sở hữu hợp lệ hay từ chính câu trả lời của server (token cấp ra), so với trước khi gửi; (3) hiệu chuẩn: một đối chứng dương phải đạt, và test phải đỏ khi lỗ hổng có mặt.
+  - Mỗi TC bảo mật kiểm ba lớp: (1) mã trả về và rò rỉ (không 5xx; phản hồi không chứa dữ liệu người khác, hash, stack trace, đường dẫn máy; LSEC-02); (2) trạng thái đọc lại bằng chủ sở hữu hợp lệ hay từ chính câu trả lời của server (token cấp ra), so với trước khi gửi; (3) hiệu chuẩn: một đối chứng dương phải đạt, và test phải đỏ khi lỗ hổng có mặt.
   - Phép dò rò rỉ không dùng cùng luật với bộ lọc của sản phẩm: dò cả biến dạng (mã hoá URL, base64, hoa thường, khoảng trắng).
   - Lỗ hổng đã biết đánh dấu bằng dữ liệu (`tests/security/known-vulns.ts`, loại `bug` trỏ `BUG-xx`, loại `calibration` cho lỗ hổng chủ đích của ứng dụng huấn luyện) và đóng bằng `gateThenFail` của topic nền (PW-18); không `skip`, không sửa expected.
 - **Vì sao**: chỉ xem mã 403 là xanh giả khi server báo lỗi mà vẫn ghi (CK-API-02 của topic nền); 403 / 404 vì đường dẫn sai trông như phân quyền đúng nếu không có ca hiệu chuẩn; phép đo trùng điểm mù với bộ lọc thì báo sạch cả khi lộ.
 - **Kiểm bằng**: qa-reviewer CK-SEC-04; lần chạy thử đổi một dòng `known-vulns.ts` thì test phải đỏ.
 - **Hiệu lực**: Bắt buộc cho lớp trạng thái (P PW-16); Khuyến nghị cho ca hiệu chuẩn và phép dò biến dạng
-- **Nguồn**: P PW-16, PW-18, CK-API-02; B `.claude/agents/qa-reviewer.md` mục 7 L3 (phép đo trùng điểm mù); hướng dẫn QA v0.2 SEC-06, SEC-07
+- **Nguồn**: P PW-16, PW-18, CK-API-02; B `.claude/agents/qa-reviewer.md` mục 7 L3 (phép đo trùng điểm mù); hướng dẫn QA v0.2 SEC-06, SEC-07; S bài học 10 (lớp không 5xx)
 
 ### SEC-07. Ma trận phân quyền đủ vai, đủ thao tác, đọc và ghi
 - **Quy tắc**:
@@ -139,9 +141,9 @@ Quy tắc riêng của kiểm thử bảo mật động web và REST API, mỗi 
 ### SEC-11. Không gửi dữ liệu của đợt test ra ngoài
 - **Quy tắc**: Tắt telemetry, chia sẻ báo cáo, tính năng đám mây của công cụ quét; không dùng dịch vụ quét trực tuyến hay dịch vụ sinh đòn từ xa; kết quả, bằng chứng chỉ ở máy và repo của đồ án. Dùng dịch vụ ngoài là quyết định của người duyệt ở RoE.
 - **Vì sao**: dữ liệu của hệ thống được test và phát hiện chưa sửa là dữ liệu nhạy cảm (C-42).
-- **Kiểm bằng**: mục "Xử lý dữ liệu" của RoE; qa-reviewer CK-SEC-11.
+- **Kiểm bằng**: máy: `run-zap.mjs` chạy ZAP với `-silent` (không request tự phát), ghi `zapOptions` vào `run.json`; mục "Xử lý dữ liệu" của RoE; qa-reviewer CK-SEC-11. Container ZAP chưa tách khỏi mạng ngoài (BACKLOG của kit, chỉ ở kit).
 - **Hiệu lực**: Khuyến nghị
-- **Nguồn**: C-42; hướng dẫn QA v0.2 SEC-12
+- **Nguồn**: C-42; hướng dẫn QA v0.2 SEC-12; S bài học 8 (máy kiểm)
 
 ### SEC-12. Ảnh ghim digest; dựng lại hệ thống được test sau đợt tấn công
 - **Quy tắc**:
