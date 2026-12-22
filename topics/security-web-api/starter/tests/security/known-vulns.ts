@@ -11,11 +11,12 @@ import { gateThenFail } from '../utils/known-bug';
  * Kinds:
  * - `bug`: a finding approved at HITL #3, `ref` = BUG-xx of defects.md;
  * - `calibration`: a vulnerability the target ships on purpose (training application), approved as a calibration case
- *   in the test plan after HITL #2; `ref` = the version of the target it was observed on.
+ *   only after HITL #2 (approved at HITL #2 or HITL #3, listed in an appendix of the test plan; SEC-15); `ref` = the
+ *   version of the target it was observed on.
  *
  * The list starts EMPTY: the kit ships no conclusion about any system, so the expected results of a project stay
  * independent of what is known about the target (SEC-15, LSEC-01). Entries come only from the project's own decisions
- * (HITL #3, or the test plan for calibration cases). Example entry:
+ * (HITL #3 for bugs; HITL #2 or HITL #3 for calibration cases, never before the test cases are approved). Example entry:
  *   'TC-007': { kind: 'bug', ref: 'BUG-03', reason: 'API1:2023: <what the target does today>' },
  */
 export type KnownVuln = { kind: 'bug' | 'calibration'; ref: string; reason: string };

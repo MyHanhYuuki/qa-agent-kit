@@ -86,7 +86,7 @@ npm run test:stability -- <feature> --official [N] [--cpu 4]  # chạy lặp N l
 npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature; exit 1 khi chưa có lần chạy full hoặc code test đã đổi
 npm run report         # mở báo cáo HTML
 npm run typecheck      # kiểm tra kiểu TypeScript (Playwright không tự kiểm)
-npm run test:unit      # test đơn vị của code dùng chung (chặn đích C-47): không mở trình duyệt, không cần danh sách đích
+npm run test:unit      # test đơn vị của code dùng chung (chặn đích C-47, phạm vi lần chạy, che bí mật): không mở trình duyệt, không cần danh sách đích
 npm run lint           # ESLint (eslint.config.mjs): thiếu await, chờ cứng, force, networkidle, test bị skip / only
 npm run check:docs -- <feature>     # máy kiểm tài liệu: 12 kiểm tra (mục 4), chạy trước mỗi lượt review; suy bước từ file đang có (--step=<n> để ép); đồ án chưa có qa-runs/ thì chỉ kiểm tài liệu cấp repo
 npm run repro -- <feature>          # tái hiện độc lập các bug (tests/repro/<feature>.repro.ts) → evidence/bugs/*/manual/
@@ -121,7 +121,8 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
   - nhóm không có test nào (tag khớp mọi test hay không khớp test nào): cảnh báo (C-04), bỏ qua nhóm; mã thoát "No tests found" của nhóm ghi ở `groups` kèm `"exit_counted": false`, không tính vào mã thoát của lần chạy; hai nhóm đều không có test thì lần chạy thoát mã 1;
   - có `-g`: tập con chạy một lần với một worker; không dùng cùng `--grep-invert` do người gọi truyền.
 - `scope` (hàm `scopeOf` của `run-summary.mjs`, chung cho `run-tests.mjs` và `run-evidence.mjs`): `full` chỉ khi không lọc bớt test; có `-g` là `subset:<biểu thức>`, có `--grep-invert` do người gọi truyền là `subset:không <biểu thức>` (lần chạy đó không làm lần chạy gốc của RTM);
-  - lần chạy bỏ nhóm mặc định (API: `@full` khi thiếu `--include-full`; lần chạy evidence: `@bad-login` khi thiếu `--include-bad-login`) là `default:không <tag>`, chỉ với tag mà spec thật sự có: spec không có test `@full` thì lần chạy API mặc định là `full` (Khuyến nghị; S bài học 2; BL-49);
+  - lần chạy bỏ nhóm mặc định (API: `@full` khi thiếu `--include-full`; lần chạy evidence: `@bad-login` khi thiếu `--include-bad-login`) là `default:không <tag>`, chỉ với tag mà spec thật sự có: spec không có chuỗi `@full` thì lần chạy API mặc định là `full` (Khuyến nghị; S bài học 2; BL-49);
+  - spec có tag được so như `--grep-invert` của Playwright, theo chuỗi con: `@full-scan`, `@fully` cũng tính là `@full`, tag chỉ ở chú thích cũng tính (thừa chỉ ra `default:`, không bao giờ ra `full` sai); test đơn vị ở `tests/unit/run-summary.unit.ts`;
 - chạy spec của feature với reporter `line,json,html` và `--trace=retain-on-failure` (JSON thô vào `run-results/raw-*.json`, xóa sau khi tóm tắt);
 - ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (giờ UTC; phần tóm tắt dùng chung ở `scripts/lib/run-summary.mjs`):
 
@@ -190,7 +191,9 @@ Script bắt buộc có, chạy được trên Windows / macOS / Linux. Mọi l�
 - Lưu `evidence/all-cases/TC-xxx/` (ảnh, `video.webm`, README: kết quả Passed/Failed theo C-13, tags, thời điểm, bảng các bước).
 - Test có tag `@BUG-xx` copy thêm vào `evidence/bugs/<ticket>_BUG-xx/TC-xxx/` (ticket lấy từ `tests/data/bugs.ts`, chưa có thì `[id_bug_n]`). Thư mục feature = tên file spec.
 - Video chỉ quay cho TC có bug hoặc kết quả bất thường (`EVIDENCE_ALL_VIDEOS=1` để quay hết).
-- Test API (không có trang) gọi `evidence.api(tên, phương thức, response, { note })` sau mỗi request cần làm bằng chứng: một dòng bảng ghi phương thức, đường dẫn, mã trả về và 200 ký tự đầu của body, token và giá trị của khoá bí mật che bằng `***` (`maskSecrets`, PW-26). Test không gọi thì README chỉ có kết quả và annotation; mục lục evidence ghi đúng như vậy (Khuyến nghị; S bài học 7).
+- Test API (không có trang) gọi `evidence.api(tên, phương thức, response, { note })` sau mỗi request cần làm bằng chứng: một dòng bảng ghi phương thức, đường dẫn, mã trả về và 200 ký tự đầu của body, bí mật che bằng `***` (`maskSecrets`, PW-26). Test không gọi thì README chỉ có kết quả và annotation; mục lục evidence ghi đúng như vậy (Khuyến nghị; S bài học 7).
+  - `maskSecrets` che: chuỗi dạng JWT; giá trị chuỗi JSON (đọc tới dấu nháy không thoát) và cặp `khoá=giá trị` của form, query, cookie khi tên khoá chứa `token`, `password`, `passwd`, `secret`, `api key` (`apiKey`, `api_key`, `x-api-key`), `session`, `cookie` hay `authorization`; dòng header `Cookie`, `Set-Cookie`, `Authorization`.
+  - Test đơn vị ở `tests/unit/evidence.unit.ts`; khoá bí mật mang tên khác thì đồ án thêm vào mẫu và thêm ca test.
 
 **`scripts/build-rtm.mjs`** (`npm run rtm -- <feature>`): đọc `requirement.md` (AC), `viewpoint.csv`, `test-cases.csv`, các lần chạy chính thức trong `run-results/`, `labels.json`, `defects.md` (tiêu đề + trạng thái bug). Chọn kết quả của từng TC:
 
@@ -291,6 +294,7 @@ Code mẫu ở `starter/` đã chạy thật ở đồ án mẫu (5 feature web 
 | `tests/seed.spec.ts` | Thêm kiểm một phần tử riêng của trang chủ hệ thống mới; smoke thứ hai kiểm trang chủ có phần tử mang thuộc tính test id đã cấu hình (có thể đổi sang test id của một phần tử đã biết; hệ thống không có test id thì xoá test này và ghi "không có" ở phiếu) | Seed đầu chỉ kiểm trang trả mã 2xx, C-02 cần đổi `BASE_URL` sai thì fail; thuộc tính test id sai chỉ lộ khi khám phá chờ hết giờ (LPW-16) |
 | `tests/data/bugs.ts` | Thêm dòng `BUG-xx` → mã ticket sau HITL #3 | Bản rỗng cho `evidence.ts`, `known-bug.ts`, `repro-kit.ts` biên dịch được |
 | `tests/utils/target-guard.ts`, `tests/unit/target-guard.unit.ts` | Không chỉnh | Chặn đích C-47 và test đơn vị của nó |
+| `tests/unit/run-summary.unit.ts`, `tests/unit/evidence.unit.ts` | Không chỉnh; đổi `scopeOf` hay `maskSecrets` thì thêm ca | Test đơn vị của phạm vi lần chạy (lần chạy gốc của RTM) và của hàm che bí mật (PW-26) |
 | `tests/utils/evidence.ts`, `tests/utils/known-bug.ts`, `tests/repro/repro-kit.ts` | Không chỉnh | Dùng chung |
 | `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs` | Tên nhóm tag `@bad-login`, `@full` và thông báo nhắc RB-101 TD-27, HITL #2 mục 11 của đồ án mẫu; giữ cờ `--official`, chọn project theo `-api`; tag của nhóm một worker truyền bằng `--serial=<tag>` lúc chạy, không sửa script | Nhóm tag và ngân sách là của hệ thống dùng chung cũ (PW-24) |
 | `scripts/build-rtm.mjs`, `check-docs.mjs`, `lib/csv.mjs`, `lib/run-summary.mjs` | Không chỉnh; đổi khuôn CSV ở mục 5 thì sửa cùng lúc; thư mục test khác `tests/` thì sửa danh sách `TEST_CODE` của `run-summary.mjs` | Hợp đồng đọc file của pipeline |

@@ -666,6 +666,7 @@ Gọi lại pipeline: `/qa-orchestrator <feature>` (tự suy bước từ bảng
 | `spec-review.md` + `viewpoint.csv`, chưa có `reviews/review-test-design.md` | Bước 1 xong, chưa soát | Soát bước 1 |
 | `reviews/review-test-design.md`, `q-and-a.md` chưa có dòng mốc `Chốt HITL #1` | Chờ HITL #1 | HITL #1 |
 | `q-and-a.md` có mốc `Chốt HITL #1`, chưa có `test-cases.csv` | HITL #1 xong | Bước 2 |
+| Chưa có `triage.md`, mục "Sau HITL #1" của `q-and-a.md` có câu `Open` chưa có mốc `Chốt HITL #1 (bổ sung n)` | Lần chạy thử cần đổi nghĩa câu yêu cầu hay AC | HITL #1 bổ sung ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1) |
 | `test-cases.csv` có TC chưa `approved` | Bước 2 xong, đang góp ý, hoặc TC sửa expected sau HITL #3 | Soát bước 2 (nếu chưa có review; TC sửa expected: CK-TI-09), rồi HITL #2 |
 | Mọi TC dùng được ở trạng thái `approved`, chưa có `tests/specs/<feature>.spec.ts` | HITL #2 xong | Bước 3 |
 | Có spec, chưa có `reviews/review-script-gen.md` | Bước 3 xong, chưa soát | Soát bước 3 |

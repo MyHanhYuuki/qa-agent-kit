@@ -38,6 +38,8 @@ Script, cấu hình và tiện ích đã chạy thật ở đồ án đầu tiê
 | `tests/data/bugs.ts` | `BUG-xx` → mã ticket (bản rỗng) | Sau HITL #3 | bug-reporter, script-gen-playwright | Thêm dòng khi có bug đã duyệt |
 | `tests/utils/target-guard.ts` | Chặn đích ngoài danh sách được phép (C-47): đơn vị `scheme://host:cổng`, bí danh loopback, chặn mọi phương thức và WebSocket, bộ đếm request | Mọi lần chạy test, script khám phá, client API | Script; người dựng dự án điền `qa-targets.json` | Không |
 | `tests/unit/target-guard.unit.ts` | Test đơn vị của chặn đích (cổng khác, bí danh loopback, bên thứ ba, WebSocket, fixture `request`) | `npm run test:unit`, không cần trình duyệt | Máy | Không |
+| `tests/unit/run-summary.unit.ts` | Test đơn vị của `scopeOf` (tag dài hơn, tag trong chú thích, `-g`, `--grep-invert`, lần chạy bằng chứng bỏ `@bad-login`) | `npm run test:unit` | Máy | Không |
+| `tests/unit/evidence.unit.ts` | Test đơn vị của `maskSecrets` (JWT, khoá JSON, nháy thoát, form và query, header cookie) | `npm run test:unit` | Máy | Không |
 | `tests/utils/evidence.ts` | Ảnh khoanh đỏ, ghi chú trung tính, video | Spec gọi ở bước quan trọng (PW-11) | script-gen-playwright | Không |
 | `tests/utils/known-bug.ts` | `CORRECT` + `gateThenFail()` cho test bug đã biết có phần đang đúng | Test bug đã biết (PW-17, PW-18) | script-gen-playwright, qa-reviewer | Không |
 | `tests/repro/repro-kit.ts` | Khung tái hiện độc lập, context có chặn đích | Bước 6 | bug-reporter | Không |

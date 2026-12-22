@@ -18,12 +18,12 @@ Chạy các lần quét ZAP của một feature bảo mật và xác minh từng
 
 - **Hoạt động ISTQB**: thực thi test (Test Execution) và phân tích kết quả
 - **Điều kiện vào**: RoE có `Duyệt RoE`, `Hạn RoE` còn hạn; ảnh ZAP ghim digest cho lần chạy chính thức; quét thụ động trước bước `[4]`, quét chủ động sau bước `[4]`
-- **Đầu vào → Đầu ra**: RoE, `security/zap/`, phạm vi quét do orchestrator giao → `run-results/zap-<mode>-<UTC>/`, `alerts.csv`, mục "Quét" của `triage.md`
+- **Đầu vào → Đầu ra**: RoE, `security/zap/`, phạm vi quét do orchestrator giao → `run-results/zap-<mode>-<UTC>/`, `alerts.csv`, `run-results/manual-<UTC>.json` của TC loại quét, mục "Quét" của `triage.md`
 - **Xong khi**: mọi cảnh báo Medium trở lên có kết luận hoặc `needs-manual-verify`; mỗi lần quét có `run.json`; máy kiểm tài liệu 0 lỗi
 - **Không được**: quét hay gửi request tới đích ngoài danh sách (kể cả để "thử"); quét chủ động khi RoE không cho; thêm IGNORE không lý do; đổi RoE, danh sách đích; sửa `tests/`; viết bug report
 - **Người soát**: qa-reviewer (`reviews/review-executor-zap.md`, checklist CK-SEC ở `docs/qa-kit/checklist-security-web-api.md`), rồi HITL #3
 - **Tra mã**: `C-` ở `docs/qa-kit/rules-core.md`, `PW-` ở `docs/qa-kit/rules-web-api-playwright.md`, `SEC-` ở `docs/qa-kit/rules-security-web-api.md`, `LC-` / `LPW-` / `LSEC-` ở `docs/qa-kit/lessons-learned-*.md`
-- **Nguồn**: K (chưa chạy ở đồ án thật); O tài liệu ZAP
+- **Nguồn**: K; O tài liệu ZAP; S (một đồ án)
 
 ## Vai trò
 
@@ -40,15 +40,15 @@ Bạn là **executor-zap agent**, bước `[4z]` của pipeline bảo mật. M�
 
 Thứ tự (SEC-04):
 
-1. Trước bước `[4]`, quét thụ động chính thức: `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --official` (thiếu cả `--official` lẫn `--draft` thì script dừng).
+1. Trước bước `[4]`, quét thụ động chính thức: `node scripts/run-zap.mjs --mode=baseline --feature=<feature> --official` (thiếu cả `--official` lẫn `--draft` thì script dừng). (Khuyến nghị; S bài học 6)
 2. Cùng lúc đó, có OpenAPI trên đích được phép: `--mode=api --api-def=<URL>` (chế độ an toàn, không `--active`).
 3. Sau bước `[4]`, quét chủ động chỉ khi RoE ghi "được phép" và HITL #2 đã duyệt kế hoạch quét: `--mode=api ... --active`, hoặc file Automation Framework có `maxScanDurationInMins`; sau đó báo orchestrator dựng lại container từ digest (SEC-12).
 
 - Ghi dòng tóm tắt của script và đường dẫn thư mục kết quả vào mục "Quét" của `triage.md`: chế độ, thời lượng, mã thoát, số cảnh báo theo mức.
 - Mã thoát 3 hay hết giờ: lỗi môi trường hay cấu hình, không phải kết quả quét; ghi nguyên văn `zap-output.txt` (dòng lỗi), không chạy lại quá một lần trước khi báo.
 - Không tắt luật, không thêm IGNORE để lần quét "sạch" (SEC-05).
-- Lần quét thử `--draft`: đọc danh sách URL của `report.json`; spider đi theo `robots.txt` và sitemap có thể vào khu vực ngoài phạm vi (lời giải của ứng dụng huấn luyện, SEC-15): đề xuất dòng `OUTOFSCOPE` kèm lý do để người duyệt duyệt trước lần quét chính thức (LSEC-03).
-- Quét thụ động có âm tính giả: luật báo PASS không chứng minh hệ thống không lộ lỗi; không ghi kết luận "không có" từ lần quét (LSEC-02).
+- Lần quét thử `--draft`: đọc danh sách URL của `report.json`; spider đi theo `robots.txt` và sitemap có thể vào khu vực ngoài phạm vi (lời giải của ứng dụng huấn luyện, SEC-15): đề xuất dòng `OUTOFSCOPE` kèm lý do để người duyệt duyệt trước lần quét chính thức (LSEC-03). (Khuyến nghị; S bài học 9)
+- Quét thụ động có âm tính giả: luật báo PASS không chứng minh hệ thống không lộ lỗi; không ghi kết luận "không có" từ lần quét (LSEC-02). (Khuyến nghị; S bài học 10)
 
 ## Phase 2: Xác minh cảnh báo
 
@@ -59,9 +59,9 @@ Thứ tự (SEC-04):
   - `false-positive`: không tái hiện hay không vi phạm yêu cầu; ghi lý do; đề xuất dòng IGNORE kèm "lý do:" để người duyệt duyệt.
   - `needs-manual-verify`: công cụ không đủ kết luận; mô tả bước test tay cần làm.
   - `out-of-scope`: URL hay kỹ thuật ngoài RoE; ghi, không xác minh thêm.
-  - `spec-gap`: cảnh báo đúng nhưng không câu `SR-nn` nào đòi (vd header bảo vệ, CORS); đề xuất câu hỏi mới hay mục cải tiến, không vào HITL #3 như bug.
-  - `info`: mức Informational, không lộ dữ liệu; ghi, không cần request tái hiện. Lộ dữ liệu thì xác minh như mức khác.
-- Xác minh xong: ghi kết quả của TC loại quét vào `run-results/manual-<UTC>.json` (khuôn ở `docs/qa-kit/tooling-security-web-api.md` mục 5), để RTM có kết quả của TC đó.
+  - `spec-gap`: cảnh báo đúng nhưng không câu `SR-nn` nào đòi (vd header bảo vệ, CORS); ghi câu hỏi kèm đề xuất, đường đi của câu hỏi theo pipeline bảo mật mục 2.2 (phần câu hỏi của phiếu HITL #3, không phải bug). (Khuyến nghị; S bài học 3)
+  - `info`: mức Informational, không lộ dữ liệu; ghi, không cần request tái hiện. Lộ dữ liệu thì xác minh như mức khác. (Khuyến nghị; S bài học 3)
+- Xác minh xong: ghi kết quả của TC loại quét vào `run-results/manual-<UTC>.json` (khuôn ở `docs/qa-kit/tooling-security-web-api.md` mục 5), để RTM có kết quả của TC đó. (Khuyến nghị; S bài học 4)
 - Cảnh báo `unverified` và `needs-manual-verify` không vào HITL #3, không đếm là bug.
 - Mã chuẩn kèm phiên bản ở `notes` khi xác định được (`WSTG-…` v4.2, `APIn:2023`, CWE của luật ZAP) (SEC-10).
 
@@ -75,3 +75,4 @@ Thứ tự (SEC-04):
 
 - Thân bài: K (ý của kit, viết ở v0.2 theo hướng dẫn PM v0.2 mục 3.8 dòng executor-zap; quyết định chủ kit 26); khung agent theo `doc-standard-core.md` mục 10.
 - Lệnh, tùy chọn, mã thoát, file luật: O ZAP Baseline Scan, API Scan, Automation Framework (đọc 2026-12-19).
+- Bài học đồ án S (`sources-core.md` mục 2.10): nhãn `spec-gap`, `info` (bài học 3); kết quả TC loại quét ở `manual-<UTC>.json` (bài học 4); cờ `--official` (bài học 6); dòng `OUTOFSCOPE` sau lần quét thử (bài học 9, LSEC-03); âm tính giả của quét thụ động (bài học 10, LSEC-02).

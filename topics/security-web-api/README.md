@@ -5,7 +5,7 @@ Tài liệu và code mẫu của topic kiểm thử bảo mật động web và 
 - **Pipeline**: bước `[0a]`, `[0]` → `[9]`, bước phụ `[4z]`; HITL #0 (gồm RoE) → #3 và cổng commit / push
 - **Mã**: `SEC-01` → `SEC-15`, `LSEC-nn` (chưa có), `CK-SEC`
 - **Topic nền**: `web-api-playwright`
-- **Đã kiểm chứng**: lần chạy thử trên OWASP Juice Shop 20.5.0 cục bộ; chưa có đồ án thật
+- **Đã kiểm chứng**: lần chạy thử trên OWASP Juice Shop 20.5.0 cục bộ; một đồ án thật (nguồn S, một feature)
 
 ## Mục tiêu
 

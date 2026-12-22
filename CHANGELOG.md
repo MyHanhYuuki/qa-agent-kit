@@ -47,7 +47,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 10 | +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 2 | `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 113 | +19 ở cụm 8a, +1 biên bản soát cụm 8a; +13 (`agents/intake.md`, `agents/project-manager.md`, `checklist-web-api-playwright.md`, `tools/kickoff-copy.mjs`; phần C1: `starter/tests/utils/target-guard.ts`; phần C: 5 file code mẫu, 2 bản lưu ở `reviews/`; đợt bài học W: 1 biên bản soát) |
+| File trong kit | 116 | +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
 
 **Thêm**
 
@@ -297,6 +297,29 @@ Lượt soát duy nhất của topic `security-web-api` (project-manager và qa-
 - Pipeline web và bảo mật bước 0: lệnh kiểm âm của seed đủ biến (bài học 18); phiếu setup-env của topic bảo mật mục 1, 5 (bài học 15, 16).
 - Agent qa-reviewer nguyên tắc 14, `doc-standard-core.md` mục 9: `Phiên bản soát` ghi `trước commit đầu` khi repo chưa có commit (bài học 20).
 - BL-49 nhận.
+
+### Vòng sửa sau soát bài học S và đóng đồ án S (2026-12-22)
+
+Lượt soát duy nhất của đợt bài học S (project-manager và qa-reviewer; RS-01 → RS-10: Lớn 2, Nhỏ 8) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-lessons-s.md`, bảng "Xử lý sau review". Cùng đợt: bài học 23 (mục 9 của khung báo cáo hoàn tất), quyết định chủ kit 35, 36.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 116 (+1 biên bản soát, +2 test đơn vị); quyết định chủ kit 36 (+2); BACKLOG 56 mục (BL-35 bác); quy tắc, bài học, checklist, sơ đồ không đổi
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --topic=security-web-api` (74 file); `npm ci`, typecheck, lint 0 lỗi; 37 test đơn vị pass (+14); đổi lại `scopeOf`, `maskSecrets` bản cũ thì 6 test mới fail; `check-kit --project` 0 Lỗi. ZAP không chạy lại. Bản copy đã xoá
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; không sơ đồ nào đổi
+
+**Thêm**
+
+- Khung báo cáo hoàn tất mục 9 "Cải tiến trong tương lai" và dòng "Đợt sau" ở mục 8 (bài học 23).
+- Quyết định chủ kit 35 (đồ án đã xong không chạy lại chính thức), 36 (topic mới giảm trước điểm yếu dự kiến) ở `core/sources-core.md` mục 6.
+- Test đơn vị `run-summary.unit.ts` (8 ca), `evidence.unit.ts` (6 ca) ở code mẫu của topic nền (RS-03, RS-04).
+- `run-zap.mjs` ghi `passiveRules` vào `run.json` (RS-02).
+
+**Sửa**
+
+- `pipeline-principles-core.md` mục 3.1: expected sai lộ ở lần chạy thử đi theo dòng Bắt buộc "Expected của TC viết sai" (test-impl sửa, soát một TC, HITL #2 thu nhỏ); câu hỏi mới và `Chốt HITL #1 (bổ sung n)` chỉ khi câu yêu cầu hay AC đổi nghĩa; mốc mới có ở khung `q-and-a.md`, bảng chạy tiếp của hai pipeline và hai lệnh điều phối; pipeline bảo mật bước 3, LC-16 trỏ về (RS-01).
+- Hệ quả của `-silent` (không luật quét thụ động bản beta, không cập nhật add-on) ghi ở tooling bảo mật mục 4, SEC-11, kế hoạch quét ở bước 2; BL-55 thêm đường ảnh dẫn xuất (RS-02).
+- `scopeOf` so tag như `--grep-invert`; `maskSecrets` che thêm khoá, giá trị dạng form, cookie và header (RS-03, RS-04).
+- Khung báo cáo hoàn tất: số mục, câu hướng dẫn chuyển ra "Cách dùng", nhãn nguồn (RS-05); bảng vai của pipeline bảo mật, nơi gửi câu hỏi `spec-gap`, nguồn S của executor-zap và README topic, thứ tự mục 2.9, 2.10 của `sources-core.md`, mốc thêm dòng `calibration` sau HITL #2 (RS-06 → RS-10).
+- BL-35 bác theo quyết định chủ kit 35.
 
 ## v0.1.0 (2026-12-13)
 

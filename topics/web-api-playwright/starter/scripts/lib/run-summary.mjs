@@ -163,7 +163,8 @@ export function summarize(j, meta) {
  *   --grep-invert X (caller)     → "subset:không X" (a run that leaves tests out is never the RTM base run), except @full
  *                                  on an API feature, which is the default
  *   default exclusions of the script (API: @full without --include-full; evidence run: @bad-login without
- *   --include-bad-login) → "default:không <tags>", but only for the tags the spec really carries (`specText`): a spec
+ *   --include-bad-login) → "default:không <tags>", but only for the tags the spec text contains as a substring (`specText`,
+ *   same match as --grep-invert): a spec
  *   with no @full test loses nothing, so its default API run is "full" and can be the RTM base run; otherwise "full".
  */
 export function scopeOf(args, { api = false, includeFull = false, defaultSkip = [], specText = null } = {}) {
@@ -172,7 +173,9 @@ export function scopeOf(args, { api = false, includeFull = false, defaultSkip = 
   if (g >= 0) return `subset:${valueAt(g)}`;
   const inv = args.findIndex((a) => a === '--grep-invert' || a.startsWith('--grep-invert='));
   if (inv >= 0 && !(api && valueAt(inv) === '@full')) return `subset:không ${valueAt(inv)}`;
-  const carries = (tag) => specText === null || new RegExp(`${tag}(?![\\w-])`).test(specText);
+  // Substring match, like Playwright's --grep-invert (a regular expression over title and tags): a spec with @full-scan
+  // or @fully also loses those tests in the default run, so it must not be "full". Too wide only gives "default:".
+  const carries = (tag) => specText === null || specText.includes(tag);
   const left = [...defaultSkip, ...(api && !includeFull ? ['@full'] : [])].filter(carries);
   return left.length ? `default:không ${left.join(' ')}` : 'full';
 }

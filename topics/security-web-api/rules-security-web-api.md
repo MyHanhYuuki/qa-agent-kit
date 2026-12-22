@@ -105,7 +105,7 @@ Quy tắc riêng của kiểm thử bảo mật động web và REST API, mỗi 
 ### SEC-15. Ứng dụng huấn luyện: test basis là yêu cầu bảo mật, kiểm hộp đen
 - **Quy tắc**:
   - Hệ thống cố ý có lỗ hổng (Juice Shop) không có đặc tả: đồ án viết `security-requirements.md`, mỗi câu kiểm được và trỏ mã WSTG hay `APIn:2023`, người duyệt duyệt ở HITL #1; bug đối chiếu với các câu này.
-  - Kiểm hộp đen: không đọc mã nguồn, repo, lời giải hay bảng `Challenges`, không dùng endpoint cấu hình lộ đáp án; bảng điểm thử thách chỉ dùng làm ca hiệu chuẩn sau HITL #2.
+  - Kiểm hộp đen: không đọc mã nguồn, repo, lời giải hay bảng `Challenges`, không dùng endpoint cấu hình lộ đáp án; bảng điểm thử thách chỉ dùng làm ca hiệu chuẩn sau HITL #2: dòng `calibration` của `known-vulns.ts` chỉ thêm sau khi TC đã duyệt, người duyệt chốt từng dòng ở phiếu HITL #2 hay HITL #3, danh sách ghi vào kế hoạch test như phụ lục; trước HITL #2 không có ca hiệu chuẩn nào (LSEC-01).
   - Severity không hạ vì là ứng dụng huấn luyện (SEC-09).
 - **Vì sao**: đọc đáp án làm oracle mất độc lập (C-09, C-11); luật chơi chính thức của Juice Shop coi các đường đó là gian lận.
 - **Kiểm bằng**: qa-reviewer CK-SEC-08 (bằng chứng là thao tác hộp đen).
@@ -141,7 +141,8 @@ Quy tắc riêng của kiểm thử bảo mật động web và REST API, mỗi 
 ### SEC-11. Không gửi dữ liệu của đợt test ra ngoài
 - **Quy tắc**: Tắt telemetry, chia sẻ báo cáo, tính năng đám mây của công cụ quét; không dùng dịch vụ quét trực tuyến hay dịch vụ sinh đòn từ xa; kết quả, bằng chứng chỉ ở máy và repo của đồ án. Dùng dịch vụ ngoài là quyết định của người duyệt ở RoE.
 - **Vì sao**: dữ liệu của hệ thống được test và phát hiện chưa sửa là dữ liệu nhạy cảm (C-42).
-- **Kiểm bằng**: máy: `run-zap.mjs` chạy ZAP với `-silent` (không request tự phát), ghi `zapOptions` vào `run.json`; mục "Xử lý dữ liệu" của RoE; qa-reviewer CK-SEC-11. Container ZAP chưa tách khỏi mạng ngoài (BACKLOG của kit, chỉ ở kit).
+- **Kiểm bằng**: máy: `run-zap.mjs` chạy ZAP với `-silent` (không request tự phát), ghi `zapOptions` và `passiveRules` vào `run.json`; mục "Xử lý dữ liệu" của RoE; qa-reviewer CK-SEC-11. Container ZAP chưa tách khỏi mạng ngoài (BACKLOG của kit, chỉ ở kit).
+  - `-silent` cũng bỏ cập nhật add-on và luật quét thụ động beta: lần quét chỉ dùng luật có sẵn trong ảnh đã ghim digest ([tooling-security-web-api.md](tooling-security-web-api.md) mục 4).
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: C-42; hướng dẫn QA v0.2 SEC-12; S bài học 8 (máy kiểm)
 

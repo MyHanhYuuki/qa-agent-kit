@@ -2,10 +2,10 @@
 
 Khung trống của báo cáo hoàn tất kiểm thử (test completion report) cho một đợt test hay cả đồ án.
 
-- **Khung**: 8 mục của báo cáo đã dùng ở đồ án mẫu, đối chiếu ISTQB CTFL v4.0.1 mục 5.3.2
+- **Khung**: 9 mục: mục 1–8 của đồ án mẫu (đối chiếu ISTQB CTFL v4.0.1 mục 5.3.2), mục 9 từ nguồn S
 - **Dùng khi**: kết thúc đợt test, sau RTM và review cuối (CK-CLOSE-05)
 - **Người lập / soát**: orchestrator lập, qa-reviewer soát, người duyệt duyệt
-- **Nguồn**: nguồn P: `docs/test-summary-report.md`; O ISTQB; ý của kit (K)
+- **Nguồn**: nguồn P: `docs/test-summary-report.md`; O ISTQB; S; ý của kit (K)
 
 ## Cách dùng
 
@@ -17,6 +17,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 6. Người lập khác người soát: orchestrator lập thì qa-reviewer soát, không tự soát báo cáo của mình. (Khuyến nghị; K soát QA v0.1, AGT-01 bản sửa)
 7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: báo cáo nêu kết quả và căn cứ, không kể lại diễn biến các bước; sửa sau khi phát hành báo cáo ghi ở mục "Change history". (Khuyến nghị; W bài học 15)
 8. Dòng nào của bảng "Cổng ủy quyền" ở `q-and-a.md` chưa có ngày xác nhận của chủ đồ án thì tiêu chí kết thúc nhóm 1 chưa đạt ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3). (Khuyến nghị; W bài học 18)
+9. Mục 9 "Cải tiến trong tương lai" ghi phần đồ án chưa làm, xếp theo rủi ro; mỗi dòng nêu điều kiện cần có trước khi làm để người đọc biết vì sao chưa làm. Mục 8 dòng "Đợt sau" trỏ các hạng mục của mục 9. (Khuyến nghị; S bài học 23)
 
 ## Khung
 
@@ -95,6 +96,14 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 ## 8. Khuyến nghị (Recommendation)
 - **System under test**: <phát hành / chưa; sửa gì trước (P1)>
 - **Test suite**: <giữ test bug đã biết làm hồi quy; việc cải tiến bộ test còn lại>
+- **Đợt sau**: <các hạng mục ở mục 9>
+
+## 9. Cải tiến trong tương lai (Future improvements)
+<phạm vi chưa phủ, xếp theo rủi ro; mỗi dòng có điều kiện trước khi làm>
+
+| Hạng mục | Mục đích (rủi ro hay khoảng trống được phủ) | Điều kiện trước khi làm | Ước lượng |
+|---|---|---|---|
+| <feature, kỹ thuật hay môi trường chưa phủ> | <…> | <quyền, công cụ, môi trường, dữ liệu> | <S / M / L> |
 
 ## Phụ lục cho đội AI agent
 - Commit SHA của lần chạy làm căn cứ: <sha7>
@@ -125,6 +134,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 | Rủi ro chưa xử lý, bug chưa sửa | mục 6, "Tóm tắt và khuyến nghị" |
 | Bài học liên quan tới việc test | mục 7 |
 
+- Mục 9 "Cải tiến trong tương lai" thêm ngoài danh sách 5.3.2: cho người đọc thấy phạm vi chưa phủ và điều kiện để phủ (Khuyến nghị; S bài học 23).
 - Ô "Mục tiêu / Thực tế / Đạt" cho từng tiêu chí kết thúc (Khuyến nghị; K).
 - Đặt kết luận, bug chưa sửa, rủi ro còn lại và phần chưa kiểm lên đầu báo cáo, số liệu sau (Khuyến nghị; K).
 
@@ -137,7 +147,8 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 
 ## Nguồn
 
-- Khung: nguồn P: `docs/test-summary-report.md` (commit `867d71c`), giữ tên và thứ tự mục 1–8, "Notes", nhãn mở đầu (Prepared by, Scope, Results, Defects, Source); số liệu của đồ án mẫu chuyển sang mục "Ví dụ (đồ án mẫu)".
+- Khung: nguồn P: `docs/test-summary-report.md` (commit `867d71c`), mục 1–8 theo nguồn P (giữ tên và thứ tự; mục 9 thêm theo nguồn S bài học 23), "Notes", nhãn mở đầu (Prepared by, Scope, Results, Defects, Source); số liệu của đồ án mẫu chuyển sang mục "Ví dụ (đồ án mẫu)".
 - Thêm theo ISTQB CTFL v4.0.1 mục 5.3.2 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf, đã đọc trong đợt soát QA): bảng đánh giá tiêu chí kết thúc, sai lệch so với kế hoạch, trở ngại, rủi ro chưa xử lý; TPL-01.
 - Thêm theo kết luận soát QA (AGT-01 bản sửa): người lập khác người soát, số liệu sinh bằng script; cột Blocked / Not run và tách pass lần đầu với flaky (TPL-01); phụ lục cho đội AI agent.
 - Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 2 (bài học 16); tiêu chí cổng ủy quyền đã xác nhận, cách dùng ý 8 (bài học 18); mục "Change history", cách dùng ý 7 (bài học 15). Dòng **Nguồn** của mở đầu ghi K thay cho mã nguồn đã gỡ.
+- Bài học đồ án S ([sources-core.md](sources-core.md) mục 2.10): mục 9 "Cải tiến trong tương lai", dòng "Đợt sau" của mục 8, cách dùng ý 9 (bài học 23).

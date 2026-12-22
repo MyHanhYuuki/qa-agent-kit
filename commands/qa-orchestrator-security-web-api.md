@@ -43,7 +43,7 @@ Chỉ lưu những thứ **không suy ra được từ file kết quả** (file 
 
 - `hitl_pending`: `"HITL #0"` | `"HITL #1"` | `"HITL #2"` | `"HITL #3"` | `"Test lại"` | `null`.
 - Khuôn này trùng từng chữ với khuôn ở `docs/qa-kit/pipeline-principles-core.md` mục 7; nghĩa từng trường ở đó.
-- Mốc cổng có commit: `Chốt HITL #0` ở `intake.md`, `Duyệt RoE` và `Hạn RoE` ở `security/rules-of-engagement.md`, `Chốt HITL #1` ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`.
+- Mốc cổng có commit: `Chốt HITL #0` ở `intake.md`, `Duyệt RoE` và `Hạn RoE` ở `security/rules-of-engagement.md`, `Chốt HITL #1` (và `Chốt HITL #1 (bổ sung n)`) ở `q-and-a.md`, `status = approved` ở `test-cases.csv`, mục "Quyết định HITL #3" ở `triage.md`.
 
 ## Bước
 

@@ -1,0 +1,111 @@
+# Soát bài học đồ án S của kit v0.2, project-manager và qa-reviewer
+
+Lượt soát duy nhất của đợt đưa bài học đồ án bảo mật S về kit, hai vai, hai kết luận.
+
+- **Ngày**: 2026-12-22
+- **Phiên bản soát**: `b0c895a`, bài học 23 chưa commit
+- **Mã phát hiện**: RS-01 → RS-10 (Nghiêm trọng 0, Lớn 2, Nhỏ 8)
+- **Kết luận**: qa-reviewer: Cần sửa; project-manager: Đi tiếp sau khi sửa
+- **Chỉ ở kit**: không copy sang đồ án
+- **Lượt**: 1 / 1 (quyết định chủ kit 23)
+
+## Phạm vi và bằng chứng
+
+- **Phạm vi**: `git show b0c895a` (35 file: core, agent, lệnh điều phối, hai topic, code mẫu, `BACKLOG.md`, `CHANGELOG.md`); phần chưa commit của bài học 23; đối chiếu danh sách bài học S1 → S23 của đồ án S (chỉ đọc). Thay đổi chưa commit khác cùng lúc (quyết định chủ kit 35, 36, dòng BL-35) ngoài phạm vi.
+- **Mã phát hiện**: họ `RS-nn` chưa dùng ở kit; `tools/check-kit.mjs` K19 chỉ kiểm họ `F`, `D`, `PM`, `ADD`, `TPL`, `AGT`, `SQ`, `SP`, `ST`, `R2`, `R3` ngoài `reviews/`, nên mã `RS-` trích ở file khác phải thêm vào `core/sources-core.md` mục 7 trước (như `RW-`, chỉ trích trong `reviews/`).
+- **Mức**: theo `core/doc-standard-core.md` mục 4; cách đọc cho bên sửa: Lớn là phải sửa trong vòng sửa, Nhỏ là nên sửa trong vòng sửa hoặc ghi `BACKLOG.md` kèm lý do, mục "Ghi nhận" không cần sửa.
+- **Máy kiểm**: `node tools/check-kit.mjs` trên cây trước khi thêm biên bản này: Lỗi 0, Cảnh báo 0 (một lần chạy giữa chừng có Cảnh báo K10 ô dài 506 ký tự ở dòng quyết định 36, ngoài phạm vi, sau đó đã hết). Sau khi thêm biên bản: Lỗi 2, đúng như dự kiến (K16 thiếu dòng của biên bản ở bảng "File" của `reviews/README.md`; K8 `CHANGELOG.md` ghi "File trong kit" 113, đếm được 114). `--stats` khớp số liệu ghi ở `CHANGELOG.md` mục "Bài học đồ án S" (mục checklist của qa-reviewer 113, sơ đồ 23, mở và đóng đồ án 29, LSEC 3, LPW 23).
+- **Kiểm bằng chạy**:
+  - `scopeOf` (import trực tiếp `run-summary.mjs`, 10 ca): spec API không có `@full` cho `full`; có `@full` cho `default:không @full`; lần chạy bằng chứng bỏ `@bad-login` cho `default:không @bad-login`; tag `@full-scan`, `@fully` cho `full` (RS-03).
+  - `maskSecrets` (chép biểu thức sang Node, 8 ca): che JWT, `token`, `accessToken`, `refresh_token`, `password`; không che `apiKey`, `sessionId`, `Set-Cookie`, `access_token=` dạng form; chuỗi có `\"` để lộ phần đuôi (RS-04).
+  - ZAP: đọc `zap-baseline.py`, `zap-api-scan.py` trong ảnh `ghcr.io/zaproxy/zaproxy:stable` ở container `--network none`: khi `-z` có `-silent`, script bỏ `-addonupdate`, `-addoninstall pscanrulesBeta`; thư mục `plugin/` của ảnh chỉ có `pscanrules-release` (RS-02).
+  - Mẫu dòng `OUTOFSCOPE` của `rules.tsv`: cột cách bằng tab, bỏ một dấu `#` thì qua được kiểm "lý do / duyệt" của `run-zap.mjs`.
+  - Không chạy lại bản copy, `npm ci`, test đơn vị hay lần chạy trên Juice Shop: dùng kết quả chạy thử ghi ở `CHANGELOG.md` mục "Bài học đồ án S"; code mẫu không có test đơn vị cho `scopeOf`, `maskSecrets` (23 test đơn vị là của máy kiểm đích).
+- **Riêng tư**: không thấy đường dẫn máy, tên máy, email thật, token hay endpoint của đồ án S trong phần thêm; ví dụ cổng `3999`, `TC-007`, `BUG-03` là giá trị chung.
+- **Văn phong**: không thấy lối nói chuyện, câu trích lời chủ kit, tên nguồn đã gỡ; K24 không báo.
+
+## Đánh giá chung
+
+Đợt sửa đưa đủ 22 bài học về đúng đích ghi ở `sources-core.md` mục 2.10: mỗi dòng đích kiểm được ở file và mục đã ghi, phần thêm có hiệu lực Khuyến nghị kèm nguồn S, ba bài học hoãn có dòng BACKLOG với điều kiện nhận cụ thể. Code mẫu đạt ở phần chính: code mẫu bảo mật không còn kết luận nào về hệ thống được test, `run-zap.mjs` bắt buộc đúng một cờ, `scopeOf` nhận cả `@full` và `@bad-login`, bảng "Theo mã chuẩn" khớp khuôn cột `tags` của tooling bảo mật mục 5. Hai chỗ chặn: luồng sửa expected mới ở core mục 3.1 đi đường khác dòng Bắt buộc ngay trên nó (RS-01), và `-silent` của ZAP thu hẹp bộ luật quét thụ động mà tài liệu không nói (RS-02).
+
+## Phát hiện
+
+| ID | Vai | Mức | Chỗ | Vấn đề | Sửa đề xuất |
+|---|---|---|---|---|---|
+| RS-01 | PM, QA | Lớn | `core/pipeline-principles-core.md:151-155` (mục 3.1, khối "Expected sai cũng có thể lộ trước HITL #3"); `topics/security-web-api/pipeline-security-web-api.md` bước 3 ý "Lần chạy thử lộ mong đợi hẹp hơn"; `core/lessons-learned-core.md` LC-16 dòng **Lặp lại** | Dòng "Expected của TC viết sai" ngay trên (Bắt buộc, quyết định chủ kit 11) đi: test-impl sửa expected → qa-reviewer soát riêng TC → HITL #2 thu nhỏ → agent viết code sửa code. Luồng mới (Khuyến nghị) để agent viết code tự mở câu hỏi, người duyệt trả lời như HITL #1, rồi "sửa câu yêu cầu, AC, expected của TC và code trong cùng một commit": không nói ai sửa TC, bỏ HITL #2 thu nhỏ của TC, và hỏi lại một câu đã có câu trả lời đã duyệt (ca của bài học 14: câu trả lời đã cho 401 hoặc 403, chỉ expected hẹp hơn, C-10). Mốc `Chốt HITL #1 (bổ sung n)` chỉ có ở dòng này: khung `q-and-a.md`, bảng chạy tiếp và lệnh điều phối không biết mốc đó. Một Khuyến nghị đi tắt qua một luật Bắt buộc là trái thứ tự hiệu lực | Viết lại khối thành: expected hẹp hơn câu trả lời đã duyệt lộ ở lần chạy thử thì đi đúng đường của dòng "Expected của TC viết sai" ngay lúc đó (không chờ lần chạy chính thức, không chờ HITL #3): agent viết code dừng TC, báo orchestrator; test-impl sửa expected theo nguyên văn câu trả lời (C-10); soát; HITL #2 thu nhỏ; agent viết code sửa code. Chỉ khi câu trả lời đã duyệt không đủ (phải đổi nghĩa câu SR hay AC) mới thêm câu hỏi mới và HITL #1 bổ sung, mốc theo dạng `Chốt HITL #0 (bổ sung n)` đã có và thêm vào khung `q-and-a.md`, bảng chạy tiếp. Pipeline bảo mật bước 3 và dòng **Lặp lại** của LC-16 trỏ khối đã sửa, không chép lại các bước |
+| RS-02 | QA | Lớn | `topics/security-web-api/starter/scripts/run-zap.mjs` (hằng `ZAP_OPTIONS`); `tooling-security-web-api.md` mục 4 ý `-silent`; SEC-11 **Kiểm bằng**; BL-55 | `zap-baseline.py` (dòng 435-437 của ảnh `stable`) và `zap-api-scan.py` (dòng 349-355, 373-377) chỉ thêm `-addonupdate -addoninstall pscanrulesBeta` khi `-z` không có `-silent`. Ảnh `stable` chỉ mang `pscanrules-release`, nên từ nay mọi lần quét thụ động của đồ án chạy không có luật quét thụ động bản beta, add-on không cập nhật. Tài liệu chỉ nói `-silent` "không gửi request tự phát": phạm vi luật của lần quét giảm mà kế hoạch quét, `run.json` và báo cáo không ghi; lần quét của đồ án S (không `-silent`) và lần quét của đồ án sau không còn cùng bộ luật. Hướng chọn (giữ dữ liệu trên máy) là đúng; thiếu là phần nói ra hệ quả | Tooling mục 4 và SEC-11 ghi hệ quả: `-silent` bỏ cập nhật add-on và luật quét thụ động beta, lần quét chỉ dùng luật có sẵn trong ảnh đã ghim digest (lợi thêm: lặp lại được). `run.json` ghi danh sách add-on của ảnh (hay ít nhất `passiveRules: "release (ảnh)"`); kế hoạch quét ở HITL #2 nêu bộ luật. Muốn có luật beta thì đường riêng ghi BACKLOG (ảnh dẫn xuất có sẵn `pscanrulesBeta`, ghim digest), cùng dòng với BL-55 |
+| RS-03 | QA | Nhỏ | `topics/web-api-playwright/starter/scripts/lib/run-summary.mjs` `scopeOf`, hàm `carries` | `carries` đòi tag đứng riêng (`(?![\w-])`), còn `--grep-invert @full` của Playwright là biểu thức khớp chuỗi con trong tiêu đề và tag. Đã thử: spec có tag `@full-scan` hay `@fully` (không có `@full`) cho `scope: full`, trong khi lần chạy mặc định bỏ các test đó; lần chạy thiếu test vẫn làm được lần chạy gốc của RTM (chỉ còn cảnh báo TC thiếu ở lần chạy gốc). `@bad-login` có cùng lệch | So như Playwright: `specText.includes(tag)` (thừa thì chỉ ra `default:`, an toàn). Thêm test đơn vị cho `scopeOf` ở `tests/unit/` của code mẫu web (ca: không tag, `@full`, `@full-scan`, chỉ ở chú thích, `-g`, `--grep-invert`, lần chạy bằng chứng) |
+| RS-04 | QA | Nhỏ | `topics/web-api-playwright/starter/tests/utils/evidence.ts` `maskSecrets`; `tooling-web-api-playwright.md` mục 4 ý `evidence.api` | Chú thích và tooling hứa che "token, mật khẩu, cookie" theo PW-26. Đã thử: không che giá trị của `apiKey`, `sessionId`, `Set-Cookie` (mẫu chỉ khớp đúng tên `cookie`), chuỗi dạng form `access_token=…`; mật khẩu có `\"` thì phần sau dấu nháy thoát còn nguyên. Không có test đơn vị nào cho hàm che bí mật, dù bằng chứng có commit (C-39) | Mẫu khoá rộng hơn: `[\w-]*(token\|password\|passwd\|secret\|api[-_]?key\|session\|cookie\|authorization)`, chuỗi JSON đọc tới dấu nháy không thoát, thêm mẫu `key=value` cho form và query; tooling ghi đúng danh sách khoá; test đơn vị cho `maskSecrets` với các ca trên |
+| RS-05 | PM | Nhỏ | `core/template-test-completion-report-core.md` (chưa commit): nhãn **Khung** dòng 5, khối mục 9, ý sau bảng đối chiếu 5.3.2, mục "Nguồn" dòng 150 | Bài học 23 đã vào đúng chỗ, nhưng: (1) nhãn mở đầu vẫn ghi "8 mục"; (2) "Nguồn" vẫn ghi "giữ tên và thứ tự mục 1–8", không nêu mục 9 thêm từ nguồn S; (3) câu "Phần đồ án chưa làm, xếp theo rủi ro. Mỗi dòng nêu điều kiện…" nằm trong khối "Khung" nên bị chép nguyên vào báo cáo của đồ án như lời dặn người điền (`doc-standard-core.md` mục 15; các mục khác của khung chỉ dùng ô `<…>`); (4) nhãn hiệu lực ghi "(Khuyến nghị; S)", các chỗ khác ghi "S bài học n"; ý mới tách thành danh sách riêng bằng một dòng trống trước danh sách cũ. `CHANGELOG.md` chưa có dòng cho bài học 23 | (1) "9 mục"; (2) "mục 1–8 theo nguồn P; mục 9 thêm theo nguồn S bài học 23"; (3) trong khung chỉ để dòng ô `<phạm vi chưa phủ, xếp theo rủi ro; mỗi dòng có điều kiện trước khi làm>`, hướng dẫn chuyển lên "Cách dùng" ý 9; (4) "(Khuyến nghị; S bài học 23)", gộp vào danh sách cũ. Ghi bài học 23 ở `CHANGELOG.md` cùng commit |
+| RS-06 | QA | Nhỏ | `topics/security-web-api/pipeline-security-web-api.md` mục 3 bảng vai, dòng `1` và dòng `4z` | Bảng vai chưa theo phần sửa: dòng `4z` cột "Ra" thiếu `run-results/manual-<UTC>.json`, trong khi thẻ bước 4z và quyền ghi của agent executor-zap đã có; dòng `1` đặt `security-requirements.md` nháp ở cột "Vào", trong khi thẻ bước 1 và phiếu setup-env mục 5 (đã sửa theo bài học 15) giao test-design viết nháp ở bước 1. Bài học 15 vì vậy mới xong một nửa: còn một chỗ cho hiểu file có trước bước 1 | Dòng `4z` thêm `manual-<UTC>.json` (TC loại quét); dòng `1` chuyển `security-requirements.md` (nháp) sang cột "Ra" |
+| RS-07 | QA | Nhỏ | `pipeline-security-web-api.md` mục 2.2 ý `spec_gap` và bảng 6.1 dòng `spec-gap`; `agents/executor-zap.md` Phase 2 ý `spec-gap` | Cảnh báo `spec-gap`: mục 2.2 ghi "thành câu hỏi mới hay mục cải tiến", executor-zap ghi "không vào HITL #3 như bug"; bảng 6.1 (nhãn kết quả test) ghi `spec-gap` → "Câu hỏi mới, HITL #3", pipeline web đưa câu hỏi `spec-gap` vào phiếu HITL #3. Không rõ câu hỏi của cảnh báo `spec-gap` có vào phiếu HITL #3 (phần câu hỏi) để người duyệt quyết có thêm câu SR hay không, hay agent tự chọn ghi `improvements.md` không qua người | Một câu ở mục 2.2: câu hỏi của cảnh báo `spec-gap` vào phần câu hỏi của phiếu HITL #3 (không phải bug); người duyệt chọn thêm câu SR (từ đó xét như cảnh báo khác) hay ghi `improvements.md`. executor-zap trỏ mục 2.2, không viết lại |
+| RS-08 | PM | Nhỏ | `topics/security-web-api/README.md:8`; `agents/executor-zap.md:26` và mục "Nguồn"; các ý mới của executor-zap Phase 1, 2 | Sau đồ án S, nhãn **Đã kiểm chứng** của README topic vẫn ghi "chưa có đồ án thật" và **Nguồn** của executor-zap vẫn ghi "K (chưa chạy ở đồ án thật)". Mục "Nguồn" của executor-zap không nêu nguồn S dù thân bài thêm 5 ý từ bài học 3, 4, 9, 10; các ý đó (trừ hai ý trỏ LSEC) không có nhãn hiệu lực "(Khuyến nghị; S bài học n)" như ở pipeline và tooling | README topic: "lần chạy thử trên Juice Shop cục bộ; một đồ án thật (nguồn S, một feature)"; executor-zap: **Nguồn** "K; O tài liệu ZAP; S (một đồ án)", mục "Nguồn" thêm một dòng S bài học 3, 4, 9, 10; nhãn hiệu lực ở các ý mới |
+| RS-09 | PM | Nhỏ | `core/sources-core.md` mục 2.10 (đặt trước 2.9) và mục 1 dòng `S` | Mục 2.10 nằm trước mục 2.9 nên thứ tự đọc nhảy số; dòng `S` ở mục 1 ghi "bài học lúc đóng đồ án đánh số 1–22", bảng 2.10 nay có dòng 23. Dòng `S` cũng chưa trỏ mục 2.10 như dòng `W` trỏ 2.8 ("đích từng bài học ở mục 2.8") | Chuyển mục 2.10 xuống sau 2.9; dòng `S`: "đánh số 1–23 (23 thêm sau khi đóng đồ án); đích từng bài học ở mục 2.10" |
+| RS-10 | QA | Nhỏ | `tooling-security-web-api.md` mục 6 dòng `known-vulns.ts`; `starter/tests/security/known-vulns.ts` chú thích đầu file; SEC-15 ý 2 | Tooling ghi dòng loại `calibration` lấy "từ kế hoạch test"; chú thích của `known-vulns.ts` ghi "in the test plan after HITL #2"; SEC-15 ghi bảng điểm thử thách chỉ dùng làm ca hiệu chuẩn "sau HITL #2". Kế hoạch test duyệt ở HITL #1 của feature đầu, trước khi có TC: đọc theo tooling thì danh sách ca hiệu chuẩn (chính là kết luận về lỗ hổng của hệ thống) có thể vào trước thiết kế test, đúng điều LSEC-01 vừa gỡ | Một mốc ở cả ba chỗ: dòng `calibration` chỉ thêm sau HITL #2, người duyệt chốt ở phiếu HITL #2 hay HITL #3, ghi vào kế hoạch test như phụ lục; tooling mục 6 trỏ SEC-15 thay vì nói "kế hoạch test" |
+
+## Đối chiếu bài học S1 → S23
+
+| Bài học | Đã làm | Ghi chú của lượt soát |
+|---|---|---|
+| S1 | Có | Spec mẫu đã xoá, không còn chỗ trỏ; `KNOWN_VULNS` rỗng, `closeKnown()` nhập đúng đường dẫn; khung TC ở tooling mục 6; mốc của ca hiệu chuẩn chưa thống nhất (RS-10) |
+| S2 | Có | `scopeOf` đã thử; cách so tag hẹp hơn Playwright (RS-03); BL-49 nhận đúng |
+| S3 | Có | Bảy trạng thái ở SEC-05, sơ đồ 2.2, bảng 6.1, tooling mục 5, executor-zap; đường đi của câu hỏi `spec-gap` chưa rõ (RS-07) |
+| S4 | Có | AC từ SEC-05, khuôn `manual-<UTC>.json` khớp schema `tests[]` và mã M1 của executor-playwright; RTM đọc file `manual-*.json` bất kể người ghi; bảng vai chưa theo (RS-06) |
+| S5 | Có | Biểu thức `API\d+:\d{4}`, `WSTG-[A-Z]+-\d+` khớp khuôn `security;API1:2023;WSTG-ATHZ-04`; bảng chỉ hiện khi có mã |
+| S6 | Có | Thiếu cờ hay đủ cả hai cờ thoát 2; lệnh ở tooling, executor-zap, lệnh điều phối đều có `--official` |
+| S7 | Có | `evidence.api()` đúng chỗ, mục lục ghi đúng nội dung; phạm vi che bí mật hẹp (RS-04) |
+| S8 | Một phần, có hoãn | `-silent` thật sự tắt request tự phát (đã đọc script trong ảnh); hệ quả bộ luật chưa ghi (RS-02); tách mạng ở BL-55 |
+| S9 | Có | LSEC-03, mẫu `OUTOFSCOPE` qua được kiểm của `run-zap.mjs`, executor-zap Phase 1 |
+| S10 | Có | LSEC-02, SEC-05, SEC-06 lớp không 5xx, khung TC có hai assertion `CORRECT` |
+| S11 | Có | PW-18 ý mới, CK-DEF-08, LPW-22, pipeline bảo mật bước 6 |
+| S12 | Có | PW-41, CK-SG-16, LPW-23, pipeline bảo mật bước 3 |
+| S13 | Hoãn | BL-53, điều kiện nhận cụ thể |
+| S14 | Có, sai đường | Luồng mới trái dòng Bắt buộc của mục 3.1 (RS-01) |
+| S15 | Một phần | Phiếu setup-env mục 5 đã sửa; bảng vai pipeline bảo mật dòng `1` còn đặt file ở cột "Vào" (RS-06) |
+| S16 | Có | Khung `intake.md` ý 9, phiếu setup-env, pipeline bảo mật bước 0a |
+| S17 | Có | `.gitattributes` ở code mẫu nền, README code mẫu, tooling web mục 6 |
+| S18 | Có | Lệnh kiểm âm đủ biến ở pipeline web và bảo mật bước 0; `QA_ALLOWED_TARGETS` đúng là biến ghi đè của `target-guard.ts` |
+| S19 | Hoãn | BL-54 |
+| S20 | Có | qa-reviewer nguyên tắc 14, `doc-standard-core.md` mục 9 |
+| S21 | Hoãn | BL-56 |
+| S22 | Không đổi | Đúng: điểm tốt, không cần sửa |
+| S23 | Có (chưa commit) | Mục 9 ở khung báo cáo hoàn tất; nhãn, nguồn, câu dặn trong khung (RS-05); dòng `S` của `sources-core.md` (RS-09) |
+
+## Ý kiến của project-manager
+
+- **Phạm vi đợt**: chọn đúng theo quyết định chủ kit 34: ý chung vào core (mục 3.1, ý 9 của khung `intake.md`, `trước commit đầu`), ý web vào topic nền, ý riêng bảo mật vào topic bảo mật. Chỉ mục 3.1 cần viết lại (RS-01).
+- **BACKLOG**: BL-53, BL-54, BL-56 hoãn hợp lý: mỗi dòng đổi hợp đồng của topic nền và chỉ có một đồ án làm căn cứ; điều kiện "đồ án bảo mật thứ hai" đo được. BL-55 nên thêm ý của RS-02 (bộ luật beta cần ảnh dẫn xuất, cùng nhóm "ZAP không ra mạng"). BL-49 nhận cùng đợt là đúng vì cùng một hàm.
+- **Ghi chép**: `CHANGELOG.md` mục "Bài học đồ án S" đủ số liệu, lần chạy thử và quyết định từng bài học (18 nhận, 3 hoãn, 1 không đổi, bài học 8 nhận một phần); khớp bảng 2.10.
+- **Bài học 23 và quyết định 36**: mục 9 là chỗ quyết định 36 trỏ tới cho topic sau; sửa RS-05 trước khi viết hướng dẫn topic performance để khung không mang câu dặn sang đồ án mới.
+
+## Ý kiến của qa-reviewer
+
+- **Code mẫu**: thay đổi nhỏ, đọc được, chú thích ghi lý do và mã quy tắc. Hai hàm mới của topic nền (`scopeOf` mở rộng, `maskSecrets`) không có test đơn vị, nên hai lệch ở RS-03, RS-04 chỉ thấy khi thử tay; theo luật của kit (máy kiểm phải chứng minh bằng dữ liệu hỏng), hàm quyết định bằng chứng và lần chạy gốc cần ca kiểm cố định.
+- **Oracle**: khung TC phân quyền giữ ba lớp, có đối chứng dương và lớp không 5xx; không còn giá trị nào của hệ thống mẫu. Mốc của ca hiệu chuẩn (RS-10) là chỗ duy nhất còn cho kết luận về hệ thống đi trước thiết kế test.
+- **Máy quét**: hướng `-silent` đúng với SEC-11; điều cần là ghi bộ luật đã chạy để kết luận "quét thụ động không báo" có phạm vi rõ (RS-02, LSEC-02).
+
+## Thứ tự sửa đề xuất
+
+1. RS-01 (viết lại khối của mục 3.1 theo dòng Bắt buộc, mốc HITL #1 bổ sung vào khung), RS-02 (ghi hệ quả của `-silent`, `run.json`, BL-55).
+2. RS-03, RS-04 kèm test đơn vị; RS-05, RS-09 cùng commit của bài học 23; RS-06, RS-07, RS-08, RS-10 là sửa chữ.
+3. Thêm dòng của biên bản này vào bảng "File" của `reviews/README.md` và chạy lại `--stats` cho "File trong kit" (K16, K8 đang báo Lỗi vì biên bản mới); biên bản không sửa file khác theo phạm vi của lượt soát.
+
+## Xử lý sau review
+
+Vòng sửa duy nhất, 2026-12-22; ghi ở `CHANGELOG.md` cùng commit của bài học 23.
+
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --topic=security-web-api` (74 file) ở thư mục tạm ngoài repo; `npm ci`, typecheck, lint 0 lỗi; 37 test đơn vị pass (23 cũ, 14 mới của RS-03, RS-04). Trả `scopeOf`, `maskSecrets` về bản cũ ở bản copy thì 6 test mới đỏ, đúng các lệch đã nêu; bản copy đã xoá
+- **Máy kiểm**: `node tools/check-kit.mjs` sau vòng sửa chỉ còn K8 (`CHANGELOG.md` ghi số "File trong kit" cũ), sửa cùng dòng bài học 23 của `CHANGELOG.md`
+
+| ID | Xử lý | Trạng thái |
+|---|---|---|
+| RS-01 | `pipeline-principles-core.md` mục 3.1: khối sau bảng bug bị bác viết lại theo dòng Bắt buộc "Expected của TC viết sai": agent viết code dừng TC, báo orchestrator; test-impl sửa expected theo nguyên văn câu trả lời đã duyệt (C-10); soát riêng TC; HITL #2 thu nhỏ; agent viết code sửa code; soát theo mục 4.3. Chỉ khi phải đổi nghĩa câu yêu cầu hay AC mới có câu hỏi ở mục "Sau HITL #1" và HITL #1 bổ sung, mốc `Chốt HITL #1 (bổ sung n)`. Mốc thêm vào khung `q-and-a.md` của `template-intake-core.md` (dòng mốc, mục "Sau HITL #1", bảng "Cổng ủy quyền", hướng dẫn điền), danh sách cổng ủy quyền ở mục 3, bảng chạy tiếp mục 8.2 của pipeline web và pipeline bảo mật, mốc cổng của hai lệnh điều phối. Pipeline bảo mật bước 3 và dòng **Lặp lại** của LC-16 chỉ trỏ khối đã sửa | ✅ |
+| RS-02 | `run-zap.mjs`: hằng `PASSIVE_RULES`, `run.json` ghi `passiveRules` (luật `pscanrules-release` của ảnh đã ghim; không `pscanrulesBeta`, không cập nhật add-on); chú thích đầu file. Tooling bảo mật mục 4 ghi hệ quả của `-silent`, trường `passiveRules`, lợi lặp lại được; SEC-11 **Kiểm bằng** ghi hệ quả; pipeline bảo mật bước 2: kế hoạch quét ở HITL #2 nêu bộ luật quét thụ động. BL-55 thêm đường ảnh dẫn xuất có sẵn `pscanrulesBeta`, ghim digest, và điều kiện nhận "kế hoạch quét cần luật beta". Không chạy lại ZAP: thay đổi chỉ thêm một trường ghi, `node --check` đạt | ✅ |
+| RS-03 | `run-summary.mjs` `scopeOf`: `carries` so chuỗi con (`specText.includes(tag)`) như `--grep-invert` của Playwright; chú thích hàm ghi cách so. Test đơn vị mới `tests/unit/run-summary.unit.ts` (8 test: không tag, `@full`, `@full-scan`, `@fully`, tag chỉ ở chú thích, lần chạy bằng chứng bỏ `@bad-login`, spec web, `-g`, `--grep`, `--grep-invert`). Tooling web mục 4 dòng `scope`, mục 6 bảng "Code mẫu: việc cần chỉnh", lệnh `test:unit`; README code mẫu ghi file test mới | ✅ |
+| RS-04 | `evidence.ts` `maskSecrets`: mẫu khoá `[\w-]*(token\|password\|passwd\|secret\|api[-_]?key\|session\|cookie\|authorization)[\w-]*`; chuỗi JSON đọc tới dấu nháy không thoát; mẫu `khoá=giá trị` cho form, query, cookie; dòng header `Cookie`, `Set-Cookie`, `Authorization`. Test đơn vị mới `tests/unit/evidence.unit.ts` (6 test: JWT, 14 tên khoá, nháy thoát, form và query, header, khoá thường giữ nguyên). Tooling web mục 4 ý `evidence.api` ghi đúng danh sách khoá; mục 6 và README code mẫu ghi file test | ✅ |
+| RS-05 | `template-test-completion-report-core.md`: nhãn **Khung** "9 mục" (mục 1–8 của đồ án mẫu, mục 9 từ nguồn S); câu dặn người điền chuyển lên "Cách dùng" ý 9, trong khung chỉ còn ô `<phạm vi chưa phủ, xếp theo rủi ro; mỗi dòng có điều kiện trước khi làm>`; nhãn hiệu lực "(Khuyến nghị; S bài học 23)", gộp vào danh sách cũ; mục "Nguồn" ghi mục 1–8 theo nguồn P, mục 9 theo nguồn S bài học 23, thêm dòng bài học đồ án S; dòng **Nguồn** của mở đầu thêm S. `sources-core.md` mục 2.10 dòng 23 thêm dòng "Đợt sau" của mục 8 và cách dùng ý 9. Dòng `CHANGELOG.md` của bài học 23 do chủ kit ghi | ✅ |
+| RS-06 | Pipeline bảo mật mục 3 bảng vai: dòng `1` chuyển `security-requirements.md` (nháp) sang cột "Ra"; dòng `4z` thêm `run-results/manual-<UTC>.json` (kết quả TC loại quét). Agent executor-zap dòng **Đầu vào → Đầu ra** thêm file đó | ✅ |
+| RS-07 | Pipeline bảo mật mục 2.2: câu hỏi của cảnh báo `spec-gap` ghi ở mục "Sau HITL #1" của `q-and-a.md`, vào phần câu hỏi của phiếu HITL #3, không vào phần bug; người duyệt chọn thêm câu SR hay ghi `improvements.md`, agent không tự chọn. Agent executor-zap Phase 2 ý `spec-gap` trỏ mục 2.2, không viết lại | ✅ |
+| RS-08 | README topic bảo mật: **Đã kiểm chứng** ghi thêm một đồ án thật (nguồn S, một feature). Agent executor-zap: **Nguồn** "K; O tài liệu ZAP; S (một đồ án)"; mục "Nguồn" thêm dòng S bài học 3, 4, 6, 9, 10; nhãn "(Khuyến nghị; S bài học n)" ở các ý mới của Phase 1, 2 (gồm ý `--official`, bài học 6) | ✅ |
+| RS-09 | `sources-core.md`: mục 2.10 chuyển xuống sau mục 2.9; dòng `S` của mục 1 ghi "bài học đánh số 1–23 (23 thêm sau khi đóng đồ án)" và "đích từng bài học ở mục 2.10" | ✅ |
+| RS-10 | Một mốc ở ba chỗ: SEC-15 ý 2 (dòng `calibration` chỉ thêm sau khi TC đã duyệt, người duyệt chốt ở phiếu HITL #2 hay HITL #3, danh sách ghi vào kế hoạch test như phụ lục; trước HITL #2 không có ca hiệu chuẩn nào); chú thích đầu `known-vulns.ts`; tooling bảo mật mục 6 dòng `known-vulns.ts` trỏ mốc của SEC-15 thay cho "kế hoạch test" | ✅ |

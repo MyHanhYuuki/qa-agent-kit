@@ -81,9 +81,12 @@ qa-runs/<feature>/
   - `network: "host-alias"` đổi tên host loopback của đích đã kiểm thành `hostAlias` (mặc định `host.docker.internal` của Docker Desktop; script thêm `--add-host <alias>:host-gateway`), giữ cổng;
   - `network: "container"` chạy ZAP trong mạng của container `targetContainer`, URL giữ nguyên; dùng cách này với Docker Engine trên Linux, nơi cổng chỉ mở trên `127.0.0.1` của máy chủ không tới được qua cầu mạng.
 - ZAP chạy với tùy chọn `-silent` (truyền qua `-z`): không gửi request tự phát (kiểm cập nhật, tin tức, danh sách add-on), để dữ liệu của đợt test không rời máy qua ZAP (SEC-11); `run.json` ghi `zapOptions`. Container vẫn ở mạng mặc định của Docker; tách mạng hoàn toàn chưa có trong code mẫu (BL-55 của kit). (Khuyến nghị; S bài học 8)
+  - Hệ quả của `-silent`: `zap-baseline.py` và `zap-api-scan.py` bỏ bước cập nhật add-on và cài luật quét thụ động bản beta (`pscanrulesBeta`), nên lần quét chỉ dùng luật có sẵn trong ảnh đã ghim digest (`pscanrules-release`).
+  - `run.json` ghi bộ luật ở `passiveRules`; kế hoạch quét ở HITL #2 và báo cáo nêu bộ luật này khi kết luận "quét thụ động không báo" (LSEC-02).
+  - Lợi thêm: hai lần quét cùng digest dùng cùng bộ luật, lặp lại được; muốn có luật beta thì theo BL-55 của kit.
 - Giới hạn thời gian: `-m` phút spider (`--minutes`, 1 → `maxMinutes`); `-T` chỉ giới hạn lúc ZAP khởi động và chờ quét thụ động (tài liệu ZAP), không giới hạn quét chủ động; vì vậy container mang tên riêng và script xoá nó (`docker rm -f`) khi lần chạy quá `maxMinutes + 5` phút.
 - Ra: `qa-runs/<feature>/run-results/zap-<mode>-<UTC>/` (lần thử: `test-results/zap-draft/<feature>/…`) gồm `report.html`, `report.json`, bản `rules.tsv` đã dùng, `zap-output.txt` và `run.json`; một dòng tóm tắt.
-  - `run.json`: chế độ, đích, URL đã quét, ảnh, digest thật, thời lượng, mã thoát, lệnh với thư mục kết quả thay bằng `<run folder>`, số cảnh báo theo mức, tùy chọn ZAP `zapOptions`, nguồn danh sách đích `targetsFrom` (`qa-targets.json` hay biến `QA_ALLOWED_TARGETS`).
+  - `run.json`: chế độ, đích, URL đã quét, ảnh, digest thật, thời lượng, mã thoát, lệnh với thư mục kết quả thay bằng `<run folder>`, số cảnh báo theo mức, tùy chọn ZAP `zapOptions`, bộ luật quét thụ động `passiveRules`, nguồn danh sách đích `targetsFrom` (`qa-targets.json` hay biến `QA_ALLOWED_TARGETS`).
 - Mã thoát: 0 xong (có `-I`: cảnh báo WARN không làm lỗi), 1 có luật FAIL bị chạm, 2 đầu vào sai, 3 lỗi khác (ZAP, Docker, hết giờ).
 
 ## 5. Khuôn CSV
@@ -135,7 +138,7 @@ Code mẫu của topic này chỉ thêm file, không chép đè file nào của 
 | `security/rules-of-engagement.md` | Tạo từ khung RoE sau HITL #0 | `run-zap.mjs` đọc dòng duyệt, hạn, quét chủ động (SEC-01) |
 | `security/zap/settings.json` | `image` thay `<digest>` bằng digest đã kiểm (`docker image inspect`); `network`, `hostAlias` hay `targetContainer` theo phiếu setup-env; `maxMinutes` theo RoE | Ảnh ghim digest (SEC-12); cách container tới đích |
 | `security/zap/rules.tsv` | Thêm dòng sau khi xác minh cảnh báo, mỗi dòng IGNORE / INFO có lý do và người duyệt; sau lần quét thử, dòng `OUTOFSCOPE` cho khu vực spider tìm qua `robots.txt` hay sitemap mà nằm ngoài phạm vi (lời giải của ứng dụng huấn luyện), lý do và người duyệt ở dòng chú thích trên (mẫu ở cuối file) | SEC-05, SEC-15, LSEC-03 |
-| `tests/security/known-vulns.ts` | Không chỉnh khi copy: `KNOWN_VULNS` bắt đầu rỗng; thêm dòng chỉ từ quyết định của đồ án (HITL #3 cho `bug`, kế hoạch test cho `calibration`) | Kit không mang kết luận nào về hệ thống được test, để oracle độc lập (SEC-15, LSEC-01) |
+| `tests/security/known-vulns.ts` | Không chỉnh khi copy: `KNOWN_VULNS` bắt đầu rỗng; thêm dòng chỉ từ quyết định của đồ án (HITL #3 cho `bug`; `calibration` theo mốc của SEC-15: sau HITL #2, chốt ở phiếu HITL #2 hay HITL #3) | Kit không mang kết luận nào về hệ thống được test, để oracle độc lập (SEC-15, LSEC-01) |
 | `scripts/check-target.mjs`, `scripts/run-zap.mjs`, `tests/unit/check-target.unit.ts` | Không chỉnh | Máy kiểm của quy tắc an toàn |
 | `.gitignore` (topic nền) | Không chỉnh: lần quét thử ghi trong `test-results/` đã bỏ qua | Kết quả thử không vào `qa-runs/` (PW-39) |
 

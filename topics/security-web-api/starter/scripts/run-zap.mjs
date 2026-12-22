@@ -18,7 +18,7 @@
 // duration, exit code). Time limit: -T bounds only the ZAP start-up and the passive-scan wait (ZAP docs), so the script
 // names the container and removes it (docker rm -f) when the run passes maxMinutes + 5 minutes; the scan never outlives
 // the limit. ZAP starts with -silent (no unsolicited request: update check, news, add-on list; SEC-11), recorded in
-// run.json. One summary line is printed. Docker context: the DOCKER_CONTEXT variable of the Docker CLI.
+// run.json with the passive rule set it implies (passiveRules). One summary line is printed. Docker context: the DOCKER_CONTEXT variable of the Docker CLI.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -146,8 +146,11 @@ fs.copyFileSync(S.rulesFile, path.join(out, 'rules.tsv'));
 const zapArgs = MODE === 'baseline'
   ? ['zap-baseline.py', '-t', scanUrl(TARGET), '-m', String(minutes)]
   : ['zap-api-scan.py', '-t', scanUrl(API_DEF), '-f', 'openapi', ...(ACTIVE ? [] : ['-S'])];
-// -silent: ZAP makes no unsolicited request (check for updates, news, add-on list), so data stays local (SEC-11)
+// -silent: ZAP makes no unsolicited request (check for updates, news, add-on list), so data stays local (SEC-11).
+// Side effect: with -silent the ZAP scan scripts skip -addonupdate and -addoninstall pscanrulesBeta, so the passive
+// scan uses only the add-ons shipped in the pinned image (pscanrules-release); run.json records it as passiveRules.
 const ZAP_OPTIONS = '-silent';
+const PASSIVE_RULES = 'pscanrules-release của ảnh đã ghim; không pscanrulesBeta, không cập nhật add-on (-silent)';
 zapArgs.push('-c', 'rules.tsv', '-r', 'report.html', '-J', 'report.json', '-T', String(S.maxMinutes), '-I', '-z', ZAP_OPTIONS);
 const container = `zap-${FEATURE}-${stamp}`.toLowerCase();
 const cmd = ['run', '--rm', '--name', container, ...netArgs, '-v', `${out}:/zap/wrk/:rw`, '-t', image, ...zapArgs];
@@ -171,7 +174,7 @@ if (fs.existsSync(report)) {
 const record = {
   mode: MODE, active: ACTIVE, draft: DRAFT, feature: FEATURE, target: TARGET, scannedUrl: scanUrl(MODE === 'api' ? API_DEF : TARGET),
   image, imageDigest, network: S.network, rulesFile: S.rulesFile, roeApproved: approved[1], roeUntil: until[1],
-  zapOptions: ZAP_OPTIONS, startedAt: new Date(started).toISOString(), durationSec, exitCode: run.status, timedOut, targetsFrom,
+  zapOptions: ZAP_OPTIONS, passiveRules: PASSIVE_RULES, startedAt: new Date(started).toISOString(), durationSec, exitCode: run.status, timedOut, targetsFrom,
   command: `docker ${cmd.join(' ').replace(out, '<run folder>')}`, alertsByRisk: counts,
 };
 fs.writeFileSync(path.join(out, 'run.json'), `${JSON.stringify(record, null, 2)}\n`);

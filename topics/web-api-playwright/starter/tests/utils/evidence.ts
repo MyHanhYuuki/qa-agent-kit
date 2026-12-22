@@ -188,11 +188,27 @@ export class Evidence {
   }
 }
 
-/** Mask tokens, passwords and cookies in an evidence text (PW-26): JWT-like values and the values of secret-named keys. */
+/**
+ * Key names whose values are secrets (PW-26): any key that contains token, password, passwd, secret, api key, session,
+ * cookie or authorization, e.g. accessToken, refresh_token, apiKey, x-api-key, sessionId, set-cookie. Wide on purpose:
+ * masking a harmless value costs nothing, leaking one is a finding.
+ */
+const SECRET_KEY = String.raw`[\w-]*(?:token|password|passwd|secret|api[-_]?key|session|cookie|authorization)[\w-]*`;
+const JSON_SECRET = new RegExp(String.raw`("${SECRET_KEY}"\s*:\s*)"(?:[^"\\]|\\.)*"`, 'gi');
+const FORM_SECRET = new RegExp(String.raw`(\b${SECRET_KEY}=)[^&;#\s"']*`, 'gi');
+const HEADER_SECRET = /(^|\n)((?:set-)?cookie|authorization|proxy-authorization)(\s*:\s*)[^\r\n]*/gi;
+
+/**
+ * Mask tokens, passwords and cookies in an evidence text (PW-26): JWT-like values; JSON string values of secret-named
+ * keys (read up to the first unescaped quote); key=value pairs of forms, queries and cookies; Cookie, Set-Cookie and
+ * Authorization header lines. Unit tests: tests/unit/evidence.unit.ts.
+ */
 export function maskSecrets(text: string) {
   return text
     .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]*/g, '***')
-    .replace(/("(?:[\w-]*token|password|passwordRepeat|authorization|cookie|secret)"\s*:\s*)"[^"]*"/gi, '$1"***"');
+    .replace(JSON_SECRET, '$1"***"')
+    .replace(FORM_SECRET, '$1***')
+    .replace(HEADER_SECRET, '$1$2$3***');
 }
 
 function slug(s: string) {

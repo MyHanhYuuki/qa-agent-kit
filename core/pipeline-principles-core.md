@@ -133,7 +133,7 @@ Mỗi pipeline có ít nhất bốn cổng của người (HITL #0 → #3) và m
 - HITL #2 bắt buộc ở mọi đồ án: đây là chỗ duy nhất người duyệt phạm vi trước khi đầu tư automation.
 - Câu trả lời ngắn của người duyệt phải được xác nhận trả lời cho câu nào (C-18).
 - **Ủy quyền cổng**: chủ đồ án (định nghĩa ở `glossary-core.md`, dòng "Chủ đồ án") có thể ủy quyền cho agent quyết một cổng trong phạm vi nêu rõ. (Khuyến nghị; W bài học 18)
-  - Mọi cổng ủy quyền của một feature ghi ở **một** bảng "Cổng ủy quyền" cuối `q-and-a.md` của feature (khung ở `template-intake-core.md`, "Khung q-and-a.md"): cổng (`HITL #0`, `HITL #0 (bổ sung n)`, `HITL #1`, `HITL #2`, `HITL #3`), người được ủy quyền, phạm vi, ngày ủy quyền, hạn xác nhận, ngày xác nhận của chủ đồ án.
+  - Mọi cổng ủy quyền của một feature ghi ở **một** bảng "Cổng ủy quyền" cuối `q-and-a.md` của feature (khung ở `template-intake-core.md`, "Khung q-and-a.md"): cổng (`HITL #0`, `HITL #0 (bổ sung n)`, `HITL #1`, `HITL #1 (bổ sung n)`, `HITL #2`, `HITL #3`), người được ủy quyền, phạm vi, ngày ủy quyền, hạn xác nhận, ngày xác nhận của chủ đồ án.
   - Dòng mốc dạng câu ở file gốc (`Chốt HITL #0` ở `intake.md`, `Chốt HITL #1` ở `q-and-a.md`, mốc HITL #3 của topic) chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền"; mốc dạng giá trị máy đọc (topic `web-api-playwright`: cột `status` của `test-cases.csv` ở HITL #2) giữ giá trị của cổng (`approved`), ủy quyền chỉ ghi ở bảng; ngày và hạn chỉ ghi ở bảng.
   - Cổng ủy quyền chưa có ngày xác nhận thì chưa tính là đóng cho điều kiện xong của feature (review cuối, báo cáo hoàn tất); quá hạn thì orchestrator nêu ở "Cần người dùng quyết" (C-27).
   - Lý do: quyết định agent đưa ra thay người chưa qua người có quyền; không có hạn và chỗ ghi thì việc xác nhận lại bị bỏ sót.
@@ -148,11 +148,11 @@ Người duyệt bác một bug thì orchestrator ghi lý do và chuyển theo n
 | Expected của TC viết sai (không phải bug, không phải lỗi script) | Chuyển về test-impl sửa expected của TC → máy kiểm, qa-reviewer soát riêng TC đó (Khuyến nghị; SQ-E03) → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code (script-gen-playwright) sửa code → soát theo mục 4.3 → chạy lại. Agent sửa test (healer-playwright) không sửa expected | Bắt buộc (K quyết định 11) |
 | Sản phẩm làm một việc mà requirement và Q&A không nói tới | Thành câu hỏi mới trong `q-and-a.md`, người duyệt trả lời như HITL #1 rồi mới chốt bug hay không | Khuyến nghị (K soát QA v0.1, F-06) |
 
-Expected sai cũng có thể lộ trước HITL #3, ở lần chạy thử của bước viết code (mong đợi hẹp hơn câu trả lời đã duyệt, LC-16). Khi đó không chờ lần chạy chính thức: (Khuyến nghị; S bài học 14)
+Expected sai cũng có thể lộ trước HITL #3, ở lần chạy thử của bước viết code (mong đợi hẹp hơn câu trả lời đã duyệt, LC-16). Khi đó đi đường của dòng "Expected của TC viết sai" ở bảng trên ngay lúc đó, không chờ lần chạy chính thức hay HITL #3: (Khuyến nghị; S bài học 14)
 
-1. agent viết code dừng TC đó, ghi câu hỏi mới ở `q-and-a.md` (mong đợi hiện tại, câu trả lời đã duyệt, đề xuất sửa);
-2. người duyệt trả lời như một HITL #1 thu nhỏ, mốc `Chốt HITL #1 (bổ sung n)`;
-3. sửa câu yêu cầu, AC, expected của TC và code trong cùng một commit; qa-reviewer soát riêng phần sửa theo mục 4.3, rồi mới tới lần chạy chính thức.
+1. agent viết code dừng TC đó, báo orchestrator: mong đợi hiện tại, câu trả lời đã duyệt (nguyên văn);
+2. test-impl sửa expected theo nguyên văn câu trả lời đã duyệt (C-10) → máy kiểm, qa-reviewer soát riêng TC đó → người dùng duyệt lại riêng TC đó (HITL #2 thu nhỏ) → agent viết code sửa code → soát theo mục 4.3 → lần chạy chính thức;
+3. chỉ khi câu trả lời đã duyệt không đủ để sửa (phải đổi nghĩa câu yêu cầu hay AC): test-design thêm câu hỏi ở mục "Sau HITL #1" của `q-and-a.md`, người duyệt trả lời như HITL #1, mốc `Chốt HITL #1 (bổ sung n)` (cùng dạng `Chốt HITL #0 (bổ sung n)` ở mục 3.2; khung ở `template-intake-core.md`, "Khung q-and-a.md"); test-design sửa câu yêu cầu, AC, rồi đi tiếp ý 2.
 
 ### 3.2 HITL #0: tiếp nhận và cho phép
 

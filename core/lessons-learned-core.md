@@ -194,7 +194,8 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - **Xử lý**: người duyệt chốt 2026-11-29 theo đề xuất: TC-038 nhận 400 hoặc `200 []` (không bao giờ toàn bộ, không 5xx), sửa `test-cases.csv` (title, expected, notes), `restful-booker-booking-api.spec.ts` (oracle + bước), `defects.md`.
 - **Bài học**: khi tóm tắt câu trả lời Q&A vào expected, sao chép **nguyên văn** điều kiện, kể cả "hoặc". Expected hẹp hơn quyết định gây báo động giả khi bug đã sửa (bài học L20).
 - **Lỗi đã lọt (L20 (phần 2) của qa-reviewer)**: mong đợi của TC-038 / BUG-48 **hẹp hơn** câu trả lời Q7 (f) đã duyệt (chỉ 400, trong khi Q&A cho "400 hoặc `[]`"): dev sửa đúng mà test vẫn đỏ
-- **Lặp lại**: đồ án bảo mật đầu tiên dựng từ kit (nguồn S ai-log #4, 2026-12-19): mong đợi "không token: 401" hẹp hơn câu trả lời đã duyệt (từ chối là 401 hoặc 403); lộ ở lần chạy thử của bước viết code, trước lần chạy chính thức. Kit chưa có luồng sửa expected ở thời điểm đó, đồ án tự đặt câu hỏi mới và một HITL #1 bổ sung; luồng nay ở `pipeline-principles-core.md` mục 3.1.
+- **Lặp lại**: đồ án bảo mật đầu tiên dựng từ kit (nguồn S ai-log #4, 2026-12-19): mong đợi "không token: 401" hẹp hơn câu trả lời đã duyệt (từ chối là 401 hoặc 403); lộ ở lần chạy thử của bước viết code, trước lần chạy chính thức.
+  - Kit chưa có luồng sửa expected ở thời điểm đó, đồ án tự đặt câu hỏi mới và một HITL #1 bổ sung; luồng nay ở `pipeline-principles-core.md` mục 3.1, khối sau bảng bug bị bác.
 - **Quy tắc liên quan**: C-10; `pipeline-principles-core.md` mục 3.1
 - **Nguồn**: P ai-log #18; P qa-reviewer L20 (phần 2); S bài học 14 (dòng **Lặp lại**)
 

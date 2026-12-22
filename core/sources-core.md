@@ -17,7 +17,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; topic `security-web-api`: OWASP WSTG v4.2, tài liệu ZAP, OWASP Juice Shop, FIRST CVSS v4.0, Docker Desktop (mục 2.9) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
-| `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học lúc đóng đồ án đánh số 1–22 | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3) |
+| `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -221,6 +221,21 @@ Mục có đích ở topic hoặc agent:
 
 - Bài học 2, 15, 16, 18 thuộc chuẩn tài liệu và khung, đưa về kit ở đợt riêng (`CHANGELOG.md` mục "Bài học đồ án W: chuẩn tài liệu và khung", chỉ ở kit); bài học 8 phần khung `intake.md` (dòng giới hạn request của lần chạy chính thức) cũng ở đợt đó.
 
+### 2.9 Nguồn O của topic `security-web-api` (đọc 2026-12-19)
+
+| Nguồn | Trang | Dùng ở |
+|---|---|---|
+| OWASP API Security Top 10 2023 | https://owasp.org/API-Security/editions/2023/en/0x11-t10/ (chuyển tới api-security.owasp.org) | SEC-07, SEC-10; glossary; khung TC phân quyền ở tooling của topic mục 6 |
+| OWASP WSTG v4.2 (bản ổn định; v5.0 đang viết; CC BY-SA 4.0) | https://owasp.org/www-project-web-security-testing-guide/ , https://wstg.owasp.org/v4.2/ (WSTG-ATHZ-04, WSTG-INPV-01) | SEC-03, SEC-07, SEC-10 |
+| ZAP (Apache-2.0): Docker, Baseline Scan, API Scan, Full Scan | https://www.zaproxy.org/docs/docker/about/ , https://www.zaproxy.org/docs/docker/baseline-scan/ , https://www.zaproxy.org/docs/docker/api-scan/ , https://www.zaproxy.org/docs/docker/full-scan/ | SEC-02, SEC-04, SEC-05, SEC-12; tooling mục 4; `run-zap.mjs` |
+| ZAP: Automation Framework, job activeScan, giấy phép | https://www.zaproxy.org/docs/automate/automation-framework/ , https://www.zaproxy.org/docs/desktop/addons/automation-framework/job-ascan/ , https://github.com/zaproxy/zaproxy | SEC-04; tooling mục 1 |
+| Docker Desktop networking (`host.docker.internal`) | https://docs.docker.com/desktop/features/networking/networking-how-tos/ | SEC-02; tooling mục 4 |
+| OWASP Juice Shop (MIT): repo, trang dự án, hướng dẫn chính thức (chạy, luật chơi) | https://github.com/juice-shop/juice-shop , https://owasp.org/www-project-juice-shop/ , https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html , https://pwning.owasp-juice.shop/companion-guide/latest/part1/rules.html | SEC-13, SEC-15; setup-env; khung RoE |
+| FIRST CVSS v4.0 Specification Document (v1.2, 2024-06-18) | https://www.first.org/cvss/v4-0/specification-document | SEC-09; glossary |
+
+- Chỉ ghi điều đã đọc trên các trang này; trang chính thức của Juice Shop không ghi nguyên chữ "chỉ chạy cục bộ": lý do chạy cục bộ trong kit dựa trên mô tả "insecure", lệnh chính thức chỉ mở cổng trên `127.0.0.1` và luật một người dùng một máy chủ (setup-env của topic).
+- Juice Shop và ZAP không đi kèm kit hay đồ án: chỉ ghi tên ảnh Docker, digest và link.
+
 ### 2.10 Bài học của đồ án S (đồ án bảo mật đầu tiên dựng từ kit)
 
 | Bài học | Nội dung | Đích trong kit |
@@ -247,23 +262,9 @@ Mục có đích ở topic hoặc agent:
 | 20 | Review của bước đầu cần `Phiên bản soát` khi repo chưa có commit | Agent qa-reviewer nguyên tắc 14; [doc-standard-core.md](doc-standard-core.md) mục 9 (`trước commit đầu`) |
 | 21 | AC và câu SR lặp nhau vì máy kiểm chỉ đọc AC | Hoãn ở BL-56 (chỉ ở kit) |
 | 22 | Máy kiểm đích và `run-zap.mjs` chạy đúng ngay lần đầu | Không đổi |
+| 23 | Báo cáo hoàn tất không có chỗ ghi phần chưa phủ và điều kiện để phủ; đồ án mỏng (một feature) khó cho người đọc thấy phạm vi còn lại | [template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9 "Cải tiến trong tương lai", dòng "Đợt sau" của mục 8, cách dùng ý 9 |
 
 - Mọi phần thêm từ nguồn S có hiệu lực Khuyến nghị; chi tiết lỗ hổng của hệ thống được test ở lại đồ án.
-
-### 2.9 Nguồn O của topic `security-web-api` (đọc 2026-12-19)
-
-| Nguồn | Trang | Dùng ở |
-|---|---|---|
-| OWASP API Security Top 10 2023 | https://owasp.org/API-Security/editions/2023/en/0x11-t10/ (chuyển tới api-security.owasp.org) | SEC-07, SEC-10; glossary; khung TC phân quyền ở tooling của topic mục 6 |
-| OWASP WSTG v4.2 (bản ổn định; v5.0 đang viết; CC BY-SA 4.0) | https://owasp.org/www-project-web-security-testing-guide/ , https://wstg.owasp.org/v4.2/ (WSTG-ATHZ-04, WSTG-INPV-01) | SEC-03, SEC-07, SEC-10 |
-| ZAP (Apache-2.0): Docker, Baseline Scan, API Scan, Full Scan | https://www.zaproxy.org/docs/docker/about/ , https://www.zaproxy.org/docs/docker/baseline-scan/ , https://www.zaproxy.org/docs/docker/api-scan/ , https://www.zaproxy.org/docs/docker/full-scan/ | SEC-02, SEC-04, SEC-05, SEC-12; tooling mục 4; `run-zap.mjs` |
-| ZAP: Automation Framework, job activeScan, giấy phép | https://www.zaproxy.org/docs/automate/automation-framework/ , https://www.zaproxy.org/docs/desktop/addons/automation-framework/job-ascan/ , https://github.com/zaproxy/zaproxy | SEC-04; tooling mục 1 |
-| Docker Desktop networking (`host.docker.internal`) | https://docs.docker.com/desktop/features/networking/networking-how-tos/ | SEC-02; tooling mục 4 |
-| OWASP Juice Shop (MIT): repo, trang dự án, hướng dẫn chính thức (chạy, luật chơi) | https://github.com/juice-shop/juice-shop , https://owasp.org/www-project-juice-shop/ , https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html , https://pwning.owasp-juice.shop/companion-guide/latest/part1/rules.html | SEC-13, SEC-15; setup-env; khung RoE |
-| FIRST CVSS v4.0 Specification Document (v1.2, 2024-06-18) | https://www.first.org/cvss/v4-0/specification-document | SEC-09; glossary |
-
-- Chỉ ghi điều đã đọc trên các trang này; trang chính thức của Juice Shop không ghi nguyên chữ "chỉ chạy cục bộ": lý do chạy cục bộ trong kit dựa trên mô tả "insecure", lệnh chính thức chỉ mở cổng trên `127.0.0.1` và luật một người dùng một máy chủ (setup-env của topic).
-- Juice Shop và ZAP không đi kèm kit hay đồ án: chỉ ghi tên ảnh Docker, digest và link.
 
 ## 3. Sổ xung đột đã giải
 
@@ -342,6 +343,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 - **1 → 23**: chốt ngày 2026-12-11 → 2026-12-13 cho đợt hợp nhất v0.1; bản đầy đủ `reviews/decisions-v0.1.md` (chỉ ở kit, không copy sang đồ án).
 - **24 → 29**: chốt ngày 2026-12-13 cho đợt v0.2, chủ kit uỷ quyền project-manager quyết; **30 → 32**: chủ kit chốt ngày 2026-12-14 theo đề xuất tiếp nhận của project-manager; bản đầy đủ `reviews/decisions-v0.2.md`; việc sửa kit theo các quyết định này do cụm 8-0 làm.
 - **33, 34**: chủ kit chốt ngày 2026-12-18 ở vòng sửa sau soát bài học đồ án W (RW-10, RW-11); bảng dưới là bản đầy đủ, việc sửa ghi ở bảng "Xử lý sau review" của `reviews/review-kit-v0.2-lessons-w.md` (chỉ ở kit).
+- **35, 36**: chủ kit chốt ngày 2026-12-22 khi đóng đồ án bảo mật, trước topic performance; bảng dưới là bản đầy đủ.
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
@@ -379,6 +381,8 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 32 | Nguồn spec: AI hỏi người dùng spec ở đâu, định dạng hay hệ thống nào; tùy nguồn, AI đề xuất cài MCP liên quan hoặc cách khác để đọc được toàn bộ spec; cài thêm vẫn phải được người dùng đồng ý (C-44) | Không đòi người dùng tự export; không tự cài | `agents/intake.md`; `template-intake-core.md` |
 | 33 | Mã mới đặt ở mục hợp chủ đề; "không chèn" chỉ nói về số: không chen số vào giữa dải đã cấp, không đánh lại số, không dùng lại số | Luật số ghi một nơi, các file khác trỏ về | `doc-standard-core.md` mục 9; `CLAUDE.md` (chỉ ở kit); `rules-core.md`, `rules-<topic>.md` mục 1; `lessons-learned-core.md` mục 3.3 |
 | 34 | Phiên bản ghi một bài học là thứ yếu; phải giữ: AI ở mọi đồ án sau đọc được mọi bài học áp dụng (copy vào mọi đồ án, có trong thứ tự đọc; topic dựng trên topic nền đọc cả bài học, quy tắc của topic nền; ý không riêng công cụ ở file core). Bài học đồ án W ghi ở v0.2.0 | Thứ tự đọc nêu topic nền; ý chung của bài học W có chỗ ở core; máy kiểm K17 | Khung `CLAUDE.md` của đồ án (`kickoff-checklist-core.md` mục 4); `rules-core.md` mục 1; `pipeline-principles-core.md` mục 6; `CHANGELOG.md` (chỉ ở kit) |
+| 35 | Đồ án đã xong không chạy lại chính thức; được thêm tài liệu, sơ đồ, cách trình bày, CI chạy lệnh có sẵn và sửa nhỏ cho đồ án dễ dùng hơn, ghi ở lịch sử thay đổi của file | Bài học mới của kit áp cho đồ án sau, không đo lại trên đồ án cũ | BACKLOG (BL-35 Bác); bảng lịch sử thay đổi của đồ án |
+| 36 | Topic mới giảm trước điểm yếu dự kiến: feature rủi ro cao nhất, bảng phủ và mục "Cải tiến trong tương lai"; máy kiểm, ngưỡng tự động bù số lượt soát ít; ngưỡng từ nguồn có thật, vượt ngưỡng ghi thành bug, "đạt" phải có bằng chứng; topic performance thử công cụ mới trước; nêu giới hạn môi trường | Bù độ mỏng của đồ án một feature, một lượt soát; chi tiết theo topic ở hướng dẫn của topic | Pipeline, checklist của từng topic mới; [template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9 |
 
 ## 7. Mã soát và đề xuất
 

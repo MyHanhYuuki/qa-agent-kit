@@ -129,6 +129,7 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 
 - **Chốt HITL #0**: <ngày>, <người duyệt>
 - **Chốt HITL #1**: <ngày>, <người duyệt> (ủy quyền: "ủy quyền cho <agent>, xem bảng Cổng ủy quyền")
+- **Chốt HITL #1 (bổ sung n)**: <ngày>, <người duyệt>, <Qn> (chỉ khi có câu ở mục "Sau HITL #1" cần trả lời trước lần chạy chính thức; mỗi lần một dòng)
 - **Tổng hợp**: N câu (blocking: <Qn>) · Answered a · Open b
 
 ## Tiếp nhận (HITL #0)
@@ -149,10 +150,13 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 ### Câu hỏi non-blocking
 (cùng bảng)
 
+## Sau HITL #1
+(cùng bảng; chỉ khi có câu mới: `spec-gap` ở bước 4, hay câu của HITL #1 bổ sung)
+
 ## Cổng ủy quyền
 | Cổng | Người được ủy quyền | Phạm vi | Ngày ủy quyền | Hạn xác nhận | Ngày xác nhận của chủ đồ án |
 |---|---|---|---|---|---|
-| <HITL #0 / HITL #0 (bổ sung n) / HITL #1 / HITL #2 / HITL #3; không có thì ghi "Không có"> | <agent> | <quyết gì> | <yyyy-mm-dd> | <yyyy-mm-dd> | <yyyy-mm-dd; trống khi chưa xác nhận> |
+| <HITL #0 / HITL #0 (bổ sung n) / HITL #1 / HITL #1 (bổ sung n) / HITL #2 / HITL #3; không có thì ghi "Không có"> | <agent> | <quyết gì> | <yyyy-mm-dd> | <yyyy-mm-dd> | <yyyy-mm-dd; trống khi chưa xác nhận> |
 
 ## Lịch sử thay đổi
 | Ngày | Thay đổi | Lý do |
@@ -160,7 +164,7 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 | <yyyy-mm-dd> | <…> | <…> |
 ````
 
-- Agent `intake` ghi mục "Tiếp nhận"; test-design ghi mục "Bước 1"; câu mới sau HITL #1 (`spec-gap`) thêm mục "Sau HITL #1" cùng bảng.
+- Agent `intake` ghi mục "Tiếp nhận"; test-design ghi mục "Bước 1"; câu mới sau HITL #1 ghi ở mục "Sau HITL #1" cùng bảng: câu `spec-gap` trả lời ở HITL #3, câu cần đổi nghĩa câu yêu cầu hay AC trước lần chạy chính thức trả lời ở HITL #1 bổ sung, mốc `Chốt HITL #1 (bổ sung n)` (`pipeline-principles-core.md` mục 3.1).
 - Người tạo câu điền Câu hỏi, Context, Đề xuất, Ảnh hưởng, để `Open`; người duyệt điền Trả lời, đổi sang `Answered`.
 - Bảng "Cổng ủy quyền" là nơi duy nhất ghi ủy quyền cổng của feature (`pipeline-principles-core.md` mục 3): orchestrator thêm dòng khi chủ đồ án ủy quyền, chủ đồ án điền ngày xác nhận; review cuối (CK-FINAL-06) và báo cáo hoàn tất đọc bảng này.
 

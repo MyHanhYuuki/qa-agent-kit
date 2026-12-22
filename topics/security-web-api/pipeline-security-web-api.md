@@ -111,7 +111,9 @@ stateDiagram-v2
 
 - Cảnh báo `unverified` và `needs_manual_verify` không vào HITL #3, không đếm là bug (SEC-05).
 - Dòng IGNORE của `rules.tsv` chỉ sau khi đã kết luận dương tính giả, có lý do và người duyệt.
-- `spec_gap` (tên cột là `spec-gap`): cảnh báo đúng về kỹ thuật (vd thiếu một header bảo vệ) nhưng không câu nào của `security-requirements.md` đòi; thành câu hỏi mới hay mục cải tiến, không thành bug cho tới khi có câu SR. `info`: cảnh báo mức Informational không lộ dữ liệu, ghi không cần request tái hiện; lộ dữ liệu thì xác minh như cảnh báo khác (SEC-05). (Khuyến nghị; S bài học 3)
+- `spec_gap` (tên cột là `spec-gap`): cảnh báo đúng về kỹ thuật (vd thiếu một header bảo vệ) nhưng không câu nào của `security-requirements.md` đòi; không thành bug cho tới khi có câu SR. (Khuyến nghị; S bài học 3)
+  - Câu hỏi của cảnh báo `spec-gap` ghi ở mục "Sau HITL #1" của `q-and-a.md` và vào phần câu hỏi của phiếu HITL #3 (không vào phần bug); người duyệt chọn thêm câu SR (từ đó cảnh báo xét như cảnh báo khác) hay ghi mục cải tiến ở `improvements.md`; agent không tự chọn. (Khuyến nghị; soát bài học S)
+- `info`: cảnh báo mức Informational không lộ dữ liệu, ghi không cần request tái hiện; lộ dữ liệu thì xác minh như cảnh báo khác (SEC-05). (Khuyến nghị; S bài học 3)
 
 ### 2.3 Kiểm đích trước mỗi lần chạy
 
@@ -149,11 +151,11 @@ Bảng này là danh sách agent phải copy sang đồ án, cùng agent `intake
 | Bước | Agent | Vào | Ra | Kiểm trước khi giao | Không được |
 |---|---|---|---|---|---|
 | 0a | intake | lời yêu cầu, tài liệu | `intake.md`, `q-and-a.md` mục "Tiếp nhận"; nháp RoE | Mọi ô có nguồn hay `Giả định` / `Thiếu`; đích cục bộ dạng `scheme://host:cổng` | Gửi request, chép bí mật |
-| 1 | test-design | requirement, `security-requirements.md` nháp | spec-review (mô hình đe doạ), viewpoint.csv (mã chuẩn), q-and-a | Mỗi mục WSTG trong phạm vi có viewpoint hay `scope=out` có lý do | Đọc mã nguồn, lời giải của ứng dụng huấn luyện (SEC-15); gửi payload |
+| 1 | test-design | requirement | `security-requirements.md` (nháp), spec-review (mô hình đe doạ), viewpoint.csv (mã chuẩn), q-and-a | Mỗi mục WSTG trong phạm vi có viewpoint hay `scope=out` có lý do | Đọc mã nguồn, lời giải của ứng dụng huấn luyện (SEC-15); gửi payload |
 | 2 | test-impl | viewpoint, Q&A | test-cases.csv, test-data.md, `authz-matrix.csv`, `payloads.md` | Mọi TC có ba lớp oracle; mọi payload có nguồn (SEC-03, SEC-06) | Payload tự chế, payload ghi / xoá |
 | 3 | script-gen-playwright | TC đã duyệt | `tests/specs/<feature>.spec.ts`, `tests/security/known-vulns.ts` | typecheck, lint 0 error; chạy thử ra thư mục nháp; đổi một dòng `known-vulns.ts` thì test đỏ | Chạy chính thức |
 | 4 | executor-playwright | spec | `run-results/run-*.json`, `labels.json`, `triage.md` | Số test đã chạy bằng số dự kiến (C-04); `check:docs` | Sửa code, viết bug report |
-| 4z | executor-zap | RoE, `security/zap/`, phạm vi quét; quét thụ động trước `[4]`, quét chủ động sau `[4]` | `run-results/zap-*/`, `alerts.csv`, mục "Quét" của `triage.md` | Mọi cảnh báo Medium trở lên có kết luận hay `needs-manual-verify` | Quét đích ngoài danh sách; quét chủ động khi RoE không cho; IGNORE không lý do; viết bug report |
+| 4z | executor-zap | RoE, `security/zap/`, phạm vi quét; quét thụ động trước `[4]`, quét chủ động sau `[4]` | `run-results/zap-*/`, `alerts.csv`, `run-results/manual-<UTC>.json` (kết quả TC loại quét), mục "Quét" của `triage.md` | Mọi cảnh báo Medium trở lên có kết luận hay `needs-manual-verify` | Quét đích ngoài danh sách; quét chủ động khi RoE không cho; IGNORE không lý do; viết bug report |
 | 5 | healer-playwright | TC `script-issue` | code đã sửa, `healing-log.md` | Chạy lại riêng TC vừa sửa; typecheck, lint 0 error | Sửa expected, gỡ ca hiệu chuẩn |
 | 6 | bug-reporter | bug đã duyệt ở HITL #3 | `defects.md` (mã chuẩn, CWE, CVSS tùy chọn), tái hiện | Bằng chứng đã che (SEC-08) | Đổi severity đã duyệt |
 | sau mỗi bước, 8, 9 | qa-reviewer | đầu ra của bước | `reviews/review-<bước>.md` | Họ chung, họ của topic nền, họ `CK-SEC` | Sửa file của bước khác |
@@ -196,7 +198,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 
 - Mỗi TC âm có đối chứng dương; ba lớp oracle (SEC-06); mã chuẩn ở cột `tags`.
 - `authz-matrix.csv` đủ trục (SEC-07); `payloads.md` mỗi payload một nguồn (SEC-03).
-- TC loại quét (ZAP) ghi `automation_feasibility = semi-auto`, `notes` nêu chế độ quét; kế hoạch quét chủ động (khi RoE cho) duyệt cùng HITL #2.
+- TC loại quét (ZAP) ghi `automation_feasibility = semi-auto`, `notes` nêu chế độ quét; kế hoạch quét chủ động (khi RoE cho) duyệt cùng HITL #2; kế hoạch quét nêu bộ luật quét thụ động (`pscanrules-release` của ảnh đã ghim, không luật beta khi chạy `-silent`; [tooling-security-web-api.md](tooling-security-web-api.md) mục 4).
 - TC loại quét trỏ một AC của requirement viết từ SEC-05 (vd "lần quét thụ động không có cảnh báo High; mọi cảnh báo Medium trở lên có kết luận đã xác minh trước HITL #3"), vì máy kiểm tài liệu đòi `linked_ac` có trong requirement; kết quả của TC ghi ở `manual-<UTC>.json` theo khuôn ở [tooling-security-web-api.md](tooling-security-web-api.md) mục 5, nếu không RTM báo TC làm tay chưa có kết quả. (Khuyến nghị; S bài học 4)
 - Mỗi TC phân quyền có lớp "không 5xx, không stack trace" cho mọi request của TC, vì quét thụ động có âm tính giả với trang lỗi (LSEC-02).
 
@@ -205,7 +207,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, như [pipeline-principles-core.md]
 - Spec ở `tests/specs/<feature>.spec.ts` (đường dẫn mà `run-tests.mjs`, `check-docs.mjs`, `build-rtm.mjs` của topic nền đọc), qua fixture có chặn đích của topic nền; lỗ hổng đã biết ở `known-vulns.ts`, đóng bằng `gateThenFail` (SEC-06, PW-18).
 - Chạy thử ra thư mục nháp; chứng minh ca hiệu chuẩn: bỏ một dòng `known-vulns.ts` ở bản nháp thì test đỏ đúng assertion của lỗ hổng.
 - Token giả đổi ký tự ở giữa phần chữ ký, không đổi ký tự cuối (LPW-23).
-- Lần chạy thử lộ mong đợi hẹp hơn câu trả lời đã duyệt (LC-16): sửa trước lần chạy chính thức theo [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1 (câu hỏi mới, HITL thu nhỏ, sửa câu SR, AC, TC và code trong cùng commit).
+- Lần chạy thử lộ mong đợi hẹp hơn câu trả lời đã duyệt (LC-16): sửa trước lần chạy chính thức theo [pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1, khối sau bảng bug bị bác. (Khuyến nghị; S bài học 14)
 
 ### Bước 4: executor-playwright (test có chủ đích)
 
@@ -308,6 +310,7 @@ Cách công cụ trong container tới đích: [bí danh host của Docker | m�
 | `viewpoint.csv`, chưa có `reviews/review-test-design.md` | Bước 1 xong | Soát bước 1 |
 | Chưa có `Chốt HITL #1` | Chờ HITL #1 | HITL #1 |
 | Có `Chốt HITL #1`, chưa có `test-cases.csv` | HITL #1 xong | Bước 2 |
+| Chưa có `triage.md`, mục "Sau HITL #1" của `q-and-a.md` có câu `Open` chưa có mốc `Chốt HITL #1 (bổ sung n)` | Lần chạy thử cần đổi nghĩa câu SR hay AC | HITL #1 bổ sung ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1) |
 | `test-cases.csv` có TC chưa `approved` | Bước 2 xong hay đang góp ý | Soát bước 2, HITL #2 |
 | Mọi TC `approved`, chưa có spec | HITL #2 xong | Bước 3 |
 | Có spec, chưa có `reviews/review-script-gen.md` | Bước 3 xong | Soát bước 3 |
