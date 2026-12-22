@@ -51,7 +51,7 @@ Kỹ thuật thiết kế test case. Ghi kỹ thuật đã dùng vào cột `tec
 
 Khuôn `test-cases.csv` (cột, giá trị `status`, `type`, `notes`, `screen`, cách ngăn nhiều giá trị): `docs/qa-kit/tooling-<topic>.md` mục 5, dòng tiêu đề phải trùng từng chữ. `status`: `draft` khi viết, đổi thành `approved` sau HITL #2. `notes`: bug đã biết ghi BUG id ở **câu đầu** (RTM chỉ đọc câu đầu; quy tắc topic ở thẻ bước 2 của `pipeline-<topic>.md`).
 - TC đi **qua trang của feature khác** (vd từ Tổng quan bấm sang trang chi tiết): tra bug đã biết của trang đó **theo từng tài khoản** (`known-issues.md` / `defects.md` của feature gốc). Oracle "0 lỗi console / 0 request báo lỗi" chỉ tính trên trang của feature đang test; bug của trang kia ghi ở **câu sau** của `notes` để tham khảo (quy tắc topic).
-- `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`. Không phải `automatable` thì ghi lý do vào `notes` theo mã lý do làm tay của agent chạy test của topic (topic web: M1–M7 của executor-playwright; vd "M2: cần mắt người đọc PDF"); agent chạy test sẽ làm tay phần đó
+- `automation_feasibility`: `automatable` | `semi-auto` | `manual-only`. Không phải `automatable` thì ghi lý do vào `notes` theo mã lý do làm tay của agent chạy test của topic (topic web: M1–M7 của executor-playwright; vd "M2: cần mắt người đọc PDF"; topic không có mã lý do thì ghi lý do bằng lời); agent chạy test sẽ làm tay phần đó
 - `expected_result` phải **cụ thể**: ghi đúng text thông báo, URL đích, trạng thái. Không ghi kiểu "hiển thị lỗi phù hợp".
 - Expected chép **nguyên văn** câu trả lời Q&A đã duyệt, không hẹp hơn (vd Q&A cho "400 hoặc `[]`" thì TC nhận cả hai) (C-09, C-10, LC-16).
 - Mỗi TC giữ lại có rủi ro riêng hoặc phân vùng / chuyển trạng thái mới; không nêu được điểm mới thì gộp (C-46). (Khuyến nghị)
@@ -85,7 +85,7 @@ Format `test-data.md`:
 - Mỗi test case PHẢI có `linked_ac`. Không có AC thì không tạo TC.
 - Mỗi viewpoint `scope=in` phải có ít nhất 1 TC. Viewpoint `scope=out` không viết TC.
 - Mỗi bug trong `known-issues.md` phải có TC bắt được. Ghi `BUG-xx` vào cột notes.
-- Không gọi agent khác. Orchestrator gọi script-gen-playwright sau HITL #2.
+- Không gọi agent khác. Orchestrator gọi agent viết script của topic (topic web: script-gen-playwright) sau HITL #2.
 - **Gọi lại vì bug bị bác ở HITL #3 do expected viết sai**: chỉ sửa expected của TC được giao, theo câu trả lời đã duyệt, ghi lý do ở `notes` (câu sau); đặt `status = draft` để người duyệt duyệt lại riêng TC đó (HITL #2 thu nhỏ). Không đụng TC khác (quyết định chủ kit 11). Trước HITL #2 thu nhỏ, orchestrator chạy máy kiểm tài liệu và gọi qa-reviewer soát riêng TC đó (CK-TI-09, mục "Sửa expected sau HITL #3" của `reviews/review-test-impl.md`). (Khuyến nghị cho bước soát; soát QA v0.1 SQ-E03)
 
 ## Quy tắc thêm (rút từ review SD-102)
@@ -107,4 +107,5 @@ Format `test-data.md`:
 - Thêm: quyền ghi file phân tích khi có biến thể mới và soát TC sửa expected (soát QA v0.1 SQ-C05, SQ-E03); dòng expected nguyên văn Q&A (C-10, LC-16); C-46 (ADD-14 theo soát QA); PW-33, PW-37, PW-38 (ADD-20, ADD-31, ADD-32); đường gọi lại khi expected sai (quyết định chủ kit 11).
 - Sửa ở v0.2 (cụm 8-0): khuôn `test-cases.csv` chỉ trỏ tooling mục 5, mã M1–M7 trỏ agent chạy test của topic (hướng dẫn PM v0.2 mục 3.7).
 - Không lấy: cột `linked_req` của L (RTM không đọc, tooling mục 5); ví dụ kỹ thuật của nguồn L: `.claude/agents/test-impl.md` (P đã có cùng ý).
+- Sửa ở v0.2 (cụm 8b): tên agent viết script và mã lý do làm tay viết theo topic, để topic không dùng Playwright (performance-k6) dùng chung agent (ý kiến PM về kế hoạch 8b, điểm 4).
 - Bài học đồ án W (bài học 10, 15): bảng "Giá trị quan sát trên hệ thống" của `test-data.md` thay cho chữ hẹn theo bước (Khuyến nghị).

@@ -2,7 +2,7 @@
 
 Lệnh slash điều phối pipeline QA: mỗi topic một lệnh mỏng gọi agent theo thẻ bước và qa-reviewer, dừng ở cổng của người, chạy tiếp từ file kết quả.
 
-- **Lệnh**: 2 lệnh theo topic (`qa-orchestrator-web-api-playwright.md`, `qa-orchestrator-security-web-api.md`); người dùng gõ `/qa-orchestrator`
+- **Lệnh**: 3 lệnh theo topic (`qa-orchestrator-web-api-playwright.md`, `qa-orchestrator-security-web-api.md`, `qa-orchestrator-performance-k6.md`); người dùng gõ `/qa-orchestrator`
 - **Đích khi copy**: lệnh của topic thành `.claude/commands/qa-orchestrator.md`; README này thành `docs/qa-kit/readme-commands.md`
 - **Giao thức chung**: `pipeline-principles-core.md` mục 12; lệnh chỉ giữ phần riêng của topic (mục 12.7)
 - **Luật chung**: lệch với pipeline thì sửa cả hai cùng commit (C-31)
@@ -19,6 +19,7 @@ Lệnh slash điều phối pipeline QA: mỗi topic một lệnh mỏng gọi a
 |---|---|---|---|---|
 | `qa-orchestrator-web-api-playwright.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic web-api-playwright: bảng bước trỏ thẻ bước, tiếp nhận `[0a]` và HITL #0, khuôn trạng thái, lệnh máy kiểm, chạy chính thức, chạy thử | Người dùng đưa yêu cầu test; bắt đầu hay chạy tiếp một feature; test lại sau khi bug được sửa | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-web-api-playwright.md` cùng commit (C-31) |
 | `qa-orchestrator-security-web-api.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic security-web-api: bảng bước gồm `[4z]`, luật RoE và kiểm đích trước mỗi bước gửi request, khuôn trạng thái, lệnh quét | Người dùng đưa yêu cầu kiểm thử bảo mật; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-security-web-api.md` cùng commit (C-31) |
+| `qa-orchestrator-performance-k6.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic performance-k6: bảng bước, cổng pre-flight, kiểm đích trước mỗi bước gửi request, ca đối chứng trước baseline, khuôn trạng thái, lệnh chạy và bảng SLO | Người dùng đưa yêu cầu đo hiệu năng; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-performance-k6.md` cùng commit (C-31) |
 
 ## Liên hệ với thư mục khác
 

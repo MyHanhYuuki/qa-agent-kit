@@ -39,15 +39,20 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Agent theo topic security-web-api | 8 | nhãn **Agent tham gia**, gồm `executor-zap` (cụm 8a) |
 | Họ checklist theo topic security-web-api | 1 | `CK-SEC` (cụm 8a) |
 | Sơ đồ theo topic security-web-api | 4 | trong `topics/security-web-api/` (cụm 8a) |
+| Quy tắc topic performance-k6 | 15 | `PF-01` → `PF-15` (cụm 8b) |
+| Bài học topic performance-k6 | 2 | `LPF-01`, `LPF-02` (cụm 8b) |
+| Agent theo topic performance-k6 | 7 | nhãn **Agent tham gia**, gồm `script-gen-k6`, `executor-k6` (cụm 8b) |
+| Họ checklist theo topic performance-k6 | 1 | `CK-PF` (cụm 8b) |
+| Sơ đồ theo topic performance-k6 | 5 | trong `topics/performance-k6/` (cụm 8b) |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
-| Sơ đồ Mermaid | 23 | +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
-| Mục checklist của qa-reviewer | 113 | +13 ở cụm 8a (`CK-SEC-01` → `13`); +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
-| Họ mã checklist của qa-reviewer | 16 | +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
+| Sơ đồ Mermaid | 28 | +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
+| Mục checklist của qa-reviewer | 129 | +16 ở cụm 8b (`CK-PF-01` → `16`); +13 ở cụm 8a (`CK-SEC-01` → `13`); +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Họ mã checklist của qa-reviewer | 17 | +1 ở cụm 8b (`CK-PF`); +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
-| Agent | 10 | +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
-| Lệnh điều phối | 2 | `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 117 | +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
+| Agent | 12 | +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
+| Lệnh điều phối | 3 | cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
+| File trong kit | 157 | +40 ở cụm 8b (topic `performance-k6`: 9 file tài liệu, 28 file code mẫu; 2 agent, 1 lệnh); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
 
 **Thêm**
 
@@ -330,6 +335,28 @@ Lượt soát duy nhất của đợt bài học S (project-manager và qa-revie
 
 - README của mỗi topic có mục "Cách dùng": mở đồ án mới, thêm feature vào đồ án đã có (phần dùng lại, khi nào cần HITL #0 bổ sung), cấu trúc đồ án sau khi copy; khuôn README ở `topics/README.md` đòi mục này cho topic mới; README của kit trỏ tới.
 - Code mẫu của topic nền: CI `.github/workflows/checks.yml` chỉ chạy kiểm tra không cần hệ thống được test (`typecheck`, `lint`, `test:unit`, `check:docs`, `rtm` khớp bản đã commit), quyền chỉ đọc, action ghim SHA, bảng tóm tắt lấy từ kết quả từng bước.
+
+### Cụm 8b: topic performance-k6 (2026-12-23)
+
+Topic kiểm thử hiệu năng phía máy chủ bằng k6 v2.4.0 trong Docker, hệ thống mẫu QuickPizza 0.15.32 + PostgreSQL 18.7 chạy cục bộ; topic tự đủ, không có topic nền (quyết định chủ kit 39). Kế hoạch theo dàn ý PM, nội dung QA của đợt 7, kiểm nguồn chính thức trước khi viết (nguồn O ở `core/sources-core.md` mục 2.11) và thử môi trường trên máy. Lượt soát PM + QA và vòng sửa ghi ở mục sau.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): quy tắc topic `PF-01` → `PF-15`, bài học `LPF-01`, `02`, `CK-PF-01` → `16`; agent 12 (+2), lệnh điều phối 3 (+1), sơ đồ Mermaid 28 (+5), file trong kit 157 (+40); quyết định chủ kit 37 → 39; BACKLOG 60 mục (+4: BL-57 → BL-60)
+- **Chạy thử** (QuickPizza cục bộ, `127.0.0.1:3333`): smoke chính thức 1 VU 30 giây, k6 thoát 0, p95 100 ms; ca đối chứng làm chậm `POST /api/pizza` 500 ms, k6 thoát 99 đúng threshold của NFR được chọn (p95 611,7 ms); load 20 iteration/giây × 1 phút, 0 iteration rơi, p95 112,5 ms, CPU máy tạo tải ≤ 9 %; ca làm lỗi 20 % (nháp) làm threshold `checks` hỏng. Bảng SLO ghi "chưa đủ bằng chứng" khi baseline chưa đủ 3 lần. Không có token hay `setup_data` trong file kết quả
+- **Copy thử**: `kickoff-copy.mjs --topic=performance-k6` (64 file, topic không có topic nền); `npm ci`, lint, 38 test đơn vị (`node --test`) pass; `check-kit --project` 0 Lỗi. Bản copy và container đã xoá
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` 31/31 sơ đồ hợp lệ
+
+**Thêm**
+
+- `topics/performance-k6/`: README (mục "Cách dùng"), pipeline (4 sơ đồ; cổng pre-flight; ca đối chứng, baseline ≥ 3 lần; nhãn `threshold-breach`, `generator-saturated`, `env-issue`, `script-issue`, `data-issue`, `spec-gap`; bảng SLO thay RTM), quy tắc, bài học, checklist, phiếu môi trường, khung mô hình tải, thuật ngữ, tooling (bảng tra điểm nghẽn hai phía, cách làm chậm có chủ đích bằng biến của hệ thống mẫu).
+- Code mẫu: một file hành trình chọn hình tải bằng biến; kịch bản canh 1 VU có threshold riêng, `abortOnFail`; threshold chỉ sinh từ dòng `nfr.csv` đã duyệt; `summary.js` tự viết, bỏ `setup_data`; `run-k6.mjs` gọi Docker không qua shell, dựng lại môi trường cho lần chính thức, ghi digest, mẫu `docker stats`, số dòng dữ liệu lúc đầu; `check-k6.mjs`, `build-slo.mjs`, `check-docs.mjs`, `check-target.mjs` (chép từ topic bảo mật, ghi nguồn); CI không tạo tải.
+- Agent `script-gen-k6`, `executor-k6`; lệnh `commands/qa-orchestrator-performance-k6.md`.
+- BL-57 (file hoãn), BL-58 (smoke trên bản công khai), BL-59 (thư viện chung của code mẫu), BL-60 (đầu ra InfluxDB, Prometheus).
+
+**Sửa**
+
+- Agent `test-impl`, `bug-reporter`: câu chỉ đúng cho web viết lại cho mọi topic.
+- `tools/check-kit.mjs` K22: bỏ qua test đơn vị `tests/unit/*.test.mjs` như `*.unit.ts` (test máy kiểm đích phải nêu host ngoài danh sách).
+- `core/rules-core.md`: link tới file tooling của topic web thành tên trong dấu `…` (gãy ở đồ án không có topic web).
 
 ## v0.1.0 (2026-12-13)
 

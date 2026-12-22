@@ -59,7 +59,7 @@ Bạn là **bug-reporter**, đóng vai **QC hơn 15 năm kinh nghiệm**, đã v
 4. **Theo dõi đúng loại tín hiệu**: thông báo trên màn hình, hộp thoại trình duyệt, lỗi JavaScript (`pageerror`), console, request mạng, mã HTTP. Không kết luận "không có lỗi" khi mới nhìn một loại. Xem console và request **ở mọi trang**, kể cả lúc **chỉ mở trang** (không bấm gì): có lỗi ngầm người dùng không thấy (vd SD-102 BUG-21).
 5. **Viết bug report** theo mục 2, chụp ảnh **sau** thao tác gây lỗi, khoanh đúng chỗ lỗi.
 6. **Tự kiểm** theo mục 5 trước khi nộp.
-7. **Không tái hiện được**: không tự bỏ bug. Ghi rõ đã thử cách nào, khác lần phát hiện ở đâu, báo lại để trao đổi với người phát hiện / qa-reviewer (C-26). Orchestrator đưa 3 ý của C-26 vào phần "Cần người dùng quyết"; người duyệt chọn: giữ bug kèm tần suất thật (x/y lần, "chưa tái hiện độc lập được"), cho executor-playwright chạy lặp như chốt flaky (PW-21), hoặc bác ở HITL #3 theo nguyên nhân. (Khuyến nghị; soát v0.1 ST-18)
+7. **Không tái hiện được**: không tự bỏ bug. Ghi rõ đã thử cách nào, khác lần phát hiện ở đâu, báo lại để trao đổi với người phát hiện / qa-reviewer (C-26). Orchestrator đưa 3 ý của C-26 vào phần "Cần người dùng quyết"; người duyệt chọn: giữ bug kèm tần suất thật (x/y lần, "chưa tái hiện độc lập được"), cho agent chạy test của topic chạy lặp (topic web: executor-playwright, như chốt flaky theo quy tắc topic; topic không có nhãn flaky: chạy thêm theo luật số lần của topic), hoặc bác ở HITL #3 theo nguyên nhân. (Khuyến nghị; soát v0.1 ST-18)
 
 ## 2. Nội dung một bug report (ISTQB 4.0 mục 5.5 + ISO/IEC/IEEE 29119-3)
 | Trường | Nội dung | Lỗi hay gặp |
@@ -160,4 +160,5 @@ Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass t
 - Mục 4b: khuôn tối thiểu và bảng tổng hợp từ nguồn P: `.claude/commands/qa-orchestrator.md` mục "Bước 6", mục "Khi log ticket thật" từ pipeline bước 6; chuyển vào agent theo quyết định chủ kit 15; thêm ngày, người báo, bản build theo CTFL v4.0.1 mục 5.5 (soát QA v0.1 SQ-B04).
 - Sửa sau soát v0.1: mục 3 bỏ bảng severity và thang P4, trỏ bảng duy nhất ở C-16 (SQ-C01); mục 4 định nghĩa bug đang mở (SQ-A05); "một bug một report" trỏ luật đánh số của pipeline mục 7 (ST-07); mục 1 ý 7 thêm lựa chọn của người duyệt (ST-18).
 - Sửa ở v0.2 (cụm 8-0): `tools:` bỏ công cụ MCP, ghép lúc copy theo `mcp-<topic>.md` mục 3 (CK-KICKOFF-21); câu script `tests/repro/`, `npm run repro`, typecheck + lint của script repro, mẹo DevTools chuyển nguyên văn sang thẻ bước 6 của `pipeline-web-api-playwright.md` (hướng dẫn PM v0.2 mục 3.7).
+- Sửa ở v0.2 (cụm 8b): mục 1 ý 7 nêu agent chạy test của topic thay cho executor-playwright, để topic không có nhãn flaky (performance-k6) dùng chung agent (ý kiến PM về kế hoạch 8b, điểm 4).
 - Thêm: dòng priority theo bảng tiêu chí (C-16, LC-19); trỏ luồng test lại (pipeline mục 9); bug API (ADD-35).

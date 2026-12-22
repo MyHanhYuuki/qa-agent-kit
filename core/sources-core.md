@@ -14,7 +14,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 |---|---|---|---|---|
 | `P` | playwright-ai-qa-portfolio (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit) | `867d71c` | Đã chạy thật: 5 feature, 231 TC, 57 bug riêng (64 bug report) | Nguyên văn tối đa; ưu tiên 1 |
 | `L` | learn-ai-automation-test (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit): `CLAUDE.md`, `MyHanhThem/`, `.claude/`, `kb/`, `README.md` | `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây | Được trích nguyên văn cả thư mục gốc (quyết định chủ kit 3); ưu tiên 2 |
-| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; topic `security-web-api`: OWASP WSTG v4.2, tài liệu ZAP, OWASP Juice Shop, FIRST CVSS v4.0, Docker Desktop (mục 2.9) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
+| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; topic `security-web-api`: OWASP WSTG v4.2, ZAP, Juice Shop, CVSS v4.0 (mục 2.9); `performance-k6`: k6 (mục 2.11) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
@@ -266,6 +266,27 @@ Mục có đích ở topic hoặc agent:
 
 - Mọi phần thêm từ nguồn S có hiệu lực Khuyến nghị; chi tiết lỗ hổng của hệ thống được test ở lại đồ án.
 
+### 2.11 Nguồn O của topic `performance-k6` (đọc 2026-12-23)
+
+| Nguồn | Trang | Dùng ở |
+|---|---|---|
+| k6 (AGPL-3.0): thresholds, checks | https://grafana.com/docs/k6/latest/using-k6/thresholds/ , https://grafana.com/docs/k6/latest/using-k6/checks/ | PF-05, PF-08, PF-10; glossary |
+| k6: executors, open and closed models, `constant-arrival-rate`, `ramping-arrival-rate` | https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/ , https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/ | PF-15; khung mô hình tải mục 4; pipeline mục 2.4 |
+| k6: metrics reference, dropped iterations | https://grafana.com/docs/k6/latest/using-k6/metrics/reference/ , https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/ | PF-07, PF-09; glossary |
+| k6: custom summary, test lifecycle, tags, `SharedArray` | https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/ , https://grafana.com/docs/k6/latest/using-k6/test-lifecycle/ , https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ , https://grafana.com/docs/k6/latest/javascript-api/k6-data/sharedarray/ | PF-03, PF-10, PF-12, PF-14 |
+| k6: test types (smoke, load, stress, soak, spike, breakpoint) | https://grafana.com/docs/k6/latest/testing-guides/test-types/ | PF-02, PF-15; pipeline mục 2.4 |
+| k6: mã thoát 99 (trang tài liệu mã thoát trả 404), release notes v2.0.0 → v2.4.0, giấy phép | https://github.com/grafana/k6/blob/v2.4.0/errext/exitcodes/codes.go , https://github.com/grafana/k6/releases , https://github.com/grafana/k6 | PF-05; agent script-gen-k6, executor-k6; tooling của topic |
+| QuickPizza v0.15.32 (Apache-2.0): README, làm chậm và làm lỗi, metric, cơ sở dữ liệu, OpenAPI | https://github.com/grafana/quickpizza/tree/v0.15.32 (`README.md`, `docs/inject-errors.md`, `docs/metrics.md`, `docs/configure-database.md`, `quickpizza-openapi.yaml`) | setup-env; PF-05, PF-09; tooling của topic |
+| ISTQB CT-PT v1.0 (2018), PDF đọc mục 1.1, 4.2.4, 4.2.5, 4.4 | https://istqb.org/certifications/certified-tester-performance-testing-ct-pt/ | PF-04; khung mô hình tải; glossary |
+| J. D. C. Little, "A Proof for the Queuing Formula: L = λW", Operations Research 9(3), 1961 | https://fisherp.mit.edu/wp-content/uploads/2020/05/ContentServer.pdf | khung mô hình tải mục 4; glossary |
+| Google SRE Book chương 3 "Embracing Risk", chương 4 "Service Level Objectives" | https://sre.google/sre-book/embracing-risk/ , https://sre.google/sre-book/service-level-objectives/ | glossary (SLI, SLO, SLA, ngân sách lỗi); pipeline bước 1 |
+| J. Nielsen, "Response Times: The 3 Important Limits" (1993, cập nhật 2014) | https://www.nngroup.com/articles/response-times-3-important-limits/ | PF-01 (mốc thời gian phản hồi làm giả định có trích dẫn); setup-env mục 4 |
+| Ảnh PostgreSQL, chính sách phiên bản | https://hub.docker.com/_/postgres , https://www.postgresql.org/support/versioning/ | setup-env; `docker-compose.yml` của code mẫu |
+
+- Chỉ ghi điều đã đọc trên các trang này; trang k6 bản `latest` không ghi số phiên bản, đối chiếu bằng release notes tới v2.4.0. Mã thoát 99 kiểm qua mã nguồn và release notes, không qua trang tài liệu.
+- Nhận định của hướng dẫn QA v0.2 mục 4 đã sửa theo trang chính thức: `dropped_iterations` rơi về sau thường do hệ thống chậm đi, không chỉ do máy tạo tải; breakpoint "chỉ môi trường riêng" là luật của kit; `teardown()` không chạy khi `setup()` lỗi.
+- Script k6 mẫu trong repo QuickPizza không đọc, không chép (giữ oracle và script độc lập). QuickPizza, k6, PostgreSQL không đi kèm kit hay đồ án: chỉ ghi tên ảnh, digest và link.
+
 ## 3. Sổ xung đột đã giải
 
 Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được chọn, lý do. Thứ tự ưu tiên P → L → O; quyết định chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core.
@@ -344,6 +365,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 - **24 → 29**: chốt ngày 2026-12-13 cho đợt v0.2, chủ kit uỷ quyền project-manager quyết; **30 → 32**: chủ kit chốt ngày 2026-12-14 theo đề xuất tiếp nhận của project-manager; bản đầy đủ `reviews/decisions-v0.2.md`; việc sửa kit theo các quyết định này do cụm 8-0 làm.
 - **33, 34**: chủ kit chốt ngày 2026-12-18 ở vòng sửa sau soát bài học đồ án W (RW-10, RW-11); bảng dưới là bản đầy đủ, việc sửa ghi ở bảng "Xử lý sau review" của `reviews/review-kit-v0.2-lessons-w.md` (chỉ ở kit).
 - **35, 36**: chủ kit chốt ngày 2026-12-22 khi đóng đồ án bảo mật, trước topic performance; bảng dưới là bản đầy đủ.
+- **37 → 39**: chủ kit chốt ngày 2026-12-23 cho topic performance, theo ý kiến của project-manager về kế hoạch cụm 8b; bảng dưới là bản đầy đủ.
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
@@ -383,6 +405,9 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 34 | Phiên bản ghi một bài học là thứ yếu; phải giữ: AI ở mọi đồ án sau đọc được mọi bài học áp dụng (copy vào mọi đồ án, có trong thứ tự đọc; topic dựng trên topic nền đọc cả bài học, quy tắc của topic nền; ý không riêng công cụ ở file core). Bài học đồ án W ghi ở v0.2.0 | Thứ tự đọc nêu topic nền; ý chung của bài học W có chỗ ở core; máy kiểm K17 | Khung `CLAUDE.md` của đồ án (`kickoff-checklist-core.md` mục 4); `rules-core.md` mục 1; `pipeline-principles-core.md` mục 6; `CHANGELOG.md` (chỉ ở kit) |
 | 35 | Đồ án đã xong không chạy lại chính thức; được thêm tài liệu, sơ đồ, cách trình bày, CI chạy lệnh có sẵn và sửa nhỏ cho đồ án dễ dùng hơn, ghi ở lịch sử thay đổi của file | Bài học mới của kit áp cho đồ án sau, không đo lại trên đồ án cũ | BACKLOG (BL-35 Bác); bảng lịch sử thay đổi của đồ án |
 | 36 | Topic mới giảm trước điểm yếu dự kiến: feature rủi ro cao nhất, bảng phủ và mục "Cải tiến trong tương lai"; máy kiểm, ngưỡng tự động bù số lượt soát ít; ngưỡng từ nguồn có thật, vượt ngưỡng ghi thành bug, "đạt" phải có bằng chứng; topic performance thử công cụ mới trước; nêu giới hạn môi trường | Bù độ mỏng của đồ án một feature, một lượt soát; chi tiết theo topic ở hướng dẫn của topic | Pipeline, checklist của từng topic mới; [template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9 |
+| 37 | Feature của đồ án performance đầu tiên: luồng gợi ý pizza `POST /api/pizza` của QuickPizza (ghi cơ sở dữ liệu, có token, hành trình chính), kèm tải nền đọc không chấm điểm; chấm sao và hành trình đầy đủ ghi "chưa phủ" | Feature rủi ro cao nhất theo quyết định 36; ca đối chứng dùng cơ chế làm chậm, làm lỗi có sẵn của hệ thống | `setup-env-performance-k6.md`; pipeline của topic |
+| 38 | Không có kịch bản chạy trên bản công khai của hệ thống mẫu ở v0.2; ý này vào BACKLOG | Luật đích của topic tải giữ một nghĩa, không ngoại lệ "được phép một chút" | PF-02; `BACKLOG.md` (chỉ ở kit) |
+| 39 | Topic performance tự đủ, không có topic nền; phần chung nhỏ của code mẫu web chép lại, mỗi file chép ghi nguồn ở đầu file; tách thành thư viện chung khi topic thứ ba cần | Không kéo Playwright vào đồ án tải; code chép có nguồn để sửa hai bên | `pipeline-performance-k6.md`, `tooling-performance-k6.md`; `BACKLOG.md` (chỉ ở kit) |
 
 ## 7. Mã soát và đề xuất
 
@@ -612,6 +637,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 ## Nguồn
 
 - Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14); commit của W đọc bằng `git log -1` lúc đưa bài học về kit (2026-12-18).
+- Mục 2.11: bản tóm nguồn chính thức của cụm 8b (đọc 2026-12-23) và lần thử môi trường của topic `performance-k6`; mục 6 dòng 37 → 39: kế hoạch cụm 8b mục 9 và ý kiến của project-manager về kế hoạch đó (chỉ ở thư mục làm việc của chủ kit).
 - Mục 2.8: danh sách bài học lúc đóng đồ án W (18 mục), `docs/ai-log.md` và biên bản review của đồ án W.
 - Mục 2, 3: hướng dẫn hợp nhất v0.1 (PM mục 2.1, 2.3, 3.7; QA mục 2.4–2.8, 6, 7) và quyết định chủ kit 1–16; file:dòng đã đối chiếu lại trên nguồn ở commit ghi ở mục 1.
 - Mục 4, 5: hướng dẫn PM mục 3.7; danh sách "đã xem nhưng không đề xuất" của đợt đề xuất bổ sung.

@@ -941,9 +941,10 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
   for (const t of TOPICS.filter((x) => TOPIC[x].impact)) {
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
     // Not target defaults: the lockfile (package registry URLs) and unit tests of a target guard, which must name
-    // off-list hosts to prove they are blocked (topic security-web-api, first topic with a base topic and an impact).
+    // off-list hosts to prove they are blocked (topic security-web-api: `*.unit.ts`; topic performance-k6, the first
+    // load-generating topic, tests with `node --test`: `*.test.mjs`).
     const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md')
-      && !f.endsWith('/package-lock.json') && !/\/tests\/unit\/[^/]+\.unit\.ts$/.test(f));
+      && !f.endsWith('/package-lock.json') && !/\/tests\/unit\/[^/]+\.(unit\.ts|test\.mjs)$/.test(f));
     if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check-target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
     for (const f of code) linesOf(f).forEach((l, i) => {
       if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs

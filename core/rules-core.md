@@ -124,7 +124,7 @@ Khi trình bày dự án, kể theo **STAR** (Situation, Task, Action, Result) v
 - **Quy tắc**: Kết quả trong báo cáo phải lấy từ **lần chạy khớp phiên bản code hiện tại**. Sửa test xong thì chạy lại rồi mới tạo RTM.
   - Lần chạy cũng phải khớp **phiên bản hệ thống được test và cấu hình đo** (build, digest ảnh, model và prompt, thiết bị, engine CSDL); topic ghi biến nào cần ghi ở `tooling-<topic>.md`. (Khuyến nghị; đề xuất QA v0.2 K-07)
 - **Vì sao**: RTM lấy kết quả của phiên bản TC-028 cũ (LC-04).
-- **Kiểm bằng**: máy (topic `web-api-playwright`; [tooling-web-api-playwright.md](tooling-web-api-playwright.md) mục 4; ADD-24, nhận ở v0.1.0 sau soát QA v0.1 SQ-A01, R2-01):
+- **Kiểm bằng**: máy (topic `web-api-playwright`; `tooling-web-api-playwright.md` mục 4; ADD-24, nhận ở v0.1.0 sau soát QA v0.1 SQ-A01, R2-01):
   - mỗi lần chạy chính thức ghi `code_hash` của code test dùng chung và `spec_hashes` của từng file spec;
   - script RTM dùng lần chạy full mới nhất, gộp tập con mới hơn theo từng TC;
   - báo Lỗi khi code dùng chung đã đổi sau lần chạy (cần lần chạy full mới), hoặc khi file spec của một TC đã đổi sau lần chạy cho ra kết quả của TC đó (chạy lại các TC của spec đó);
