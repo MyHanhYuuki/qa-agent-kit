@@ -28,10 +28,21 @@ export const CANARY_THRESHOLDS = {
   'http_req_duration{scenario:canary}': [{ threshold: 'p(95)<1000', abortOnFail: true, delayAbortEval: '10s' }],
 };
 
-const DEFAULT_TREND_STATS = ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)'];
+// Load actually delivered (tooling-performance-k6.md section 4): an arrival-rate run may drop at most 1 % of the planned
+// iterations (safety threshold on dropped_iterations of the main scenario, k6 exits 99 above it), and build-slo.mjs
+// scores a run only when the main scenario ran at least 95 % of the planned iterations.
+export const LOAD_TOLERANCE = { dropped: 0.01, iterations: 0.05 };
+/** Trace id of the load safety threshold (not an NFR; never scores an NFR). */
+export const LOAD_SAFETY = 'load-delivery';
+
+// "count" keeps the number of samples of every Trend in the summary: a threshold on a tagged sub-metric without any
+// sample passes in k6 (p95 of nothing is 0), so build-slo.mjs refuses a threshold measured on 0 samples.
+const DEFAULT_TREND_STATS = ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'];
 const TREND = /^(http_req_duration|http_req_waiting|http_req_blocked|http_req_connecting|http_req_sending|http_req_receiving|http_req_tls_handshaking|iteration_duration)$/;
 const RATE = /^(http_req_failed|checks)$/;
 const COUNTER = /^(dropped_iterations|http_reqs|iterations|data_received|data_sent)$/;
+/** Metrics that carry only the scenario tag, never the journey tag of a request: column journey must be "*". */
+export const NO_JOURNEY_TAG = /^(dropped_iterations|iterations)$/;
 
 // ---------- target guard (same rule as scripts/check-target.mjs, without node:fs or URL) ----------
 const DEFAULT_PORT = { http: '80', https: '443', ws: '80', wss: '443' };
@@ -164,6 +175,8 @@ export function nfrThreshold(r) {
     if (r.unit !== 'count') throw new Error(`${r.id}: metric đếm dùng đơn vị count, bảng ghi "${r.unit}"`);
   } else throw new Error(`${r.id}: metric "${r.metric}" chưa hỗ trợ (thêm vào config.js khi cần)`);
   const journey = String(r.journey || '').trim();
+  if (!journey) throw new Error(`${r.id}: cột journey trống (tên tag journey của hành trình, hay * cho mọi request)`);
+  if (NO_JOURNEY_TAG.test(r.metric) && journey !== '*') throw new Error(`${r.id}: metric ${r.metric} chỉ mang tag scenario, không mang tag journey; cột journey phải là *`);
   const key = journey && journey !== '*' ? `${r.metric}{journey:${journey}}` : r.metric;
   return { key, expr: `${stat}${op}${Number(value.toFixed(6))}`, stat };
 }
@@ -213,6 +226,14 @@ export function loadRun({ env, targetsText, scenariosText, nfrText, report = [] 
   const main = buildScenario(row, shape);
   const { thresholds, trace, trendStats } = buildThresholds(parseNfr(nfrText), row, shape);
   const seconds = scenarioSeconds(main);
+  const planned = plannedIterations(main);
+  if (planned !== null) {
+    // Safety threshold of the load really delivered (arrival-rate shapes): too many dropped iterations fail the run.
+    const k = `dropped_iterations{scenario:${shape}}`;
+    const expr = `count<=${Math.floor(planned * LOAD_TOLERANCE.dropped)}`;
+    thresholds[k] = [...(thresholds[k] || []), expr];
+    trace[`${k} ${expr}`] = LOAD_SAFETY;
+  }
   for (const k of [`iterations{scenario:${shape}}`, `http_reqs{scenario:${shape}}`, `dropped_iterations{scenario:${shape}}`, ...report]) {
     if (!thresholds[k]) thresholds[k] = [];
   }
@@ -221,7 +242,8 @@ export function loadRun({ env, targetsText, scenariosText, nfrText, report = [] 
     shape,
     row,
     trace,
-    plannedIterations: plannedIterations(main),
+    plannedIterations: planned,
+    plannedSeconds: seconds,
     options: {
       scenarios: {
         [shape]: main,

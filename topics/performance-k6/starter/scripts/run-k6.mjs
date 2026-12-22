@@ -10,13 +10,18 @@
 // its notes column, as KEY=VALUE (example: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=500ms); --app-env=KEY=VALUE
 // adds or overrides one for a draft. --control=NFR-n marks a control run: it must end with k6 exit code 99 on a threshold
 // of NFR-n. An official run with a fault needs --control, and --control needs a fault.
-// Before Docker starts: the same checks as check-k6.mjs, the target guard (check-target.mjs), pinned digests.
+// Before Docker starts: the same checks as check-k6.mjs, the target guard (check-target.mjs), pinned digests; an official
+// run also needs the filled human gates (check-docs.mjs gateIssues: Chốt HITL #1, #2, and Duyệt pre-flight for every
+// shape but smoke) and a clean working tree for the files that decide the run (code_hash files).
 // Record run-<UTC>.json: commit, code_hash, image digests, environment set, container limits, docker stats samples
 // (stream mode), starting row counts of the database, scenario, planned / actual VU, iterations, requests,
 // dropped_iterations (absent from the k6 summary = 0), metrics by tag, thresholds with NFR id and value, server
 // histogram delta, k6 exit code; plus run-<UTC>.md (k6 summary) and run-<UTC>.log (k6 output).
-// Exit codes: 0 thresholds met (control run: red on the target NFR), 1 thresholds failed or control not red on target,
-// 2 bad input, 3 run error (Docker, system not ready, k6 exit code other than 0 / 99).
+// Exit codes: 0 thresholds met (control run: red on the target NFR), 1 thresholds failed, control not red on target,
+// canary abort or load not delivered, 2 bad input or gate closed, 3 run error (Docker, system not ready, k6 exit code
+// other than 0 / 99, no summary, threshold on 0 samples).
+// docker wait runs without blocking the event loop (dockerAsync), so the docker stats stream is read and timestamped
+// during the whole run; the record keeps the coverage of the samples (stats.coverage).
 // Docker is called through spawn without a shell (Windows-safe); the context comes from DOCKER_CONTEXT.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,8 +30,9 @@ import { fileURLToPath } from 'node:url';
 import { loadRun } from '../k6/lib/config.js';
 import { loadTargets, assertAllowed } from './check-target.mjs';
 import { checkK6 } from './check-k6.mjs';
+import { gateIssues } from './check-docs.mjs';
 import { STACK } from './lib/stack.mjs';
-import { docker, composeImages, isPinned, sampleStats, summarizeStats, containerLimits, imageDigests, readText } from './lib/docker.mjs';
+import { docker, dockerAsync, composeImages, isPinned, sampleStats, summarizeStats, statsCoverage, containerLimits, imageDigests, readText } from './lib/docker.mjs';
 import { runId as makeRunId, exitMeaning, codeHash, listFiles, promHistogram, histDelta, extractK6, outcome } from './lib/run-record.mjs';
 
 export function parseArgs(argv) {
@@ -143,6 +149,14 @@ async function main() {
   if (faultErr) fail(2, `run-k6: ${faultErr}`);
   a.appEnv = fault;
   if (a.control && !Object.values(run.trace).some((ids) => ids.split(';').includes(a.control))) fail(2, `--control=${a.control}: ${a.scn} không chấm NFR này (cột nfr_ids)`);
+  const files = ['docker-compose.yml', 'qa-targets.json', 'scripts/run-k6.mjs', ...listFiles(ROOT, 'k6'), ...listFiles(ROOT, 'scripts/lib'),
+    `qa-runs/${a.feature}/nfr.csv`, `qa-runs/${a.feature}/scenarios.csv`];
+  const git = gitFacts(files);
+  if (a.official) {
+    const gates = gateIssues({ root: ROOT, feature: a.feature, hitl1: true, hitl2: true, preflight: run.shape !== 'smoke' });
+    if (gates.length) fail(2, `run-k6: cổng của người chưa mở cho lần chạy chính thức ${run.shape}:\n${gates.map((x) => `  ${x}`).join('\n')}`);
+    if (git.dirty === true) fail(2, 'run-k6: file quyết định lần chạy (k6/, scripts/lib/, nfr.csv, scenarios.csv, compose) có thay đổi chưa commit; commit trước lần chạy chính thức (PF-07)');
+  }
   const images = composeImages(readText(rel(STACK.composeFile)) ?? '');
   for (const s of Object.values(STACK.services)) if (!isPinned(images[s])) fail(2, `${STACK.composeFile}: ảnh của dịch vụ ${s} chưa ghim digest (@sha256:…)`);
   if (docker(['version', '--format', '{{.Server.Version}}']).code !== 0) fail(3, 'Docker không chạy (kiểm DOCKER_CONTEXT và Docker Desktop)');
@@ -177,10 +191,10 @@ async function main() {
   if (start.code !== 0) fail(3, `Không khởi động được k6: ${start.stderr.trim()}`);
   const sampler = sampleStats([STACK.containers.app, STACK.containers.db, STACK.containers.k6]);
   const limits = Object.fromEntries(Object.values(STACK.containers).map((c) => [c, containerLimits(c)]));
-  const waited = docker(['wait', STACK.containers.k6], { timeoutMs: 6 * 3600 * 1000 });
+  const waited = await dockerAsync(['wait', STACK.containers.k6], { timeoutMs: 6 * 3600 * 1000 });
   const samples = sampler.stop();
   const finished = new Date();
-  const exitCode = Number(waited.stdout.trim());
+  const exitCode = waited.code === 0 && /^\d+$/.test(waited.stdout.trim()) ? Number(waited.stdout.trim()) : -1;
   const logs = docker(['logs', STACK.containers.k6]);
   docker(['rm', '-f', STACK.containers.k6]);
   const histAfter = await serverHist(cfg);
@@ -190,8 +204,6 @@ async function main() {
   if (summaryText && /"setup_data"|Token [A-Za-z0-9]{16}/.test(summaryText)) fail(3, 'summary.json còn setup_data hay token: không ghi kết quả (kiểm k6/lib/summary.js)');
   const summary = summaryText ? JSON.parse(summaryText) : null;
   const k6 = summary ? extractK6(summary, run.trace, run.shape) : { counts: null, thresholds: [], metrics: {}, duration_s: null };
-  const files = ['docker-compose.yml', 'qa-targets.json', 'scripts/run-k6.mjs', ...listFiles(ROOT, 'k6'), ...listFiles(ROOT, 'scripts/lib'),
-    `qa-runs/${a.feature}/nfr.csv`, `qa-runs/${a.feature}/scenarios.csv`];
   const sc = run.options.scenarios[run.shape];
   const record = {
     run_id: id,
@@ -202,14 +214,14 @@ async function main() {
     scenario: { ...run.row, executor_options: sc },
     started_at: started.toISOString(),
     finished_at: finished.toISOString(),
-    ...gitFacts(files),
+    ...git,
     code_hash: codeHash(ROOT, files),
     images: Object.fromEntries(Object.entries(STACK.services).map(([k, s]) => [k, { ref: images[s], local_digests: imageDigests(images[s]) }])),
     env: { k6: k6Env, app: a.appEnv },
     limits,
     db_start: dbStart,
-    stats: { mode: 'docker stats stream', per_container: summarizeStats(samples), samples: samples.map((s) => [s.name, s.t - started.getTime(), s.cpu_pct, s.mem_mib]) },
-    planned: { vus_pre: sc.preAllocatedVUs ?? sc.vus, vus_max: sc.maxVUs ?? sc.vus, iterations: run.plannedIterations },
+    stats: { mode: 'docker stats stream', per_container: summarizeStats(samples), coverage: statsCoverage(samples, started.getTime(), finished.getTime()), samples: samples.map((s) => [s.name, s.t - started.getTime(), s.cpu_pct, s.mem_mib]) },
+    planned: { vus_pre: sc.preAllocatedVUs ?? sc.vus, vus_max: sc.maxVUs ?? sc.vus, iterations: run.plannedIterations, seconds: run.plannedSeconds },
     actual: k6.counts,
     k6_duration_s: k6.duration_s,
     thresholds: k6.thresholds,
@@ -218,7 +230,7 @@ async function main() {
     k6_exit_code: exitCode,
     k6_exit_meaning: exitMeaning(exitCode),
   };
-  record.outcome = outcome({ exitCode, thresholds: k6.thresholds, controlNfr: a.control });
+  record.outcome = outcome({ exitCode, thresholds: k6.thresholds, controlNfr: a.control, hasSummary: Boolean(summary) });
   const dest = a.official ? path.join(fdir, 'run-results') : rel('test-results', 'k6-draft', a.feature);
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(path.join(dest, `${id}.json`), `${JSON.stringify(record, null, 2)}\n`);
@@ -231,9 +243,10 @@ async function main() {
   const c = k6.counts ?? {};
   console.log(`${id} ${record.mode}/${record.role} ${a.scn}: k6 exit ${exitCode} (${record.k6_exit_meaning}), outcome ${record.outcome}; `
     + `iterations ${c.main_iterations ?? '-'}/${run.plannedIterations ?? '-'} kế hoạch, dropped ${c.dropped_iterations ?? '-'}, reqs ${c.http_reqs ?? '-'}`
+    + `; docker stats ${samples.length} mẫu, phủ ${Object.entries(record.stats.coverage).map(([n, x]) => `${n} ${x.coverage_pct}%`).join(', ') || '-'}`
     + `${failed.length ? `; hỏng: ${failed.join('; ')}` : ''} -> ${path.relative(ROOT, dest).split(path.sep).join('/')}/${id}.json`);
   const ok = record.outcome === 'thresholds-ok' || record.outcome === 'control-red-on-target';
-  const bad = record.outcome === 'thresholds-failed' || record.outcome.startsWith('control-');
+  const bad = ['thresholds-failed', 'canary-abort', 'load-not-delivered'].includes(record.outcome) || record.outcome.startsWith('control-');
   process.exit(ok ? 0 : bad ? 1 : 3);
 }
 

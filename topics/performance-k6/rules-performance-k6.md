@@ -32,20 +32,21 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 
 ### PF-08. Không nới threshold để xanh
 - **Quy tắc**:
-  - Nới threshold hay NFR là đổi oracle (C-48): cần lý do nghiệp vụ, người duyệt quyết ở phiếu cổng, ghi vào `q-and-a.md` và sửa dòng `nfr.csv` kèm ngày duyệt mới; không nới để che hồi quy hay để lần chạy thoát 0.
-  - Không xoá, không đổi biểu thức threshold trong script mà `nfr.csv` không đổi theo; không bỏ `abortOnFail` đã duyệt.
+  - Nới threshold hay NFR là đổi oracle (C-48): cần lý do nghiệp vụ, người duyệt quyết ở phiếu cổng, ghi quyết định kèm ngày và người duyệt vào `q-and-a.md`, rồi sửa dòng `nfr.csv` (bảng không có cột ngày; ngày duyệt nằm ở `q-and-a.md`); không nới để che hồi quy hay để lần chạy thoát 0.
+  - Threshold chỉ sinh từ `nfr.csv`; không viết, xoá hay đổi threshold trong script; không đổi ngưỡng an toàn của canary hay của tải thật để lần chạy đi tiếp.
 - **Vì sao**: threshold bị nới dần qua từng lần sửa thì ứng dụng chậm hơn mà lần chạy vẫn xanh; cùng nguyên tắc với C-48.
-- **Kiểm bằng**: máy: `check-k6` báo ngưỡng khác `nfr.csv`; `git diff` của `nfr.csv` và script ở review; qa-reviewer CK-PF-11.
+- **Kiểm bằng**: máy: `check-k6` K6-2 báo threshold viết tay trong hành trình, K6-3 báo dòng `nfr.csv` chưa duyệt; `git diff` của `nfr.csv`, `k6/lib/config.js` và `q-and-a.md` ở review; qa-reviewer CK-PF-11.
 - **Hiệu lực**: Bắt buộc cho phần "nới là đổi oracle, người duyệt quyết" (C-48); Khuyến nghị cho máy kiểm
 - **Nguồn**: C-48; P PW-07; hướng dẫn QA v0.2 PF-08
 
 ### PF-06. Kết quả theo từng NFR, không theo "lần chạy xanh"
 - **Quy tắc**:
   - Bảng SLO (`slo.md`, sinh bằng `npm run slo -- <feature>`) ghi mỗi NFR: kịch bản, các lần chạy, min / trung vị / max, kết luận đạt (≥ 3 lần đạt và ca đối chứng đã đỏ), không đạt (≥ 3 lần hỏng), chưa kết luận (1–2 lần hỏng), chưa đủ bằng chứng (dưới 3 lần), N/A (chưa đo); cột baseline, ca đối chứng, lần chạy chính thức.
+  - Chỉ lần chạy hợp lệ được tính: kết cục đúng, đủ tải và thời lượng kế hoạch, không phải smoke hay `ci`, cây làm việc sạch, cùng dấu vân tay, không bị loại có nhãn; threshold không có mẫu nào không tính; lần không tính được liệt kê kèm lý do (luật ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 4, `build-slo`).
   - "k6 thoát 0" không phải kết luận: một lần chạy có nhiều NFR, thoát 0 có thể vì thiếu threshold. NFR chưa đo ghi N/A, không tính vào tỉ lệ đạt (C-15).
   - Báo cáo có bảng phủ endpoint × loại test; phần chưa phủ ghi ở mục "Cải tiến trong tương lai" của báo cáo hoàn tất.
 - **Vì sao**: kết quả theo QC (C-13); đồ án một feature dễ bị đọc là phủ hết nếu không ghi phần chưa phủ.
-- **Kiểm bằng**: máy: `build-slo` không ghi "đạt" cho NFR không có lần chạy; qa-reviewer CK-PF-12, CK-PF-16.
+- **Kiểm bằng**: máy: `build-slo` không ghi "đạt" cho NFR không có lần chạy hợp lệ, test đơn vị có ca đỏ cho từng loại lần chạy không hợp lệ; qa-reviewer CK-PF-12, CK-PF-16.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: P C-13, C-15; quyết định chủ kit 36; hướng dẫn QA v0.2 PF-06
 
@@ -63,11 +64,11 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 
 ### PF-10. Cổng pre-flight và tiêu chí dừng khẩn
 - **Quy tắc**:
-  - Trước lần chạy chính thức đầu tiên lớn hơn smoke, và mỗi khi khung giờ, môi trường hay hình tải đổi, `pre-flight.md` ghi: mục tiêu, kịch bản sẽ chạy, khung giờ, ngân sách phút máy, người liên hệ, tiêu chí dừng tự động và dừng tay; người duyệt ghi dòng `Duyệt pre-flight`.
-  - Dừng tự động bằng threshold có `abortOnFail` kèm `delayAbortEval` (gom đủ mẫu trước khi xét), trên tỉ lệ lỗi và trên kịch bản canary: 1 VU gọi đều một endpoint rẻ của hệ thống (kiểm sức khoẻ) song song với tải chính, threshold riêng theo tag `scenario`.
+  - Trước lần chạy chính thức đầu tiên lớn hơn smoke, và mỗi khi khung giờ, môi trường hay hình tải đổi, `pre-flight.md` (khung ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5) ghi: mục tiêu, kịch bản sẽ chạy, khung giờ, ngân sách phút máy, người liên hệ, tiêu chí dừng tự động và dừng tay; người duyệt điền dòng `Duyệt pre-flight`.
+  - Dừng tự động bằng kịch bản canary: 1 VU gọi đều một endpoint rẻ của hệ thống (kiểm sức khoẻ) song song với tải chính, threshold riêng theo tag `scenario` có `abortOnFail` kèm `delayAbortEval` (gom đủ mẫu trước khi xét); ngưỡng canary cố định trong code mẫu, không qua `nfr.csv`.
   - Hết khung giờ hay chạm tiêu chí: dừng, lưu kết quả, đưa môi trường về trạng thái gốc (C-45).
 - **Vì sao**: tải lớn chặn người khác dùng chung máy hay môi trường; `abortOnFail` dừng ngay khi threshold hỏng, thiếu `delayAbortEval` thì có thể dừng trước khi đủ mẫu; canary tách tín hiệu "hệ thống còn trả lời" khỏi số đo của hành trình chính.
-- **Kiểm bằng**: orchestrator kiểm dòng `Duyệt pre-flight` trước lần chạy; `check-k6` báo `abortOnFail` thiếu `delayAbortEval`; qa-reviewer CK-PF-10.
+- **Kiểm bằng**: máy: `run-k6 --official` hình khác smoke dừng mã 2 khi `Duyệt pre-flight` chưa điền, `check-docs` luật 6; test đơn vị của `config.js` kiểm canary có `abortOnFail` kèm `delayAbortEval`; qa-reviewer CK-PF-10.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: O k6 thresholds (`abortOnFail`, `delayAbortEval`), tags (`scenario`); C-45; K (ý của kit: canary); hướng dẫn QA v0.2 PF-10
 
@@ -80,7 +81,7 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
   - Phiên bản hệ thống được test lấy không qua request tới đích: so digest đã ghim với digest của tag phiên bản trên registry; nhãn ảnh rỗng thì ghi "nhãn ảnh không có phiên bản".
   - Hai lần chạy chỉ được so khi dấu vân tay môi trường khớp; khác thì là môi trường mới, cần baseline mới.
 - **Vì sao**: một biến môi trường hay cấu hình runtime đổi số đo nhiều lần (LPF-01); kết quả gắn với máy chỉ dùng được khi biết máy đó ra sao (C-04, C-05).
-- **Kiểm bằng**: máy: `run-k6.mjs` ghi các trường; `build-slo` từ chối gộp lần chạy khác dấu vân tay; qa-reviewer CK-PF-07.
+- **Kiểm bằng**: máy: `run-k6.mjs` ghi các trường, `--official` dừng khi file quyết định lần chạy chưa commit; `build-slo` chỉ tính lần chạy cùng dấu vân tay (`code_hash`, digest ảnh, giới hạn container) với lần baseline hợp lệ mới nhất, lần khác dấu và lần `dirty` ghi "không tính" kèm lý do; qa-reviewer CK-PF-07.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: P C-04, C-05; B `.claude/agents/executor.md` bước 1 (ghi `meta.json`, kiểm trước khi chạy); LPF-01; hướng dẫn QA v0.2 PF-07
 
@@ -119,11 +120,12 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 
 ### PF-05. Threshold là oracle; check phải có threshold trên `checks`; oracle phải đỏ được
 - **Quy tắc**:
-  - Mỗi NFR có threshold tương ứng theo tag (`http_req_duration{name:<tên>}`); mỗi check quan trọng có threshold trên `checks` (hay check có tag); check đọc nội dung nghiệp vụ của phản hồi, không chỉ mã 200.
+  - Mỗi NFR có threshold theo tag `journey` (`http_req_duration{journey:<hành trình>}`, sinh từ `nfr.csv`); giá trị `journey` phải là tag có trong hành trình, vì threshold trên metric con không có mẫu vẫn đạt; mỗi check quan trọng có dòng NFR trên `checks`; check đọc nội dung nghiệp vụ của phản hồi, không chỉ mã 200.
   - Không có khoá threshold lặp cho một metric; nhiều ngưỡng thì để mảng dưới một khoá.
   - Ca đối chứng: trước lần chạy chính thức đầu tiên, làm chậm và làm lỗi có chủ đích bằng cơ chế của chính hệ thống (biến môi trường làm chậm, tỉ lệ lỗi) và thấy k6 thoát mã 99 đúng threshold dự kiến; thoát mã khác (105 bị dừng, 107, 108 lỗi script) không tính là đỏ đúng.
+  - Mỗi NFR đã duyệt cần ≥ 1 ca đối chứng hợp lệ đỏ đúng threshold của NFR đó; một lần đối chứng tính cho mọi NFR có threshold đỏ trong lần đó (ví dụ: làm chậm kèm ít VU làm đỏ cả độ trễ lẫn `dropped_iterations`; làm lỗi theo tỉ lệ làm đỏ `checks`, `http_req_failed`).
 - **Vì sao**: check hỏng không làm lần chạy thất bại; khoá threshold lặp bị bỏ qua không báo; test không fail được là vô dụng (C-02, lời dặn 4).
-- **Kiểm bằng**: máy: `check-k6` (khoá lặp, check không có threshold trên `checks`); kết quả ca đối chứng trong `run-results/`; qa-reviewer CK-PF-06.
+- **Kiểm bằng**: máy: `check-k6` (K6-1 khoá lặp, K6-4 check không có threshold trên `checks`, K6-6 `journey` không có trong hành trình); kết cục `control-red-on-target` trong `run-results/`, dòng "NFR đã duyệt chưa có ca đối chứng đỏ" của `slo.md`; qa-reviewer CK-PF-06.
 - **Hiệu lực**: Bắt buộc cho ca đối chứng (C-02); Khuyến nghị cho phần còn lại
 - **Nguồn**: O k6 thresholds, checks; mã thoát 99 từ mã nguồn k6 v2.4.0 (`errext/exitcodes`) và ghi chú phát hành v2.0.0; P C-02, lời dặn 4; hướng dẫn QA v0.2 PF-05
 

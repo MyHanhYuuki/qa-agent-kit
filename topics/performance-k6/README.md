@@ -39,14 +39,131 @@ Tài liệu và code mẫu của topic kiểm thử hiệu năng phía máy ch�
 ├── docs/ke-hoach-kiem-thu.md, ai-log.md
 ├── qa-targets.json, docker-compose.yml   # đích được phép; hệ thống được test ghim digest
 ├── k6/journeys/, k6/lib/, k6/data/ # hành trình, thư viện chung, dữ liệu
+├── qa-runs/step0-smoke/            # feature khung của bước 0 (smoke nháp, kiểm âm)
 ├── qa-runs/<feature>/              # intake, requirement, nfr.csv, workload-model, scenarios.csv,
-│                                   # pre-flight, q-and-a, triage, defects, slo.md, reviews/
-├── run-results/                    # run-<UTC>.json của lần chạy chính thức
+│                                   # pre-flight, q-and-a, triage, defects, slo.md, reviews/,
+│                                   # run-results/ (run-<UTC>.json của lần chạy chính thức)
 ├── scripts/                        # run-k6, check-k6, build-slo, check-docs, check-target
 └── tests/unit/                     # test đơn vị của script (node --test)
 ```
 
 Cây đầy đủ và tên file chính xác: [tooling-performance-k6.md](tooling-performance-k6.md) mục 2.
+
+## Agent của topic
+
+Sơ đồ cho thấy agent của từng bước theo bảng vai ([pipeline-performance-k6.md](pipeline-performance-k6.md) mục 3), file chính mỗi agent ghi, cổng của người và vòng soát của qa-reviewer. Hình khối: chữ nhật = orchestrator, agent theo bước; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = luật do orchestrator, máy kiểm áp; hình bình hành = file.
+
+```mermaid
+flowchart TD
+    OR["orchestrator<br/>/qa-orchestrator"]
+    S0A["[0a] intake"]
+    F0[/"intake.md, q-and-a.md,<br/>cho phép tải"/]
+    H0{"HITL #0: chủ hệ thống<br/>đích, phạm vi, cho phép tải"}
+    S1["[1] test-design"]
+    F1[/"nfr.csv, workload-model.md,<br/>spec-review, q-and-a"/]
+    H1{"HITL #1: người duyệt<br/>số nghiệp vụ, NFR, ngưỡng"}
+    S2["[2] test-impl"]
+    F2[/"scenarios.csv, test-data.md"/]
+    H2{"HITL #2: QA lead<br/>kịch bản, ngân sách phút máy"}
+    S3["[3] script-gen-k6<br/>smoke, ca đối chứng nháp"]
+    F3[/"k6/journeys/hành-trình.js"/]
+    GD{{"Luật trước lần chạy chính thức<br/>check:k6, ca đối chứng nháp đỏ"}}
+    HP{"Pre-flight: chủ hệ thống, QA lead<br/>khung giờ, tiêu chí dừng"}
+    S4["[4] executor-k6<br/>smoke, đối chứng, baseline ×3, loại khác"]
+    FR[/"run-results/run-UTC.json,<br/>triage.md"/]
+    S5["[5] script-gen-k6<br/>khi có script-issue"]
+    H3{"HITL #3: QA lead<br/>bug, severity, spec-gap"}
+    S6["[6] bug-reporter"]
+    F6[/"defects.md"/]
+    F7[/"slo.md"/]
+    QR(["qa-reviewer: sau mỗi bước, [8], [9]<br/>họ chung, CK-PF"])
+    HC{"Cổng commit / push<br/>chủ repo"}
+    OR -- "gọi theo bước" --> S0A
+    S0A --> F0 --> H0 --> S1 --> F1 --> H1 --> S2 --> F2 --> H2 --> S3 --> F3 --> GD
+    GD -- "smoke chính thức" --> S4
+    GD -- "lớn hơn smoke" --> HP -- "đã duyệt" --> S4
+    S4 --> FR
+    S4 -. "script-issue" .-> S5
+    S5 -. "script đã sửa, smoke nháp lại" .-> S4
+    FR -- "vượt ngưỡng ≥ 3 lần" --> H3 --> S6 --> F6
+    F6 -- "[7] orchestrator: npm run slo" --> F7
+    OR -- "gọi soát đầu ra" --> QR
+    QR -. "Phải làm lại, tối đa 1 lần" .-> OR
+    F7 -- "[8] review cuối" --> QR
+    QR -- "review-final.md" --> HC
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class OR,S0A,S1,S2,S3,GD,S4,S5,S6 agent
+    class QR review
+    class H0,H1,H2,HP,H3,HC human
+    class F0,F1,F2,F3,FR,F6,F7 file
+```
+
+Đọc sơ đồ:
+
+- Pre-flight là cổng của người theo bảng cổng ([pipeline-performance-k6.md](pipeline-performance-k6.md) mục 5.1); smoke chính thức chạy trước nó, mọi lần chạy chính thức lớn hơn smoke chờ dòng `Duyệt pre-flight` đã điền, `run-k6.mjs --official` kiểm lại nhãn này (PF-10).
+- Topic không có healer: vòng `[5]` là script-gen-k6 sửa script, tối đa 2 vòng mỗi kịch bản (pipeline mục 3).
+- Bước 7 không có dòng riêng trong bảng vai ngoài orchestrator: `slo.md` sinh bằng `npm run slo`, chỉ từ lần chạy chính thức hợp lệ ([tooling-performance-k6.md](tooling-performance-k6.md) mục 4).
+- Luồng đầy đủ, quy đổi số nghiệp vụ → VU, một lần chạy, thứ tự loại test: pipeline mục 2; việc cấm của từng agent: mục 3.
+
+## Cấu trúc vận hành
+
+Sơ đồ cho thấy những gì chạy trên máy trong một lần chạy chính thức: phiên AI, script, máy kiểm, k6 và hệ thống được test trong Docker, kết quả. Hình khối: hình thoi = người; chữ nhật = phiên AI, script, container đang chạy; lục giác = máy kiểm (cho qua hay chặn); bo tròn = kiểm tra trên CI; hình bình hành = file, thư mục; subgraph = máy, Docker, repo, CI.
+
+```mermaid
+flowchart LR
+    NG{"Người duyệt<br/>HITL, pre-flight, commit / push"}
+    subgraph MAY["Máy chạy test"]
+        AI["Phiên Claude Code<br/>/qa-orchestrator, agent"]
+        subgraph REPO["Repo đồ án"]
+            RK["npm run k6: run-k6.mjs<br/>--draft / --official, docker stats"]
+            SLO["npm run slo: build-slo.mjs"]
+            GK{{"check-k6, check-target,<br/>nhãn duyệt, digest"}}
+            QT[/"qa-targets.json, docker-compose.yml"/]
+            CSV[/"qa-runs/feature/:<br/>nfr.csv, scenarios.csv"/]
+            OUT[/"qa-runs/feature/:<br/>run-results/, slo.md"/]
+        end
+        subgraph DK["Docker"]
+            K6["k6 2.4.0, ảnh ghim digest<br/>chỉ mạng sut (internal)"]
+            SUT["Hệ thống được test, ảnh ghim digest<br/>cổng trên 127.0.0.1"]
+            DB["Cơ sở dữ liệu, ảnh ghim digest<br/>không mở cổng"]
+        end
+    end
+    subgraph CI["CI: checks.yml"]
+        CK(["lint, test, check:k6, check:docs,<br/>slo khớp bản commit"])
+    end
+    NG -- "duyệt, quyết định" --> AI
+    AI -- "chạy" --> RK
+    AI -- "chạy" --> SLO
+    CSV -- "NFR đã duyệt, kịch bản" --> RK
+    RK -- "kiểm trước Docker" --> GK
+    QT -- "đích, ảnh" --> GK
+    GK -- "đạt: dựng lại môi trường,<br/>docker compose run" --> K6
+    K6 -- "mạng sut: qp-app:3333" --> SUT
+    SUT --> DB
+    RK -- "ghi run-UTC.json" --> OUT
+    SLO -- "đọc run-results/, ghi slo.md" --> OUT
+    CK -. "đọc file đã commit,<br/>không tạo tải" .-> OUT
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class AI,RK,SLO,GK,K6,SUT,DB agent
+    class CK review
+    class NG human
+    class QT,CSV,OUT file
+```
+
+Đọc sơ đồ:
+
+- `run-k6.mjs` không đạt điều kiện (máy kiểm, đích, digest, nhãn duyệt, cây làm việc sạch ở lần chính thức) thì không khởi động Docker, không có request nào tới đích; `/ready`, `/metrics` lấy qua `127.0.0.1` cũng qua máy kiểm đích (PF-02).
+- k6 chỉ nối mạng `sut` có `internal: true` chung với ứng dụng, nên request tới host khác hỏng lúc chạy; ứng dụng nối thêm mạng mặc định để tới cơ sở dữ liệu và mở cổng ([tooling-performance-k6.md](tooling-performance-k6.md) mục 3).
+- Lần chạy chính thức dựng lại ứng dụng và cơ sở dữ liệu kèm volume trước khi chạy; lần nháp `--draft` dùng lại môi trường đang chạy và ghi `test-results/k6-draft/`, không vào `qa-runs/` (tooling mục 4).
+- CI không tạo tải: dựng lại `slo.md` từ kết quả đã commit và so với bản commit (PF-13).
 
 ## File
 
@@ -121,4 +238,5 @@ Thứ tự đọc dạng danh sách:
 ## Nguồn
 
 - Khuôn file: `topics/README.md` của kit (chỉ ở kit) mục "Khuôn file của một topic"; dàn ý theo hướng dẫn PM v0.2 mục 2.2 và hướng dẫn QA v0.2 mục 4 (bản lưu ở `reviews/`, chỉ ở kit); quyết định chủ kit 27, 36 → 39.
+- Sơ đồ agent và vận hành: bảng vai, thẻ bước và bảng cổng ở pipeline mục 3 → 5; tooling mục 3, 4; code mẫu (`run-k6.mjs`, `build-slo.mjs`, `docker-compose.yml`, `.github/workflows/checks.yml`).
 - File hoãn (hướng dẫn tự động hoá, kế hoạch test mẫu, khung requirement riêng): `BACKLOG.md` của kit (chỉ ở kit), BL-57.

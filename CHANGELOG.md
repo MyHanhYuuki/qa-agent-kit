@@ -33,26 +33,26 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Bài học topic web-api-playwright | 23 | `LPW-01` → `LPW-23`; LPW-15 thêm dòng **Lặp lại**; +6 ở đợt bài học đồ án W (LPW-16 → LPW-21); +2 ở đợt bài học đồ án S (LPW-22, LPW-23) |
 | Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
 | Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
-| Sơ đồ theo topic web-api-playwright | 9 | trong `topics/web-api-playwright/` |
+| Sơ đồ theo topic web-api-playwright | 11 | +2 sơ đồ README (agent, vận hành); trong `topics/web-api-playwright/` |
 | Quy tắc topic security-web-api | 15 | `SEC-01` → `SEC-15` (cụm 8a) |
 | Bài học topic security-web-api | 3 | `LSEC-01` → `LSEC-03` (đợt bài học đồ án S); khung ở cụm 8a |
 | Agent theo topic security-web-api | 8 | nhãn **Agent tham gia**, gồm `executor-zap` (cụm 8a) |
 | Họ checklist theo topic security-web-api | 1 | `CK-SEC` (cụm 8a) |
-| Sơ đồ theo topic security-web-api | 4 | trong `topics/security-web-api/` (cụm 8a) |
+| Sơ đồ theo topic security-web-api | 6 | +2 sơ đồ README (agent, vận hành); trong `topics/security-web-api/` (cụm 8a) |
 | Quy tắc topic performance-k6 | 15 | `PF-01` → `PF-15` (cụm 8b) |
 | Bài học topic performance-k6 | 2 | `LPF-01`, `LPF-02` (cụm 8b) |
 | Agent theo topic performance-k6 | 7 | nhãn **Agent tham gia**, gồm `script-gen-k6`, `executor-k6` (cụm 8b) |
 | Họ checklist theo topic performance-k6 | 1 | `CK-PF` (cụm 8b) |
-| Sơ đồ theo topic performance-k6 | 5 | trong `topics/performance-k6/` (cụm 8b) |
+| Sơ đồ theo topic performance-k6 | 7 | +2 sơ đồ README (agent, vận hành); trong `topics/performance-k6/` (cụm 8b) |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
-| Sơ đồ Mermaid | 28 | +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
+| Sơ đồ Mermaid | 34 | +2 sơ đồ README của topic performance-k6; +4 sơ đồ README (agent, vận hành) của topic `web-api-playwright`, `security-web-api`; +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
 | Mục checklist của qa-reviewer | 129 | +16 ở cụm 8b (`CK-PF-01` → `16`); +13 ở cụm 8a (`CK-SEC-01` → `13`); +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
 | Họ mã checklist của qa-reviewer | 17 | +1 ở cụm 8b (`CK-PF`); +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 12 | +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 3 | cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 157 | +40 ở cụm 8b (topic `performance-k6`: 9 file tài liệu, 28 file code mẫu; 2 agent, 1 lệnh); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
+| File trong kit | 160 | +43 ở cụm 8b và vòng sửa (topic `performance-k6`, 2 agent, 1 lệnh, biên bản soát); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W |
 
 **Thêm**
 
@@ -342,7 +342,7 @@ Topic kiểm thử hiệu năng phía máy chủ bằng k6 v2.4.0 trong Docker, 
 
 - **Số liệu** (`node tools/check-kit.mjs --stats`): quy tắc topic `PF-01` → `PF-15`, bài học `LPF-01`, `02`, `CK-PF-01` → `16`; agent 12 (+2), lệnh điều phối 3 (+1), sơ đồ Mermaid 28 (+5), file trong kit 157 (+40); quyết định chủ kit 37 → 39; BACKLOG 60 mục (+4: BL-57 → BL-60)
 - **Chạy thử** (QuickPizza cục bộ, `127.0.0.1:3333`): smoke chính thức 1 VU 30 giây, k6 thoát 0, p95 100 ms; ca đối chứng làm chậm `POST /api/pizza` 500 ms, k6 thoát 99 đúng threshold của NFR được chọn (p95 611,7 ms); load 20 iteration/giây × 1 phút, 0 iteration rơi, p95 112,5 ms, CPU máy tạo tải ≤ 9 %; ca làm lỗi 20 % (nháp) làm threshold `checks` hỏng. Bảng SLO ghi "chưa đủ bằng chứng" khi baseline chưa đủ 3 lần. Không có token hay `setup_data` trong file kết quả
-- **Copy thử**: `kickoff-copy.mjs --topic=performance-k6` (64 file, topic không có topic nền); `npm ci`, lint, 38 test đơn vị (`node --test`) pass; `check-kit --project` 0 Lỗi. Bản copy và container đã xoá
+- **Copy thử**: `kickoff-copy.mjs --topic=performance-k6` (60 file, topic không có topic nền); `npm ci`, lint, 38 test đơn vị (`node --test`) pass; `check-kit --project` 0 Lỗi. Bản copy và container đã xoá
 - **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` 31/31 sơ đồ hợp lệ
 
 **Thêm**
@@ -357,6 +357,27 @@ Topic kiểm thử hiệu năng phía máy chủ bằng k6 v2.4.0 trong Docker, 
 - Agent `test-impl`, `bug-reporter`: câu chỉ đúng cho web viết lại cho mọi topic.
 - `tools/check-kit.mjs` K22: bỏ qua test đơn vị `tests/unit/*.test.mjs` như `*.unit.ts` (test máy kiểm đích phải nêu host ngoài danh sách).
 - `core/rules-core.md`: link tới file tooling của topic web thành tên trong dấu `…` (gãy ở đồ án không có topic web).
+
+### Vòng sửa sau soát cụm 8b; sơ đồ agent và vận hành ở README topic (2026-12-23)
+
+Lượt soát duy nhất của topic `performance-k6` (project-manager và qa-reviewer; R8B-01 → R8B-14: Nghiêm trọng 1, Lớn 9, Nhỏ 4) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8b.md`, bảng "Xử lý sau review". Cùng đợt: README của mọi topic có hai sơ đồ chuẩn.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 160 (+1 biên bản soát, +2 file feature mẫu); sơ đồ Mermaid 34 (+6 sơ đồ README: web, bảo mật, hiệu năng mỗi topic 2); BACKLOG: BL-52 nhận
+- **Chạy thử** (QuickPizza cục bộ): load nháp 150 giây, 20 iteration/giây: 3001/3000 iteration, 0 rơi, p95 107,6 ms; 897 mẫu `docker stats` phủ 98,6 % thời gian chạy (trước khi sửa: dừng sau khoảng 1 phút); kiểm âm làm chậm endpoint của kịch bản canh: k6 thoát 99, kết quả `canary-abort`; lần chạy chính thức thiếu nhãn duyệt dừng mã 2 trước khi bật Docker; hai ca đối chứng (làm chậm, làm lỗi 20 %) đều đỏ đúng NFR. Container, mạng, volume đã xoá
+- **Copy thử**: `kickoff-copy.mjs --topic=performance-k6` (62 file); `npm ci`, 50 test đơn vị pass (+12, mỗi ca phá của lượt soát một test); `check-kit --project` 0 Lỗi
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` hợp lệ toàn bộ
+
+**Thêm**
+
+- README của `web-api-playwright`, `security-web-api`, `performance-k6`: mục "Agent của topic" (agent theo bước, file đọc ghi, cổng của người, vòng soát) và "Cấu trúc vận hành" (máy, repo, Docker, đích được phép, nơi ghi kết quả, CI); khuôn README ở `topics/README.md` và `doc-standard-core.md` mục 11 đòi hai mục này; sơ đồ ở `agents/README.md` ghi là ví dụ của topic web.
+- Code mẫu hiệu năng: kết luận của bảng SLO chỉ tính lần chạy hợp lệ (kết quả, mã thoát, iteration thật so kế hoạch, iteration rơi ≤ 1 %, dấu vân tay khớp baseline, metric có mẫu); kết quả `canary-abort`, `load-not-delivered`, `empty-metric`; lệnh loại lần chạy kèm nhãn và lý do; luật `check-k6` K6-6 (tag hành trình khớp `nfr.csv`); mạng Docker `internal` cho k6; `run-k6 --official` kiểm nhãn HITL #1, HITL #2, pre-flight và file chưa commit trước khi chạy; khung `pre-flight.md`; feature mẫu `step0-smoke` cho smoke bước 0.
+
+**Sửa**
+
+- `build-slo`, `run-record`, `config`, `check-k6`, `docker` (lấy mẫu không chặn), luật host với URL có biểu thức (R8B-01 → 05, 07).
+- Agent `script-gen-k6`, `executor-k6`, PF-05, PF-07, PF-08, PF-10, lệnh điều phối, sơ đồ một lần chạy: khớp code mẫu; một ca đối chứng tính cho mọi NFR mà nó làm đỏ, mỗi NFR đã duyệt cần ít nhất một ca (R8B-06, 08, 09, 10).
+- `tools/check-kit.mjs`: K22 chỉ bỏ qua test đơn vị của máy kiểm đích (BL-52 nhận); K21 chỉ bỏ thư mục bỏ qua của topic của đồ án; bảng copy ở `AGENTS.md`, `kickoff-checklist-core.md` trỏ nhãn **Agent tham gia** (R8B-11, 13).
+- CI của code mẫu bắt `slo.md` mới chưa commit; giấy phép PostgreSQL, phiên bản Compose đã chạy, định nghĩa phân vị (R8B-12, 14).
 
 ## v0.1.0 (2026-12-13)
 

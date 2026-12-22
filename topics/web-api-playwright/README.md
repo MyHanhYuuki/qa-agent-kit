@@ -44,6 +44,113 @@ Tài liệu và code mẫu của topic test web và REST API bằng Playwright +
 
 Cây chi tiết và lệnh: [tooling-web-api-playwright.md](tooling-web-api-playwright.md).
 
+## Agent của topic
+
+Sơ đồ cho thấy agent của từng bước theo bảng vai ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 3), file chính mỗi agent ghi, cổng của người và vòng soát của qa-reviewer. Hình khối: chữ nhật = orchestrator, agent theo bước; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = luật do orchestrator áp; hình bình hành = file.
+
+```mermaid
+flowchart TD
+    OR["orchestrator<br/>/qa-orchestrator"]
+    S0A["[0a] intake"]
+    F0[/"intake.md, q-and-a.md"/]
+    H0{"HITL #0: chủ đồ án<br/>phạm vi, đích được phép"}
+    S1["[1] test-design"]
+    F1[/"spec-review, viewpoint.csv, q-and-a,<br/>known-issues, improvements"/]
+    H1{"HITL #1: người duyệt<br/>requirement"}
+    S2["[2] test-impl"]
+    F2[/"test-cases.csv, test-data.md"/]
+    H2{"HITL #2: QA lead<br/>viewpoint, test case"}
+    S3["[3] script-gen-playwright"]
+    F3[/"Page Object, feature.spec.ts"/]
+    G3{{"Luật trước lần<br/>chạy chính thức"}}
+    S4["[4] executor-playwright"]
+    F4[/"run-results/, labels.json,<br/>triage.md, evidence/"/]
+    S5["[5] healer-playwright<br/>khi có script-issue"]
+    H3{"HITL #3: QA lead<br/>bug, severity"}
+    S6["[6] bug-reporter"]
+    F6[/"defects.md, repro.ts,<br/>evidence/bugs/"/]
+    F7[/"rtm.md, rtm-report.html"/]
+    QR(["qa-reviewer: sau mỗi bước, [8], [9]<br/>reviews/review-bước.md"])
+    HC{"Cổng commit / push<br/>chủ repo"}
+    OR -- "gọi theo bước" --> S0A
+    S0A --> F0 --> H0 --> S1 --> F1 --> H1 --> S2 --> F2 --> H2 --> S3 --> F3 --> G3 --> S4 --> F4
+    S4 -. "script-issue" .-> S5
+    S5 -. "code đã sửa, healing-log.md" .-> S4
+    F4 -- "real-bug, spec-gap" --> H3 --> S6 --> F6
+    F6 -- "[7] orchestrator: npm run rtm" --> F7
+    F4 -. "không có bug: [7]" .-> F7
+    OR -- "gọi soát đầu ra" --> QR
+    QR -. "Phải làm lại, tối đa 1 lần" .-> OR
+    F7 -- "[8] review cuối" --> QR
+    QR -- "review-final.md" --> HC
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class OR,S0A,S1,S2,S3,G3,S4,S5,S6 agent
+    class QR review
+    class H0,H1,H2,H3,HC human
+    class F0,F1,F2,F3,F4,F6,F7 file
+```
+
+Đọc sơ đồ:
+
+- Mỗi bước: agent ghi file, orchestrator gọi qa-reviewer soát (máy kiểm `check:docs` chạy trước), rồi mới tới cổng kế tiếp; agent không gọi nhau.
+- Bước 7 không có agent riêng: orchestrator chạy script RTM; bước 9 là báo cáo hoàn tất đợt và lượt soát `review-completion-<đợt>.md`.
+- Vòng làm lại, nhánh bác bug, chốt flaky: [pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 2; việc cấm của từng agent: mục 3.
+
+## Cấu trúc vận hành
+
+Sơ đồ cho thấy những gì chạy trên máy trong một lần chạy chính thức: phiên AI, script npm, Playwright, chặn đích, hệ thống được test và nơi ghi kết quả. Hình khối: hình thoi = người; chữ nhật = phiên AI, script, công cụ đang chạy; lục giác = chặn đích (script cho qua hay chặn); bo tròn = kiểm tra trên CI; hình bình hành = file, thư mục; subgraph = máy, Docker, repo, CI.
+
+```mermaid
+flowchart LR
+    NG{"Người duyệt<br/>HITL, commit / push"}
+    subgraph MAY["Máy chạy test"]
+        AI["Phiên Claude Code<br/>/qa-orchestrator, agent"]
+        subgraph REPO["Repo đồ án"]
+            NPM["npm run test:run, test:evidence,<br/>test:stability, repro, rtm"]
+            QT[/"qa-targets.json<br/>đích được phép"/]
+            OUT[/"qa-runs/feature/: run-results/,<br/>evidence/, triage.md, rtm.md"/]
+        end
+        PW["Playwright Test<br/>project chromium, api"]
+        TG{{"target-guard.ts<br/>chặn đích ngoài danh sách"}}
+        subgraph DK["Docker (khi có bản cục bộ)"]
+            SUT["Hệ thống được test<br/>bản cục bộ"]
+        end
+    end
+    SH["Hệ thống được test<br/>máy chủ dùng chung"]
+    subgraph CI["CI: checks.yml"]
+        CK(["typecheck, lint, test:unit,<br/>check:docs, rtm khớp bản commit"])
+    end
+    NG -- "yêu cầu, quyết định" --> AI
+    AI -- "chạy" --> NPM
+    NPM -- "gọi, cờ --official" --> PW
+    QT -- "danh sách đích" --> TG
+    PW -- "mọi request" --> TG
+    TG -- "đích được phép" --> SUT
+    TG -. "đích được phép" .-> SH
+    NPM -- "ghi kết quả JSON, bằng chứng" --> OUT
+    CK -. "đọc file đã commit,<br/>không request tới đích" .-> OUT
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class AI,NPM,PW,TG,SUT,SH agent
+    class CK review
+    class NG human
+    class QT,OUT file
+```
+
+Đọc sơ đồ:
+
+- Mọi request của test, client API và script khám phá đi qua `target-guard.ts`; `playwright.config.ts` dừng trước khi chạy khi base URL ngoài `qa-targets.json` (C-47).
+- Hệ thống được test là bản cục bộ (Docker) hay máy chủ dùng chung, theo phiếu [setup-env-web-api-playwright.md](setup-env-web-api-playwright.md); máy chủ dùng chung áp thêm [rules-web-api-playwright.md](rules-web-api-playwright.md) mục 6.
+- Lần chạy chính thức cần cờ `--official` và ghi vào `qa-runs/<feature>/`; chạy thử ra thư mục nháp, không vào `qa-runs/` (PW-20, PW-39).
+- CI của code mẫu (`.github/workflows/checks.yml`) không chạy test tới hệ thống được test; RTM dựng lại trên CI phải khớp bản đã commit.
+
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
@@ -127,3 +234,4 @@ Thứ tự đọc dạng danh sách:
 
 - Bảng file: phần mở đầu và các mục của từng file topic (kit v0.1); thứ tự đọc theo khung `CLAUDE.md` ở `kickoff-checklist-core.md` mục 4.
 - Quy ước README và tên khi copy: quyết định chủ kit 22.
+- Sơ đồ agent và vận hành: bảng vai ở pipeline mục 3; tooling mục 2 → 4; code mẫu (`qa-targets.json`, `target-guard.ts`, `.github/workflows/checks.yml`).

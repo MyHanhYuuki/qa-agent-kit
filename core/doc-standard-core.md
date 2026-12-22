@@ -260,7 +260,7 @@ tools: <nguyên văn nguồn P, quyền tối thiểu>
 - Trước sơ đồ: 1 câu nói sơ đồ cho thấy gì + câu chú giải hình khối; sau sơ đồ: 2–4 gạch đầu dòng "Đọc sơ đồ".
 - Chỉ dùng loại GitHub hiển thị chắc: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`; thêm `classDiagram` cho sơ đồ lớp của code (Page Object, fixture). Không emoji, không HTML ngoài `<br/>`. (`classDiagram`: soát PM v0.1 SP-13)
 - Sơ đồ nằm trong file nói về ý đó, không có thư mục sơ đồ riêng; khi copy sang đồ án, sơ đồ đi theo file.
-- Sơ đồ của README thư mục (mục 14) theo cùng quy ước; README chỉ vẽ quan hệ giữa file, không vẽ lại sơ đồ đã có ở file khác mà trỏ tới file đó.
+- Sơ đồ của README thư mục (mục 14) theo cùng quy ước; README chỉ vẽ quan hệ giữa file, không vẽ lại sơ đồ đã có ở file khác mà trỏ tới file đó. README của topic thêm hai sơ đồ chuẩn: `## Agent của topic` (agent theo bước, khớp bảng vai của pipeline) và `## Cấu trúc vận hành` (những gì chạy trên máy khi chạy thật); khuôn ở `topics/README.md` của kit.
 - Sơ đồ của core: bản đồ vai và vòng của một bước ([pipeline-principles-core.md](pipeline-principles-core.md) mục 1, 4), mở đồ án ([kickoff-checklist-core.md](kickoff-checklist-core.md)), vòng đưa bài học về kit ([lessons-learned-core.md](lessons-learned-core.md) mục 3). Sơ đồ pipeline của topic ở `pipeline-<topic>.md`.
 
 ## 12. Ghi file bằng script

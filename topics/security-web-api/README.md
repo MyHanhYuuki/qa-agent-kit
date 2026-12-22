@@ -45,6 +45,126 @@ Tài liệu và code mẫu của topic kiểm thử bảo mật động web và 
 └── tests/                          # của topic nền, thêm security/known-vulns.ts (bắt đầu rỗng)
 ```
 
+## Agent của topic
+
+Sơ đồ cho thấy agent của từng bước theo bảng vai ([pipeline-security-web-api.md](pipeline-security-web-api.md) mục 3), file chính mỗi agent ghi, cổng của người và vòng soát của qa-reviewer. Hình khối: chữ nhật = orchestrator, agent theo bước; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = luật do orchestrator, máy kiểm áp; hình bình hành = file.
+
+```mermaid
+flowchart TD
+    OR["orchestrator<br/>/qa-orchestrator"]
+    S0A["[0a] intake"]
+    F0[/"intake.md, q-and-a.md,<br/>nháp RoE"/]
+    H0{"HITL #0: chủ đồ án<br/>đích, phạm vi, RoE"}
+    S1["[1] test-design"]
+    F1[/"security-requirements, spec-review,<br/>viewpoint.csv, q-and-a"/]
+    H1{"HITL #1: người duyệt<br/>requirement, câu SR"}
+    S2["[2] test-impl"]
+    F2[/"test-cases.csv, test-data.md,<br/>authz-matrix.csv, payloads.md"/]
+    H2{"HITL #2: QA lead<br/>TC, kế hoạch quét"}
+    S3["[3] script-gen-playwright"]
+    F3[/"feature.spec.ts, known-vulns.ts"/]
+    GD{{"Luật trước lần chạy chính thức;<br/>đích trong danh sách, RoE còn hạn"}}
+    ZT["[4z] executor-zap<br/>quét thụ động"]
+    S4["[4] executor-playwright<br/>test có chủ đích"]
+    ZP["[4z] executor-zap<br/>quét chủ động khi RoE cho, xác minh"]
+    FR[/"run-results/, labels.json,<br/>triage.md, alerts.csv"/]
+    S5["[5] healer-playwright<br/>khi có script-issue"]
+    H3{"HITL #3: QA lead, chủ hệ thống<br/>bug, dương tính giả"}
+    S6["[6] bug-reporter"]
+    F6[/"defects.md"/]
+    F7[/"rtm.md"/]
+    QR(["qa-reviewer: sau mỗi bước, [8], [9]<br/>họ chung, topic nền, CK-SEC"])
+    HC{"Cổng commit / push<br/>chủ repo"}
+    OR -- "gọi theo bước" --> S0A
+    S0A --> F0 --> H0 --> S1 --> F1 --> H1 --> S2 --> F2 --> H2 --> S3 --> F3 --> GD
+    GD -- "đạt" --> ZT --> S4 --> ZP --> FR
+    GD -. "không đạt: HITL #0 bổ sung" .-> H0
+    S4 -. "script-issue" .-> S5
+    S5 -. "code đã sửa, healing-log.md" .-> S4
+    FR -- "real-bug" --> H3 --> S6 --> F6
+    F6 -- "[7] orchestrator: npm run rtm" --> F7
+    OR -- "gọi soát đầu ra" --> QR
+    QR -. "Phải làm lại, tối đa 1 lần" .-> OR
+    F7 -- "[8] review cuối" --> QR
+    QR -- "review-final.md" --> HC
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class OR,S0A,S1,S2,S3,GD,ZT,S4,ZP,S5,S6 agent
+    class QR review
+    class H0,H1,H2,H3,HC human
+    class F0,F1,F2,F3,FR,F6,F7 file
+```
+
+Đọc sơ đồ:
+
+- `[4z]` là một agent, gọi hai lần trong cùng vòng chạy: quét thụ động trước `[4]`; quét chủ động (khi RoE cho và HITL #2 đã duyệt kế hoạch quét) và xác minh cảnh báo sau `[4]` (SEC-04).
+- Chỉ cảnh báo đã xác minh là `real-bug` vào HITL #3; `alerts.csv` ghi kết luận của mọi cảnh báo (SEC-05).
+- Bước 7 không có dòng trong bảng vai: orchestrator chạy script RTM theo thẻ bước 7 ([pipeline-security-web-api.md](pipeline-security-web-api.md) mục 4).
+- Lục giác gộp hai luật của bảng cổng (pipeline mục 5.1); luồng đầy đủ, vòng đời cảnh báo, thứ tự kiểm đích: pipeline mục 2; việc cấm của từng agent: mục 3.
+
+## Cấu trúc vận hành
+
+Sơ đồ cho thấy những gì chạy trên máy trong một lần chạy chính thức: phiên AI, script, Playwright, ZAP, hai máy kiểm đích, hệ thống được test, kết quả. Hình khối: hình thoi = người; chữ nhật = phiên AI, script, công cụ, container đang chạy; lục giác = máy kiểm đích (cho qua hay chặn); bo tròn = kiểm tra trên CI; hình bình hành = file, thư mục; subgraph = máy, Docker, repo, CI.
+
+```mermaid
+flowchart LR
+    NG{"Người duyệt<br/>HITL, RoE, commit / push"}
+    subgraph MAY["Máy chạy test"]
+        AI["Phiên Claude Code<br/>/qa-orchestrator, agent"]
+        subgraph REPO["Repo đồ án"]
+            NPM["npm run test:run<br/>của topic nền"]
+            RZ["run-zap.mjs --draft / --official<br/>kiểm RoE, rules.tsv, digest"]
+            QT[/"qa-targets.json<br/>đích được phép"/]
+            SEC[/"security/: RoE,<br/>zap/settings.json, rules.tsv"/]
+            OUT[/"qa-runs/feature/: run-results/,<br/>zap-mode-UTC/, alerts.csv, rtm.md"/]
+        end
+        PW["Playwright Test"]
+        TG{{"target-guard.ts"}}
+        CT{{"check-target.mjs<br/>assertAllowed"}}
+        subgraph DK["Docker"]
+            ZAP["ZAP, ảnh ghim digest<br/>tùy chọn -silent"]
+            SUT["Hệ thống được test<br/>ảnh ghim digest, cổng trên 127.0.0.1"]
+        end
+    end
+    subgraph CI["CI: checks.yml"]
+        CK(["typecheck, lint, test:unit,<br/>check:docs, rtm khớp bản commit"])
+    end
+    NG -- "duyệt RoE, quyết định" --> AI
+    AI -- "chạy" --> NPM
+    AI -- "chạy" --> RZ
+    NPM --> PW
+    PW -- "mọi request" --> TG
+    TG -- "đích được phép" --> SUT
+    SEC -- "RoE, luật, ảnh" --> RZ
+    RZ -- "kiểm đích trước Docker" --> CT
+    CT -- "đạt: docker run" --> ZAP
+    ZAP -- "bí danh host hay<br/>mạng container" --> SUT
+    QT -- "danh sách đích" --> TG
+    QT -- "danh sách đích" --> CT
+    NPM -- "ghi kết quả JSON" --> OUT
+    RZ -- "ghi report, run.json" --> OUT
+    CK -. "đọc file đã commit,<br/>không request tới đích" .-> OUT
+
+    classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
+    classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
+    classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
+    classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
+    class AI,NPM,RZ,PW,TG,CT,ZAP,SUT agent
+    class CK review
+    class NG human
+    class QT,SEC,OUT file
+```
+
+Đọc sơ đồ:
+
+- Hai máy kiểm đọc cùng `qa-targets.json` theo cùng luật: `target-guard.ts` cho Playwright, `check-target.mjs` (hàm `assertAllowed`) cho công cụ ngoài Playwright; `run-zap.mjs` không đạt điều kiện thì không khởi động Docker, không có request nào tới đích (SEC-02).
+- Container không tới được `127.0.0.1` của máy chủ: ZAP đi qua bí danh host của Docker (giữ cổng) hay chạy trong mạng của container hệ thống được test, theo `network` của `security/zap/settings.json` ([tooling-security-web-api.md](tooling-security-web-api.md) mục 4).
+- Quét thử `--draft` ghi `test-results/zap-draft/`, không vào `qa-runs/`; sau quét chủ động, container của hệ thống được test được dựng lại từ ảnh ghim digest (SEC-12).
+- CI của code mẫu là workflow của topic nền, không gửi request tới đích; quét thụ động trên CI với hệ thống chạy trong runner là Khuyến nghị ở [pipeline-security-web-api.md](pipeline-security-web-api.md) mục 12, code mẫu chưa có.
+
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
@@ -120,3 +240,4 @@ Thứ tự đọc dạng danh sách:
 ## Nguồn
 
 - Khuôn file: `topics/README.md` của kit (chỉ ở kit) mục "Khuôn file của một topic"; dàn ý theo hướng dẫn PM v0.2 mục 2.1 và hướng dẫn QA v0.2 mục 3 (bản lưu ở `reviews/`, chỉ ở kit); quyết định chủ kit 24 → 30.
+- Sơ đồ agent và vận hành: bảng vai, thẻ bước và bảng cổng ở pipeline mục 3 → 5; tooling mục 1 → 4; code mẫu (`check-target.mjs`, `run-zap.mjs`, `security/zap/settings.json`) và CI của topic nền.

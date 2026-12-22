@@ -34,7 +34,8 @@ Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude
 
 ## Pipeline và agent ở từng bước
 
-Sơ đồ gọn cho thấy agent ở từng bước, cổng của người và lượt soát của qa-reviewer; luồng đầy đủ (vòng làm lại, nhánh bác bug) ở `pipeline-<topic>.md` mục 2. Hình khối: chữ nhật = lệnh điều phối, agent theo bước; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = luật do orchestrator áp.
+Sơ đồ gọn lấy topic `web-api-playwright` làm ví dụ, cho thấy agent ở từng bước, cổng của người và lượt soát của qa-reviewer.
+Agent của từng topic: mục `## Agent của topic` trong README của topic (`readme-<topic>.md` sau khi copy); luồng đầy đủ (vòng làm lại, nhánh bác bug): `pipeline-<topic>.md` mục 2. Hình khối: chữ nhật = lệnh điều phối, agent theo bước; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = luật do orchestrator áp.
 
 ```mermaid
 flowchart TD

@@ -37,7 +37,9 @@ jobs:
         name: slo (khớp bản đã commit)
         run: |
           npm run slo
-          git diff --exit-code -- qa-runs
+          # status, not diff: an slo.md never committed is untracked and invisible to git diff
+          git status --porcelain -- qa-runs
+          test -z "$(git status --porcelain -- qa-runs)"
       - name: Tóm tắt
         if: always()
         run: |

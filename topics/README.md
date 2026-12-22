@@ -42,7 +42,7 @@ Theo topic có sẵn; README và sáu file kế tiếp là bắt buộc, các fi
 
 | File trong `topics/<topic>/` | Nội dung | Bắt buộc |
 |---|---|---|
-| `README.md` | Mục "Cách dùng" (mở đồ án mới, thêm feature vào đồ án đã có, cấu trúc đồ án sau khi copy), thứ tự đọc, bảng file, sơ đồ file nào dẫn tới file nào (copy thành `readme-<topic>.md`) | Có |
+| `README.md` | Mục "Cách dùng" (mở đồ án mới, thêm feature vào đồ án đã có, cấu trúc đồ án sau khi copy); hai mục sơ đồ `## Agent của topic`, `## Cấu trúc vận hành` (ý dưới bảng); thứ tự đọc, bảng file, sơ đồ file nào dẫn tới file nào (copy thành `readme-<topic>.md`) | Có |
 | `pipeline-<topic>.md` | Nhãn **Agent tham gia** (danh sách copy), **Mã topic**, **Topic nền** (khi có); thẻ bước theo khung `[0]` → `[9]`; bảng cổng mục 5.1; nhãn kết quả theo nhóm chung mục 6.1; bảng chạy tiếp mục 8.2 (nơi duy nhất); định nghĩa xong (luật chung: `pipeline-principles-core.md` mục 3, 10 → 12) | Có |
 | `rules-<topic>.md` | Quy tắc riêng có mã, khối Quy tắc / Vì sao / Kiểm bằng / Hiệu lực / Nguồn | Có |
 | `lessons-learned-<topic>.md` | Bài học riêng có mã, theo quy ước của `lessons-learned-core.md` | Có |
@@ -56,6 +56,11 @@ Theo topic có sẵn; README và sáu file kế tiếp là bắt buộc, các fi
 | `template-<loại>-<topic>.md` | Khung riêng của topic (vd quy tắc tham gia RoE, mô hình tải) | Khi topic cần |
 | `example-test-plan-<topic>.md` | Kế hoạch kiểm thử đã điền | Khi có đồ án mẫu |
 | `starter/` | Code mẫu copy vào gốc repo đồ án, có `README.md` | Khi có code mẫu |
+
+Hai mục sơ đồ của `README.md`, đặt sau "Cách dùng", trước "File", theo [doc-standard-core.md](../core/doc-standard-core.md) mục 11:
+
+- `## Agent của topic`: agent theo bước, khớp đúng bảng vai ở `pipeline-<topic>.md` mục 3 (tên agent, bước, đầu ra), file chính mỗi agent đọc hay ghi (tên ngắn), cổng của người, vòng soát của qa-reviewer, orchestrator; tối đa khoảng 24 nút, chi tiết để ở pipeline.
+- `## Cấu trúc vận hành`: những gì chạy trên máy khi chạy thật: phiên AI, script npm, công cụ chạy test, hệ thống được test, chặn đích theo `qa-targets.json`, nơi ghi kết quả, CI (không gửi request tới đích); subgraph cho máy, Docker, repo, CI; chỉ ghi điều có trong tooling và code mẫu của topic.
 
 Ngoài thư mục topic, mỗi topic có: lệnh `commands/qa-orchestrator-<topic>.md` (copy thành `.claude/commands/qa-orchestrator.md`; giao thức chung ở `pipeline-principles-core.md` mục 12); agent mới của topic trong `agents/`; một dòng ở bảng lộ trình của file này, `AGENTS.md` mục 2 và `README.md` của kit. Topic có nhãn **Topic nền** nhận thêm file và code mẫu của topic nền lúc copy (bảng copy ở [kickoff-checklist-core.md](../core/kickoff-checklist-core.md) mục 2).
 

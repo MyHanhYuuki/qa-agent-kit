@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   targetKey, parseTargets, assertTarget, parseDuration, parseVus, buildScenario, buildThresholds, nfrThreshold,
-  loadRun, plannedIterations, SHAPES, NFR_HEADER, SCN_HEADER, CANARY_THRESHOLDS,
+  loadRun, plannedIterations, SHAPES, NFR_HEADER, SCN_HEADER, CANARY_THRESHOLDS, LOAD_TOLERANCE, LOAD_SAFETY,
 } from '../../k6/lib/config.js';
 import { targetKey as nodeTargetKey } from '../../scripts/check-target.mjs';
 
@@ -129,4 +129,17 @@ test('loadRun: canary runs as long as the main scenario; bad target refused befo
   assert.throws(() => loadRun({ env: { ...env, SCN: 'SCN-99' }, targetsText: TARGETS, scenariosText: SCN, nfrText: NFR }), /không có SCN-99/);
   assert.throws(() => loadRun({ env, targetsText: TARGETS, scenariosText: SCN, nfrText: NFR.replace('load_type', 'loadtype') }), /tiêu đề/);
   assert.throws(() => loadRun({ env: { ...env, SHAPE: 'stress' }, targetsText: TARGETS, scenariosText: SCN, nfrText: NFR }), /SHAPE=stress/);
+});
+
+test('loadRun: load safety threshold on dropped iterations of arrival-rate shapes, sample count in every Trend (R8B-02, 03)', () => {
+  const env = { BASE_URL: 'http://qp-app:3333', SCN: 'SCN-02' };
+  const run = loadRun({ env, targetsText: TARGETS, scenariosText: SCN, nfrText: NFR });
+  assert.deepEqual([run.plannedIterations, run.plannedSeconds], [2400, 120]);
+  assert.deepEqual(run.options.thresholds['dropped_iterations{scenario:load}'], [`count<=${Math.floor(2400 * LOAD_TOLERANCE.dropped)}`]);
+  assert.equal(run.trace['dropped_iterations{scenario:load} count<=24'], LOAD_SAFETY);
+  assert.ok(run.options.summaryTrendStats.includes('count'));
+  const smoke = loadRun({ env: { ...env, SCN: 'SCN-01' }, targetsText: TARGETS, scenariosText: SCN, nfrText: NFR });
+  assert.deepEqual(smoke.options.thresholds['dropped_iterations{scenario:smoke}'], [], 'constant-vus plans no iteration count');
+  assert.throws(() => nfrThreshold({ id: 'NFR-9', journey: 'pizza', metric: 'dropped_iterations', stat: 'count', threshold: '<1', unit: 'count' }), /chỉ mang tag scenario/);
+  assert.throws(() => nfrThreshold({ id: 'NFR-9', journey: '', metric: 'checks', stat: 'rate', threshold: '>99', unit: '%' }), /journey trống/);
 });

@@ -11,6 +11,23 @@ export function docker(args, { input, timeoutMs = 300000 } = {}) {
   return { code: r.status ?? 3, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
+/**
+ * Same as docker() without blocking the event loop: used for `docker wait`, so the docker stats stream keeps being read
+ * (and timestamped) for the whole run. A blocking wait leaves the stats pipe unread; once it is full, docker stats stalls.
+ */
+export function dockerAsync(args, { timeoutMs = 300000, cmd = 'docker' } = {}) {
+  return new Promise((resolve) => {
+    let stdout = '', stderr = '', done = false;
+    const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const end = (res) => { if (!done) { done = true; clearTimeout(timer); resolve(res); } };
+    const timer = setTimeout(() => { p.kill(); end({ code: 3, stdout, stderr: `${stderr}timeout ${timeoutMs} ms` }); }, timeoutMs);
+    p.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
+    p.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
+    p.on('error', (e) => end({ code: 3, stdout, stderr: String(e.message) }));
+    p.on('close', (code) => end({ code: code ?? 3, stdout, stderr }));
+  });
+}
+
 /** Image references of docker-compose.yml by service: { app: 'repo@sha256:…', … } (simple two-space indented file). */
 export function composeImages(text) {
   const res = {};
@@ -69,19 +86,41 @@ export function summarizeStats(samples) {
   return res;
 }
 
-/** Starts `docker stats` in stream mode for the containers; returns { stop(): samples[] }. */
-export function sampleStats(containers) {
+/**
+ * Starts `docker stats` in stream mode for the containers; each sample is timestamped when its line arrives.
+ * Returns { stop(): samples[] }. cmd / args replace the docker command in unit tests (a fake child process).
+ */
+export function sampleStats(containers, { cmd = 'docker', args = ['stats', '--format', '{{json .}}', ...containers] } = {}) {
   const samples = [];
-  const p = spawn('docker', ['stats', '--format', '{{json .}}', ...containers], { stdio: ['ignore', 'pipe', 'ignore'] });
+  const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'] });
   let buf = '';
   p.stdout.setEncoding('utf8');
   p.stdout.on('data', (d) => {
+    const t = Date.now();
     buf += d;
     const parts = buf.split('\n');
     buf = parts.pop();
-    for (const l of parts) { const s = parseStatsLine(l); if (s) samples.push(s); }
+    for (const l of parts) { const s = parseStatsLine(l, t); if (s) samples.push(s); }
   });
   return { stop: () => { p.kill(); return samples; } };
+}
+
+/**
+ * Coverage of the samples per container over the run: first / last sample (ms from start) and the share of the run
+ * they span. A sampler cut short (as with a blocking wait) shows a low coverage instead of looking complete.
+ */
+export function statsCoverage(samples, startMs, endMs) {
+  const res = {};
+  const span = Math.max(1, endMs - startMs);
+  for (const s of samples) {
+    const c = (res[s.name] ??= { samples: 0, first_ms: null, last_ms: null });
+    const t = s.t - startMs;
+    c.samples++;
+    c.first_ms = c.first_ms === null ? t : Math.min(c.first_ms, t);
+    c.last_ms = c.last_ms === null ? t : Math.max(c.last_ms, t);
+  }
+  for (const c of Object.values(res)) c.coverage_pct = Number((((c.last_ms - c.first_ms) / span) * 100).toFixed(1));
+  return res;
 }
 
 /** Limits of a container from `docker inspect`: { cpus, memory_mib } (null = no limit). */

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkK6, topLevelKeys } from '../../scripts/check-k6.mjs';
-import { checkDocs } from '../../scripts/check-docs.mjs';
+import { checkDocs, gateIssues } from '../../scripts/check-docs.mjs';
 import { NFR_HEADER, SCN_HEADER } from '../../k6/lib/config.js';
 
 const STARTER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -79,12 +79,33 @@ test('check-k6 K6-4: the journey calls check() but the scenario has no threshold
 });
 
 test('check-k6 K6-5: URL literal outside qa-targets.json', () => {
-  const root = project({ 'k6/lib/extra.js': "export const URL_X = 'https://quickpizza.example.com/api';\n// comment https://grafana.com/docs is fine\n" });
+  const root = project({ 'k6/lib/extra.js': "export const URL_X = 'https://quickpizza.example/api';\n// comment https://docs.example/k6 is fine\n" });
   const e = only(checkK6({ root }), 'K6-5');
   assert.equal(e.length, 1);
-  assert.match(e[0], /quickpizza\.example\.com/);
+  assert.match(e[0], /quickpizza\.example/);
   const root2 = project({ 'qa-targets.json': '{"targets":[]}' });
   assert.ok(only(checkK6({ root: root2 }), 'K6-5').length >= 1, 'empty list blocks the URLs of stack.mjs');
+});
+
+test('check-k6 K6-5 red cases (R8B-05): fixed host before ${…}, host built from an expression, request from another variable', () => {
+  const src = fs.readFileSync(path.join(STARTER, 'k6/journeys/pizza.js'), 'utf8');
+  const add = (line) => project({ 'k6/journeys/pizza.js': src.replace('export function canary() {', `export function canary() {\n  ${line}`) });
+  const fixed = only(checkK6({ root: add('http.get(`https://quickpizza.example/api/pizza/${data.id}`);') }), 'K6-5');
+  assert.equal(fixed.length, 1);
+  assert.match(fixed[0], /quickpizza\.example/);
+  assert.match(only(checkK6({ root: add('http.get(`http://${HOST}/api`);') }), 'K6-5').join(), /biểu thức/);
+  assert.match(only(checkK6({ root: add('http.get(`${OTHER}/api/quotes`);') }), 'K6-5').join(), /OTHER/);
+  assert.match(only(checkK6({ root: add("http.request('GET', `${evil}/x`);") }), 'K6-5').join(), /evil/);
+  assert.deepEqual(only(checkK6({ root: add('http.get(`http://qp-app:3333/api/quotes?x=${data.id}`);') }), 'K6-5'), [], 'allowed host written out');
+  assert.deepEqual(only(checkK6({ root: add('http.get(`${BASE}/api/quotes`);') }), 'K6-5'), []);
+});
+
+test('check-k6 K6-6 and K6-3 red cases (R8B-03): journey of nfr.csv not tagged in any journey, journey on a metric without the tag', () => {
+  const typo = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': NFR.replace('NFR-2,pizza,', 'NFR-2,pizzza,') }) });
+  assert.equal(only(typo, 'K6-6').length, 1);
+  assert.match(only(typo, 'K6-6')[0], /pizzza.*có: background, canary, pizza, setup/);
+  const dropped = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': `${NFR}NFR-4,pizza,dropped_iterations,count,<1,count,load,ngân sách,yes\n`, 'qa-runs/f1/scenarios.csv': SCN.replace('NFR-1;NFR-2,baseline', 'NFR-1;NFR-2;NFR-4,baseline') }) });
+  assert.match(only(dropped, 'K6-3').join(), /chỉ mang tag scenario/);
 });
 
 test('check-k6 warns on an approved NFR that no scenario scores and on a background scenario', () => {
@@ -128,7 +149,19 @@ test('check-docs 6: approved NFR without HITL #1, official run without HITL #2 o
   assert.ok(r0.errors.some((e) => e.startsWith('6 ') && e.includes('Chốt HITL #1')));
   assert.ok(r0.errors.some((e) => e.startsWith('6 ') && e.includes('Chốt HITL #2')));
   const r2 = checkDocs({ root: project({ ...GATES, 'qa-runs/f1/pre-flight.md': PRE.replace('HITL #2, 2026-12-24', '<HITL, ngày>'), 'qa-runs/f1/run-results/run-20261224T100000Z.json': RUN() }), feature: 'f1' });
-  assert.ok(r2.errors.some((e) => e.startsWith('6 ') && e.includes('chưa điền')));
+  assert.ok(r2.errors.some((e) => e.startsWith('6 ') && e.includes('Duyệt pre-flight')));
+});
+
+test('check-docs 6 red cases (R8B-06): unfilled HITL #1 frame; pre-flight needed only for official runs other than smoke', () => {
+  const frame = checkDocs({ root: project({ 'qa-runs/f1/q-and-a.md': '# Hỏi đáp\n\n- **Chốt HITL #1**: <ngày>, <người duyệt>\n' }), feature: 'f1' });
+  assert.ok(frame.errors.some((e) => e.startsWith('6 ') && e.includes('Chốt HITL #1')), 'the unfilled frame line is not an approval');
+  const mention = checkDocs({ root: project({ 'qa-runs/f1/q-and-a.md': '# Hỏi đáp\n\nChờ Chốt HITL #1 của người duyệt.\n' }), feature: 'f1' });
+  assert.ok(mention.errors.some((e) => e.startsWith('6 ') && e.includes('Chốt HITL #1')), 'a mention is not the label');
+  const smoke = checkDocs({ root: project({ ...GATES, 'qa-runs/f1/run-results/run-20261224T100000Z.json': RUN({ scenario: { id: 'SCN-01', shape: 'smoke' } }) }), feature: 'f1' });
+  assert.deepEqual(smoke.errors, []);
+  const root = project(GATES);
+  assert.deepEqual(gateIssues({ root, feature: 'f1', hitl1: true, hitl2: true }), []);
+  assert.match(gateIssues({ root, feature: 'f1', hitl1: true, hitl2: true, preflight: true }).join(), /Duyệt pre-flight/);
 });
 
 test('check-docs 2, 7, 11: broken link, privacy, step-bound placeholder (warning)', () => {

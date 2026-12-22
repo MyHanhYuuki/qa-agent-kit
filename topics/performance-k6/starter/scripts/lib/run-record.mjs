@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { counts, thresholdResults } from '../../k6/lib/summary.js';
+import { LOAD_SAFETY } from '../../k6/lib/config.js';
 
 /** run-<UTC> from a Date: run-20261223T101500Z. */
 export const runId = (d = new Date()) => `run-${d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`;
@@ -77,9 +78,22 @@ export function measured(summary, key, expr) {
   return typeof v[stat] === 'number' ? Number(v[stat].toFixed(4)) : null;
 }
 
-/** Facts of a k6 summary for the run record: counts (missing dropped_iterations = 0), thresholds with NFR and value, metrics. */
+/**
+ * Samples behind a threshold: Trend -> values.count (summaryTrendStats has "count"), Rate -> passes + fails, Counter ->
+ * null (a counter of 0 is a real value). 0 means the tagged sub-metric received nothing (wrong tag, journey not run).
+ */
+export function sampleCount(summary, key) {
+  const m = summary?.metrics?.[key];
+  const v = m?.values;
+  if (!m || !v) return 0;
+  if (m.type === 'trend') return typeof v.count === 'number' ? v.count : null;
+  if (m.type === 'rate') return (v.passes ?? 0) + (v.fails ?? 0);
+  return null;
+}
+
+/** Facts of a k6 summary for the run record: counts (missing dropped_iterations = 0), thresholds with NFR, value and samples, metrics. */
 export function extractK6(summary, trace, main) {
-  const thresholds = thresholdResults(summary, trace).map((t) => ({ ...t, value: measured(summary, t.key, t.expr) }));
+  const thresholds = thresholdResults(summary, trace).map((t) => ({ ...t, value: measured(summary, t.key, t.expr), samples: sampleCount(summary, t.key) }));
   const metrics = {};
   for (const [k, m] of Object.entries(summary?.metrics ?? {})) {
     if (m.type === 'trend' || m.type === 'rate' || k === 'dropped_iterations') metrics[k] = m.values;
@@ -87,18 +101,31 @@ export function extractK6(summary, trace, main) {
   return { counts: counts(summary, main), thresholds, metrics, duration_s: Number(((summary?.state?.testRunDurationMs ?? 0) / 1000).toFixed(1)) };
 }
 
+/** Outcomes that score an NFR in build-slo.mjs (scored runs) and the only valid outcome of a control run. */
+export const SCORED_OUTCOMES = ['thresholds-ok', 'thresholds-failed'];
+export const CONTROL_OK = 'control-red-on-target';
+const isNfr = (t) => t.nfr && t.nfr !== 'canary' && t.nfr !== LOAD_SAFETY;
+
 /**
- * Outcome of a run. Normal run: "thresholds-ok" when k6 exits 0, "thresholds-failed" on 99. Control run (fault injected
- * to prove the oracle can fail): "control-red-on-target" only when k6 exits 99 AND a threshold of the target NFR failed.
- * Any other exit code is a run error (env, script), never a verdict on the system.
+ * Outcome of a run, checked in this order:
+ *   run-error              no summary file, or k6 exit code other than 0 / 99 (env, script, manual stop): no verdict
+ *   empty-metric           a threshold of an NFR was measured on 0 samples (tag of nfr.csv not used by the journey)
+ *   canary-abort           a canary threshold failed: the system stopped answering, the run was cut short
+ *   control-red-on-target  control run (fault injected): k6 exits 99 AND a threshold of the target NFR failed
+ *   control-red-elsewhere, control-not-red   control run that did not prove the target oracle can fail
+ *   load-not-delivered     the load safety threshold failed (dropped iterations above tolerance): no verdict on NFRs
+ *   thresholds-ok          exit 0, every threshold met; thresholds-failed: exit 99 on an NFR threshold
  */
-export function outcome({ exitCode, thresholds, controlNfr }) {
+export function outcome({ exitCode, thresholds, controlNfr, hasSummary = true }) {
   const failed = thresholds.filter((t) => !t.ok);
-  if (exitCode !== 0 && exitCode !== 99) return 'run-error';
+  if (!hasSummary || (exitCode !== 0 && exitCode !== 99)) return 'run-error';
+  if (thresholds.some((t) => isNfr(t) && t.samples === 0)) return 'empty-metric';
+  if (failed.some((t) => t.nfr === 'canary')) return 'canary-abort';
   if (controlNfr) {
     if (exitCode !== 99) return 'control-not-red';
-    return failed.some((t) => String(t.nfr ?? '').split(';').includes(controlNfr)) ? 'control-red-on-target' : 'control-red-elsewhere';
+    return failed.some((t) => String(t.nfr ?? '').split(';').includes(controlNfr)) ? CONTROL_OK : 'control-red-elsewhere';
   }
+  if (failed.some((t) => t.nfr === LOAD_SAFETY)) return 'load-not-delivered';
   if (exitCode === 0) return failed.length ? 'run-error' : 'thresholds-ok';
-  return 'thresholds-failed';
+  return failed.some(isNfr) ? 'thresholds-failed' : 'run-error';
 }

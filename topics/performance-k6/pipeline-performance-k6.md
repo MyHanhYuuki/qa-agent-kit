@@ -135,13 +135,13 @@ sequenceDiagram
     participant DK as Docker (k6 ghim digest)
     participant SUT as Hệ thống được test (cục bộ)
     OR->>EK: giao lần chạy (feature, SCN-xx)
-    EK->>SUT: dựng lại môi trường, chờ sẵn sàng
     EK->>RK: npm run k6 -- feature --scn=SCN-xx --official
-    RK->>CT: kiểm đích, digest, threshold khớp NFR đã duyệt
+    RK->>CT: kiểm đích, digest, threshold khớp NFR đã duyệt, nhãn duyệt, cây làm việc sạch
     alt không đạt
         CT-->>RK: dừng, nêu lý do
         RK-->>EK: báo, không có request nào
     else đạt
+        RK->>SUT: dựng lại môi trường, chờ sẵn sàng
         RK->>DK: docker run k6, hình tải của SCN-xx
         DK->>SUT: tải chính và canary song song
         RK->>RK: lấy mẫu CPU, RAM của container
@@ -153,9 +153,9 @@ sequenceDiagram
 
 Đọc sơ đồ:
 
-- Máy kiểm chạy trước Docker: đích ngoài danh sách hay threshold khác `nfr.csv` thì không có request nào (PF-02, PF-08).
+- Máy kiểm chạy trước Docker: đích ngoài danh sách, threshold khác `nfr.csv`, nhãn duyệt chưa điền hay file chưa commit thì không có request nào (PF-02, PF-08, PF-10).
 - Mỗi lần chạy chính thức bắt đầu từ môi trường dựng lại (PF-12); file kết quả mang dấu vân tay môi trường (PF-07).
-- Mã thoát 99 là threshold hỏng; mã khác 0 còn lại là lỗi chạy, phân loại theo mục 6.1 (PF-05).
+- Mã thoát 99 là threshold hỏng; mã khác 0 còn lại là lỗi chạy, phân loại theo mục 6.1 (PF-05). Kết cục của lần chạy (bảng ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 4) quyết định lần đó có chấm NFR không.
 
 ### 2.4 Các loại test theo thứ tự
 
@@ -188,7 +188,7 @@ flowchart TD
 
 | Loại (k6) | Mục đích | Oracle | Executor gợi ý | Khi nào |
 |---|---|---|---|---|
-| smoke | Script chạy đúng, hệ thống ổn ở tải tối thiểu | Check + threshold lỗi | `shared-iterations` 1 VU | Trước mọi loại; sau mỗi lần sửa script |
+| smoke | Script chạy đúng, hệ thống ổn ở tải tối thiểu | Check + threshold lỗi; không chấm NFR trong `slo.md` | `constant-vus` 1 VU | Trước mọi loại; sau mỗi lần sửa script |
 | average-load | Hành vi ở tải bình thường mong đợi; là baseline | NFR chính | `constant-arrival-rate` | Sau smoke và ca đối chứng; ≥ 3 lần |
 | stress | Trên tải mong đợi, gần giới hạn | NFR cho stress khi requirement có; không mất dữ liệu, hồi phục | `ramping-arrival-rate` | Sau baseline có kết luận |
 | spike | Tăng đột ngột, ngắn, rất lớn | Sống sót, hồi phục trong thời gian yêu cầu | `ramping-arrival-rate` | Khi requirement có sự kiện đột biến |
@@ -240,9 +240,11 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Trường | Nội dung |
 |---|---|
 | Việc | Copy kit; dựng hệ thống được test và cơ sở dữ liệu bằng ảnh ghim digest, giới hạn CPU / RAM, cổng chỉ trên `127.0.0.1`; chỉnh code mẫu theo [tooling-performance-k6.md](tooling-performance-k6.md) mục 6 |
-| Lệnh | `npm ci`, `npm test`, `npm run check:k6`, `npm run check:docs`; `node scripts/check-target.mjs <đích>` và một URL lạ (phải bị chặn); smoke nháp `npm run k6 -- <feature> --scn=<SCN smoke> --draft` |
-| Xong khi | Smoke nháp thoát 0; trỏ đích tới một cổng loopback không dùng (đặt trong cả biến đích và danh sách đích) thì smoke thoát khác 0 (C-02); URL lạ bị chặn; metric phía máy chủ đọc được; CI xanh |
+| Lệnh | `npm ci`, `npm test`, `npm run check:k6`, `npm run check:docs`; `node scripts/check-target.mjs <đích>` và một URL lạ (phải bị chặn); smoke nháp trên feature khung `npm run k6 -- step0-smoke --scn=SCN-01 --draft`; kiểm âm: cùng lệnh thêm `--app-env=<biến làm chậm endpoint canary>=2s` |
+| Xong khi | Smoke nháp thoát 0; kiểm âm: k6 thoát 99, kết cục `canary-abort`, script thoát 1 (C-02); URL lạ bị chặn; metric phía máy chủ đọc được; CI xanh |
 
+- Biến làm chậm endpoint canary, ví dụ (QuickPizza): `QUICKPIZZA_DELAY_COPY_API_QUOTES` (canary gọi `GET /api/quotes`).
+- `qa-runs/step0-smoke/` của code mẫu có `nfr.csv` chỉ dòng tiêu đề và một kịch bản smoke không chấm điểm, nên bước 0 chạy được trước bước 1, 2; xoá khi feature thật có kịch bản smoke ([tooling-performance-k6.md](tooling-performance-k6.md) mục 8). (Khuyến nghị; K lần chạy của vòng sửa 2026-12-23)
 - Docker gọi từ Node hay đặt `MSYS_NO_PATHCONV=1` trên Git Bash, vì Git Bash đổi đường dẫn trong tham số của container ([tooling-performance-k6.md](tooling-performance-k6.md) mục 3). (Khuyến nghị; K lần thử môi trường 2026-12-23)
 - Bước này kiểm cách xác thực của hệ thống bằng request đơn lẻ (dạng header, token có được kiểm thật không) và ghi là quan sát `O-xx`, không phải bug hiệu năng.
 
@@ -268,12 +270,12 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 |---|---|
 | Đầu ra | `scenarios.csv` (`SCN-xx`, khuôn ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5), `test-data.md` (dữ liệu, phân bố, tài khoản lấy bằng `setup()`) |
 | Máy kiểm | `npm run check:docs` 0 lỗi |
-| Orchestrator kiểm | Mỗi NFR có `approved` = `yes` có ≥ 1 kịch bản; mỗi kịch bản trỏ NFR có thật; có kịch bản smoke, ca đối chứng, baseline |
+| Orchestrator kiểm | Mỗi NFR có `approved` = `yes` có ≥ 1 kịch bản và ≥ 1 kịch bản đối chứng dự kiến làm đỏ threshold của nó; mỗi kịch bản trỏ NFR có thật; có kịch bản smoke, baseline |
 | Review | `reviews/review-test-impl.md` (CK-PF-04, 05) |
 | Cổng | HITL #2: QA lead duyệt kịch bản, hình tải, ngân sách phút máy |
 | Xong khi | `workload-model.md` có dòng `Chốt HITL #2` |
 
-- Ca đối chứng là kịch bản riêng: cột `notes` ghi biến làm chậm hay làm lỗi của hệ thống và threshold dự kiến đỏ (PF-05).
+- Ca đối chứng là kịch bản riêng: cột `notes` ghi biến làm chậm hay làm lỗi của hệ thống và NFR dự kiến đỏ; hình tải nằm trong `load_type` của mọi NFR kịch bản chấm. Một ca đối chứng có thể làm đỏ nhiều NFR (làm chậm kèm ít VU: độ trễ và `dropped_iterations`; làm lỗi: `checks`, `http_req_failed`); khuôn ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5 (PF-05).
 - Kịch bản tải nền (đọc, không chấm điểm) ghi rõ "không chấm điểm" ở `notes`, không trỏ NFR.
 
 ### Bước 3: script-gen-k6 → luật trước lần chạy chính thức
@@ -287,13 +289,13 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Cổng | Luật trước lần chạy chính thức (mục 5.2), rồi pre-flight |
 | Xong khi | Luật mục 5.2 cho phép chạy chính thức |
 
-- Đổi biến làm chậm, làm lỗi của hệ thống là dựng lại container ứng dụng; header làm chậm của hệ thống mẫu không tác động hành trình đã chọn ở bản đã ghim ([tooling-performance-k6.md](tooling-performance-k6.md) mục 4). (Khuyến nghị; K lần thử môi trường 2026-12-23)
+- Biến làm chậm, làm lỗi đọc từ `notes` của kịch bản (lần nháp thêm `--app-env`); `run-k6.mjs` tự dựng lại container ứng dụng với biến đó, agent không dựng tay; header làm chậm của hệ thống mẫu không tác động hành trình đã chọn ở bản đã ghim ([tooling-performance-k6.md](tooling-performance-k6.md) mục 4). (Khuyến nghị; K lần thử môi trường 2026-12-23)
 
 ### Bước 4: executor-k6
 
 | Trường | Nội dung |
 |---|---|
-| Điều kiện vào | Luật mục 5.2 cho phép; `pre-flight.md` có `Duyệt pre-flight` (trừ smoke); môi trường dựng lại sẵn sàng |
+| Điều kiện vào | Luật mục 5.2 cho phép; `pre-flight.md` có `Duyệt pre-flight` đã điền (trừ smoke); `run-k6 --official` kiểm lại các nhãn duyệt và cây làm việc sạch, tự dựng lại môi trường |
 | Lệnh | `npm run k6 -- <feature> --scn=SCN-xx --official`; baseline thêm `--role=baseline`; ca đối chứng (biến làm chậm, làm lỗi ở cột `notes` của `SCN-xx`) thêm `--control=NFR-n` |
 | Thứ tự | smoke → ca đối chứng → baseline ×3 → loại khác theo kịch bản (mục 2.4) |
 | Đầu ra | `run-results/run-<UTC>.json`, `.md`, `.log` mỗi lần; mục mới của `triage.md` (nhãn mục 6.1, số đo theo NFR, mẫu CPU máy tạo tải) |
@@ -301,7 +303,8 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Rẽ nhánh | `script-issue` → bước 5; vượt ngưỡng ở ≥ 3 lần → HITL #3; `generator-saturated`, `env-issue` → tạm dừng (mục 8 của core) |
 | Xong khi | Mọi kịch bản đã duyệt có đủ số lần hay lý do; mọi kết quả có nhãn |
 
-- Ca đối chứng thoát 0 hay thoát khác 99: oracle chưa đỏ được, dừng, trả script-gen-k6 (PF-05).
+- Ca đối chứng ra kết cục khác `control-red-on-target`: oracle chưa đỏ được, dừng, trả script-gen-k6 (PF-05).
+- Lần chạy có nhãn `generator-saturated`, `env-issue`, `script-issue`, `data-issue` có bằng chứng: loại khỏi kết luận bằng `npm run slo -- <feature> --exclude=run-<UTC> --label=<nhãn> --reason="<lý do>"`; `slo.md` vẫn liệt kê kèm lý do (PF-04, PF-09).
 - Hết khung giờ hay chạm tiêu chí dừng: dừng, lưu kết quả, đưa môi trường về gốc (PF-10).
 
 ### Bước 5: script-gen-k6 (sửa script)
@@ -316,7 +319,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 
 ### Bước 7, 8, 9
 
-- Bảng SLO bằng `npm run slo -- <feature>` ra `slo.md`: NFR → kịch bản → các lần chạy → min / trung vị / max → kết luận (đạt (≥ 3 lần đạt và ca đối chứng đã đỏ), không đạt (≥ 3 lần hỏng), chưa kết luận (1–2 lần hỏng), chưa đủ bằng chứng (dưới 3 lần), N/A (chưa đo)); cột baseline, ca đối chứng, chính thức (PF-06).
+- Bảng SLO bằng `npm run slo -- <feature>` ra `slo.md`: NFR → kịch bản → các lần chạy hợp lệ → min / trung vị / max → kết luận (đạt (≥ 3 lần đạt và ca đối chứng đã đỏ), không đạt (≥ 3 lần hỏng), chưa kết luận (1–2 lần hỏng), chưa đủ bằng chứng (dưới 3 lần), N/A (chưa đo)); cột baseline, ca đối chứng, chính thức; lần không tính kèm lý do (PF-06).
 - Review cuối thêm họ `CK-PF`; cổng commit: kết quả không chứa token (PF-14).
 - Hoàn tất: báo cáo mở đầu bằng bảng tương đương môi trường (máy, giới hạn container, phiên bản, dữ liệu) và giới hạn của kết luận; bảng phủ endpoint × loại test; mục "Cải tiến trong tương lai" ghi phần chưa phủ ([template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9).
 
@@ -328,10 +331,10 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 |---|---|---|---|---|---|
 | HITL #0 | Sau `[0a]` + review; trước mọi request | Chủ hệ thống | Cổng của người | Đích, phạm vi, cho phép tải (môi trường riêng, khung giờ, điều kiện dừng), máy tạo tải | `Chốt HITL #0` ở `intake.md`; `qa-targets.json` |
 | Luật đích | Mọi request, mọi lần chạy | orchestrator, máy kiểm | Luật | Đích trong danh sách, threshold khớp `nfr.csv` | Dừng; HITL #0 bổ sung |
-| HITL #1 | Sau `[1]` + review | PO hay người duyệt requirement | Cổng của người | Số nghiệp vụ, NFR, ngưỡng, giả định | `Chốt HITL #1` ở `q-and-a.md`; cột `approved` của `nfr.csv` |
+| HITL #1 | Sau `[1]` + review | PO hay người duyệt requirement | Cổng của người | Số nghiệp vụ, NFR, ngưỡng, giả định | Nhãn `- **Chốt HITL #1**: <ngày>, <người duyệt>` ở `q-and-a.md`; cột `approved` của `nfr.csv` |
 | HITL #2 | Sau `[2]` + review | QA lead | Cổng của người | Kịch bản, hình tải, ngân sách phút máy | `Chốt HITL #2` ở `workload-model.md` |
 | Luật trước lần chạy chính thức | Sau `[3]` + review | orchestrator | Luật | Còn Nghiêm trọng / Lớn thì chưa chạy | `reviews/review-script-gen.md` |
-| Pre-flight | Trước lần chạy chính thức đầu tiên lớn hơn smoke; khi khung giờ, môi trường, hình tải đổi | Chủ hệ thống hay QA lead | Cổng của người | Khung giờ, ngân sách phút máy, tiêu chí dừng, người liên hệ | `Duyệt pre-flight` ở `pre-flight.md` |
+| Pre-flight | Trước lần chạy chính thức đầu tiên lớn hơn smoke; khi khung giờ, môi trường, hình tải đổi | Chủ hệ thống hay QA lead | Cổng của người | Khung giờ, ngân sách phút máy, tiêu chí dừng, người liên hệ | `Duyệt pre-flight` ở `pre-flight.md` (khung ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5) |
 | HITL #3 | Sau `[4]` + review | QA lead (severity); PO khi đổi ngưỡng | Cổng của người | Bug hiệu năng, severity, câu hỏi `spec-gap`; nới ngưỡng chỉ khi PO đồng ý (PF-08) | mục "Quyết định HITL #3" của `triage.md` |
 | Commit / push | Sau `[8]` | Chủ repo | Cổng của người | Danh sách commit; kết quả không chứa token | lịch sử git |
 
@@ -424,9 +427,9 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 
 - [ ] `qa-runs/<feature>/` đủ tài liệu của mục 4; review của mọi bước đã chạy; máy kiểm tài liệu, `check:k6` 0 lỗi.
 - [ ] Mô hình tải, `nfr.csv`, kịch bản, pre-flight đã duyệt; smoke đạt trước mọi loại khác.
-- [ ] Ca đối chứng đã đỏ đúng threshold (thoát 99) trong lần chạy chính thức.
+- [ ] Mỗi NFR đã duyệt có ca đối chứng chính thức đỏ đúng threshold của nó (kết cục `control-red-on-target`); dòng "NFR đã duyệt chưa có ca đối chứng đỏ" của `slo.md` ghi "không có".
 - [ ] Mỗi kịch bản trong kế hoạch chạy ≥ 3 lần hay có lý do; dấu vân tay môi trường khớp giữa các lần được so.
-- [ ] Mọi NFR có kết luận đạt, không đạt hay N/A (không còn "chưa đủ bằng chứng", "chưa kết luận") trong `slo.md` sinh từ lần chạy chính thức; mọi bug lặp lại ≥ 3 lần.
+- [ ] Mọi NFR đã duyệt có kết luận đạt hay không đạt trong `slo.md` sinh từ lần chạy chính thức hợp lệ (không còn N/A, "chưa đủ bằng chứng", "chưa kết luận"); NFR ngoài phạm vi để `approved` khác `yes` kèm lý do ở `q-and-a.md`; mọi bug lặp lại ≥ 3 lần.
 - [ ] Kết quả không chứa token; môi trường về trạng thái thỏa thuận; cổng ủy quyền (nếu có) đã có ngày xác nhận.
 
 **Nhóm 2 (sẵn sàng phát hành, chỉ với sản phẩm thật)**: mọi NFR chính đạt ở tải mong đợi; không còn bug High trở lên đang mở trừ chấp nhận rủi ro ghi rõ; báo cáo ghi giới hạn môi trường và khuyến nghị.

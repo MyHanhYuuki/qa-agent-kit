@@ -69,7 +69,7 @@ Tải mục tiêu của hành trình <tên hành trình> trên <hệ thống>: n
 
 | SCN | Loại | Executor | Nhịp hay VU | Thời lượng | NFR | Cách tính |
 |---|---|---|---|---|---|---|
-| <SCN-01> | <smoke> | <shared-iterations> | <1 VU> | <…> | <…> | <…> |
+| <SCN-01> | <smoke> | <constant-vus> | <1 VU> | <…> | <…> | <…> |
 
 - Giá trị máy đọc nằm ở `scenarios.csv`; bảng này giữ lý do của từng con số.
 - Ngân sách phút máy: <tổng phút theo loại, khớp pre-flight>.

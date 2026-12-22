@@ -18,10 +18,10 @@ Thuật ngữ riêng của topic `performance-k6`; thuật ngữ chung ở `glos
 | Mô hình mở, mô hình đóng | Mở: iteration mới bắt đầu theo nhịp đến (hai executor arrival-rate). Đóng: iteration mới chỉ bắt đầu khi iteration trước của VU xong | NFR theo nhịp dùng mô hình mở (PF-15) |
 | Coordinated omission | Ở mô hình đóng, hệ thống chậm thì nhịp đến tự giảm theo, số đo độ trễ trông tốt hơn thật | Lý do không đo NFR theo nhịp bằng `constant-vus` |
 | `dropped_iterations` | Metric đếm iteration không được bắt đầu vì thiếu VU (arrival-rate) hay hết thời gian; rơi ở đầu thường do cấp ít VU, rơi về sau thường do hệ thống chậm đi; vắng trong kết quả nghĩa là 0 | PF-09 |
-| Phân vị (percentile) | Giá trị mà p% số mẫu nhỏ hơn hay bằng; p95 là độ trễ của 95% request nhanh nhất; trung bình che độ trễ đuôi | `p(95)<300` |
-| Threshold | Tiêu chí đạt / hỏng của k6 trên một metric (có thể theo tag); hỏng thì k6 thoát mã 99; là oracle của topic | `http_req_duration{name:pizza_post}` |
-| Check | Phép kiểm từng phản hồi; check hỏng không làm lần chạy thất bại nếu không có threshold trên metric `checks` | `checks: ['rate>0.99']` (PF-05) |
-| `abortOnFail`, `delayAbortEval` | Tùy chọn của threshold: dừng lần chạy ngay khi hỏng; hoãn xét để gom đủ mẫu | Tiêu chí dừng khẩn (PF-10) |
+| Phân vị (percentile) | Giá trị mà p% số mẫu nhỏ hơn hay bằng; trung bình che độ trễ đuôi | `p(95)<300` |
+| Threshold | Tiêu chí đạt / hỏng của k6 trên một metric (có thể theo tag); hỏng thì k6 thoát mã 99; là oracle của topic; code mẫu sinh threshold từ `nfr.csv`, metric con theo tag không có mẫu nào vẫn đạt nên kết quả ghi số mẫu | `http_req_duration{journey:pizza}` `p(95)<300` |
+| Check | Phép kiểm từng phản hồi; check hỏng không làm lần chạy thất bại nếu không có threshold trên metric `checks` | `checks{journey:pizza}` `rate>0.99` (PF-05) |
+| `abortOnFail`, `delayAbortEval` | Tùy chọn của threshold: dừng lần chạy ngay khi hỏng; hoãn xét để gom đủ mẫu | Dừng khẩn ở canary của code mẫu (PF-10) |
 | Canary | Scenario 1 VU gọi đều một endpoint rẻ song song với tải chính, threshold riêng, báo hệ thống còn trả lời | PF-10 |
 | Ca đối chứng | Lần chạy làm chậm hay làm lỗi có chủ đích bằng cơ chế của hệ thống để chứng minh threshold đỏ được | Biến làm chậm của QuickPizza (PF-05) |
 | Think time | Thời gian người dùng nghỉ giữa hai thao tác; nằm trong thời gian một iteration | `sleep()` trong hành trình |

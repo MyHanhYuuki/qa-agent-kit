@@ -53,7 +53,7 @@ Mỗi bước: đọc thẻ bước ở `pipeline-performance-k6.md` mục 4, l�
 | Bước | Agent / người làm | Tên bước review | Sau bước |
 |---|---|---|---|
 | `[0a]` tiếp nhận | intake (gồm cho phép tải) | `intake` | HITL #0 |
-| `[0]` dựng dự án | orchestrator (một lần cho repo); project-manager soát kế hoạch | không | smoke nháp thoát 0, kiểm âm thoát khác 0 (C-02); URL lạ bị chặn |
+| `[0]` dựng dự án | orchestrator (một lần cho repo); project-manager soát kế hoạch | không | smoke nháp của `qa-runs/step0-smoke/` thoát 0, kiểm âm làm chậm canary thoát 1 (C-02); URL lạ bị chặn |
 | `[1]` NFR, mô hình tải | test-design | `test-design` | HITL #1 (số nghiệp vụ, NFR, ngưỡng) |
 | `[2]` kịch bản `SCN-xx` | test-impl | `test-impl` | HITL #2 (kịch bản, ngân sách phút máy) |
 | `[3]` script, ca đối chứng nháp | script-gen-k6 | `script-gen` | luật trước lần chạy chính thức; pre-flight |
@@ -70,11 +70,11 @@ Mỗi bước: đọc thẻ bước ở `pipeline-performance-k6.md` mục 4, l�
 ## Luật riêng của topic khi điều phối
 
 1. Trước mỗi bước gửi request (`[0]` smoke nháp, `[1]` request đơn lẻ khám phá, `[3]` chạy nháp, `[4]`): đích qua `node scripts/check-target.mjs`; bị chặn thì dừng, đặt `hitl_pending = "HITL #0"` (PF-02).
-2. Lần chạy chính thức lớn hơn smoke chỉ khi `pre-flight.md` có `Duyệt pre-flight` và còn trong khung giờ; gửi phiếu pre-flight theo mục 12.3 của core (dòng "Cần quyết": khung giờ, kịch bản, ngân sách phút máy, tiêu chí dừng) (PF-10).
-3. Ca đối chứng phải thoát 99 đúng threshold trước baseline; không đạt thì về bước 5, không chạy tiếp (PF-05).
+2. Lần chạy chính thức lớn hơn smoke chỉ khi `pre-flight.md` có `Duyệt pre-flight` và còn trong khung giờ (`run-k6 --official` dừng mã 2 khi thiếu nhãn đã điền); gửi phiếu pre-flight theo mục 12.3 của core (dòng "Cần quyết": khung giờ, kịch bản, ngân sách phút máy, tiêu chí dừng) (PF-10).
+3. Ca đối chứng phải ra kết cục `control-red-on-target` trước baseline; mỗi NFR đã duyệt cần ít nhất một ca đối chứng đỏ đúng threshold của nó (một lần đối chứng tính cho mọi NFR đỏ trong lần đó); không đạt thì về bước 5, không chạy tiếp (PF-05).
 4. Phiếu HITL #3 gồm: ứng viên bug vượt ngưỡng ở ≥ 3 lần (NFR, min / trung vị / max, mã lần chạy, bằng chứng phía máy chủ), câu hỏi `spec-gap`, đề xuất severity theo PF-11; một lần vượt không đưa vào (PF-04).
 5. Đề xuất nới ngưỡng chỉ là câu hỏi cho người duyệt, kèm lý do nghiệp vụ; agent không sửa `nfr.csv` hay threshold (PF-08).
-6. `generator-saturated`, `env-issue` ở lần chạy mới nhất: tạm dừng, kiểm môi trường; không đếm lần chạy đó vào kết luận (PF-09).
+6. `generator-saturated`, `env-issue` ở lần chạy mới nhất: tạm dừng, kiểm môi trường; loại lần chạy đó khỏi kết luận bằng `npm run slo -- <feature> --exclude=run-<UTC> --label=<nhãn> --reason="<lý do>"` (`slo.md` vẫn liệt kê kèm lý do) (PF-09).
 7. Theo dõi phút máy đã dùng so ngân sách của pre-flight; sắp vượt thì dừng, nêu ở "Cần người dùng quyết".
 
 ## Lệnh của topic
@@ -87,7 +87,8 @@ Mỗi bước: đọc thẻ bước ở `pipeline-performance-k6.md` mục 4, l�
 | Lần chạy chính thức | `npm run k6 -- <feature> --scn=SCN-xx --official` (`--role=baseline`; ca đối chứng `--control=NFR-n`) | chỉ executor-k6 |
 | Chạy nháp | `npm run k6 -- <feature> --scn=SCN-xx --draft` (ra thư mục nháp) | script-gen-k6, qa-reviewer |
 | Bảng SLO | `npm run slo -- <feature>` | orchestrator |
-| Dựng lại môi trường | lệnh ở `docs/qa-kit/tooling-performance-k6.md` mục 3 | executor-k6, orchestrator |
+| Loại một lần chạy khỏi kết luận | `npm run slo -- <feature> --exclude=run-<UTC> --label=<nhãn> --reason="<lý do>"` | executor-k6, orchestrator |
+| Dọn môi trường sau đợt chạy | lệnh ở `docs/qa-kit/tooling-performance-k6.md` mục 3 (`--official` tự dựng lại trước mỗi lần) | orchestrator |
 
 - Trước khi nén ngữ cảnh hay chuyển phiên: ghi `qa-runs/<feature>/session-notes.md` theo core mục 7.
 

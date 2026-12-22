@@ -9,8 +9,9 @@
 //   4 ids: NFR-n and SCN-xx well formed and unique; nfr_ids of scenarios.csv point to existing NFR rows;
 //     approved is yes, no or empty (not reviewed yet); every NFR row names its source
 //   5 run records: no setup_data, no auth token, mode official, k6 exit code present
-//   6 approvals: approved NFR rows need "Chốt HITL #1" in q-and-a.md; a feature with official runs needs the filled
-//     labels "Chốt HITL #2" of workload-model.md and "Duyệt pre-flight" of pre-flight.md
+//   6 approvals (filled labels, no <…> left): approved NFR rows need "- **Chốt HITL #1**:" in q-and-a.md; official runs
+//     need "- **Chốt HITL #2**:" in workload-model.md; an official run of a shape other than smoke needs
+//     "- **Duyệt pre-flight**:" in pre-flight.md. run-k6.mjs --official checks the same gates before Docker (gateIssues).
 //   7 privacy: e-mail addresses (outside reserved test domains), machine paths of a user folder
 //  11 body layout (warning): a placeholder bound to a pipeline step outside "## Lịch sử thay đổi"
 //     (doc-standard-core.md section 15; same expression as the kit checker, character for character)
@@ -24,6 +25,19 @@ const STEP_PLACEHOLDER = /(?<!\p{L})(?:(?:chờ|đợi|đọc|bổ sung|quan sá
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const RESERVED = /@([a-z0-9-]+\.)*(example\.(com|net|org)|test|invalid|example|localhost)$|@users\.noreply\.github\.com$/i;
 const MACHINE_PATH = /\b[A-Za-z]:[\\/](Users|Documents and Settings)[\\/][^\\/\s]+|\/(home|Users)\/[a-z][\w.-]*\//;
+
+const labelOf = (root, f, name) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8').replace(/\r/g, '').split('\n').find((l) => l.startsWith(`- **${name}**:`)) : null);
+const filled = (l) => Boolean(l) && !/<[^>]*>|:\s*$/.test(l);
+
+/** Human gates of a feature (rule 6) as messages; empty = open. Shared by check-docs and run-k6.mjs --official. */
+export function gateIssues({ root = process.cwd(), feature, hitl1 = true, hitl2 = false, preflight = false }) {
+  const base = `qa-runs/${feature}`;
+  const res = [];
+  if (hitl1 && !filled(labelOf(root, `${base}/q-and-a.md`, 'Chốt HITL #1'))) res.push(`${base}/q-and-a.md: thiếu nhãn "- **Chốt HITL #1**:" đã điền (ngày, người duyệt)`);
+  if (hitl2 && !filled(labelOf(root, `${base}/workload-model.md`, 'Chốt HITL #2'))) res.push(`${base}/workload-model.md: thiếu nhãn "- **Chốt HITL #2**:" đã điền`);
+  if (preflight && !filled(labelOf(root, `${base}/pre-flight.md`, 'Duyệt pre-flight'))) res.push(`${base}/pre-flight.md: thiếu nhãn "- **Duyệt pre-flight**:" đã điền (khung ở tooling-performance-k6.md mục 5)`);
+  return res;
+}
 
 function walk(root, rel, acc = []) {
   const p = path.join(root, rel);
@@ -102,7 +116,7 @@ export function checkDocs({ root = process.cwd(), feature } = {}) {
     // 5
     const rr = `${base}/run-results`;
     const records = fs.existsSync(path.join(root, rr)) ? fs.readdirSync(path.join(root, rr)).filter((x) => /^run-.*\.(json|md|log)$/.test(x)) : [];
-    let official = 0;
+    let official = 0, nonSmoke = 0;
     for (const x of records) {
       const t = read(`${rr}/${x}`);
       if (/"setup_data"|\bToken [A-Za-z0-9]{16}\b|"token"\s*:\s*"[^"<]/.test(t)) errors.push(`5 ${rr}/${x}: còn setup_data hay token`);
@@ -110,20 +124,11 @@ export function checkDocs({ root = process.cwd(), feature } = {}) {
       let j;
       try { j = JSON.parse(t); } catch { errors.push(`5 ${rr}/${x}: JSON hỏng`); continue; }
       if (j.mode !== 'official') errors.push(`5 ${rr}/${x}: mode "${j.mode}" (lần thử không ghi vào qa-runs/)`);
-      else official++;
+      else { official++; if (j.scenario?.shape !== 'smoke') nonSmoke++; }
       if (typeof j.k6_exit_code !== 'number') errors.push(`5 ${rr}/${x}: thiếu k6_exit_code`);
     }
     // 6
-    const labelOf = (f, name) => (fs.existsSync(path.join(root, f)) ? read(f).replace(/\r/g, '').split('\n').find((l) => l.startsWith(`- **${name}**:`)) : null);
-    const filled = (l) => l && !/<[^>]*>|:\s*$/.test(l);
-    if (nfr.some((r) => r.approved === 'yes') && !(fs.existsSync(path.join(root, base, 'q-and-a.md')) && read(`${base}/q-and-a.md`).includes('Chốt HITL #1'))) errors.push(`6 ${base}: nfr.csv có dòng approved=yes nhưng q-and-a.md chưa có "Chốt HITL #1"`);
-    if (official && !filled(labelOf(`${base}/workload-model.md`, 'Chốt HITL #2'))) errors.push(`6 ${base}: có lần chạy chính thức nhưng workload-model.md chưa có nhãn "Chốt HITL #2" đã điền`);
-    if (official) {
-      const pf = `${base}/pre-flight.md`;
-      const label = fs.existsSync(path.join(root, pf)) ? read(pf).replace(/\r/g, '').split('\n').find((l) => l.startsWith('- **Duyệt pre-flight**:')) : null;
-      if (!label) errors.push(`6 ${base}: có lần chạy chính thức nhưng thiếu pre-flight.md hay nhãn "Duyệt pre-flight"`);
-      else if (/<[^>]*>|:\s*$/.test(label)) errors.push(`6 ${pf}: nhãn "Duyệt pre-flight" chưa điền`);
-    }
+    for (const g of gateIssues({ root, feature: fe, hitl1: nfr.some((r) => r.approved === 'yes'), hitl2: official > 0, preflight: nonSmoke > 0 })) errors.push(`6 ${g}`);
   }
   return { errors, warns, features };
 }

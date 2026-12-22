@@ -941,10 +941,11 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
   for (const t of TOPICS.filter((x) => TOPIC[x].impact)) {
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
     // Not target defaults: the lockfile (package registry URLs) and unit tests of a target guard, which must name
-    // off-list hosts to prove they are blocked (topic security-web-api: `*.unit.ts`; topic performance-k6, the first
-    // load-generating topic, tests with `node --test`: `*.test.mjs`).
-    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md')
-      && !f.endsWith('/package-lock.json') && !/\/tests\/unit\/[^/]+\.(unit\.ts|test\.mjs)$/.test(f));
+    // off-list hosts to prove they are blocked. A unit test counts as a target-guard test only when it imports the
+    // guard (a module named check-target or target-guard) or calls assertTarget (BL-52); other unit tests are checked.
+    const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|target-guard)[^'"]*['"]|\bassertTarget\s*\(/;
+    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md') && !f.endsWith('/package-lock.json')
+      && !(/\/tests\/unit\/[^/]+\.(unit\.ts|test\.mjs)$/.test(f) && GUARD_TEST.test(raw.get(f) ?? '')));
     if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check-target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
     for (const f of code) linesOf(f).forEach((l, i) => {
       if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs
@@ -1046,8 +1047,11 @@ if (PROJECT) {
   for (const k of Object.keys(out)) if (k !== 'K21') out[k] = { err: [], warn: [], info: [] };
   if (!fs.existsSync(PROJECT)) { err('K21', PROJECT, 'không có thư mục đồ án'); }
   else {
-    // Skipped folders: .git, node_modules, plus every topic's **Thư mục bỏ qua** (tooling-<topic>.md section 2).
-    const SKIP = new Set(['.git', 'node_modules', ...TOPICS.flatMap((t) => TOPIC[t].skip)]);
+    // Skipped folders: .git, node_modules, plus the **Thư mục bỏ qua** (tooling-<topic>.md section 2) of the project's
+    // topics and their base topics only: a topic may ship starter files in a folder another topic skips (performance-k6:
+    // qa-runs/step0-smoke/, while web-api-playwright skips qa-runs).
+    const own = TOPICS.filter((t) => fs.existsSync(path.join(PROJECT, 'docs/qa-kit', `pipeline-${t}.md`)));
+    const SKIP = new Set(['.git', 'node_modules', ...[...own, ...own.map((t) => TOPIC[t].base).filter(Boolean)].flatMap((t) => TOPIC[t].skip)]);
     const pAll = (() => { const acc = []; const w = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name) || SKIP.has(path.relative(PROJECT, path.join(d, e.name)).split(path.sep).join('/'))) continue; const q = path.join(d, e.name); if (e.isDirectory()) w(q); else acc.push(path.relative(PROJECT, q).split(path.sep).join('/')); } }; w(PROJECT); return acc; })();
     const has = new Set(pAll);
     const topics = TOPICS.filter((t) => has.has(`docs/qa-kit/pipeline-${t}.md`));

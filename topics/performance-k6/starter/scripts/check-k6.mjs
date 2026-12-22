@@ -7,13 +7,20 @@
 //   K6-3 scenario row whose thresholds do not come from approved nfr.csv rows: NFR id missing, not approved, load type
 //        not matching the shape, bad metric / stat / unit / threshold; shape and executor not matching (config.js rules)
 //   K6-4 a journey calls check() but a scenario has no threshold on `checks` (a failed check never fails a k6 run)
-//   K6-5 URL literal in k6 code or in scripts/lib/stack.mjs whose host is outside qa-targets.json (C-47)
+//   K6-5 URL literal in k6 code or in scripts/lib/stack.mjs whose host is outside qa-targets.json (C-47); a URL with
+//        ${…} is checked on the part before the first ${ (its host must be written out and allowed); an http call whose
+//        URL starts with an expression must start with the target variable (${BASE} or ${run.baseUrl})
+//   K6-6 nfr.csv row whose journey (other than *) is not a journey tag of any journey file (tags: { journey: '<x>' }):
+//        k6 passes a threshold on a sub-metric without samples, so a typo would always pass
 //   warnings: approved NFR row that no scenario scores; scenario with empty nfr_ids (background load, scores nothing)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseNfr, parseScenarios, buildScenario, buildThresholds, listIds } from '../k6/lib/config.js';
 import { loadTargets, isAllowed } from './check-target.mjs';
+
+/** Variables a request URL may start with: the target read from BASE_URL by k6/lib/config.js. */
+export const TARGET_VARS = ['BASE', 'run.baseUrl'];
 
 /** Balanced {...} block starting at text[i] === '{' (quotes and comments skipped); returns end index (inclusive). */
 function blockEnd(text, i) {
@@ -96,12 +103,18 @@ export function checkK6({ root = process.cwd(), features } = {}) {
     for (const f of [...code, ...(fs.existsSync(path.join(root, 'scripts/lib/stack.mjs')) ? ['scripts/lib/stack.mjs'] : [])]) {
       read(f).split('\n').forEach((l, i) => {
         for (const m of stripComments(l).matchAll(/\b(?:https?|wss?):\/\/[^\s'"`)\]]+/g)) {
-          if (/[${}<>]/.test(m[0])) continue;
-          if (!targets.targets.length || !isAllowed(m[0], targets)) errors.push(`K6-5 ${f}:${i + 1}: URL ${m[0]} ngoài danh sách đích của qa-targets.json (C-47)`);
+          if (/[<>]/.test(m[0])) continue;
+          const lit = m[0].split('${')[0];
+          if (lit !== m[0] && !/^[a-z]+:\/\/[^/?#]+[/?#]/i.test(lit)) { errors.push(`K6-5 ${f}:${i + 1}: URL ${m[0]} có host dựng từ biểu thức; dùng biến đích (\${BASE}) hay ghi host cố định`); continue; }
+          if (!targets.targets.length || !isAllowed(lit, targets)) errors.push(`K6-5 ${f}:${i + 1}: URL ${m[0]} ngoài danh sách đích của qa-targets.json (C-47)`);
+        }
+        for (const m of stripComments(l).matchAll(/\bhttp\.(?:get|post|put|patch|del|head|options|request)\(\s*(?:['"][A-Z]+['"]\s*,\s*)?`\$\{\s*([^}]+?)\s*\}/g)) {
+          if (!TARGET_VARS.includes(m[1])) errors.push(`K6-5 ${f}:${i + 1}: request tới \${${m[1]}}; URL của request bắt đầu bằng biến đích (${TARGET_VARS.map((x) => `\${${x}}`).join(', ')})`);
         }
       });
     }
   }
+  const journeyTags = new Set(journeys.flatMap((f) => [...read(f).matchAll(/\bjourney\s*:\s*['"`]([^'"`$]+)['"`]/g)].map((m) => m[1])));
 
   // K6-3, K6-4 per feature
   const qa = path.join(root, 'qa-runs');
@@ -114,6 +127,10 @@ export function checkK6({ root = process.cwd(), features } = {}) {
     }
     let nfr, scn;
     try { nfr = parseNfr(read(`${base}/nfr.csv`)); scn = parseScenarios(read(`${base}/scenarios.csv`)); } catch (e) { errors.push(`K6-3 ${base}: ${e.message}`); continue; }
+    for (const r of nfr) {
+      const j = String(r.journey || '').trim();
+      if (journeys.length && j && j !== '*' && !journeyTags.has(j)) errors.push(`K6-6 ${base}/nfr.csv ${r.id}: journey "${j}" không phải tag journey của hành trình nào (có: ${[...journeyTags].sort().join(', ') || 'không có'}); threshold trên metric không có mẫu luôn đạt`);
+    }
     const used = new Set();
     for (const row of scn) {
       try {

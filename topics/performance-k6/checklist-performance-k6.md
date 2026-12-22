@@ -33,16 +33,16 @@ Họ checklist `CK-PF` mà qa-reviewer đọc sau họ chung khi soát một fea
 ## 3. Cho phép, môi trường, script (bước `[0a]`, `[3]`)
 
 - [ ] **CK-PF-03** Đích trong `qa-targets.json`, test đơn vị của máy kiểm đích có ca host lạ đỏ; dịch vụ bên thứ ba đã giả lập hay tắt; không đích nào là bản công khai (PF-02)
-- [ ] **CK-PF-06** Mỗi NFR có threshold theo tag, mỗi check quan trọng có threshold trên `checks`, check đọc nội dung; không khoá threshold lặp; ca đối chứng đã thoát 99 đúng threshold dự kiến, không phải mã lỗi script (PF-05)
-- [ ] **CK-PF-10** `pre-flight.md` có `Duyệt pre-flight` trước lần chạy đầu tiên lớn hơn smoke; dừng tự động có `abortOnFail` kèm `delayAbortEval`; có canary và cách dừng tay (PF-10)
+- [ ] **CK-PF-06** Mỗi NFR có threshold sinh từ `nfr.csv` theo tag `journey` có trong hành trình, mỗi check quan trọng có dòng NFR trên `checks`, check đọc nội dung; không khoá threshold lặp; mỗi NFR đã duyệt có ca đối chứng kết cục `control-red-on-target` đỏ đúng threshold của nó, không phải mã lỗi script (PF-05)
+- [ ] **CK-PF-10** `pre-flight.md` theo khung (tooling mục 5) có `Duyệt pre-flight` đã điền trước lần chạy đầu tiên lớn hơn smoke; dừng tự động bằng canary (`abortOnFail` kèm `delayAbortEval`); có cách dừng tay (PF-10)
 
 ## 4. Chạy và kết quả (bước `[4]`, `[7]`)
 
 - [ ] **CK-PF-07** Mỗi lần chạy có dấu vân tay môi trường (digest, biến môi trường, giới hạn container, số dòng dữ liệu lúc đầu), số VU / iteration / request thật so kế hoạch, `dropped_iterations`; tóm tắt không chứa token; không đầu ra gửi ra ngoài khi chưa duyệt (PF-07, PF-14)
-- [ ] **CK-PF-08** ≥ 3 lần chạy mỗi kết luận, báo min / trung vị / max; hồi quy chỉ khi vượt dải dao động của baseline; không chọn lần đẹp nhất (PF-04)
+- [ ] **CK-PF-08** ≥ 3 lần chạy hợp lệ mỗi kết luận (cột "Tính vào kết luận" của `slo.md`; lần bị loại có nhãn và lý do kèm số đo), báo min / trung vị / max; hồi quy chỉ khi vượt dải dao động của baseline; không chọn lần đẹp nhất (PF-04)
 - [ ] **CK-PF-09** Có mẫu CPU, RAM của máy tạo tải; `dropped_iterations` đọc theo thời điểm rơi; giả thuyết điểm nghẽn có bằng chứng hai phía (PF-09)
 - [ ] **CK-PF-14** Dữ liệu do lần chạy tạo được dọn đúng mã lần chạy, hoặc môi trường dựng lại trước mỗi lần chạy chính thức; dọn sót 0 (PF-12)
-- [ ] **CK-PF-11** Không threshold nào bị nới hay xoá mà không có quyết định ghi ở `q-and-a.md` và dòng `nfr.csv` mới (PF-08)
+- [ ] **CK-PF-11** Không threshold nào bị nới hay xoá mà không có quyết định kèm ngày, người duyệt ở `q-and-a.md` và dòng `nfr.csv` mới (PF-08)
 - [ ] **CK-PF-12** Báo cáo theo từng NFR, không "thoát 0 là đạt"; NFR chưa đo ghi N/A; bảng tương đương môi trường và giới hạn đứng đầu báo cáo (PF-06)
 - [ ] **CK-PF-16** Bảng phủ endpoint × loại test có mặt; hành trình, endpoint không chọn ghi "chưa phủ" và vào mục "Cải tiến trong tương lai" của báo cáo hoàn tất (PF-06)
 
