@@ -13,6 +13,38 @@ Tài liệu và code mẫu của topic kiểm thử bảo mật động web và 
 - Đích khi copy: file md vào `docs/qa-kit/` giữ tên; README này thành `readme-security-web-api.md`; `starter/` vào gốc repo sau code mẫu của topic nền.
 - Quy ước link: README này và file md của topic, của topic nền cùng nằm ở `docs/qa-kit/` sau khi copy, nên link bằng tên trần; file core, agent, code mẫu ghi tên trong dấu `…`.
 
+## Cách dùng
+
+**Mở đồ án mới** (ở repo kit)
+
+1. Đưa yêu cầu cho AI, vd "Kiểm phân quyền API `<nhóm chức năng>` của `<hệ thống>` chạy cục bộ ở `<URL>`". AI tiếp nhận `[0a]`, ghi `intake.md` và RoE nháp rồi dừng ở HITL #0; chưa có request nào tới đích.
+2. Sau HITL #0 (gồm duyệt RoE): `node tools/kickoff-copy.mjs --topic=security-web-api --to=<thư mục đồ án>` (copy cả topic nền); điền `docs/qa-kit/setup-env-security-web-api.md`; làm `CK-KICKOFF-01` → `21`; bước 0 như topic nền, thêm máy kiểm đích và lần quét thử `--draft` ([tooling-security-web-api.md](tooling-security-web-api.md) mục 4).
+3. Ở repo đồ án: `/qa-orchestrator <feature>`; AI đi bước 1 → 9 và `[4z]`, dừng ở HITL #1 → #3 và cổng commit.
+
+**Thêm feature vào đồ án đã có**
+
+- Chạy `/qa-orchestrator <feature mới>`; bảng chạy tiếp ([pipeline-security-web-api.md](pipeline-security-web-api.md) mục 8.2) kiểm RoE còn hạn trước mọi request.
+- Dùng lại: bước 0, máy kiểm đích, cấu hình ZAP, `known-vulns.ts`, CI. RoE hết hạn, đổi đích hay thêm quét chủ động thì HITL #0 bổ sung.
+- Đặt tên, đánh số: pipeline mục 7.
+
+**Cấu trúc đồ án sau khi copy**
+
+```text
+<đồ án>/
+├── CLAUDE.md, README.md            # thứ tự đọc cho AI; trang đầu cho người đọc
+├── .claude/agents/, commands/      # agent của topic, lệnh /qa-orchestrator
+├── .github/workflows/checks.yml    # CI: kiểm tra không cần hệ thống được test
+├── docs/qa-kit/                    # file core, topic nền và topic, readme-security-web-api.md, bản đồ README.md
+├── docs/ke-hoach-kiem-thu.md, ai-log.md
+├── qa-targets.json                 # danh sách đích được phép
+├── security/                       # rules-of-engagement.md, zap/ (cấu hình, rules.tsv)
+├── qa-runs/<feature>/              # intake, security-requirements, requirement, test-cases.csv, authz-matrix.csv,
+│                                   # payloads, alerts.csv, q-and-a, defects, improvements, rtm, reviews/, evidence/
+├── run-results/                    # kết quả lần chạy test và lần quét
+├── scripts/                        # của topic nền, thêm check-target.mjs, run-zap.mjs
+└── tests/                          # của topic nền, thêm security/known-vulns.ts (bắt đầu rỗng)
+```
+
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |

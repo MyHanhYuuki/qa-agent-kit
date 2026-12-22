@@ -41,7 +41,7 @@ Theo topic có sẵn; README và sáu file kế tiếp là bắt buộc, các fi
 
 | File trong `topics/<topic>/` | Nội dung | Bắt buộc |
 |---|---|---|
-| `README.md` | Thứ tự đọc, bảng file, sơ đồ file nào dẫn tới file nào (copy thành `readme-<topic>.md`) | Có |
+| `README.md` | Mục "Cách dùng" (mở đồ án mới, thêm feature vào đồ án đã có, cấu trúc đồ án sau khi copy), thứ tự đọc, bảng file, sơ đồ file nào dẫn tới file nào (copy thành `readme-<topic>.md`) | Có |
 | `pipeline-<topic>.md` | Nhãn **Agent tham gia** (danh sách copy), **Mã topic**, **Topic nền** (khi có); thẻ bước theo khung `[0]` → `[9]`; bảng cổng mục 5.1; nhãn kết quả theo nhóm chung mục 6.1; bảng chạy tiếp mục 8.2 (nơi duy nhất); định nghĩa xong (luật chung: `pipeline-principles-core.md` mục 3, 10 → 12) | Có |
 | `rules-<topic>.md` | Quy tắc riêng có mã, khối Quy tắc / Vì sao / Kiểm bằng / Hiệu lực / Nguồn | Có |
 | `lessons-learned-<topic>.md` | Bài học riêng có mã, theo quy ước của `lessons-learned-core.md` | Có |

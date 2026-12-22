@@ -12,6 +12,38 @@ Tài liệu và code mẫu của topic test web và REST API bằng Playwright +
 - Nói đủ cho một AI mới mở đồ án test web / API bằng Playwright: chọn đúng agent, đi đúng bước, theo đúng quy tắc riêng của công cụ.
 - Quy ước link: README này và file md của topic cùng nằm ở `docs/qa-kit/` sau khi copy, nên link file của topic bằng tên trần đúng ở cả kit lẫn đồ án; file core, agent, code mẫu ghi tên trong dấu `…`.
 
+## Cách dùng
+
+**Mở đồ án mới** (ở repo kit)
+
+1. Đưa yêu cầu cho AI, vd "Test màn hình đăng nhập của `<hệ thống>` ở `<URL cục bộ>`, tài liệu ở `<thư mục>`". AI tiếp nhận `[0a]`, ghi `intake.md` rồi dừng ở HITL #0; chưa có request nào tới hệ thống.
+2. Sau HITL #0: `node tools/kickoff-copy.mjs --topic=web-api-playwright --to=<thư mục đồ án>`; điền `docs/qa-kit/setup-env-web-api-playwright.md`; làm `CK-KICKOFF-01` → `21`; bước 0: `npm ci`, `npx playwright install`, `npm run typecheck`, `npm run lint`, `npm run test:unit`, seed.
+3. Ở repo đồ án: `/qa-orchestrator <feature>`; AI đi bước 1 → 9, dừng ở HITL #1 → #3 và cổng commit.
+
+**Thêm feature vào đồ án đã có**
+
+- Chạy `/qa-orchestrator <feature mới>`; bảng chạy tiếp ([pipeline-web-api-playwright.md](pipeline-web-api-playwright.md) mục 8.2) bắt đầu từ `[0a]` của feature.
+- Dùng lại: bước 0, `qa-targets.json`, kế hoạch test, code chung (`tests/pages/`, `tests/fixtures/`, `tests/utils/`), CI. Đổi hệ thống, đích hay phạm vi thì HITL #0 bổ sung và cập nhật kế hoạch test.
+- Đặt tên, đánh số: pipeline mục 7; số `BUG-xx`, `Qn` chạy tiếp, không bắt đầu lại.
+
+**Cấu trúc đồ án sau khi copy**
+
+```text
+<đồ án>/
+├── CLAUDE.md, README.md            # thứ tự đọc cho AI; trang đầu cho người đọc
+├── .claude/agents/, commands/      # agent của topic, lệnh /qa-orchestrator
+├── .github/workflows/checks.yml    # CI: kiểm tra không cần hệ thống được test
+├── docs/qa-kit/                    # file core và topic, readme-*.md, bản đồ README.md
+├── docs/ke-hoach-kiem-thu.md, ai-log.md
+├── qa-targets.json                 # danh sách đích được phép
+├── qa-runs/<feature>/              # intake, requirement, viewpoint, test-cases.csv, q-and-a, defects, rtm, reviews/, evidence/
+├── run-results/                    # kết quả lần chạy (JSON)
+├── scripts/                        # chạy test, bằng chứng, RTM, check-docs
+└── tests/                          # specs/, pages/, fixtures/, utils/, data/, unit/, repro/, seed.spec.ts
+```
+
+Cây chi tiết và lệnh: [tooling-web-api-playwright.md](tooling-web-api-playwright.md).
+
 ## File
 
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |

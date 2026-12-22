@@ -47,7 +47,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 10 | +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 2 | `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 116 | +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
+| File trong kit | 117 | +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W (2 agent, checklist web, `kickoff-copy.mjs`, `target-guard.ts`, 5 file code mẫu, 3 bản lưu ở `reviews/`) |
 
 **Thêm**
 
@@ -320,6 +320,16 @@ Lượt soát duy nhất của đợt bài học S (project-manager và qa-revie
 - `scopeOf` so tag như `--grep-invert`; `maskSecrets` che thêm khoá, giá trị dạng form, cookie và header (RS-03, RS-04).
 - Khung báo cáo hoàn tất: số mục, câu hướng dẫn chuyển ra "Cách dùng", nhãn nguồn (RS-05); bảng vai của pipeline bảo mật, nơi gửi câu hỏi `spec-gap`, nguồn S của executor-zap và README topic, thứ tự mục 2.9, 2.10 của `sources-core.md`, mốc thêm dòng `calibration` sau HITL #2 (RS-06 → RS-10).
 - BL-35 bác theo quyết định chủ kit 35.
+
+### Cách dùng ở README của topic, CI của code mẫu (2026-12-22)
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 117 (+1 `starter/.github/workflows/checks.yml`); quy tắc, bài học, checklist, sơ đồ không đổi
+- **Chạy thử**: bản copy mới bằng `kickoff-copy.mjs --topic=security-web-api` (75 file) có `.github/workflows/checks.yml` và mục "Cách dùng" ở `readme-security-web-api.md`; `check-kit --project` 0 Lỗi. Workflow cùng nội dung đã chạy xanh ở hai đồ án đã xong. Bản copy đã xoá
+
+**Thêm**
+
+- README của mỗi topic có mục "Cách dùng": mở đồ án mới, thêm feature vào đồ án đã có (phần dùng lại, khi nào cần HITL #0 bổ sung), cấu trúc đồ án sau khi copy; khuôn README ở `topics/README.md` đòi mục này cho topic mới; README của kit trỏ tới.
+- Code mẫu của topic nền: CI `.github/workflows/checks.yml` chỉ chạy kiểm tra không cần hệ thống được test (`typecheck`, `lint`, `test:unit`, `check:docs`, `rtm` khớp bản đã commit), quyền chỉ đọc, action ghim SHA, bảng tóm tắt lấy từ kết quả từng bước.
 
 ## v0.1.0 (2026-12-13)
 

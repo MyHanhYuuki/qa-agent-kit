@@ -89,6 +89,8 @@ Quy ước tên topic, khuôn file của một topic và thứ tự nguồn khi 
 3. Duyệt kế hoạch test, rồi chạy `/qa-orchestrator <feature>` cho từng feature.
 4. Hết đợt test: báo cáo hoàn tất và danh sách `CK-CLOSE-01` → `08`.
 
+Thêm feature vào đồ án đã có, cấu trúc đồ án sau khi copy: mục "Cách dùng" ở README của từng topic.
+
 ## Bài học chảy về kit
 
 - Trong đồ án: mọi sai sót, quyết định quan trọng của AI ghi vào `docs/ai-log.md`; không sửa `docs/qa-kit/`.
