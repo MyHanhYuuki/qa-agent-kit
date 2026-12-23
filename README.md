@@ -80,7 +80,7 @@ flowchart LR
 | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
 | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |
 | `mobile-appium` | Ứng dụng di động, Appium | Tương lai (dời khỏi v0.2, quyết định chủ kit 43) |
-| `ai-chatbot-llm` | Chatbot dùng LLM | Dự kiến v0.2 |
+| `ai-chatbot-llm` | Chatbot dùng LLM | Không làm topic trong kit; đã chạy ở dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) (quyết định chủ kit 44) |
 
 Quy ước tên topic, khuôn file của một topic và thứ tự nguồn khi viết topic mới: [topics/README.md](topics/README.md).
 

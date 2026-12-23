@@ -42,7 +42,8 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 | Bảo mật web và REST API (OWASP) trên hệ thống chạy cục bộ, Playwright + ZAP | `security-web-api` (có sẵn; topic nền `web-api-playwright`) |
 | Hiệu năng phía máy chủ của API, trang web qua HTTP trên hệ thống chạy cục bộ, k6 trong Docker | `performance-k6` (có sẵn; không có topic nền) |
 | Cơ sở dữ liệu quan hệ (schema, ràng buộc, logic trong CSDL, giao dịch, migration, đối soát) bằng SQL, pytest, psycopg trên PostgreSQL cục bộ | `database-sql` (có sẵn; không có topic nền) |
-| Ứng dụng di động, chatbot dùng LLM | dự kiến: `ai-chatbot-llm` (v0.2), `mobile-appium` (tương lai); chưa có, viết topic trước |
+| Ứng dụng di động | `mobile-appium` (tương lai, chưa có); báo người dùng, không tự chế pipeline |
+| Chatbot dùng LLM | Không có topic; tham khảo dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) (quyết định chủ kit 44) |
 | Kiểu test chưa có topic | Không tự chế pipeline: báo người dùng, đề xuất viết topic mới trước (CK-KICKOFF-01; mục 5) |
 
 Topic đề xuất ghi ở ô "Topic" của `intake.md`, kèm lý do; người duyệt chốt ở HITL #0.
@@ -135,7 +136,7 @@ Trước khi copy đã có `intake.md` chốt ở HITL #0 và danh sách đích 
 - Tên theo quy ước `<đối tượng>-<công cụ>`; danh sách file bắt buộc và tùy chọn của một topic, lộ trình topic: [topics/README.md](topics/README.md).
 - Mỗi topic có thêm ngoài thư mục topic: lệnh `commands/qa-orchestrator-<topic>.md` (giao thức chung ở [core/pipeline-principles-core.md](core/pipeline-principles-core.md) mục 12) và `checklist-<topic>.md` trong thư mục topic.
 - Agent mới của topic vào kho chung `agents/`; agent gắn công cụ mang hậu tố công cụ (quyết định chủ kit 7, 21).
-- Một đợt topic tăng số phụ của kit: v0.2 gồm 4 topic, mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>`, tag `kit-v0.2.0` khi đủ 4 topic (quyết định chủ kit 28, 43); chạy `node tools/check-kit.mjs` (K9, K16, K17 kiểm pipeline, README, đích copy của topic mới).
+- Một đợt topic tăng số phụ của kit: v0.2 gồm 3 topic, mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>`, tag `kit-v0.2.0` khi đủ 3 topic (quyết định chủ kit 28, 43, 44); chạy `node tools/check-kit.mjs` (K9, K16, K17 kiểm pipeline, README, đích copy của topic mới).
 
 ## 6. Cuối đồ án: đưa bài học về kit
 

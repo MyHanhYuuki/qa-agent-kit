@@ -82,7 +82,9 @@ flowchart TD
 | Người dùng muốn test | Topic |
 |---|---|
 | Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
-| Bảo mật web và API, hiệu năng, cơ sở dữ liệu, ứng dụng di động, chatbot dùng LLM | dự kiến: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm` (chưa có, viết topic trước) |
+| Bảo mật web và API, hiệu năng, cơ sở dữ liệu | `security-web-api`, `performance-k6`, `database-sql` |
+| Ứng dụng di động | `mobile-appium` (tương lai, chưa có, viết topic trước) |
+| Chatbot dùng LLM | Không có topic; tham khảo dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) |
 
 ## 2. Copy xong thì kiểm
 
