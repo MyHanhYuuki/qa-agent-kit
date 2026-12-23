@@ -10,6 +10,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử hiệu n
 ## Cách điền
 
 - Giá trị đọc được từ tài liệu đã có ở mục "Nháp setup-env" của `qa-runs/<feature>/intake.md`; chỉ hỏi ô còn `Thiếu`.
+- Điền cột **Giá trị** ngay trong bản copy `docs/qa-kit/setup-env-performance-k6.md` của đồ án (CK-KICKOFF-02). Hệ thống được test là hệ thống mẫu của topic thì chép cột ví dụ sang cột giá trị rồi sửa ô khác đi; chép bằng script thì đọc lại file sau khi ghi và ghi cách làm ở `docs/ai-log.md`.
 - Cột **Ví dụ (QuickPizza)** là giá trị của hệ thống dùng khi viết topic: QuickPizza 0.15.32 cùng PostgreSQL 18.7 chạy cục bộ bằng Docker, k6 2.4.0 bằng Docker (lần thử môi trường 2026-12-23); không chép sang đồ án mới nếu hệ thống khác.
 - Topic tạo tải: đích mặc định chỉ là địa chỉ cục bộ (`127.0.0.1`, `localhost`, tên dịch vụ Docker); đích khác cần văn bản cho phép của chủ hệ thống ở phiếu HITL #0 (C-47, PF-02).
 - QuickPizza, PostgreSQL, k6 không đi kèm kit hay đồ án: chỉ ghi tên ảnh, digest và link.
@@ -57,7 +58,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử hiệu n
 |---|---|---|---|---|
 | Số liệu nghiệp vụ (lượt mỗi ngày, giờ cao điểm, tỉ trọng hành trình) và nguồn | | Có | Không có số thật (hệ thống mẫu): người duyệt đặt, ghi là giả định | `workload-model.md` mục 1 (PF-01) |
 | NFR đã có hay cần chốt; nguồn của ngưỡng | | Có | Chưa có: đề xuất từ mốc thời gian phản hồi người dùng cảm nhận (0,1 / 1 / 10 giây), ghi là giả định của người duyệt | `nfr.csv` cột `source` |
-| Ngân sách phút máy của đợt | | Có | Khoảng 75–130 phút (smoke, đối chứng, baseline ×3, stress, spike, soak, dựng lại) | `pre-flight.md`; kế hoạch test |
+| Ngân sách phút máy của đợt; số lần của mỗi hình có NFR (≥ 3 lần, hay quan sát 1 lần: NFR của hình đó không duyệt, PF-16), chốt ở HITL #2 | | Có | Khoảng 75–130 phút khi stress, spike, soak là quan sát 1 lần (smoke, ca đối chứng 30 s mỗi hình, baseline ×3, stress, spike, soak 30 phút, dựng lại); mỗi hình chạy ×3 cộng thêm hai lần thời lượng của hình đó | `pre-flight.md`; `workload-model.md` mục 5; kế hoạch test |
 
 ## 5. Tài khoản, bí mật, dữ liệu
 
@@ -87,6 +88,7 @@ AI làm theo thứ tự, báo tiến độ sau mỗi mốc (C-27). Trước mụ
 
 ## Nguồn
 
+- Ô ngân sách theo số lần của từng hình, cách điền phiếu ở bản copy: bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12).
 - Khung theo `setup-env-security-web-api.md` của kit; mục "Cho phép và phạm vi", máy tạo tải, số nghiệp vụ theo hướng dẫn PM v0.2 mục 2.2 (e) (bản lưu ở `reviews/`, chỉ ở kit).
 - Hai dòng hệ thống được test: [doc-standard-core.md](doc-standard-core.md) mục 15 quy tắc 6.
 - Ví dụ QuickPizza, PostgreSQL, k6: README, `docs/inject-errors.md`, `docs/metrics.md`, `docs/configure-database.md`, OpenAPI của QuickPizza tại tag v0.15.32; trang ảnh PostgreSQL; release notes k6 (đọc 2026-12-23, [sources-core.md](sources-core.md) mục 2.11); giá trị quan sát từ lần thử môi trường của topic 2026-12-23.

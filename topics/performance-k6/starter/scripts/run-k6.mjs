@@ -16,7 +16,10 @@
 // Record run-<UTC>.json: commit, code_hash, image digests, environment set, container limits, docker stats samples
 // (stream mode), starting row counts of the database, scenario, planned / actual VU, iterations, requests,
 // dropped_iterations (absent from the k6 summary = 0), metrics by tag, thresholds with NFR id and value, server
-// histogram delta, k6 exit code; plus run-<UTC>.md (k6 summary) and run-<UTC>.log (k6 output).
+// histogram delta, k6 exit code, one docker stats snapshot of every container of the host before and after the run
+// (host_before, host_after: load from containers outside the project), a summary of the app log of the run by level
+// (app_log: kept before the next official run removes the container); plus run-<UTC>.md (k6 summary) and run-<UTC>.log
+// (k6 output).
 // Exit codes: 0 thresholds met (control run: red on the target NFR), 1 thresholds failed, control not red on target,
 // canary abort or load not delivered, 2 bad input or gate closed, 3 run error (Docker, system not ready, k6 exit code
 // other than 0 / 99, no summary, threshold on 0 samples).
@@ -32,8 +35,8 @@ import { loadTargets, assertAllowed } from './check-target.mjs';
 import { checkK6 } from './check-k6.mjs';
 import { gateIssues } from './check-docs.mjs';
 import { STACK } from './lib/stack.mjs';
-import { docker, dockerAsync, composeImages, isPinned, sampleStats, summarizeStats, statsCoverage, containerLimits, imageDigests, readText } from './lib/docker.mjs';
-import { runId as makeRunId, exitMeaning, codeHash, listFiles, promHistogram, histDelta, extractK6, outcome } from './lib/run-record.mjs';
+import { docker, dockerAsync, composeImages, isPinned, sampleStats, summarizeStats, statsCoverage, containerLimits, imageDigests, readText, hostSnapshot } from './lib/docker.mjs';
+import { runId as makeRunId, exitMeaning, codeHash, listFiles, promHistogram, histDelta, extractK6, outcome, logSummary } from './lib/run-record.mjs';
 
 export function parseArgs(argv) {
   const res = { feature: null, scn: null, official: false, draft: false, role: null, control: null, appEnv: {}, errors: [] };
@@ -184,6 +187,7 @@ async function main() {
   // 3. k6 in its own container on the compose network, sampled with docker stats in stream mode.
   const k6Env = { FEATURE: a.feature, SCN: a.scn, SHAPE: run.shape, BASE_URL: STACK.baseUrlInNetwork, RUN_ID: id };
   if (process.env.QA_ALLOWED_TARGETS) k6Env.QA_ALLOWED_TARGETS = process.env.QA_ALLOWED_TARGETS;
+  const hostBefore = hostSnapshot();
   const started = new Date();
   const start = compose(['run', '-d', '--no-deps', '--name', STACK.containers.k6,
     ...Object.entries(k6Env).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
@@ -198,6 +202,9 @@ async function main() {
   const logs = docker(['logs', STACK.containers.k6]);
   docker(['rm', '-f', STACK.containers.k6]);
   const histAfter = await serverHist(cfg);
+  const hostAfter = hostSnapshot();
+  const appLogs = docker(['logs', '--since', started.toISOString(), STACK.containers.app]);
+  const appLog = appLogs.code === 0 ? { container: STACK.containers.app, since: started.toISOString(), ...logSummary(`${appLogs.stdout}\n${appLogs.stderr}`) } : null;
 
   // 4. Record. The summary is already stripped of setup_data by k6/lib/summary.js; refuse to write a token anyway.
   const summaryText = readText(path.join(outDir, 'summary.json'));
@@ -226,6 +233,9 @@ async function main() {
     k6_duration_s: k6.duration_s,
     thresholds: k6.thresholds,
     metrics: k6.metrics,
+    host_before: hostBefore,
+    host_after: hostAfter,
+    app_log: appLog,
     server: histBefore && histAfter ? { metric: STACK.serverMetric, paths: Object.fromEntries(STACK.serverPaths.map((p) => [p, histDelta(histBefore[p], histAfter[p])])) } : null,
     k6_exit_code: exitCode,
     k6_exit_meaning: exitMeaning(exitCode),

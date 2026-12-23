@@ -3,7 +3,7 @@
 Tài liệu và code mẫu của topic kiểm thử hiệu năng phía máy chủ qua HTTP bằng k6 trên hệ thống cục bộ.
 
 - **Pipeline**: `[0a]`, `[0]` → `[9]`; HITL #0 → #3, pre-flight, commit / push
-- **Mã**: `PF-01` → `PF-15`, `LPF-01` → `LPF-02`, `CK-PF`
+- **Mã**: `PF-01` → `PF-16`, `LPF-01` → `LPF-05`, `CK-PF`
 - **Topic nền**: không có (quyết định chủ kit 39)
 - **Đích khi copy**: `docs/qa-kit/`, `readme-performance-k6.md`; `starter/` vào gốc repo
 - **Đã kiểm chứng**: chưa có đồ án đóng; lần thử môi trường trên QuickPizza 0.15.32 cục bộ
@@ -170,9 +170,9 @@ flowchart LR
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
 | `pipeline-performance-k6.md` | Bước, bảng vai (agent phải copy), 4 sơ đồ (luồng chính, số nghiệp vụ → VU, một lần chạy, loại test), bảng cổng, nhãn phân loại, bảng chạy tiếp, định nghĩa xong | Mở đồ án; mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
-| `rules-performance-k6.md` | Quy tắc `PF-01` → `PF-15` | Mọi bước | Mọi agent, qa-reviewer | Người giữ kit |
-| `lessons-learned-performance-k6.md` | Bài học `LPF-01` → `LPF-02` và bài học core áp cho topic | Trước mỗi lượt soát, trước khi thiết kế tải | qa-reviewer, test-design, script-gen-k6, executor-k6 | Người giữ kit, sau mỗi đồ án |
-| `checklist-performance-k6.md` | Họ checklist `CK-PF-01` → `CK-PF-16` của qa-reviewer | Mỗi lượt soát | qa-reviewer | Người giữ kit |
+| `rules-performance-k6.md` | Quy tắc `PF-01` → `PF-16` | Mọi bước | Mọi agent, qa-reviewer | Người giữ kit |
+| `lessons-learned-performance-k6.md` | Bài học `LPF-01` → `LPF-05` và bài học core áp cho topic | Trước mỗi lượt soát, trước khi thiết kế tải | qa-reviewer, test-design, script-gen-k6, executor-k6 | Người giữ kit, sau mỗi đồ án |
+| `checklist-performance-k6.md` | Họ checklist `CK-PF-01` → `CK-PF-18` của qa-reviewer | Mỗi lượt soát | qa-reviewer | Người giữ kit |
 | `setup-env-performance-k6.md` | Phiếu môi trường: hệ thống được test, cho phép tải, máy tạo tải, số nghiệp vụ, NFR, tài khoản, dữ liệu | Trước bước 0 | AI mở đồ án | Chủ đồ án điền ở bản copy |
 | `tooling-performance-k6.md` | Công nghệ ghim bản, cây thư mục, lệnh, hợp đồng script, khuôn `nfr.csv`, `scenarios.csv`, `run-results/*.json`, việc cần chỉnh, bảng tra điểm nghẽn, công cụ của agent | Bước 0; khi chạy, khi phân tích | Mọi agent, người dựng dự án | Người giữ kit |
 | `template-workload-model-performance-k6.md` | Khung `workload-model.md`: nguồn số, nhịp cao điểm, tỉ trọng, think time, quy đổi VU, kịch bản | Bước 1, 2 | test-design, test-impl, qa-reviewer, người duyệt | Đồ án điền; kit giữ khung |

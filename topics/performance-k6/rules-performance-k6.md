@@ -3,7 +3,7 @@
 Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằng k6, mỗi quy tắc một mã `PF-nn`; đọc sau `rules-core.md`.
 
 - **Áp dụng cho**: orchestrator, agent của topic `performance-k6`, người làm cùng
-- **Mã**: `PF-01` → `PF-15`
+- **Mã**: `PF-01` → `PF-16`
 - **Hiệu lực**: Bắt buộc hoặc Khuyến nghị (cách đọc ở [rules-core.md](rules-core.md) mục 1)
 - **Topic nền**: không có; topic tự đủ
 - **Khi trái quy tắc core**: quy tắc này thắng, lý do ghi trong khối
@@ -11,7 +11,7 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 ## 1. Cách đọc
 
 - Khối `### PF-nn. <tên>` có 5 nhãn như quy tắc core: **Quy tắc**, **Vì sao**, **Kiểm bằng**, **Hiệu lực**, **Nguồn** ([rules-core.md](rules-core.md) mục 1).
-- Mã nguồn P, L, O, K, B ở [sources-core.md](sources-core.md) mục 1; trang chính thức của nguồn O và ngày đọc ở [sources-core.md](sources-core.md) mục 2.11.
+- Mã nguồn P, L, O, K, B, H ở [sources-core.md](sources-core.md) mục 1 (H: bài học của đồ án hiệu năng đầu tiên, mục 2.12); trang chính thức của nguồn O và ngày đọc ở [sources-core.md](sources-core.md) mục 2.11.
 - Topic không có topic nền: mã `PW-nn` ở dòng **Nguồn** là mã gốc của topic `web-api-playwright` (không copy sang đồ án này); phần cần dùng đã viết lại trong khối.
 - Không lặp quy tắc core: chỗ đã có (C-02 test phải fail được, C-07 đo nhiều lần, C-47 đích được phép, C-48 không nới oracle) thì khối ở đây trỏ mã và chỉ thêm phần riêng của tải.
 - Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9; quy tắc bỏ thì giữ khối, thêm dòng **Trạng thái**.
@@ -49,6 +49,16 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 - **Kiểm bằng**: máy: `build-slo` không ghi "đạt" cho NFR không có lần chạy hợp lệ, test đơn vị có ca đỏ cho từng loại lần chạy không hợp lệ; qa-reviewer CK-PF-12, CK-PF-16.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: P C-13, C-15; quyết định chủ kit 36; hướng dẫn QA v0.2 PF-06
+
+### PF-16. Mỗi dòng NFR chấm một hình tải; mỗi hình có ca đối chứng và số lần riêng
+- **Quy tắc**:
+  - Dòng `nfr.csv` đã duyệt chấm đúng một hình tải chấm điểm (`load`, `stress`, `spike`, `soak`); `smoke`, `ci` được thêm vào `load_type` vì không chấm NFR. Cùng ngưỡng cho hai hình thì hai dòng `NFR-n`.
+  - Mỗi hình có NFR có ca đối chứng cùng hình (PF-05). Hình chỉ chọn executor, nên ca đối chứng 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc vẫn hợp lệ.
+  - Số lần của mỗi hình có NFR chốt ở HITL #2: ≥ 3 lần như baseline (PF-04), hoặc quan sát 1 lần. Hình chỉ quan sát thì NFR của hình đó để `approved` khác `yes` kèm lý do ở `q-and-a.md`, kịch bản để `nfr_ids` trống; số đo đọc ở `run-<UTC>.json`, ghi ở `triage.md` là quan sát, không là đạt hay không đạt.
+- **Vì sao**: `build-slo` gộp mọi lần chạy hợp lệ của một NFR, nên một lần stress hỏng làm kết luận ở tải mong đợi thành "chưa kết luận" (LPF-03); hình chạy một lần không bao giờ có kết luận đạt theo PF-04.
+- **Kiểm bằng**: máy: `check-k6` cảnh báo dòng đã duyệt có `load_type` chấm hơn một hình (gồm `*`); qa-reviewer CK-PF-17.
+- **Hiệu lực**: Khuyến nghị
+- **Nguồn**: H bài học 1, 2, 3; LPF-03; PF-04, PF-05
 
 ## 3. Cho phép và môi trường
 
@@ -189,4 +199,5 @@ Chưa có quy tắc bỏ.
 - Đề xuất PF-01 → PF-14 của hướng dẫn QA v0.2 mục 4.3 và hướng dẫn PM v0.2 mục 2.2 (bản lưu ở `reviews/`, chỉ ở kit); giữ số của đề xuất làm số chính thức; PF-15 mới từ mục 4.2.3, 4.2.4 của hướng dẫn QA.
 - Sửa theo kiểm nguồn 2026-12-23 ([sources-core.md](sources-core.md) mục 2.11): `dropped_iterations` (PF-09), mã thoát 99 (PF-05), `teardown()` không chạy khi `setup()` lỗi (PF-12), breakpoint "chỉ môi trường riêng" là luật của kit (PF-02).
 - Bài học của hai đồ án dựng từ kit (W, S) áp từ đầu: máy kiểm đích có ca đỏ (PF-02), kết quả không lộ token (PF-14).
+- PF-16 từ bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12), hiệu lực Khuyến nghị vì mới gặp ở một đồ án.
 - Hiệu lực: PF-02 theo C-47 và quyết định chủ kit 25; PF-04 theo C-07; phần Bắt buộc của PF-05, PF-08, PF-12 theo nguồn P đã trích; còn lại Khuyến nghị tới khi đồ án thật dùng.

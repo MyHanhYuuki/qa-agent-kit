@@ -18,6 +18,7 @@ Khung trống của `intake.md` và của phiếu câu hỏi `q-and-a.md`: lời
 7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: ô chưa biết ghi `Thiếu` hay `Giả định`, không ghi bước sẽ điền; thay đổi sau HITL #0 ghi ở mục "Lịch sử thay đổi".
 8. Cổng được ủy quyền cho agent (HITL #0, kể cả bổ sung, #1, #2, #3): dòng mốc dạng câu chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền", mốc dạng giá trị (cột `status`) giữ giá trị; người được ủy quyền, phạm vi, ngày, hạn và ngày xác nhận của chủ đồ án ghi ở bảng "Cổng ủy quyền" cuối `q-and-a.md` ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3); không có cổng ủy quyền thì bảng ghi "Không có".
 9. Thông tin môi trường lúc tiếp nhận (phiên bản, hệ thống có chạy không) chỉ đọc từ nguồn không gửi request tới đích: tài liệu, lệnh quản lý container (`docker ps`, `docker image inspect` đọc nhãn và digest của ảnh). Ô chỉ đọc được bằng request tới đích (phiên bản do hệ thống trả về) ghi `Thiếu` và đọc sau HITL #0 (C-47). (Khuyến nghị; S bài học 16)
+10. `intake.md` viết trước khi copy kit nhưng là file của đồ án: nguồn là tài liệu của kit thì ghi tên file sẽ có ở `docs/qa-kit/` của đồ án (vd `docs/qa-kit/setup-env-<topic>.md` mục 1); không ghi commit của kit, đường dẫn trong repo kit hay file chỉ có ở kit (`AGENTS.md`, `BACKLOG.md`, `CHANGELOG.md`), vì đồ án không trỏ ngược về kit (LC-25). (Khuyến nghị; H bài học 10)
 
 ## Khung
 
@@ -156,7 +157,7 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 ## Cổng ủy quyền
 | Cổng | Người được ủy quyền | Phạm vi | Ngày ủy quyền | Hạn xác nhận | Ngày xác nhận của chủ đồ án |
 |---|---|---|---|---|---|
-| <HITL #0 / HITL #0 (bổ sung n) / HITL #1 / HITL #1 (bổ sung n) / HITL #2 / HITL #3; không có thì ghi "Không có"> | <agent> | <quyết gì> | <yyyy-mm-dd> | <yyyy-mm-dd> | <yyyy-mm-dd; trống khi chưa xác nhận> |
+| <HITL #0 / HITL #0 (bổ sung n) / HITL #1 / HITL #1 (bổ sung n) / HITL #2 / HITL #3 / cổng riêng của topic theo tên ở bảng cổng của pipeline, vd Pre-flight; không có thì ghi "Không có"> | <agent> | <quyết gì> | <yyyy-mm-dd> | <yyyy-mm-dd> | <yyyy-mm-dd; trống khi chưa xác nhận> |
 
 ## Lịch sử thay đổi
 | Ngày | Thay đổi | Lý do |
@@ -174,3 +175,4 @@ Phiếu câu hỏi duy nhất của feature: mục "Tiếp nhận" trả lời �
 - Mục 6, 12: quyết định chủ kit 25, 30 (RoE, cho phép tải là mục của phiếu HITL #0).
 - Sửa sau chạy thử cụm 8-0: đích `scheme://host:cổng`, bí danh loopback, ngân sách khám phá (mục 6), che phần riêng tư trong nguyên văn (mục 1), nhãn tên do AI đặt (mục 3), bí mật lộ, email demo, khung `q-and-a.md` gộp mục "Tiếp nhận" với bước 1: soát cụm 8-0 R8-01, R8-07, R8-09, R8-12, R8-15 → R8-17 (`reviews/review-kit-v0.2-8-0.md`, chỉ ở kit).
 - Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 3 (bài học 16), giới hạn request của lần chạy chính thức ở mục 6 (bài học 8, BL-36), ủy quyền HITL #0 và dòng xác nhận (bài học 18), mục "Lịch sử thay đổi" và cách dùng ý 7 (bài học 15).
+- Bài học đồ án H ([sources-core.md](sources-core.md) mục 2.12): cách dùng ý 10 (bài học 10), cổng riêng của topic ở bảng "Cổng ủy quyền" (bài học 9).

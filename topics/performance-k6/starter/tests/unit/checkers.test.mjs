@@ -16,7 +16,7 @@ let n = 0;
 
 const NFR = `${NFR_HEADER}
 NFR-1,pizza,http_req_duration,p(95),<300,ms,load,giả định của người duyệt,yes
-NFR-2,pizza,checks,rate,>99,%,*,giả định của người duyệt,yes
+NFR-2,pizza,checks,rate,>99,%,smoke;load,giả định của người duyệt,yes
 NFR-3,*,http_req_failed,rate,<1,%,*,giả định của người duyệt,no
 `;
 const SCN = `${SCN_HEADER}
@@ -109,10 +109,22 @@ test('check-k6 K6-6 and K6-3 red cases (R8B-03): journey of nfr.csv not tagged i
 });
 
 test('check-k6 warns on an approved NFR that no scenario scores and on a background scenario', () => {
-  const res = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': `${NFR}NFR-4,*,http_req_failed,rate,<1,%,*,giả định,yes\n` }) });
+  const res = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': `${NFR}NFR-4,*,http_req_failed,rate,<1,%,load,giả định,yes\n` }) });
   assert.equal(res.warns.length, 1);
   const bg = checkK6({ root: project({ 'qa-runs/f1/scenarios.csv': `${SCN}SCN-03,load,constant-arrival-rate,5,1m,5,,tải nền không chấm điểm\n` }) });
   assert.deepEqual([bg.errors, bg.warns.length], [[], 1], 'background row: warning, no K6-4 error');
+});
+
+test('check-k6 warns on an approved NFR row that scores more than one load shape (PF-16, lesson H1); smoke and ci do not count', () => {
+  const ok = checkK6({ root: project() });
+  assert.deepEqual([ok.errors, ok.warns], [[], []], 'smoke;load scores one shape');
+  for (const shapes of ['smoke;load;soak', '*', 'smoke;load;stress;ci']) {
+    const res = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': NFR.replace('smoke;load,giả định', `${shapes},giả định`) }) });
+    assert.deepEqual(res.errors, [], shapes);
+    assert.ok(res.warns.some((w) => w.includes('NFR-2') && w.includes('PF-16')), shapes);
+  }
+  const notApproved = checkK6({ root: project({ 'qa-runs/f1/nfr.csv': `${NFR}NFR-4,pizza,http_req_duration,p(95),<1,s,stress;soak,giả định,no\n` }) });
+  assert.equal(notApproved.warns.filter((w) => w.includes('PF-16')).length, 0, 'a row not approved scores nothing');
 });
 
 const PRE = '# Pre-flight\n\nPhiếu kiểm trước lần chạy chính thức.\n\n- **Duyệt pre-flight**: HITL #2, 2026-12-24\n';
@@ -136,7 +148,7 @@ test('check-docs 1, 3, 4: CRLF, header and columns, ids and approval values', ()
 });
 
 test('check-docs 5: a run record with setup_data, a token or a draft is refused', () => {
-  for (const bad of [RUN({ setup_data: {} }), RUN({ note: 'Token abcdef0123456789' }), RUN({ mode: 'draft' }), RUN({ k6_exit_code: undefined })]) {
+  for (const bad of [RUN({ setup_data: {} }), RUN({ note: `Token ${'demo'.repeat(4)}` }), RUN({ mode: 'draft' }), RUN({ k6_exit_code: undefined })]) {
     const res = checkDocs({ root: project({ ...GATES, 'qa-runs/f1/pre-flight.md': PRE, 'qa-runs/f1/run-results/run-20261224T100000Z.json': bad }), feature: 'f1' });
     assert.ok(res.errors.some((e) => e.startsWith('5 ')), bad);
   }
@@ -175,4 +187,12 @@ test('check-docs 2, 7, 11: broken link, privacy, step-bound placeholder (warning
   assert.equal(res.warns.filter((w) => w.startsWith('11 ')).length, 1);
   const ok = checkDocs({ root: project({ 'qa-runs/f1/workload-model.md': '# A\n\n- user@example.com\n' }), feature: 'f1' });
   assert.deepEqual(ok.errors, []);
+});
+
+test('check-docs 11 skips reviews/ (dated records name the step where something happened, lesson H12); documents still warn', () => {
+  const line = '# A\n\nMô tả.\n\n| G-02 | Nguồn của endpoint sẵn sàng | Nghi ngờ | Đổi nguồn thành quan sát ở bước 0 |\n';
+  const review = checkDocs({ root: project({ 'qa-runs/f1/reviews/review-intake.md': line }), feature: 'f1' });
+  assert.equal(review.warns.filter((w) => w.startsWith('11 ')).length, 0);
+  const doc = checkDocs({ root: project({ 'qa-runs/f1/spec-review.md': line }), feature: 'f1' });
+  assert.equal(doc.warns.filter((w) => w.startsWith('11 ')).length, 1);
 });

@@ -134,6 +134,7 @@ Mỗi pipeline có ít nhất bốn cổng của người (HITL #0 → #3) và m
 - Câu trả lời ngắn của người duyệt phải được xác nhận trả lời cho câu nào (C-18).
 - **Ủy quyền cổng**: chủ đồ án (định nghĩa ở `glossary-core.md`, dòng "Chủ đồ án") có thể ủy quyền cho agent quyết một cổng trong phạm vi nêu rõ. (Khuyến nghị; W bài học 18)
   - Mọi cổng ủy quyền của một feature ghi ở **một** bảng "Cổng ủy quyền" cuối `q-and-a.md` của feature (khung ở `template-intake-core.md`, "Khung q-and-a.md"): cổng (`HITL #0`, `HITL #0 (bổ sung n)`, `HITL #1`, `HITL #1 (bổ sung n)`, `HITL #2`, `HITL #3`), người được ủy quyền, phạm vi, ngày ủy quyền, hạn xác nhận, ngày xác nhận của chủ đồ án.
+  - Cổng riêng của topic ghi đúng tên ở bảng cổng mục 5.1 của `pipeline-<topic>.md` (vd `Pre-flight` của topic hiệu năng). (Khuyến nghị; H bài học 9)
   - Dòng mốc dạng câu ở file gốc (`Chốt HITL #0` ở `intake.md`, `Chốt HITL #1` ở `q-and-a.md`, mốc HITL #3 của topic) chỉ ghi "ủy quyền cho <agent>, xem bảng Cổng ủy quyền"; mốc dạng giá trị máy đọc (topic `web-api-playwright`: cột `status` của `test-cases.csv` ở HITL #2) giữ giá trị của cổng (`approved`), ủy quyền chỉ ghi ở bảng; ngày và hạn chỉ ghi ở bảng.
   - Cổng ủy quyền chưa có ngày xác nhận thì chưa tính là đóng cho điều kiện xong của feature (review cuối, báo cáo hoàn tất); quá hạn thì orchestrator nêu ở "Cần người dùng quyết" (C-27).
   - Lý do: quyết định agent đưa ra thay người chưa qua người có quyền; không có hạn và chỗ ghi thì việc xác nhận lại bị bỏ sót.
@@ -318,6 +319,10 @@ Chốt ở đồ án mẫu 2026-11-26:
 - **Lượt 2 chỉ soát phần thay đổi** (`git diff`) so với từng phát hiện, không soát lại từ đầu.
 - Sửa theo review: nếu agent đã viết còn ngữ cảnh gọn thì gọi lại nó; nếu ngữ cảnh đã phình (nhiều lượt, file lớn) thì **tạo agent mới, chỉ đưa đúng file + danh sách phát hiện** (rẻ hơn). Sửa máy móc theo danh sách rõ ràng dùng model vừa (`sonnet`, mục 1.2).
 - Feature rất lớn và cần gấp mới chia nhiều qa-reviewer song song theo màn hình (nhanh 2–3 lần, tốn token 1,5–2 lần).
+- **Gộp lượt 2 vào lượt soát kế tiếp**: lượt 2 của một bước (mục 4.2) được làm chung lần gọi qa-reviewer của bước kế tiếp, bớt một lần gọi agent. (Khuyến nghị; H bài học 17)
+  - Điều kiện, đủ cả ba: phần sửa không đổi oracle (ngưỡng, expected, AC, số lần chạy, hình tải); cổng của người nằm giữa hai bước đã nhận bảng "Xử lý sau review" của bước trước; chưa có lần chạy chính thức nào dùng phần đã sửa.
+  - Biên bản của bước kế tiếp có mục `## Kiểm lại lượt 2 của <bước trước>`; biên bản của bước trước ghi nơi đã kiểm.
+  - Luật lượt 2 (quyết định chủ kit 9) và luật trước lần chạy chính thức (mục 4.3) giữ nguyên.
 
 ## 5. Khi không tái hiện được một phát hiện của qa-reviewer
 
@@ -513,3 +518,4 @@ Trả lời trong chat hoặc sửa file, rồi gõ: "HITL #<n> done" | "HITL #<
 - Bỏ so với bản gom: chế độ bỏ qua HITL #2 ("approve-all", L `CLAUDE.md`), xem sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
 - Mục 3.2 ý "Phạm vi" của ngân sách khám phá: bài học của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 2.8).
 - Mục 3 ý "Ủy quyền cổng", mục 7 ô `<vX.Y.Z>` của `kit_version`: bài học 18, 2 của đồ án đầu tiên dựng từ kit (nguồn W, [sources-core.md](sources-core.md) mục 2.8).
+- Tên cổng riêng của topic trong bảng "Cổng ủy quyền" (mục 3), gộp lượt 2 vào lượt soát kế tiếp (mục 4.4): bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12), hiệu lực Khuyến nghị.

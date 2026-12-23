@@ -29,7 +29,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 |---|---|---|
 | Quy tắc core | 50 | `C-01` → `C-50` (+4) |
 | Quy tắc topic web-api-playwright | 42 | `PW-01` → `PW-42`; PW-07 trỏ C-48; +4 ở đợt bài học đồ án W (PW-39 → PW-42) |
-| Bài học core | 24 | `LC-01` → `LC-24` (+5, nguồn B) |
+| Bài học core | 26 | +2 ở đợt bài học đồ án H (LC-25, LC-26); `LC-01` → `LC-24` (+5, nguồn B) |
 | Bài học topic web-api-playwright | 23 | `LPW-01` → `LPW-23`; LPW-15 thêm dòng **Lặp lại**; +6 ở đợt bài học đồ án W (LPW-16 → LPW-21); +2 ở đợt bài học đồ án S (LPW-22, LPW-23) |
 | Agent theo topic web-api-playwright | 7 | nhãn **Agent tham gia** (ngoài `intake` luôn copy) |
 | Họ checklist theo topic web-api-playwright | 4 | `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` |
@@ -39,15 +39,15 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Agent theo topic security-web-api | 8 | nhãn **Agent tham gia**, gồm `executor-zap` (cụm 8a) |
 | Họ checklist theo topic security-web-api | 1 | `CK-SEC` (cụm 8a) |
 | Sơ đồ theo topic security-web-api | 6 | +2 sơ đồ README (agent, vận hành); trong `topics/security-web-api/` (cụm 8a) |
-| Quy tắc topic performance-k6 | 15 | `PF-01` → `PF-15` (cụm 8b) |
-| Bài học topic performance-k6 | 2 | `LPF-01`, `LPF-02` (cụm 8b) |
+| Quy tắc topic performance-k6 | 16 | +1 ở đợt bài học đồ án H (PF-16); `PF-01` → `PF-15` (cụm 8b) |
+| Bài học topic performance-k6 | 5 | +3 ở đợt bài học đồ án H (LPF-03 → 05); `LPF-01`, `LPF-02` (cụm 8b) |
 | Agent theo topic performance-k6 | 7 | nhãn **Agent tham gia**, gồm `script-gen-k6`, `executor-k6` (cụm 8b) |
 | Họ checklist theo topic performance-k6 | 1 | `CK-PF` (cụm 8b) |
 | Sơ đồ theo topic performance-k6 | 7 | +2 sơ đồ README (agent, vận hành); trong `topics/performance-k6/` (cụm 8b) |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
 | Sơ đồ Mermaid | 34 | +2 sơ đồ README của topic performance-k6; +4 sơ đồ README (agent, vận hành) của topic `web-api-playwright`, `security-web-api`; +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
-| Mục checklist của qa-reviewer | 129 | +16 ở cụm 8b (`CK-PF-01` → `16`); +13 ở cụm 8a (`CK-SEC-01` → `13`); +7 (`CK-INT-01` → `07`); +4 ở đợt bài học đồ án W (CK-SG-15 → 17, CK-EXEC-12); +2 ở đợt chuẩn tài liệu (CK-FINAL-05, 06); `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` chuyển sang `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Mục checklist của qa-reviewer | 131 | +18 `CK-PF` (cụm 8b, bài học H); +13 `CK-SEC` (cụm 8a); +7 `CK-INT`; +4 bài học W; +2 chuẩn tài liệu; `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` ở `checklist-web-api-playwright.md`, mã giữ nguyên |
 | Họ mã checklist của qa-reviewer | 17 | +1 ở cụm 8b (`CK-PF`); +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 12 | +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
@@ -340,7 +340,7 @@ Lượt soát duy nhất của đợt bài học S (project-manager và qa-revie
 
 Topic kiểm thử hiệu năng phía máy chủ bằng k6 v2.4.0 trong Docker, hệ thống mẫu QuickPizza 0.15.32 + PostgreSQL 18.7 chạy cục bộ; topic tự đủ, không có topic nền (quyết định chủ kit 39). Kế hoạch theo dàn ý PM, nội dung QA của đợt 7, kiểm nguồn chính thức trước khi viết (nguồn O ở `core/sources-core.md` mục 2.11) và thử môi trường trên máy. Lượt soát PM + QA và vòng sửa ghi ở mục sau.
 
-- **Số liệu** (`node tools/check-kit.mjs --stats`): quy tắc topic `PF-01` → `PF-15`, bài học `LPF-01`, `02`, `CK-PF-01` → `16`; agent 12 (+2), lệnh điều phối 3 (+1), sơ đồ Mermaid 28 (+5), file trong kit 157 (+40); quyết định chủ kit 37 → 39; BACKLOG 60 mục (+4: BL-57 → BL-60)
+- **Số liệu** (`node tools/check-kit.mjs --stats`): 15 quy tắc topic, 2 bài học topic, 16 mục `CK-PF` lúc viết topic; agent 12 (+2), lệnh điều phối 3 (+1), sơ đồ Mermaid 28 (+5), file trong kit 157 (+40); quyết định chủ kit 37 → 39; BACKLOG 60 mục (+4: BL-57 → BL-60)
 - **Chạy thử** (QuickPizza cục bộ, `127.0.0.1:3333`): smoke chính thức 1 VU 30 giây, k6 thoát 0, p95 100 ms; ca đối chứng làm chậm `POST /api/pizza` 500 ms, k6 thoát 99 đúng threshold của NFR được chọn (p95 611,7 ms); load 20 iteration/giây × 1 phút, 0 iteration rơi, p95 112,5 ms, CPU máy tạo tải ≤ 9 %; ca làm lỗi 20 % (nháp) làm threshold `checks` hỏng. Bảng SLO ghi "chưa đủ bằng chứng" khi baseline chưa đủ 3 lần. Không có token hay `setup_data` trong file kết quả
 - **Copy thử**: `kickoff-copy.mjs --topic=performance-k6` (60 file, topic không có topic nền); `npm ci`, lint, 38 test đơn vị (`node --test`) pass; `check-kit --project` 0 Lỗi. Bản copy và container đã xoá
 - **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` 31/31 sơ đồ hợp lệ
@@ -378,6 +378,27 @@ Lượt soát duy nhất của topic `performance-k6` (project-manager và qa-re
 - Agent `script-gen-k6`, `executor-k6`, PF-05, PF-07, PF-08, PF-10, lệnh điều phối, sơ đồ một lần chạy: khớp code mẫu; một ca đối chứng tính cho mọi NFR mà nó làm đỏ, mỗi NFR đã duyệt cần ít nhất một ca (R8B-06, 08, 09, 10).
 - `tools/check-kit.mjs`: K22 chỉ bỏ qua test đơn vị của máy kiểm đích (BL-52 nhận); K21 chỉ bỏ thư mục bỏ qua của topic của đồ án; bảng copy ở `AGENTS.md`, `kickoff-checklist-core.md` trỏ nhãn **Agent tham gia** (R8B-11, 13).
 - CI của code mẫu bắt `slo.md` mới chưa commit; giấy phép PostgreSQL, phiên bản Compose đã chạy, định nghĩa phân vị (R8B-12, 14).
+
+### Bài học đồ án H: topic hiệu năng và code mẫu (2026-12-24)
+
+Đưa về kit bài học của đồ án hiệu năng đầu tiên dựng từ kit (nguồn H mới, `core/sources-core.md` mục 1, 2.12; đồ án `qa-performance-k6-by-template`, kit `v0.2.0-dev+f6bfd6e`, chạy `[0a]` → `[9]` một feature, 14 lần chạy chính thức). Quyết định từng bài học: 15 nhận, 3 nhận một phần, phần còn lại hoãn ở BL-61 → BL-63. Theo quyết định chủ kit 34, bài học áp cho mọi topic vào core (LC-25 nguồn của thông tin tiếp nhận, LC-26 chuỗi giống khoá trong test; tên cổng riêng của topic; gộp lượt soát 2 có điều kiện), phần riêng hiệu năng vào topic `performance-k6`. Phần thêm có hiệu lực Khuyến nghị.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): bài học core 26 (+2), quy tắc topic hiệu năng 16 (+1, PF-16), bài học topic hiệu năng 5 (+3, LPF-03 → 05), mục checklist của qa-reviewer 131 (+2, CK-PF-17, 18); file trong kit 160 không đổi; BACKLOG 63 mục (+3)
+- **Chạy thử**: viết test đỏ trước khi sửa code (4 lỗi); code mẫu 56 test đơn vị pass (+6), lint 0 lỗi; bản copy mới `kickoff-copy.mjs --topic=performance-k6` (62 file) `npm ci`, 56/56, `check-kit --project` 0 Lỗi. Phần code mới (tag `phase`, chụp tải máy, tóm tắt log ứng dụng) chưa qua lần chạy k6 thật ở kit; đồ án đã chạy cùng cách ở 14 lần chính thức
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; K5 thêm 2 mẫu chuỗi giống khoá; CI của đồ án phát hiện test lấy mẫu phụ thuộc tốc độ máy (bài học 18), đã sửa
+
+**Thêm**
+
+- Nguồn H ở `core/sources-core.md` mục 1, bảng quyết định từng bài học ở mục 2.12.
+- PF-16 (NFR mỗi dòng một hình tải, ca đối chứng theo hình, số lần chạy chốt ở HITL #2); LPF-03 → 05 (NFR chấm nhiều hình, `maxVUs` / `preAllocatedVUs` thiếu ở đỉnh, trần dữ liệu của hệ thống mẫu); CK-PF-17, 18; LC-25, LC-26.
+- Code mẫu: tag `phase` cho soak và bảng theo phần ở `slo.md`; chụp tải máy trước / sau lần chạy; tóm tắt log ứng dụng vào bản ghi lần chạy; `check-k6` cảnh báo NFR đã duyệt chấm hơn một hình.
+- BL-61 (nhãn "quan sát 1 lần"), BL-62 (điền phiếu setup-env từ intake), BL-63 (thời điểm bỏ iteration).
+
+**Sửa**
+
+- Khung mô hình tải: công thức `maxVUs`, `preAllocatedVUs` theo nhịp đỉnh, RAM của k6, trần dữ liệu và câu hỏi nạp trước; pipeline hiệu năng bước 1, 2, 3, mục 5.1, 6.1 (`canary-abort`, `load-not-delivered` ở stress / spike là quan sát, không phải `env-issue`).
+- `pipeline-principles-core.md` mục 3 (tên cổng riêng của topic), 4.4 (gộp lượt soát 2 có điều kiện); khung `intake.md` ý 10, agent `intake`; CK-KICKOFF-02; mục "Cách điền" của phiếu setup-env hiệu năng và bảo mật.
+- `check-docs` của topic hiệu năng bỏ qua `reviews/` ở luật 11; test lấy mẫu `docker stats` không còn ngưỡng độ phủ theo tốc độ máy.
 
 ## v0.1.0 (2026-12-13)
 

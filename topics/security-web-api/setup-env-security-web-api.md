@@ -10,6 +10,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử bảo m�
 ## Cách điền
 
 - Giá trị đọc được từ tài liệu đã có ở mục "Nháp setup-env" của `qa-runs/<feature>/intake.md`; chỉ hỏi ô còn `Thiếu`.
+- Điền cột **Giá trị** ngay trong bản copy `docs/qa-kit/setup-env-security-web-api.md` của đồ án (CK-KICKOFF-02); hệ thống được test là hệ thống mẫu của topic thì chép cột ví dụ sang cột giá trị rồi sửa ô khác đi.
 - Cột **Ví dụ (OWASP Juice Shop)** là giá trị của hệ thống được dùng khi viết topic: Juice Shop bản 20.5.0 chạy cục bộ bằng Docker; không chép sang đồ án mới nếu hệ thống khác.
 - Topic có tác động lên đích: đích mặc định chỉ là địa chỉ cục bộ (`127.0.0.1`, `localhost`, tên dịch vụ Docker); đích khác cần văn bản cho phép của chủ hệ thống ở RoE (C-47, SEC-01).
 

@@ -123,6 +123,21 @@ export function statsCoverage(samples, startMs, endMs) {
   return res;
 }
 
+/**
+ * One `docker stats --no-stream` of every running container of the Docker host (project or not), taken before and after
+ * a run: load from other containers on the same machine is part of the environment (PF-07, PF-09). The call takes about
+ * 2 s, so it stays outside the measured run.
+ */
+export function parseHostSnapshot(stdout, t = new Date().toISOString()) {
+  const containers = String(stdout || '').split('\n').map((l) => parseStatsLine(l)).filter(Boolean).map((x) => ({ name: x.name, cpu_pct: x.cpu_pct, mem_mib: x.mem_mib }));
+  return { t, containers };
+}
+export function hostSnapshot() {
+  const t = new Date().toISOString();
+  const r = docker(['stats', '--no-stream', '--format', '{{json .}}']);
+  return r.code === 0 ? parseHostSnapshot(r.stdout, t) : { t, error: r.stderr.trim().slice(0, 200) };
+}
+
 /** Limits of a container from `docker inspect`: { cpus, memory_mib } (null = no limit). */
 export function containerLimits(name) {
   const r = docker(['inspect', '--format', '{{json .HostConfig}}', name]);

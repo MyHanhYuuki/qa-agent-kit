@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
-- **Số mục**: 60 (`BL-01` → `BL-60`)
+- **Số mục**: 63 (`BL-01` → `BL-63`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -93,6 +93,9 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-58 | Quyết định chủ kit 38; PF-02 | Hình tải `public` của code mẫu chạy smoke 1 VU trên bản công khai của QuickPizza cho người đọc không có Docker | Hoãn | Người đọc vẫn phải cài k6; bản công khai không ghim phiên bản; số đo qua Internet không dùng để kết luận; cần ngoại lệ cho luật đích và máy kiểm đích (host công khai chỉ đi với smoke, không chạy trên CI) | Ý kiến PM về kế hoạch cụm 8b, câu hỏi 2 | Sau đồ án hiệu năng thật, khi có nhu cầu cho người đọc chạy thử không cần Docker và chủ kit chấp nhận ngoại lệ |
 | BL-59 | Quyết định chủ kit 39 | Tách phần chung chép giữa code mẫu các topic (đọc CSV, chặn đích, tóm tắt lần chạy) thành thư viện dùng chung của kit | Hoãn | Hai nơi chép chưa đáng sửa cấu trúc kit (core, `kickoff-copy.mjs`, `check-kit.mjs`) giữa đợt; mỗi file chép ghi nguồn `web-api-playwright@<commit>`, tooling có bảng "chép từ đâu" | Ý kiến PM về kế hoạch cụm 8b, câu hỏi 3 | Topic thứ ba (database, mobile) cần cùng đoạn code |
 | BL-60 | Hướng dẫn PM v0.2 mục 2.2 (b); PF-14 | Đầu ra InfluxDB, Prometheus + Grafana chạy cục bộ cho topic `performance-k6` | Hoãn | Không bắt buộc ở v0.2; k6 v2.4.0 đánh dấu output `influxdb` và `experimental-prometheus-rw` ngừng hỗ trợ, khuyên `opentelemetry`; tóm tắt JSON và bảng SLO đủ cho kết luận | Release notes k6 v2.4.0 (`core/sources-core.md` mục 2.11) | Đồ án cần xem số đo theo thời gian trong lần chạy dài, chọn output `opentelemetry` sau khi đọc tài liệu chính thức |
+| BL-61 | H bài học 3; PF-16, PF-04 | Nhãn kết luận "quan sát (1 lần)" in riêng ở `slo.md` cho hình chạy một lần, thay cho cách để NFR của hình đó không duyệt | Hoãn | Cách hiện có (NFR không duyệt, `nfr_ids` trống, số đo ghi là quan sát) không đổi hợp đồng; nhãn riêng cần cột mới ở `nfr.csv` hay `scenarios.csv` (đổi khuôn máy đọc, số phụ của kit) | Bài học đồ án H | Đồ án hiệu năng thứ hai chọn quan sát 1 lần và cần bảng tự sinh cho phần quan sát |
+| BL-62 | H bài học 11; CK-KICKOFF-02 | Cờ `kickoff-copy.mjs --fill-setup-env` điền phiếu setup-env ở bản copy (chép cột ví dụ khi hệ thống là hệ thống mẫu, ghi giá trị từ `intake.md`) | Hoãn | Ba phiếu setup-env có cột ví dụ khác tên, ô giá trị lấy từ `intake.md` cần ánh xạ từng ô; một đồ án điền bằng script riêng trong vài phút; cách điền đã ghi ở CK-KICKOFF-02 và mục "Cách điền" | Bài học đồ án H | Đồ án thứ hai điền phiếu bằng script, hoặc khung `intake.md` có mục máy đọc cho phiếu setup-env |
+| BL-63 | H bài học 15; PF-09 | `run-k6.mjs` ghi thời điểm bỏ iteration (đếm theo phần của lần chạy) vào `run-<UTC>.json`, để tách "hệ thống chậm" với "k6 cấp VU muộn" | Hoãn | `dropped_iterations` chỉ mang tag `scenario` (k6 phát, không qua VU), nên không gắn được tag `phase`; cần đầu ra chuỗi thời gian của k6 (`--out json`) và lọc theo metric, file lớn ở lần chạy dài; cách tính `preAllocatedVUs` theo nhịp đỉnh (LPF-04) bớt trước nguyên nhân | Bài học đồ án H | Đồ án sau vẫn bỏ iteration ở hình có đỉnh sau khi tính VU theo LPF-04, hoặc cần chứng minh thời điểm bỏ |
 
 ## Nguồn
 
@@ -110,3 +113,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - v0.2 (bài học đồ án S, `core/sources-core.md` mục 1, 2.10): BL-49 nhận; BL-53 → BL-56 mới.
 - v0.2 (cụm 8b, topic `performance-k6`): BL-21 nhận thêm một phần; BL-57 → BL-60 mới (kế hoạch cụm 8b, quyết định chủ kit 37 → 39).
 - v0.2 (vòng sửa sau soát cụm 8b): BL-52 nhận (`reviews/review-kit-v0.2-8b.md`, R8B-13).
+- v0.2 (bài học đồ án H, `core/sources-core.md` mục 1, 2.12): BL-61 → BL-63 mới.

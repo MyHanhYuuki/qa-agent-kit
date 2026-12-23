@@ -2,7 +2,7 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B, W, S (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W, S, H (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
@@ -18,6 +18,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
+| `H` | qa-performance-k6-by-template: đồ án hiệu năng đầu tiên dựng từ kit (topic `performance-k6`, một hành trình ghi dữ liệu có token trên hệ thống mẫu chạy cục bộ; repo riêng, không link); chữ H (hiệu năng) vì P đã là nguồn gốc của kit | `2abcda5` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 14 lần chạy chính thức (smoke, 5 ca đối chứng, baseline ×3, stress, spike ×3, soak), bảng SLO, review cuối; bài học đánh số 1–18 (18 thêm sau khi đóng đồ án) | Trích `H ai-log #n`, `H bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.12 |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -286,6 +287,31 @@ Mục có đích ở topic hoặc agent:
 - Chỉ ghi điều đã đọc trên các trang này; trang k6 bản `latest` không ghi số phiên bản, đối chiếu bằng release notes tới v2.4.0. Mã thoát 99 kiểm qua mã nguồn và release notes, không qua trang tài liệu.
 - Nhận định của hướng dẫn QA v0.2 mục 4 đã sửa theo trang chính thức: `dropped_iterations` rơi về sau thường do hệ thống chậm đi, không chỉ do máy tạo tải; breakpoint "chỉ môi trường riêng" là luật của kit; `teardown()` không chạy khi `setup()` lỗi.
 - Script k6 mẫu trong repo QuickPizza không đọc, không chép (giữ oracle và script độc lập). QuickPizza, k6, PostgreSQL không đi kèm kit hay đồ án: chỉ ghi tên ảnh, digest và link.
+
+### 2.12 Bài học của đồ án H (đồ án hiệu năng đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | Khuôn `nfr.csv` cho ví dụ một dòng nhiều hình; `build-slo` gộp mọi lần hợp lệ của NFR nên một lần stress hỏng làm kết luận ở tải mong đợi thành "chưa kết luận" | PF-16; LPF-03; khuôn `nfr.csv` ở tooling của topic mục 5; khung mô hình tải; `check-k6` cảnh báo dòng đã duyệt chấm hơn một hình; CK-PF-17; pipeline của topic bước 1 |
+| 2 | Mỗi hình có NFR cần ca đối chứng cùng hình | PF-16; khuôn `scenarios.csv` (ca đối chứng của hình soak) ở tooling mục 5; pipeline của topic bước 2 |
+| 3 | Ngân sách một lần cho stress, spike, soak trái luật ≥ 3 lần | PF-16 (≥ 3 lần hay quan sát 1 lần, chốt ở HITL #2); phiếu setup-env mục 4; khung mô hình tải mục 5; pipeline của topic bước 2, mục 11. Nhãn "quan sát (1 lần)" in riêng ở `slo.md` hoãn ở BL-61 (chỉ ở kit) |
+| 4 | `maxVUs` "dư" không đủ để đo tới ngưỡng của chính hình đó | Khung mô hình tải mục 4 (`maxVUs`, RAM của k6); LPF-04; CK-PF-18 |
+| 5 | Dữ liệu có trần bị chạm giữa lần chạy, phát hiện muộn | Khung mô hình tải mục 3, 4 (trần dữ liệu, câu hỏi nạp trước hay chấp nhận); LPF-05; CK-PF-18 |
+| 6 | Ca đối chứng nháp chạy không `--control` phải suy ra là đỏ đúng | Pipeline của topic bước 3; dòng "Ca đối chứng nháp" ở tooling mục 4; agent script-gen-k6 đã có lệnh đúng, không đổi |
+| 7 | Không có số đo tải nền của máy (container khác) | Code mẫu: `run-k6.mjs` ghi `host_before`, `host_after` (`hostSnapshot`, `parseHostSnapshot` ở `scripts/lib/docker.mjs`, test đơn vị); tooling mục 4, 5 |
+| 8 | Suy giảm khi chạy lâu không đọc được từ số đo | Code mẫu: tag `phase` (`phaseOf` ở `k6/lib/config.js`) trong hành trình mẫu; `build-slo` mục "Theo phần của lần chạy" cho hình soak; test đơn vị; tooling mục 4 |
+| 9 | Bảng "Cổng ủy quyền" không có tên cho cổng riêng của topic | [pipeline-principles-core.md](pipeline-principles-core.md) mục 3 ý "Ủy quyền cổng"; khung `q-and-a.md` ở [template-intake-core.md](template-intake-core.md); bảng cổng của pipeline hiệu năng mục 5.1 (`Pre-flight`) |
+| 10 | `intake.md` viết trước khi copy kit trỏ commit và file chỉ có ở kit | LC-25; [template-intake-core.md](template-intake-core.md) ý 10; agent intake (trích nguồn) |
+| 11 | Phiếu setup-env điền ở bản copy không có cách làm rõ | CK-KICKOFF-02; mục "Cách điền" của phiếu setup-env topic hiệu năng và bảo mật. Cờ điền phiếu của `kickoff-copy.mjs` hoãn ở BL-62 (chỉ ở kit) |
+| 12 | Luật 11 của máy kiểm tài liệu báo chữ hẹn theo bước ở biên bản soát | Code mẫu: `check-docs.mjs` luật 11 bỏ qua `reviews/` như máy kiểm của topic web; test đơn vị. Phần tiêu đề không đổi: luật đã bỏ qua dòng tiêu đề |
+| 13 | Kit không nói `canary-abort`, `load-not-delivered` ở stress, spike là câu trả lời hay lỗi môi trường | Pipeline của topic mục 6.1; tooling mục 4 (sau bảng kết cục) |
+| 14 | Máy quét bí mật báo dữ liệu test của code mẫu | LC-26; code mẫu: token giả dựng lúc chạy ở test đơn vị; `tools/check-kit.mjs` K5 báo chuỗi giống khoá gán cho tên bí mật (chỉ ở kit); tooling mục 4 (lệnh quét, cách xử lý dương tính giả) |
+| 15 | Spike bỏ iteration gần bằng số VU khởi tạo giữa chừng, không tách được nguyên nhân | Khung mô hình tải mục 4 (`preAllocatedVUs` theo nhịp đỉnh × W ở ngưỡng); LPF-04; pipeline mục 6.1. Ghi thời điểm bỏ iteration vào `run-<UTC>.json` hoãn ở BL-63 (chỉ ở kit) |
+| 16 | Log ứng dụng mất khi lần chạy chính thức sau xoá container | Code mẫu: `run-k6.mjs` ghi `app_log` (`logSummary` ở `scripts/lib/run-record.mjs`, test đơn vị); tooling mục 4, 5 |
+| 17 | Chờ review là phần dài nhất ngoài lần chạy | [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.4 (gộp lượt 2 vào lượt soát kế tiếp, ba điều kiện; luật lượt 2 giữ nguyên) |
+| 18 | Test của code mẫu đòi độ phủ mẫu `docker stats` phụ thuộc tốc độ máy, CI đỏ ở runner chung | Code mẫu: `tests/unit/run.test.mjs` bỏ ngưỡng 45 %, giữ kiểm độ trải mốc thời gian |
+
+- Mọi phần thêm từ nguồn H có hiệu lực Khuyến nghị; bài học 1 → 8, 13, 15 riêng topic hiệu năng; 9, 10, 11, 14, 17 chung (core, khung, máy kiểm của kit; quyết định chủ kit 34); số đo của hệ thống được test ở lại đồ án.
 
 ## 3. Sổ xung đột đã giải
 

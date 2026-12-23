@@ -38,10 +38,13 @@ test('background and canary checks', () => {
   assert.equal(quotesOk(res(503, { quotes: ['a'] })), false);
 });
 
+// Fake token built at run time: a literal that looks like a key makes every secret scan of a project copying this starter
+// raise an alert (lesson H14; kit checker K5).
+const FAKE_TOKEN = 'demo'.repeat(4);
 const DATA = {
-  setup_data: { token: 'abcdef0123456789' },
+  setup_data: { token: FAKE_TOKEN },
   state: { testRunDurationMs: 30500 },
-  options: { note: 'Authorization: Token abcdef0123456789' },
+  options: { note: `Authorization: Token ${FAKE_TOKEN}` },
   metrics: {
     iterations: { type: 'counter', contains: 'default', values: { count: 600, rate: 20 } },
     http_reqs: { type: 'counter', contains: 'default', values: { count: 1802 } },
@@ -58,10 +61,10 @@ const DATA = {
 test('summary removes setup_data and masks auth headers (red case: the token never reaches a file)', () => {
   const out = makeSummary(DATA, { runId: 'run-1', trace: { 'http_req_duration{journey:pizza} p(95)<300': 'NFR-1' } });
   for (const v of Object.values(out)) {
-    assert.doesNotMatch(v, /abcdef0123456789/);
+    assert.doesNotMatch(v, new RegExp(FAKE_TOKEN));
     assert.doesNotMatch(v, /setup_data/);
   }
-  assert.equal(DATA.setup_data.token, 'abcdef0123456789', 'input is not modified');
+  assert.equal(DATA.setup_data.token, FAKE_TOKEN, 'input is not modified');
   assert.deepEqual(Object.keys(out).sort(), ['/out/summary.json', '/out/summary.md', 'stdout']);
   assert.equal(stripSecrets({ a: ['Bearer xyz'] }).a[0], 'Bearer <đã che>');
 });

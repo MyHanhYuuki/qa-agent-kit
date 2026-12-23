@@ -23,14 +23,15 @@
 //   chưa kết luận             the threshold failed in 1 or 2 runs (rerun before calling it a bug)
 // One control run counts for every NFR whose threshold failed in it (a slowdown can fail latency and dropped iterations).
 // Only records with mode "official" are read; drafts never reach qa-runs/.
+// Section "Theo phần của lần chạy": p95 of each journey per part of a soak run (tag phase: early / mid / late, k6/lib/config.js
+// phaseOf), with the change from early to late; a slow degradation over a long run shows here. Reported only, never scored.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseNfr, parseScenarios, listIds, nfrThreshold, LOAD_TOLERANCE } from '../k6/lib/config.js';
+import { parseNfr, parseScenarios, listIds, nfrThreshold, LOAD_TOLERANCE, NOT_SCORING_SHAPES, PHASES } from '../k6/lib/config.js';
 import { SCORED_OUTCOMES, CONTROL_OK } from './lib/run-record.mjs';
 
 export const EXCLUDE_LABELS = ['generator-saturated', 'env-issue', 'script-issue', 'data-issue'];
-const NOT_SCORING_SHAPES = ['smoke', 'ci'];
 
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const fmt = (v) => (v === null || v === undefined ? '-' : Number.isInteger(v) ? String(v) : String(Number(v.toFixed(3))));
@@ -102,6 +103,26 @@ export function sloRows(nfr, scenarios, runs, validity = runValidity(runs)) {
   });
 }
 
+const PHASE_KEY = /^http_req_duration\{journey:([^,}]+),phase:(early|mid|late)\}$/;
+
+/** p95 per part (early / mid / late) of each soak run that recorded the phase tag; change_pct = late vs early. */
+export function phaseRows(runs) {
+  const res = [];
+  for (const r of runs.filter((x) => x.scenario?.shape === 'soak')) {
+    const by = {};
+    for (const [k, v] of Object.entries(r.metrics ?? {})) {
+      const m = PHASE_KEY.exec(k);
+      if (m && typeof v?.['p(95)'] === 'number') (by[m[1]] ??= {})[m[2]] = Number(v['p(95)'].toFixed(3));
+    }
+    for (const [journey, p] of Object.entries(by).sort()) {
+      const row = { run: r.run_id, shape: r.scenario.shape, journey, ...Object.fromEntries(PHASES.map((x) => [x, p[x] ?? null])) };
+      row.change_pct = row.early > 0 && row.late !== null ? Number((((row.late - row.early) / row.early) * 100).toFixed(1)) : null;
+      res.push(row);
+    }
+  }
+  return res;
+}
+
 const load = (r) => (r.planned?.iterations ? `${r.actual?.main_iterations ?? '-'}/${r.planned.iterations}, bỏ ${r.actual?.main_dropped_iterations ?? '-'}` : '-');
 
 export function sloMarkdown(feature, rows, runs, validity = runValidity(runs)) {
@@ -131,6 +152,14 @@ export function sloMarkdown(feature, rows, runs, validity = runValidity(runs)) {
     '|---|---|---|---|---|---|---|---|',
     ...runs.map((r) => `| ${r.run_id} | ${r.role} | ${r.scenario?.id ?? '-'} | ${r.scenario?.shape ?? '-'} | ${r.k6_exit_code} | ${r.outcome} | ${load(r)} | ${validity.get(r.run_id) ?? 'có'} |`),
   ];
+  const phases = phaseRows(runs);
+  if (phases.length) {
+    const pct = (x) => (x === null ? '-' : `${x > 0 ? '+' : ''}${x} %`);
+    lines.push('', '## Theo phần của lần chạy', '',
+      'p95 (ms) của từng hành trình theo ba phần của lần soak (tag `phase`); chỉ để đọc xu hướng, không chấm NFR.', '',
+      '| Lần chạy | Hình | Hành trình | Đầu | Giữa | Cuối | Cuối so với đầu |', '|---|---|---|---|---|---|---|',
+      ...phases.map((p) => `| ${p.run} | ${p.shape} | ${p.journey} | ${fmt(p.early)} | ${fmt(p.mid)} | ${fmt(p.late)} | ${pct(p.change_pct)} |`));
+  }
   return `${lines.join('\n')}\n`;
 }
 

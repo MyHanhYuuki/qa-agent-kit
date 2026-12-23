@@ -20,6 +20,23 @@ export const SHAPES = {
   ci: 'constant-arrival-rate',
 };
 const CI_MAX_SECONDS = 60;
+/** Shapes that never score an NFR (they prove the script and the gates): build-slo.mjs skips them, check-k6 does not count them. */
+export const NOT_SCORING_SHAPES = ['smoke', 'ci'];
+
+/** Scoring shapes a load_type cell covers ("*" = every scoring shape). One NFR row should score one shape (PF-16). */
+export function scoringShapes(loadType) {
+  const types = listIds(loadType);
+  const all = Object.keys(SHAPES).filter((x) => NOT_SCORING_SHAPES.indexOf(x) < 0);
+  return types.indexOf('*') >= 0 ? all : all.filter((x) => types.indexOf(x) >= 0);
+}
+
+// Parts of the main scenario, from exec.scenario.progress (0 -> 1): the journey tags its scored request with the part, so a
+// long run (soak) shows p95 per part; reported only, never an NFR threshold (build-slo.mjs "Theo phần của lần chạy").
+export const PHASES = ['early', 'mid', 'late'];
+export function phaseOf(progress) {
+  const p = typeof progress === 'number' ? progress : 0;
+  return p < 1 / 3 ? PHASES[0] : p < 2 / 3 ? PHASES[1] : PHASES[2];
+}
 
 /** Canary: 1 VU on a cheap endpoint for the whole run; stops the run early when the system under test breaks. */
 export const CANARY_SCENARIO = 'canary';

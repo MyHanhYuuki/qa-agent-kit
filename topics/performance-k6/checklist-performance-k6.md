@@ -2,7 +2,7 @@
 
 Họ checklist `CK-PF` mà qa-reviewer đọc sau họ chung khi soát một feature hiệu năng; mỗi mục trỏ quy tắc `PF-nn`.
 
-- **Họ**: `CK-PF-01` → `CK-PF-16`
+- **Họ**: `CK-PF-01` → `CK-PF-18`
 - **Đọc sau**: họ chung ở agent qa-reviewer
 - **Dùng ở bước**: `[0a]` (cho phép tải), `[1]`, `[2]`, `[3]`, `[4]`, `[6]`, `[7]`, `[8]`
 - **Quy tắc**: [rules-performance-k6.md](rules-performance-k6.md)
@@ -27,6 +27,8 @@ Họ checklist `CK-PF` mà qa-reviewer đọc sau họ chung khi soát một fea
 - [ ] **CK-PF-01** Mô hình tải có nguồn số liệu, nhịp cao điểm (không chia đều cả ngày), tỉ trọng hành trình, dữ liệu, think time; người duyệt đã duyệt ở HITL #1 (PF-01)
 - [ ] **CK-PF-02** Mỗi NFR có metric, phân vị, ngưỡng, đơn vị, loại test áp dụng, nguồn; ngưỡng không có nguồn ghi là giả định của người duyệt; từ mơ hồ đã thành câu hỏi (PF-01)
 - [ ] **CK-PF-15** Phép quy đổi số nghiệp vụ → nhịp đến → số VU tính lại khớp (đơn vị thời gian thống nhất, định luật Little dùng đúng đại lượng); con số không chép từ tài liệu tham khảo (PF-01)
+- [ ] **CK-PF-17** Mỗi dòng `nfr.csv` đã duyệt chấm một hình tải (`smoke`, `ci` không tính), `check-k6` không còn cảnh báo PF-16; mỗi hình có NFR có ca đối chứng cùng hình; số lần mỗi hình (≥ 3 hay quan sát 1 lần, NFR của hình quan sát không duyệt) đã chốt ở HITL #2 và khớp ngân sách phút máy (PF-16; LPF-03)
+- [ ] **CK-PF-18** `preAllocatedVUs`, `maxVUs` của mỗi kịch bản tính bằng nhịp đỉnh của hình × W ở ngưỡng NFR của chính hình đó, kèm RAM ước của k6; thời điểm chạm trần dữ liệu ghi cho từng kịch bản, chạm giữa lần chạy thì có câu trả lời "nạp trước hay chấp nhận" (PF-01, PF-12; LPF-04, LPF-05)
 - [ ] **CK-PF-04** Executor đúng câu hỏi (mở cho NFR theo nhịp, đóng cho số người dùng đồng thời); hình tải đơn giản; smoke và ca đối chứng đứng trước baseline (PF-15)
 - [ ] **CK-PF-05** Đầu vào cỡ thật, dữ liệu đa dạng theo phân bố, không mọi VU một người dùng; bộ nhớ đệm có số chứng minh khi cần; khởi động nóng tách riêng (PF-03; LC-22, LC-23)
 
@@ -52,5 +54,5 @@ Họ checklist `CK-PF` mà qa-reviewer đọc sau họ chung khi soát một fea
 
 ## Nguồn
 
-- Họ `CK-PF` theo hướng dẫn QA v0.2 mục 4.5 (14 mục, giữ số tạm làm số chính thức); CK-PF-15 từ rủi ro "số học sai trong mô hình tải" của hướng dẫn PM v0.2 mục 2.2 (j), CK-PF-16 từ quyết định chủ kit 36 (bảng phủ); tên họ theo G-13 ([doc-standard-core.md](doc-standard-core.md) mục 9).
+- Họ `CK-PF` theo hướng dẫn QA v0.2 mục 4.5 (14 mục, giữ số tạm làm số chính thức); CK-PF-15 từ rủi ro "số học sai trong mô hình tải" của hướng dẫn PM v0.2 mục 2.2 (j), CK-PF-16 từ quyết định chủ kit 36 (bảng phủ); CK-PF-17, CK-PF-18 từ bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12, hiệu lực Khuyến nghị); tên họ theo G-13 ([doc-standard-core.md](doc-standard-core.md) mục 9).
 - Hướng dẫn PM v0.2 mục 2.2 (e) đề xuất ba họ `CK-WLM`, `CK-PFSG`, `CK-PFEX`; kit dùng một họ `CK-PF` chia theo mục (như họ `CK-SEC`).

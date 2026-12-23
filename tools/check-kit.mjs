@@ -331,6 +331,10 @@ const PRIV = [
   [/(?:^|[\s"'`(=])\/(?:Users|home)\/[A-Za-z0-9._-]+/, 'đường dẫn máy Unix'],
   [/\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})/, 'chuỗi giống khoá'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'khoá riêng'],
+  // Test data that looks like a credential (lesson H14): every project copying the starter gets a secret-scanner alert
+  // (Gitleaks generic-api-key). Build such values at run time in tests (e.g. 'f'.repeat(16)), never as a literal.
+  [/\b(?:token|secret|api[_-]?key|passw(?:or)?d)\b["']?\s*[:=]\s*["'`][A-Za-z0-9+/_.-]{16,}["'`]/i, 'giá trị giống khoá gán cho tên bí mật (dữ liệu test dựng lúc chạy)'],
+  [/\b(?:Token|Bearer) [A-Za-z0-9]{16,}\b/, 'header xác thực có giá trị giống khoá (dữ liệu test dựng lúc chạy)'],
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EMAIL_OK = /(@users\.noreply\.github\.com|@example\.(com|org|net))$/i;

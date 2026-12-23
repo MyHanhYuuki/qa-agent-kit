@@ -2,10 +2,10 @@
 
 Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với mọi kiểu test, giữ nguyên văn nhật ký gốc, mỗi sự cố một mã `LC-nn`.
 
-- **Số mục**: 24 (`LC-01` → `LC-24`), theo ngày xảy ra
+- **Số mục**: 26 (`LC-01` → `LC-26`), theo ngày xảy ra
 - **Phân loại**: còn đúng khi không dùng công cụ của topic thì vào đây; còn lại vào `lessons-learned-<topic>.md`
 - **Dùng khi**: qa-reviewer đọc cột "Lần sau soi chỗ nào" trước mỗi lượt review
-- **Nguồn**: P ai-log, bảng L1–L21 của qa-reviewer; B ai-log
+- **Nguồn**: P ai-log, bảng L1–L21; B, H ai-log
 
 ## Quy ước
 
@@ -46,6 +46,8 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 | LC-22 | 2026-12-08 | Đo độ trễ model (đồ án chatbot) | Lần thử đầu đo 1 câu ngắn không ngữ cảnh: khoảng 4,2 giây | **Con số không đại diện**: prompt cỡ thật mất 55,8 giây, gấp khoảng 13 lần (chi tiết LC-22) | `project-manager` bắt; viết script đo với prompt cỡ thật | Đầu vào của phép đo có cỡ thật không; số dùng để lập lịch phải đo trên kịch bản thật (C-07) |
 | LC-23 | 2026-12-08 | Đo độ trễ để đóng một điều kiện (đồ án chatbot) | Đo lượt có tool và nhiều lượt, báo p50 15,0 và 10,5 giây | Mọi lần đo gửi cùng một prompt nên **bộ nhớ đệm** làm số đẹp; số thật gấp khoảng 4–7 lần (chi tiết LC-23) | `qa-reviewer` nghi ngờ; thêm mã ngẫu nhiên đầu prompt, in thời gian xử lý prompt | Có bộ nhớ đệm nào làm số đo lạc quan; chứng minh bằng số (C-07) |
 | LC-24 | 2026-12-08 | Báo tiến độ, liệt kê 7 mặc định của một điều kiện cho người dùng (đồ án chatbot) | Tóm tắt các mặc định từ hồ sơ cổng | **Tóm tắt theo trí nhớ** ghi sai một mặc định, lỗi lặp ở nhiều lần báo (chi tiết LC-24) | Kiểm lại bằng grep hồ sơ gốc, báo đính chính | Tóm tắt quyết định, mặc định: trích từ hồ sơ gốc, không viết lại theo trí nhớ (C-10) |
+| LC-25 | 2026-12-23 | Tiếp nhận `[0a]` của đồ án hiệu năng, trước khi copy kit | Ghi `intake.md`, nguồn trỏ tài liệu của kit | Phiếu trỏ commit của kit và `AGENTS.md` của kit: file không có ở đồ án, trái "đồ án tự chứa đủ" (chi tiết LC-25) | Lượt soát bước tiếp nhận chấm Lớn; đổi nguồn sang tên file ở `docs/qa-kit/` | Nguồn của file viết trước khi copy kit: tên file sẽ có trong đồ án, không commit hay file chỉ ở kit (`template-intake-core.md` ý 10) |
+| LC-26 | 2026-12-23 | Quét bí mật trước cổng commit (đồ án hiệu năng) | Chạy Gitleaks chế độ `git` và `dir` | Hai dòng dữ liệu test của code mẫu bị báo là khoá: cảnh báo giả lặp ở mọi đồ án copy code mẫu (chi tiết LC-26) | Xác minh là dữ liệu test, ghi `.gitleaksignore` kèm lý do; kit sửa dữ liệu test | Dữ liệu test giống bí mật trong code mẫu: dựng lúc chạy; máy kiểm của kit báo chuỗi giống khoá (C-39) |
 
 ## 2. Chi tiết
 
@@ -294,6 +296,24 @@ Các sự cố đã xảy ra ở đồ án thật mà bài học đúng với m�
 - **Quy tắc liên quan**: C-10
 - **Nguồn**: B ai-log #10
 
+### LC-25. Phiếu tiếp nhận trỏ về kit trước khi copy
+
+- **Chuyện xảy ra**: bước `[0a]` viết `intake.md` trước khi copy kit sang đồ án; phiếu ghi nguồn là commit của kit và `AGENTS.md` của kit, file không có ở đồ án.
+- **Phát hiện**: lượt soát bước tiếp nhận (mức Lớn).
+- **Xử lý**: đổi nguồn sang tên file sẽ có ở `docs/qa-kit/` của đồ án sau khi copy.
+- **Bài học**: đồ án tự chứa đủ (CK-KICKOFF-10) áp cả cho file viết trước khi copy kit; nguồn là tài liệu của kit thì ghi tên file trong đồ án, không ghi commit hay file chỉ có ở kit.
+- **Quy tắc liên quan**: chưa; `template-intake-core.md` ý 10; CK-KICKOFF-10
+- **Nguồn**: H ai-log #1; H bài học 10
+
+### LC-26. Dữ liệu test của code mẫu bị máy quét bí mật báo
+
+- **Chuyện xảy ra**: máy quét bí mật (Gitleaks, chế độ `git` và `dir`) báo 2 dòng `generic-api-key` ở test đơn vị của code mẫu: một token demo công khai dùng làm dữ liệu test của hàm che token. Mọi đồ án copy code mẫu đó sẽ gặp cùng cảnh báo.
+- **Phát hiện**: lần quét bí mật trước cổng commit lúc đóng đồ án.
+- **Xử lý**: xác minh là dữ liệu test, ghi hai dòng vào `.gitleaksignore` của đồ án kèm lý do; ở kit: dữ liệu test dựng lúc chạy, máy kiểm của kit báo chuỗi giống khoá gán cho tên bí mật.
+- **Bài học**: dữ liệu test giống bí mật trong code mẫu là cảnh báo giả nhân lên ở mọi đồ án; dựng giá trị lúc chạy thay vì viết chuỗi, và quét code mẫu như quét đồ án.
+- **Quy tắc liên quan**: C-39
+- **Nguồn**: H ai-log #5; H bài học 14
+
 ## 3. Đưa bài học về kit
 
 Vòng này biến sai sót ở một đồ án thành bài học và quy tắc cho đồ án sau.
@@ -373,3 +393,4 @@ flowchart LR
 - Mục 3: quy trình đưa bài học về kit (bản gom `AGENTS.md` mục 5, chỉ ở kit, [sources-core.md](sources-core.md) mục 1; hướng dẫn hợp nhất v0.1, nguồn K); ý tách ba loại tri thức là ý của kit (K).
 - Phân loại core / topic giữ như bản gom (#12, #23 ở core); sổ xung đột ở [sources-core.md](sources-core.md) mục 3.
 - LC-20 → LC-24, dòng **Lặp lại** của LC-17: nguồn B: `docs/ai-log.md` (commit `bbdc77a`) phần "Tổng hợp", nguyên văn ở khối chi tiết; ngày đổi sang `yyyy-mm-dd`; dòng tổng hợp rút gọn để ô bảng ngắn; phân loại core theo đề xuất QA v0.2 K-10 và G-08; năm mã tạm của hướng dẫn QA v0.2 thành LC-20 → LC-24.
+- LC-25, LC-26: nguồn H ([sources-core.md](sources-core.md) mục 1, 2.12), `docs/ai-log.md` và bảng bài học của đồ án hiệu năng đầu tiên, viết gọn; hiệu lực của phần thêm là Khuyến nghị.

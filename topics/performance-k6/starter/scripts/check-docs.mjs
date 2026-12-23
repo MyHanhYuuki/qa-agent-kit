@@ -14,7 +14,9 @@
 //     "- **Duyệt pre-flight**:" in pre-flight.md. run-k6.mjs --official checks the same gates before Docker (gateIssues).
 //   7 privacy: e-mail addresses (outside reserved test domains), machine paths of a user folder
 //  11 body layout (warning): a placeholder bound to a pipeline step outside "## Lịch sử thay đổi"
-//     (doc-standard-core.md section 15; same expression as the kit checker, character for character)
+//     (doc-standard-core.md section 15; same expression as the kit checker, character for character); headings and
+//     files under reviews/ are skipped: a review is a dated record and names the step where something happened, as the
+//     document checker of the web topic does
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,6 +73,7 @@ export function checkDocs({ root = process.cwd(), feature } = {}) {
     });
     if (!f.endsWith('.md')) continue;
     let fence = false, history = false;
+    const record = /(^|\/)reviews\//.test(f);
     lines.forEach((ln, i) => {
       if (/^\s*(```|~~~)/.test(ln)) { fence = !fence; return; }
       if (fence) return;
@@ -81,7 +84,7 @@ export function checkDocs({ root = process.cwd(), feature } = {}) {
         if (!fs.existsSync(path.resolve(path.dirname(path.join(root, f)), decodeURIComponent(m[1])))) errors.push(`2 ${f}:${i + 1}: link gãy ${m[1]}`);
       }
       // 11
-      const promise = !history && !/^\s*#/.test(ln) && ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER);
+      const promise = !record && !history && !/^\s*#/.test(ln) && ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER);
       if (promise) warns.push(`11 ${f}:${i + 1}: chữ hẹn theo bước "${promise[0]}": ghi trạng thái hiện tại`);
     });
   }

@@ -69,6 +69,28 @@ export function histDelta(before, after) {
   return { count, sum_s: Number(sum.toFixed(6)), mean_ms: count > 0 ? Number(((sum / count) * 1000).toFixed(2)) : null, buckets };
 }
 
+/**
+ * Log of the system under test during a run, summed up before the next official run removes the container (docker compose
+ * down -v): lines by level (JSON "level":"X" or logfmt level=x, upper case; no level = OTHER) and the 10 most frequent
+ * messages of ERROR lines ("msg"). Messages are the program's own text; values of other fields are not kept.
+ */
+export function logSummary(text) {
+  const byLevel = {}, errors = {};
+  let lines = 0;
+  for (const line of String(text || '').replace(/\r/g, '').split('\n')) {
+    if (!line.trim()) continue;
+    lines++;
+    const lv = (/"level"\s*:\s*"([A-Za-z]+)"/.exec(line) ?? /\blevel=([A-Za-z]+)/.exec(line))?.[1]?.toUpperCase() ?? 'OTHER';
+    byLevel[lv] = (byLevel[lv] ?? 0) + 1;
+    if (lv === 'ERROR') {
+      const msg = (/"msg"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(line) ?? /\bmsg="((?:[^"\\]|\\.)*)"/.exec(line))?.[1] ?? '(không có msg)';
+      errors[msg.slice(0, 120)] = (errors[msg.slice(0, 120)] ?? 0) + 1;
+    }
+  }
+  const top = Object.entries(errors).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  return { lines, by_level: byLevel, top_errors: top };
+}
+
 /** Value a threshold expression reads from a k6 metric: "p(95)<300" -> values["p(95)"]. */
 export function measured(summary, key, expr) {
   const stat = /^([a-z]+(?:\([\d.]+\))?)/.exec(expr)?.[1];

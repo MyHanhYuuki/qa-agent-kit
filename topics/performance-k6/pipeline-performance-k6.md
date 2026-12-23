@@ -256,11 +256,12 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Đầu ra | `spec-review.md` (giao dịch, hành trình, quan sát `O-xx`), `nfr.csv` (cột `approved` trống), `workload-model.md` theo [template-workload-model-performance-k6.md](template-workload-model-performance-k6.md), `q-and-a.md` |
 | Máy kiểm | `npm run check:docs` 0 lỗi |
 | Orchestrator kiểm | Mỗi NFR có metric, phân vị, ngưỡng, đơn vị, loại test, nguồn; NFR thiếu số có câu hỏi; request khám phá trong ngân sách của HITL #0, chỉ request đơn lẻ, không tải |
-| Review | `reviews/review-test-design.md` (CK-PF-01, 02, 15) |
+| Review | `reviews/review-test-design.md` (CK-PF-01, 02, 15, 17, 18) |
 | Cổng | HITL #1: người duyệt chốt số nghiệp vụ, NFR, ngưỡng |
 | Xong khi | `q-and-a.md` có `Chốt HITL #1`; mọi dòng `nfr.csv` trong phạm vi có `approved` = `yes` (`no` hay trống là chưa duyệt) |
 
 - NFR viết theo phân vị (p95, p99) và tỉ lệ lỗi; trung bình chỉ là số tham khảo. (Khuyến nghị; O ISTQB CT-PT v1.0 mục 4.4, Google SRE Book chương 4)
+- Mỗi dòng `nfr.csv` chấm một hình tải; cùng ngưỡng cho hai hình thì hai dòng (PF-16). (Khuyến nghị; H bài học 1)
 - Ngưỡng không có trong requirement: đề xuất từ nguồn có trích dẫn (vd mốc thời gian phản hồi người dùng cảm nhận), ghi là giả định của người duyệt ở cột `source` (PF-01).
 - Bảng phủ: endpoint × loại test, ô ngoài phạm vi ghi lý do; hành trình không chọn ghi "chưa phủ" (quyết định chủ kit 36).
 
@@ -271,12 +272,15 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Đầu ra | `scenarios.csv` (`SCN-xx`, khuôn ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5), `test-data.md` (dữ liệu, phân bố, tài khoản lấy bằng `setup()`) |
 | Máy kiểm | `npm run check:docs` 0 lỗi |
 | Orchestrator kiểm | Mỗi NFR có `approved` = `yes` có ≥ 1 kịch bản và ≥ 1 kịch bản đối chứng dự kiến làm đỏ threshold của nó; mỗi kịch bản trỏ NFR có thật; có kịch bản smoke, baseline |
-| Review | `reviews/review-test-impl.md` (CK-PF-04, 05) |
-| Cổng | HITL #2: QA lead duyệt kịch bản, hình tải, ngân sách phút máy |
+| Review | `reviews/review-test-impl.md` (CK-PF-04, 05, 17, 18) |
+| Cổng | HITL #2: QA lead duyệt kịch bản, hình tải, số lần của mỗi hình, ngân sách phút máy |
 | Xong khi | `workload-model.md` có dòng `Chốt HITL #2` |
 
 - Ca đối chứng là kịch bản riêng: cột `notes` ghi biến làm chậm hay làm lỗi của hệ thống và NFR dự kiến đỏ; hình tải nằm trong `load_type` của mọi NFR kịch bản chấm. Một ca đối chứng có thể làm đỏ nhiều NFR (làm chậm kèm ít VU: độ trễ và `dropped_iterations`; làm lỗi: `checks`, `http_req_failed`); khuôn ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5 (PF-05).
 - Kịch bản tải nền (đọc, không chấm điểm) ghi rõ "không chấm điểm" ở `notes`, không trỏ NFR.
+- Mỗi hình có NFR có ca đối chứng cùng hình: 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (PF-16). (Khuyến nghị; H bài học 2)
+- Số lần của mỗi hình chốt ở HITL #2 và khớp ngân sách phút máy: ≥ 3 lần như baseline, hoặc quan sát 1 lần (NFR của hình đó không duyệt, kịch bản `nfr_ids` trống, số đo ghi là quan sát) (PF-16). (Khuyến nghị; H bài học 3)
+- `preAllocatedVUs`, `maxVUs` theo nhịp đỉnh × W ở ngưỡng NFR của hình; thời điểm chạm trần dữ liệu của từng kịch bản ([template-workload-model-performance-k6.md](template-workload-model-performance-k6.md) mục 4; LPF-04, LPF-05). (Khuyến nghị; H bài học 4, 5, 15)
 
 ### Bước 3: script-gen-k6 → luật trước lần chạy chính thức
 
@@ -284,11 +288,12 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 |---|---|
 | Đầu ra | `k6/journeys/<hành trình>.js`, phần thêm ở `k6/lib/`, dữ liệu ở `k6/data/` |
 | Máy kiểm | `npm test`, `npm run check:k6` 0 lỗi (khoá threshold lặp, check thiếu threshold trên `checks`, ngưỡng khác `nfr.csv`, host ngoài danh sách) |
-| Chạy thử | Ra thư mục nháp: smoke nháp; ca đối chứng nháp với biến làm chậm của hệ thống phải thoát 99 đúng threshold; tối đa 2 lần mỗi kịch bản, liệt kê trong báo cáo giao việc |
+| Chạy thử | Ra thư mục nháp: smoke nháp; ca đối chứng nháp `--draft --control=NFR-n` với biến làm chậm của hệ thống phải ra `control-red-on-target`; tối đa 2 lần mỗi kịch bản, liệt kê trong báo cáo giao việc |
 | Review | `reviews/review-script-gen.md` (CK-PF-03, 06) |
 | Cổng | Luật trước lần chạy chính thức (mục 5.2), rồi pre-flight |
 | Xong khi | Luật mục 5.2 cho phép chạy chính thức |
 
+- Ca đối chứng nháp luôn khai `--control=NFR-n`: không khai thì kết cục là `thresholds-failed` và phải suy ra là đỏ đúng. (Khuyến nghị; H bài học 6)
 - Biến làm chậm, làm lỗi đọc từ `notes` của kịch bản (lần nháp thêm `--app-env`); `run-k6.mjs` tự dựng lại container ứng dụng với biến đó, agent không dựng tay; header làm chậm của hệ thống mẫu không tác động hành trình đã chọn ở bản đã ghim ([tooling-performance-k6.md](tooling-performance-k6.md) mục 4). (Khuyến nghị; K lần thử môi trường 2026-12-23)
 
 ### Bước 4: executor-k6
@@ -334,7 +339,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | HITL #1 | Sau `[1]` + review | PO hay người duyệt requirement | Cổng của người | Số nghiệp vụ, NFR, ngưỡng, giả định | Nhãn `- **Chốt HITL #1**: <ngày>, <người duyệt>` ở `q-and-a.md`; cột `approved` của `nfr.csv` |
 | HITL #2 | Sau `[2]` + review | QA lead | Cổng của người | Kịch bản, hình tải, ngân sách phút máy | `Chốt HITL #2` ở `workload-model.md` |
 | Luật trước lần chạy chính thức | Sau `[3]` + review | orchestrator | Luật | Còn Nghiêm trọng / Lớn thì chưa chạy | `reviews/review-script-gen.md` |
-| Pre-flight | Trước lần chạy chính thức đầu tiên lớn hơn smoke; khi khung giờ, môi trường, hình tải đổi | Chủ hệ thống hay QA lead | Cổng của người | Khung giờ, ngân sách phút máy, tiêu chí dừng, người liên hệ | `Duyệt pre-flight` ở `pre-flight.md` (khung ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5) |
+| Pre-flight | Trước lần chạy chính thức đầu tiên lớn hơn smoke; khi khung giờ, môi trường, hình tải đổi | Chủ hệ thống hay QA lead | Cổng của người | Khung giờ, ngân sách phút máy, tiêu chí dừng, người liên hệ | `Duyệt pre-flight` ở `pre-flight.md` (khung ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5); ủy quyền ghi tên cổng `Pre-flight` ở bảng "Cổng ủy quyền" |
 | HITL #3 | Sau `[4]` + review | QA lead (severity); PO khi đổi ngưỡng | Cổng của người | Bug hiệu năng, severity, câu hỏi `spec-gap`; nới ngưỡng chỉ khi PO đồng ý (PF-08) | mục "Quyết định HITL #3" của `triage.md` |
 | Commit / push | Sau `[8]` | Chủ repo | Cổng của người | Danh sách commit; kết quả không chứa token | lịch sử git |
 
@@ -364,6 +369,10 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 | `spec-gap` | Thiếu đặc tả | Giao dịch đo được nhưng không có NFR | Câu hỏi mới, HITL #3; không gọi là bug khi chưa có oracle |
 
 - Không có nhãn `flaky`: dao động là một phần của số đo, xử lý bằng lặp và dải (PF-04).
+- Ở stress, spike, kết cục `canary-abort` (hệ thống ngừng trả lời) và `load-not-delivered` (không giữ được nhịp) là kết quả quan sát của hình đó, ghi ở `triage.md` kèm số đo hai phía, không phải `env-issue`. (Khuyến nghị; H bài học 13, 15)
+  - Không loại lần chạy, không đổi cấu hình sau khi thấy kết quả.
+  - Nhãn `generator-saturated` chỉ khi có dấu hiệu phía k6 (CPU `qp-k6` gần trần, bỏ iteration ngay từ đầu).
+  - Số iteration bị bỏ gần bằng số VU khởi tạo giữa chừng: ghi là chưa tách được nguyên nhân (LPF-04).
 - Ngưỡng trong script khác `nfr.csv` là lỗi bộ đo: người duyệt quyết (C-48), không tự sửa cho khớp kết quả.
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
@@ -429,7 +438,7 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 - [ ] Mô hình tải, `nfr.csv`, kịch bản, pre-flight đã duyệt; smoke đạt trước mọi loại khác.
 - [ ] Mỗi NFR đã duyệt có ca đối chứng chính thức đỏ đúng threshold của nó (kết cục `control-red-on-target`); dòng "NFR đã duyệt chưa có ca đối chứng đỏ" của `slo.md` ghi "không có".
 - [ ] Mỗi kịch bản trong kế hoạch chạy ≥ 3 lần hay có lý do; dấu vân tay môi trường khớp giữa các lần được so.
-- [ ] Mọi NFR đã duyệt có kết luận đạt hay không đạt trong `slo.md` sinh từ lần chạy chính thức hợp lệ (không còn N/A, "chưa đủ bằng chứng", "chưa kết luận"); NFR ngoài phạm vi để `approved` khác `yes` kèm lý do ở `q-and-a.md`; mọi bug lặp lại ≥ 3 lần.
+- [ ] Mọi NFR đã duyệt có kết luận đạt hay không đạt trong `slo.md` sinh từ lần chạy chính thức hợp lệ (không còn N/A, "chưa đủ bằng chứng", "chưa kết luận"); NFR ngoài phạm vi, NFR của hình chỉ quan sát 1 lần (PF-16) để `approved` khác `yes` kèm lý do ở `q-and-a.md`; mọi bug lặp lại ≥ 3 lần.
 - [ ] Kết quả không chứa token; môi trường về trạng thái thỏa thuận; cổng ủy quyền (nếu có) đã có ngày xác nhận.
 
 **Nhóm 2 (sẵn sàng phát hành, chỉ với sản phẩm thật)**: mọi NFR chính đạt ở tải mong đợi; không còn bug High trở lên đang mở trừ chấp nhận rủi ro ghi rõ; báo cáo ghi giới hạn môi trường và khuyến nghị.
@@ -445,4 +454,5 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 - Bước, cổng, sơ đồ bắt buộc, nhãn phân loại: hướng dẫn PM v0.2 mục 2.2 (e) → (j); hướng dẫn QA v0.2 mục 4.1, 4.2, 4.6, 4.7 (bản lưu ở `reviews/`, chỉ ở kit).
 - Quyết định chủ kit 27 (k6 v2 + QuickPizza), 30 (cho phép tải là mục của HITL #0), 36 (giảm trước điểm yếu), 37 → 39 (feature, không dùng bản công khai, topic tự đủ).
 - Loại test, executor, mã thoát: O tài liệu k6 và mã nguồn k6 v2.4.0; định luật Little, ISTQB CT-PT v1.0, Google SRE Book (đọc 2026-12-23, [sources-core.md](sources-core.md) mục 2.11).
+- Bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12): bước 1, 2, 3, bảng cổng mục 5.1, nhãn mục 6.1, định nghĩa xong mục 11; hiệu lực Khuyến nghị.
 - Ghi chú môi trường (phiên bản qua digest, biến làm chậm, đường dẫn Git Bash, dựng lại giữa các lần): lần thử môi trường của topic 2026-12-23 (K, ý của kit).

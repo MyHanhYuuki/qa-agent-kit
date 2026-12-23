@@ -12,11 +12,14 @@
 //        URL starts with an expression must start with the target variable (${BASE} or ${run.baseUrl})
 //   K6-6 nfr.csv row whose journey (other than *) is not a journey tag of any journey file (tags: { journey: '<x>' }):
 //        k6 passes a threshold on a sub-metric without samples, so a typo would always pass
-//   warnings: approved NFR row that no scenario scores; scenario with empty nfr_ids (background load, scores nothing)
+//   warnings: approved NFR row that no scenario scores; scenario with empty nfr_ids (background load, scores nothing);
+//        approved NFR row whose load_type covers more than one scoring shape ("*" included; smoke and ci do not score):
+//        build-slo.mjs pools every valid run of an NFR, so one failed stress run would turn the verdict at the expected
+//        load into "chưa kết luận" (PF-16)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseNfr, parseScenarios, buildScenario, buildThresholds, listIds } from '../k6/lib/config.js';
+import { parseNfr, parseScenarios, buildScenario, buildThresholds, listIds, scoringShapes } from '../k6/lib/config.js';
 import { loadTargets, isAllowed } from './check-target.mjs';
 
 /** Variables a request URL may start with: the target read from BASE_URL by k6/lib/config.js. */
@@ -144,6 +147,10 @@ export function checkK6({ root = process.cwd(), features } = {}) {
       }
     }
     for (const r of nfr) if (String(r.approved).toLowerCase() === 'yes' && !used.has(r.id)) warns.push(`${base}/nfr.csv ${r.id}: đã duyệt nhưng không kịch bản nào chấm`);
+    for (const r of nfr.filter((x) => String(x.approved).toLowerCase() === 'yes')) {
+      const shapes = scoringShapes(r.load_type);
+      if (shapes.length > 1) warns.push(`${base}/nfr.csv ${r.id}: load_type "${r.load_type}" chấm ${shapes.length} hình (${shapes.join(', ')}); mỗi dòng NFR chấm một hình tải, tách thành một dòng mỗi hình (PF-16)`);
+    }
   }
   return { errors, warns, features: list };
 }

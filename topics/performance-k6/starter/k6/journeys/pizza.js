@@ -4,9 +4,12 @@
 // against another host.
 // Scored: POST /api/pizza (tag journey:pizza). Background reads, not scored by any NFR unless nfr.csv says so:
 // GET /api/pizza/{id}, GET /api/ingredients/{type} (tag journey:background). Canary: GET /api/quotes, 1 VU.
+// The scored request also carries tag phase (early / mid / late: thirds of the main scenario's progress), so build-slo.mjs
+// shows p95 per part of a soak run; reported only, never an NFR threshold.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
-import { loadRun } from '../lib/config.js';
+import exec from 'k6/execution';
+import { loadRun, phaseOf, PHASES } from '../lib/config.js';
 import { pizzaOk, pizzaVegetarianOk, pizzaId, pizzaByIdOk, ingredientsOk, quotesOk } from '../lib/checks.js';
 import { restrictionsFor } from '../lib/data.js';
 import { makeSummary } from '../lib/summary.js';
@@ -19,7 +22,8 @@ const run = loadRun({
   targetsText: open('../../qa-targets.json'),
   scenariosText: open(`../../qa-runs/${FEATURE}/scenarios.csv`),
   nfrText: open(`../../qa-runs/${FEATURE}/nfr.csv`),
-  report: ['http_req_duration{journey:pizza}', 'http_req_duration{journey:background}', 'checks{journey:pizza}', 'checks{journey:background}'],
+  report: ['http_req_duration{journey:pizza}', 'http_req_duration{journey:background}', 'checks{journey:pizza}', 'checks{journey:background}',
+    ...PHASES.map((p) => `http_req_duration{journey:pizza,phase:${p}}`)],
 });
 const BASE = run.baseUrl;
 const INGREDIENT_TYPES = ['olive_oil', 'tomato', 'mozzarella', 'topping'];
@@ -45,7 +49,7 @@ export function journey(data) {
   const auth = { 'Content-Type': 'application/json', Authorization: `Token ${data.token}` };
   const restrictions = restrictionsFor(__ITER + __VU);
 
-  const res = http.post(`${BASE}/api/pizza`, JSON.stringify(restrictions), { headers: auth, tags: { journey: 'pizza', name: 'POST /api/pizza' } });
+  const res = http.post(`${BASE}/api/pizza`, JSON.stringify(restrictions), { headers: auth, tags: { journey: 'pizza', name: 'POST /api/pizza', phase: phaseOf(exec.scenario.progress) } });
   check(res, {
     'pizza: 200, có pizza đủ trường': (r) => pizzaOk(r),
     'pizza: đúng ràng buộc chay': (r) => pizzaVegetarianOk(r, restrictions),

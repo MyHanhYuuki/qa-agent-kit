@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   targetKey, parseTargets, assertTarget, parseDuration, parseVus, buildScenario, buildThresholds, nfrThreshold,
-  loadRun, plannedIterations, SHAPES, NFR_HEADER, SCN_HEADER, CANARY_THRESHOLDS, LOAD_TOLERANCE, LOAD_SAFETY,
+  loadRun, plannedIterations, phaseOf, PHASES, SHAPES, NFR_HEADER, SCN_HEADER, CANARY_THRESHOLDS, LOAD_TOLERANCE, LOAD_SAFETY,
 } from '../../k6/lib/config.js';
 import { targetKey as nodeTargetKey } from '../../scripts/check-target.mjs';
 
@@ -142,4 +142,10 @@ test('loadRun: load safety threshold on dropped iterations of arrival-rate shape
   assert.deepEqual(smoke.options.thresholds['dropped_iterations{scenario:smoke}'], [], 'constant-vus plans no iteration count');
   assert.throws(() => nfrThreshold({ id: 'NFR-9', journey: 'pizza', metric: 'dropped_iterations', stat: 'count', threshold: '<1', unit: 'count' }), /chỉ mang tag scenario/);
   assert.throws(() => nfrThreshold({ id: 'NFR-9', journey: '', metric: 'checks', stat: 'rate', threshold: '>99', unit: '%' }), /journey trống/);
+});
+
+test('phase of the main scenario: thirds of exec.scenario.progress, for p95 per part of a long run (lesson H8)', () => {
+  assert.deepEqual(PHASES, ['early', 'mid', 'late']);
+  assert.deepEqual([0, 0.33, 1 / 3, 0.5, 0.66, 2 / 3, 0.99, 1].map(phaseOf), ['early', 'early', 'mid', 'mid', 'mid', 'late', 'late', 'late']);
+  assert.equal(phaseOf(undefined), 'early');
 });

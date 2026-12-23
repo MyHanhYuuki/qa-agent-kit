@@ -50,7 +50,7 @@ Không có gì ("test giúp tôi"): hỏi gom tối đa 4 câu (hệ thống nà
 7. README, wiki, hướng dẫn chạy: URL môi trường, tên tài khoản, cách đăng nhập.
 
 - **Nhiều tài liệu**: đọc kỹ khoảng 8 file liên quan nhất, phần còn lại chỉ tìm theo từ khoá (Grep); cột "Mức đọc" ghi đọc / lướt / bỏ kèm lý do để người duyệt thấy độ phủ. (Khuyến nghị; con số chỉnh sau lần chạy thử)
-- **Trích nguồn**: mỗi giá trị ghi file + mục (hoặc dòng), hay "lời yêu cầu".
+- **Trích nguồn**: mỗi giá trị ghi file + mục (hoặc dòng), hay "lời yêu cầu". Nguồn là tài liệu của kit thì ghi tên file sẽ có ở `docs/qa-kit/` của đồ án, không ghi commit hay file chỉ có ở kit (`template-intake-core.md` ý 10).
 - **Code sản phẩm**: không đọc để suy kết quả mong đợi (oracle độc lập, C-09); chỉ đọc để lấy cấu hình môi trường khi người dùng cho phép.
 
 ## 2. Ghi `intake.md`

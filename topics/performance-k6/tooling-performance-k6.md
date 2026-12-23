@@ -95,8 +95,12 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 | Kiểm đích trước request ngoài k6 | `node scripts/check-target.mjs <url> [...]` | mọi agent, trước `curl` |
 | Lần chạy nháp | `npm run k6 -- <feature> --scn=SCN-xx --draft` | script-gen-k6 |
 | Lần chạy chính thức | `npm run k6 -- <feature> --scn=SCN-xx --official [--role=baseline]` | chỉ executor-k6, sau `Duyệt pre-flight` |
+| Ca đối chứng nháp | `npm run k6 -- <feature> --scn=<SCN đối chứng> --draft --control=NFR-n` (luôn khai `--control`, để kết cục là `control-red-on-target` thay vì `thresholds-failed`) | script-gen-k6 |
 | Ca đối chứng | `npm run k6 -- <feature> --scn=<SCN đối chứng> --official --control=NFR-n` | chỉ executor-k6 |
 | Bảng SLO | `npm run slo -- <feature>` | orchestrator, sau mỗi lần chạy chính thức |
+| Quét bí mật trước commit | Gitleaks chế độ `git` và `dir` bằng ảnh Docker ghim digest (cài thêm phải hỏi, C-44) | orchestrator, trước cổng commit |
+
+- Dữ liệu test của code mẫu không có chuỗi giống khoá (token giả dựng lúc chạy), nên bản copy quét sạch không cần ngoại lệ. Cảnh báo ở file của đồ án: xác minh là dữ liệu test hay bí mật thật; dữ liệu test thì sửa thành giá trị dựng lúc chạy, không được thì ghi dòng vào `.gitleaksignore` kèm lý do; bí mật thật thì thu hồi (C-39). (Khuyến nghị; H bài học 14)
 
 **`k6/lib/config.js`** (hành trình gọi `loadRun()`; máy kiểm và script chạy dùng cùng hàm):
 
@@ -118,6 +122,7 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 - Tải thật: hình arrival-rate có threshold an toàn `dropped_iterations{scenario:<hình>}` `count<=<1 % số iteration kế hoạch>` (mã vết `load-delivery`, không phải NFR); vượt thì k6 thoát 99, kết cục `load-not-delivered`.
 - Metric thời gian luôn ghi `count` (số mẫu) trong tóm tắt: threshold trên metric con theo tag không có mẫu nào vẫn đạt ở k6 (p95 của tập rỗng là 0), nên kết quả ghi số mẫu của từng threshold.
 - `journey` của `nfr.csv`: tag `journey` của request; `dropped_iterations`, `iterations` chỉ mang tag `scenario`, nên dòng của hai metric này ghi `journey` = `*`.
+- Tag `phase` (`early`, `mid`, `late`: ba phần theo `exec.scenario.progress`, hàm `phaseOf`) gắn vào request chấm điểm của hành trình; tóm tắt có `http_req_duration{journey:<hành trình>,phase:<phần>}` để đọc suy giảm theo thời gian ở soak; chỉ báo cáo, không đặt NFR trên tag này. (Khuyến nghị; H bài học 8)
 
 **`k6/lib/checks.js`, `k6/lib/summary.js`**:
 
@@ -134,6 +139,7 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 - Cổng của `--official` (mã thoát 2): nhãn `Chốt HITL #1` (`q-and-a.md`), `Chốt HITL #2` (`workload-model.md`) đã điền, thêm `Duyệt pre-flight` (`pre-flight.md`) khi hình khác `smoke` (cùng hàm `gateIssues` với `check-docs`); file quyết định lần chạy (`k6/`, `scripts/lib/`, `nfr.csv`, `scenarios.csv`, compose) đã commit.
 - Thứ tự: `--official` thì `docker compose down -v` rồi `up --wait`; `--draft` dùng lại môi trường đang chạy (Compose dựng lại khi cấu hình đổi); chờ `/ready`; đếm dòng CSDL; lấy `/metrics`.
 - k6 chạy trong container `qp-k6` trên mạng `sut`, project mount chỉ đọc ở `/work`; `docker stats` chế độ luồng suốt lần chạy (chờ k6 bằng `docker wait` không chặn, nên luồng được đọc và gắn giờ lúc nhận dòng); lấy `/metrics` lần nữa.
+- Trước và sau lần chạy (ngoài thời gian đo): một lần `docker stats --no-stream` mọi container của máy (`host_before`, `host_after`), để thấy tải của container ngoài đồ án; sau lần chạy: tóm tắt log của container ứng dụng từ lúc bắt đầu (`app_log`: số dòng theo mức, 10 thông điệp lỗi gặp nhiều nhất), vì lần chạy chính thức sau xoá container. (Khuyến nghị; H bài học 7, 16)
 - Ra: `run-<UTC>.json` (khuôn ở mục 5), `run-<UTC>.md` (tóm tắt của k6), `run-<UTC>.log` (đầu ra của k6, có dòng `thresholds on metrics '…' have been crossed` khi hỏng); một dòng tóm tắt.
 - Kết cục (`outcome`), xét theo thứ tự:
 
@@ -147,6 +153,7 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 | `load-not-delivered` | Threshold an toàn của tải thật hỏng (bỏ quá 1 % iteration) | Không |
 | `thresholds-ok`, `thresholds-failed` | Thoát 0, mọi threshold đạt; thoát 99 vì threshold của NFR | Có, khi lần chạy hợp lệ (`build-slo`) |
 
+- Ở stress, spike: `canary-abort` và `load-not-delivered` không chấm NFR nhưng là kết quả quan sát của hình đó (hệ thống ngừng trả lời, tải không giữ được nhịp), không phải `env-issue`; nhãn môi trường chỉ khi có dấu hiệu của môi trường ([pipeline-performance-k6.md](pipeline-performance-k6.md) mục 6.1).
 - Mã thoát của script: 0 khi kết cục `thresholds-ok` hay `control-red-on-target`; 1 khi `thresholds-failed`, ca đối chứng không đỏ đúng chỗ, `canary-abort`, `load-not-delivered`; 2 đầu vào sai hay cổng chưa mở; 3 lỗi chạy (Docker, hệ thống không sẵn sàng, `run-error`, `empty-metric`).
 - `stats.coverage`: mỗi container có số mẫu, mẫu đầu, mẫu cuối và phần trăm thời gian lần chạy được phủ; dòng tóm tắt in số mẫu và độ phủ.
 
@@ -154,7 +161,7 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 
 - `K6-1` khoá lặp trong object threshold; `K6-2` threshold viết tay trong hành trình; `K6-3` kịch bản có ngưỡng không từ dòng `nfr.csv` đã duyệt (mã thiếu, chưa duyệt, `load_type` không khớp, đơn vị sai) hay hình tải, executor không khớp; `K6-4` hành trình gọi `check()` mà kịch bản không có threshold trên `checks`.
 - `K6-5` URL trong code k6 hay `stack.mjs` ngoài `qa-targets.json` (URL có `${…}` kiểm phần trước `${` đầu tiên, host phải viết rõ; request có URL bắt đầu bằng biểu thức chỉ nhận biến đích `${BASE}`, `${run.baseUrl}`); `K6-6` `journey` của `nfr.csv` (khác `*`) không phải tag `journey` của hành trình nào.
-- Cảnh báo: NFR đã duyệt mà không kịch bản nào chấm; kịch bản `nfr_ids` trống (tải nền không chấm điểm, chỉ ngưỡng canary).
+- Cảnh báo: NFR đã duyệt mà không kịch bản nào chấm; kịch bản `nfr_ids` trống (tải nền không chấm điểm, chỉ ngưỡng canary); dòng NFR đã duyệt có `load_type` chấm hơn một hình (gồm `*`; `smoke`, `ci` không tính) (PF-16).
 
 **`scripts/build-slo.mjs`**: đọc `nfr.csv`, `scenarios.csv`, các `run-*.json` có `mode` `official`; ghi `slo.md` (không ghi khi `nfr.csv` chưa có dòng NFR). Lần chạy chỉ được tính khi hợp lệ, lần không tính ghi lý do ở bảng "Lần chạy":
 
@@ -172,10 +179,11 @@ Loại một lần chạy có nhãn môi trường hay testware: `npm run slo --
 - `chưa đủ bằng chứng`: mọi lần đạt nhưng dưới 3 lần hay chưa có ca đối chứng đỏ.
 - `chưa kết luận`: hỏng ở 1–2 lần (chạy lại trước khi gọi là bug); `không đạt`: hỏng ở ≥ 3 lần.
 - Dòng đầu `slo.md` ghi số lần tính, số lần không tính và các NFR đã duyệt chưa có ca đối chứng đỏ.
+- Mục "Theo phần của lần chạy" (chỉ khi có lần soak ghi tag `phase`): p95 của từng hành trình ở phần đầu, giữa, cuối và mức đổi của phần cuối so với phần đầu; không chấm NFR.
 
 **`scripts/check-docs.mjs`** (kiểm của máy, không thay người soát):
 
-- LF; link tương đối; email, đường dẫn máy; chữ hẹn theo bước (chỉ cảnh báo).
+- LF; link tương đối; email, đường dẫn máy; chữ hẹn theo bước (chỉ cảnh báo; bỏ qua tiêu đề và `reviews/`, vì biên bản soát ghi bước nơi việc xảy ra).
 - Dòng tiêu đề và số cột của `nfr.csv`, `scenarios.csv`; mã `NFR-n`, `SCN-xx` đúng dạng, không lặp; `nfr_ids` trỏ mã có thật; `approved` là `yes`, `no` hay trống.
 - Kết quả lần chạy không có `setup_data` hay token, `mode` là `official`.
 - Cổng (nhãn đã điền, không còn `<…>`): `approved` = `yes` cần `- **Chốt HITL #1**:` ở `q-and-a.md`; lần chạy chính thức cần `- **Chốt HITL #2**:` của `workload-model.md`; lần chạy chính thức hình khác smoke cần `- **Duyệt pre-flight**:` của `pre-flight.md`.
@@ -199,15 +207,17 @@ Loại một lần chạy có nhãn môi trường hay testware: `npm run slo --
 
 ```
 id,journey,metric,stat,threshold,unit,load_type,source,approved
-NFR-1,pizza,http_req_duration,p(95),<300,ms,load;soak,"giả định của người duyệt, Q3",yes
-NFR-2,pizza,checks,rate,>99,%,*,"giả định của người duyệt, Q3",yes
+NFR-1,pizza,http_req_duration,p(95),<300,ms,load,"giả định của người duyệt, Q3",yes
+NFR-2,pizza,checks,rate,>99,%,smoke;load,"giả định của người duyệt, Q3",yes
 NFR-3,*,dropped_iterations,count,<1,count,load,"ngân sách lỗi, Q4",yes
+NFR-4,pizza,http_req_duration,p(95),<300,ms,soak,"giả định của người duyệt, Q3",yes
+NFR-5,pizza,checks,rate,>99,%,soak,"giả định của người duyệt, Q3",yes
 ```
 
 - `journey`: giá trị tag `journey` của request được chấm (`*` = mọi request); khoá threshold là `<metric>{journey:<journey>}`.
 - `metric`, `stat`: Trend (`http_req_duration`, `http_req_waiting`, `iteration_duration`…) dùng `avg`, `min`, `med`, `max`, `p(N)`; Rate (`http_req_failed`, `checks`) dùng `rate`; Counter (`dropped_iterations`, `http_reqs`, `iterations`) dùng `count` hay `rate`.
 - `threshold`: phép so và số (`<300`, `>99`); `unit`: `ms`, `s` cho thời gian, `%` hay `ratio` cho tỉ lệ, `count` cho đếm.
-- `load_type`: hình tải áp dụng, nhiều hình cách bằng `;`, `*` = mọi hình; `source`: nguồn của số hay "giả định của người duyệt" kèm câu hỏi `Qn`; `approved`: `yes`, `no` hay trống (chưa duyệt).
+- `load_type`: hình tải áp dụng, cách bằng `;`, `*` = mọi hình; dòng đã duyệt chấm một hình chấm điểm (`load`, `stress`, `spike`, `soak`), `smoke`, `ci` thêm được vì không chấm NFR; cùng ngưỡng cho hai hình thì hai dòng (khuôn trên: NFR-1 `load`, NFR-4 `soak`) (PF-16); `source`: nguồn của số hay "giả định của người duyệt" kèm câu hỏi `Qn`; `approved`: `yes`, `no` hay trống (chưa duyệt).
 
 **`scenarios.csv`** (mỗi dòng một kịch bản tải `SCN-xx`):
 
@@ -217,12 +227,15 @@ SCN-01,smoke,constant-vus,,30s,1,NFR-2,smoke trước mọi lần chạy khác
 SCN-02,load,constant-arrival-rate,20,5m,10/50,NFR-1;NFR-2;NFR-3,baseline (3 lần)
 SCN-03,load,constant-arrival-rate,10,30s,2/2,NFR-1;NFR-2;NFR-3,ca đối chứng: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=500ms làm hỏng NFR-1 và NFR-3
 SCN-04,load,constant-arrival-rate,10,30s,5/20,NFR-1;NFR-2;NFR-3,ca đối chứng: QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-2
+SCN-05,soak,constant-arrival-rate,20,30m,10/50,NFR-4;NFR-5,soak (khung giờ ở pre-flight)
+SCN-06,soak,constant-arrival-rate,10,30s,2/20,NFR-4;NFR-5,ca đối chứng của hình soak: QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=500ms QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=20 làm hỏng NFR-4 và NFR-5
 ```
 
 - `shape`: `smoke`, `load`, `stress`, `spike`, `soak`, `ci`; `executor` theo bảng ở mục 4; `rate`: iteration mỗi giây (trống với `smoke`); `duration`: `30s`, `5m`, `1h30m`.
 - `vus`: `n` (cấp trước = tối đa) hay `cấp trước/tối đa`; `nfr_ids`: mã NFR cách bằng `;`, trống khi kịch bản là tải nền không chấm điểm.
 - `notes`: mục đích; ca đối chứng ghi biến lỗi có chủ đích dạng `KHOÁ=GIÁ TRỊ` và NFR dự kiến đỏ.
 - Ca đối chứng dùng hình có trong `load_type` của mọi NFR nó chấm (khuôn trên: `load`); mỗi NFR đã duyệt cần ≥ 1 ca đối chứng làm đỏ threshold của nó: độ trễ bằng biến làm chậm, `checks` và `http_req_failed` bằng biến làm lỗi, `dropped_iterations` bằng làm chậm kèm ít VU (khuôn trên: `SCN-03` làm đỏ NFR-1, NFR-3; `SCN-04` làm đỏ NFR-2; đã chạy thật, mục 4).
+- Mỗi hình có NFR có ca đối chứng cùng hình; hình chỉ chọn executor, nên ca 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (khuôn trên: `SCN-06` cho hình soak; đồ án hiệu năng đầu tiên chạy cách này cho stress, spike, soak) (PF-16). (Khuyến nghị; H bài học 2)
 
 **`pre-flight.md`** (PF-10; người duyệt điền dòng cuối; `run-k6 --official` hình khác smoke dừng khi dòng đó chưa điền):
 
@@ -258,6 +271,8 @@ Phiếu duyệt trước lần chạy chính thức lớn hơn smoke.
   "thresholds": [{ "key": "http_req_duration{journey:pizza}", "expr": "p(95)<300", "ok": true, "nfr": "NFR-1", "value": 107.5951, "samples": 3001 },
                  { "key": "dropped_iterations{scenario:load}", "expr": "count<=30", "ok": true, "nfr": "load-delivery", "value": 0, "samples": null }],
   "metrics": { "http_req_duration{journey:pizza}": { "count": 3001, "med": 60.24, "p(95)": 107.6, "max": 114.81 } },
+  "host_before": { "t": "…", "containers": [{ "name": "qp-app", "cpu_pct": 0, "mem_mib": 9.24 }, { "name": "<container khác>", "cpu_pct": 0.02, "mem_mib": 18.95 }] }, "host_after": {},
+  "app_log": { "container": "qp-app", "since": "…", "lines": 3010, "by_level": { "INFO": 3010 }, "top_errors": [] },
   "server": { "metric": "quickpizza_server_http_request_duration_seconds", "paths": { "/api/pizza": { "count": 3001, "mean_ms": 60.63, "buckets": {} } } },
   "k6_exit_code": 0, "k6_exit_meaning": "ok", "outcome": "thresholds-ok"
 }
@@ -266,6 +281,8 @@ Phiếu duyệt trước lần chạy chính thức lớn hơn smoke.
 - `actual`: số của cả lần chạy và của kịch bản chính (`main_*`, không tính canary); `dropped_iterations` vắng trong tóm tắt của k6 thì ghi 0.
 - `stats.samples`: `[container, mili giây từ lúc bắt đầu, CPU %, RAM MiB]`; CPU % tính theo một lõi (container 2 CPU có trần 200 %); `stats.coverage` cho biết mẫu có phủ cả lần chạy không.
 - `thresholds[].samples`: số mẫu của metric (Trend: `count`, Rate: đạt + hỏng; Counter: `null`); 0 thì kết cục `empty-metric`.
+- `host_before`, `host_after`: mọi container của máy (của đồ án và không), CPU % theo một lõi, RAM MiB; lỗi Docker thì có khoá `error`. Số của hai khối này và `app_log` trong khuôn trên minh họa khuôn, không phải số đo.
+- `app_log`: mức đọc từ `"level":"X"` (JSON) hay `level=x`, dòng không có mức tính `OTHER`; chỉ giữ thông điệp (`msg`) của dòng `ERROR`, không giữ giá trị trường khác; cùng khối `server`, đây là bằng chứng phía máy chủ của bảng tra mục 6.
 - `excluded`: chỉ có khi lần chạy bị loại bằng `npm run slo -- … --exclude` (`label`, `reason`).
 - `server`: hiệu histogram phía máy chủ trước / sau lần chạy theo đường dẫn; bucket thô nên phân vị phía máy chủ chỉ là khoảng.
 - Không có khoá `setup_data`, không có token; `check-docs` báo lỗi khi gặp.
@@ -330,5 +347,6 @@ Topic không có `mcp-performance-k6.md`: không agent nào dùng công cụ MCP
 
 - k6: O tài liệu `latest` (thresholds, checks, executors, metrics, custom summary, test types; đọc 2026-12-23), mã nguồn v2.4.0 `errext/exitcodes/codes.go`, ghi chú phát hành v2.0.0 → v2.4.0 ([sources-core.md](sources-core.md) mục 2).
 - QuickPizza: O README, `docs/inject-errors.md`, `docs/metrics.md`, `docs/configure-database.md`, `quickpizza-openapi.yaml` tại tag v0.15.32.
+- Bài học của đồ án hiệu năng đầu tiên (nguồn H, [sources-core.md](sources-core.md) mục 2.12): khuôn `nfr.csv` mỗi dòng một hình và ca đối chứng theo hình (mục 5), ca đối chứng nháp có `--control`, quét bí mật, tag `phase`, chụp tải máy và log ứng dụng (mục 4); hiệu lực Khuyến nghị.
 - Số đo, lệnh, bẫy đường dẫn Git Bash, hành vi `docker stats`, mạng `internal`: lần thăm dò môi trường, lần chạy thử và lần chạy của vòng sửa sau soát (2026-12-23), chưa qua đồ án thật (Khuyến nghị).
 - Giấy phép PostgreSQL: O trang giấy phép của postgresql.org (đọc 2026-12-23).
