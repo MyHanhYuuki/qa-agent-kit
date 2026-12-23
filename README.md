@@ -2,8 +2,8 @@
 
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
-- **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
-- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; 2 topic dự kiến
+- **Phiên bản**: v0.2.0 ([CHANGELOG.md](CHANGELOG.md))
+- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; `mobile-appium` để tương lai
 - **Agent**: 14, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
