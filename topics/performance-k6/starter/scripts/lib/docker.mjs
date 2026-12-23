@@ -3,6 +3,7 @@
 // variable of the Docker CLI; scripts never pass --context.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createLogSummary } from './run-record.mjs';
 
 /** Runs `docker <args>` and returns { code, stdout, stderr }. */
 export function docker(args, { input, timeoutMs = 300000 } = {}) {
@@ -136,6 +137,36 @@ export function hostSnapshot() {
   const t = new Date().toISOString();
   const r = docker(['stats', '--no-stream', '--format', '{{json .}}']);
   return r.code === 0 ? parseHostSnapshot(r.stdout, t) : { t, error: r.stderr.trim().slice(0, 200) };
+}
+
+/**
+ * `docker logs` of the app container read as a stream and summed up line by line (createLogSummary): no output buffer,
+ * so a long run (about 4.7 KB of log per iteration on the example app, 60-90 MB for a 30-minute soak) is not lost to
+ * the 64 MiB cap of docker() (lesson H16). stdout and stderr (docker logs replays the app's stderr there) are summed up apart,
+ * so lines of the two streams never mix. A failure gives { error } like hostSnapshot(), never a silent null.
+ * cmd / args replace the docker command in unit tests (a fake child process).
+ */
+export function streamLogSummary(dockerArgs, { cmd = 'docker', args = dockerArgs, timeoutMs = 600000 } = {}) {
+  return new Promise((resolve) => {
+    const out = createLogSummary(), err = createLogSummary();
+    let bytes = 0, errTail = '', done = false;
+    const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const end = (res) => { if (!done) { done = true; clearTimeout(timer); resolve(res); } };
+    const timer = setTimeout(() => { p.kill(); end({ error: `timeout ${timeoutMs} ms` }); }, timeoutMs);
+    p.stdout.setEncoding('utf8').on('data', (d) => { bytes += Buffer.byteLength(d); out.push(d); });
+    p.stderr.setEncoding('utf8').on('data', (d) => { bytes += Buffer.byteLength(d); err.push(d); errTail = (errTail + d).slice(-200); });
+    p.on('error', (e) => end({ error: String(e.message).slice(0, 200) }));
+    p.on('close', (code) => {
+      if (code !== 0) return end({ error: `exit ${code}: ${errTail.trim()}`.slice(0, 200) });
+      const a = out.end(), b = err.end();
+      const byLevel = { ...a.by_level };
+      for (const [k, v] of Object.entries(b.by_level)) byLevel[k] = (byLevel[k] ?? 0) + v;
+      const errors = new Map(a.top_errors);
+      for (const [m, n] of b.top_errors) errors.set(m, (errors.get(m) ?? 0) + n);
+      const top = [...errors].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 10);
+      end({ bytes, lines: a.lines + b.lines, by_level: byLevel, top_errors: top });
+    });
+  });
 }
 
 /** Limits of a container from `docker inspect`: { cpus, memory_mib } (null = no limit). */

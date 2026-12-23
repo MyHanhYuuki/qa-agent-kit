@@ -278,9 +278,9 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 
 - Ca đối chứng là kịch bản riêng: cột `notes` ghi biến làm chậm hay làm lỗi của hệ thống và NFR dự kiến đỏ; hình tải nằm trong `load_type` của mọi NFR kịch bản chấm. Một ca đối chứng có thể làm đỏ nhiều NFR (làm chậm kèm ít VU: độ trễ và `dropped_iterations`; làm lỗi: `checks`, `http_req_failed`); khuôn ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5 (PF-05).
 - Kịch bản tải nền (đọc, không chấm điểm) ghi rõ "không chấm điểm" ở `notes`, không trỏ NFR.
-- Mỗi hình có NFR có ca đối chứng cùng hình: 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (PF-16). (Khuyến nghị; H bài học 2)
+- Mỗi hình có NFR đã duyệt có ca đối chứng cùng hình: 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (PF-16). (Khuyến nghị; H bài học 2)
 - Số lần của mỗi hình chốt ở HITL #2 và khớp ngân sách phút máy: ≥ 3 lần như baseline, hoặc quan sát 1 lần (NFR của hình đó không duyệt, kịch bản `nfr_ids` trống, số đo ghi là quan sát) (PF-16). (Khuyến nghị; H bài học 3)
-- `preAllocatedVUs`, `maxVUs` theo nhịp đỉnh × W ở ngưỡng NFR của hình; thời điểm chạm trần dữ liệu của từng kịch bản ([template-workload-model-performance-k6.md](template-workload-model-performance-k6.md) mục 4; LPF-04, LPF-05). (Khuyến nghị; H bài học 4, 5, 15)
+- `maxVUs` mọi hình theo nhịp đỉnh × W ở ngưỡng NFR của hình; `preAllocatedVUs` theo nhịp đỉnh × W ở ngưỡng cho stress, spike, theo W mong đợi cho load, soak; thời điểm chạm trần dữ liệu của từng kịch bản ([template-workload-model-performance-k6.md](template-workload-model-performance-k6.md) mục 4; LPF-04, LPF-05). (Khuyến nghị; H bài học 4, 5, 15)
 
 ### Bước 3: script-gen-k6 → luật trước lần chạy chính thức
 
@@ -340,7 +340,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | HITL #2 | Sau `[2]` + review | QA lead | Cổng của người | Kịch bản, hình tải, ngân sách phút máy | `Chốt HITL #2` ở `workload-model.md` |
 | Luật trước lần chạy chính thức | Sau `[3]` + review | orchestrator | Luật | Còn Nghiêm trọng / Lớn thì chưa chạy | `reviews/review-script-gen.md` |
 | Pre-flight | Trước lần chạy chính thức đầu tiên lớn hơn smoke; khi khung giờ, môi trường, hình tải đổi | Chủ hệ thống hay QA lead | Cổng của người | Khung giờ, ngân sách phút máy, tiêu chí dừng, người liên hệ | `Duyệt pre-flight` ở `pre-flight.md` (khung ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 5); ủy quyền ghi tên cổng `Pre-flight` ở bảng "Cổng ủy quyền" |
-| HITL #3 | Sau `[4]` + review | QA lead (severity); PO khi đổi ngưỡng | Cổng của người | Bug hiệu năng, severity, câu hỏi `spec-gap`; nới ngưỡng chỉ khi PO đồng ý (PF-08) | mục "Quyết định HITL #3" của `triage.md` |
+| HITL #3 | Sau `[4]` + review | QA lead (severity); PO khi đổi ngưỡng | Cổng của người | Bug hiệu năng, severity, câu hỏi `spec-gap`, câu hỏi kết cục quan sát của stress, spike (mục 6.1); nới ngưỡng chỉ khi PO đồng ý (PF-08) | mục "Quyết định HITL #3" của `triage.md`; câu trả lời ở `q-and-a.md` |
 | Commit / push | Sau `[8]` | Chủ repo | Cổng của người | Danh sách commit; kết quả không chứa token | lịch sử git |
 
 Phiếu HITL #0 của topic thêm:
@@ -369,10 +369,14 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 | `spec-gap` | Thiếu đặc tả | Giao dịch đo được nhưng không có NFR | Câu hỏi mới, HITL #3; không gọi là bug khi chưa có oracle |
 
 - Không có nhãn `flaky`: dao động là một phần của số đo, xử lý bằng lặp và dải (PF-04).
-- Ở stress, spike, kết cục `canary-abort` (hệ thống ngừng trả lời) và `load-not-delivered` (không giữ được nhịp) là kết quả quan sát của hình đó, ghi ở `triage.md` kèm số đo hai phía, không phải `env-issue`. (Khuyến nghị; H bài học 13, 15)
+- Ở stress, spike, kết cục `canary-abort` (hệ thống ngừng trả lời) và `load-not-delivered` (không giữ được nhịp) là kết quả quan sát của hình đó, ghi ở `triage.md` kèm số đo hai phía, không gắn nhãn của bảng trên, không phải `env-issue`. (Khuyến nghị; H bài học 13, 15)
   - Không loại lần chạy, không đổi cấu hình sau khi thấy kết quả.
   - Nhãn `generator-saturated` chỉ khi có dấu hiệu phía k6 (CPU `qp-k6` gần trần, bỏ iteration ngay từ đầu).
   - Số iteration bị bỏ gần bằng số VU khởi tạo giữa chừng: ghi là chưa tách được nguyên nhân (LPF-04).
+  - Hình có NFR đã duyệt: hai kết cục này không chấm NFR nên NFR ở lại N/A; kết cục quan sát vào phần câu hỏi của phiếu HITL #3 (câu `Qn` ở `q-and-a.md`, không phải bug), người duyệt chọn một trong ba đường dưới, câu trả lời ghi ở `q-and-a.md`.
+  - (a) Đổi NFR của hình thành quan sát theo PF-16: `approved` của dòng NFR thành `no`, lý do ở `q-and-a.md`; kết cục giữ ở `triage.md` như số đo của hình.
+  - (b) Chạy lại sau khi sửa cấu hình VU theo LPF-04 (`maxVUs`, `preAllocatedVUs` theo nhịp đỉnh × W ở ngưỡng): kịch bản sửa qua `Chốt HITL #2 (bổ sung n)`, lần chạy cũ giữ trong `run-results/`.
+  - (c) Ghi "không đạt" khi hệ thống ngừng trả lời hay không chịu được nhịp của hình: `npm run slo -- <feature> --decide=NFR-n --q=Qn --reason="<lý do kèm số đo>"` ghi `slo-decisions.json`; `slo.md` in kết luận "không đạt" kèm `Qn` và lý do (bảng kết cục ở [tooling-performance-k6.md](tooling-performance-k6.md) mục 4).
 - Ngưỡng trong script khác `nfr.csv` là lỗi bộ đo: người duyệt quyết (C-48), không tự sửa cho khớp kết quả.
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
@@ -436,9 +440,10 @@ Máy tạo tải: [CPU, RAM, cùng máy với hệ thống được test: có / 
 
 - [ ] `qa-runs/<feature>/` đủ tài liệu của mục 4; review của mọi bước đã chạy; máy kiểm tài liệu, `check:k6` 0 lỗi.
 - [ ] Mô hình tải, `nfr.csv`, kịch bản, pre-flight đã duyệt; smoke đạt trước mọi loại khác.
-- [ ] Mỗi NFR đã duyệt có ca đối chứng chính thức đỏ đúng threshold của nó (kết cục `control-red-on-target`); dòng "NFR đã duyệt chưa có ca đối chứng đỏ" của `slo.md` ghi "không có".
+- [ ] Mỗi NFR đã duyệt có ca đối chứng chính thức đỏ đúng threshold của nó (kết cục `control-red-on-target`), trừ NFR ghi "không đạt" bằng quyết định HITL #3 (mục 6.1, đường c); dòng "NFR đã duyệt chưa có ca đối chứng đỏ" của `slo.md` ghi "không có".
 - [ ] Mỗi kịch bản trong kế hoạch chạy ≥ 3 lần hay có lý do; dấu vân tay môi trường khớp giữa các lần được so.
 - [ ] Mọi NFR đã duyệt có kết luận đạt hay không đạt trong `slo.md` sinh từ lần chạy chính thức hợp lệ (không còn N/A, "chưa đủ bằng chứng", "chưa kết luận"); NFR ngoài phạm vi, NFR của hình chỉ quan sát 1 lần (PF-16) để `approved` khác `yes` kèm lý do ở `q-and-a.md`; mọi bug lặp lại ≥ 3 lần.
+- [ ] NFR đã duyệt của stress, spike chỉ có kết cục `canary-abort`, `load-not-delivered`: đã qua câu hỏi HITL #3 của mục 6.1 và đi một trong ba đường (đổi thành quan sát, chạy lại sau khi sửa cấu hình VU, "không đạt" có `Qn` trong `slo.md`); không để N/A.
 - [ ] Kết quả không chứa token; môi trường về trạng thái thỏa thuận; cổng ủy quyền (nếu có) đã có ngày xác nhận.
 
 **Nhóm 2 (sẵn sàng phát hành, chỉ với sản phẩm thật)**: mọi NFR chính đạt ở tải mong đợi; không còn bug High trở lên đang mở trừ chấp nhận rủi ro ghi rõ; báo cáo ghi giới hạn môi trường và khuyến nghị.

@@ -49,7 +49,7 @@ scripts/
 tests/unit/*.test.mjs     test đơn vị (node --test)
 qa-runs/step0-smoke/       feature khung của bước 0: nfr.csv chỉ dòng tiêu đề, một kịch bản smoke không chấm điểm
 qa-runs/<feature>/
-  nfr.csv  scenarios.csv  workload-model.md  pre-flight.md  slo.md (sinh)
+  nfr.csv  scenarios.csv  workload-model.md  pre-flight.md  slo.md (sinh)  slo-decisions.json (khi có quyết định HITL #3)
   run-results/run-<UTC>.json  run-<UTC>.md  run-<UTC>.log
 test-results/k6-draft/<feature>/run-<UTC>.*   lần chạy nháp (không commit)
 ```
@@ -153,7 +153,7 @@ docker exec qp-db psql -U postgres -d quickpizza_db -tAc "select count(*) from p
 | `load-not-delivered` | Threshold an toàn của tải thật hỏng (bỏ quá 1 % iteration) | Không |
 | `thresholds-ok`, `thresholds-failed` | Thoát 0, mọi threshold đạt; thoát 99 vì threshold của NFR | Có, khi lần chạy hợp lệ (`build-slo`) |
 
-- Ở stress, spike: `canary-abort` và `load-not-delivered` không chấm NFR nhưng là kết quả quan sát của hình đó (hệ thống ngừng trả lời, tải không giữ được nhịp), không phải `env-issue`; nhãn môi trường chỉ khi có dấu hiệu của môi trường ([pipeline-performance-k6.md](pipeline-performance-k6.md) mục 6.1).
+- Ở stress, spike: `canary-abort` và `load-not-delivered` không chấm NFR nhưng là kết quả quan sát của hình đó (hệ thống ngừng trả lời, tải không giữ được nhịp), không phải `env-issue`; nhãn môi trường chỉ khi có dấu hiệu của môi trường. NFR đã duyệt của hình đó đi qua câu hỏi HITL #3 với ba đường; đường "không đạt" ghi bằng `--decide` của `build-slo` ([pipeline-performance-k6.md](pipeline-performance-k6.md) mục 6.1).
 - Mã thoát của script: 0 khi kết cục `thresholds-ok` hay `control-red-on-target`; 1 khi `thresholds-failed`, ca đối chứng không đỏ đúng chỗ, `canary-abort`, `load-not-delivered`; 2 đầu vào sai hay cổng chưa mở; 3 lỗi chạy (Docker, hệ thống không sẵn sàng, `run-error`, `empty-metric`).
 - `stats.coverage`: mỗi container có số mẫu, mẫu đầu, mẫu cuối và phần trăm thời gian lần chạy được phủ; dòng tóm tắt in số mẫu và độ phủ.
 
@@ -178,8 +178,14 @@ Loại một lần chạy có nhãn môi trường hay testware: `npm run slo --
 - `đạt`: ≥ 3 lần chạy, mọi lần đạt, và có ca đối chứng hợp lệ đã làm đỏ threshold của NFR đó; một ca đối chứng tính cho mọi NFR đỏ trong lần đó (PF-04, PF-05).
 - `chưa đủ bằng chứng`: mọi lần đạt nhưng dưới 3 lần hay chưa có ca đối chứng đỏ.
 - `chưa kết luận`: hỏng ở 1–2 lần (chạy lại trước khi gọi là bug); `không đạt`: hỏng ở ≥ 3 lần.
-- Dòng đầu `slo.md` ghi số lần tính, số lần không tính và các NFR đã duyệt chưa có ca đối chứng đỏ.
-- Mục "Theo phần của lần chạy" (chỉ khi có lần soak ghi tag `phase`): p95 của từng hành trình ở phần đầu, giữa, cuối và mức đổi của phần cuối so với phần đầu; không chấm NFR.
+- Dòng đầu `slo.md` ghi số lần tính, số lần không tính và các NFR đã duyệt chưa có ca đối chứng đỏ (trừ NFR có quyết định HITL #3).
+- Mục "Theo phần của lần chạy" (chỉ khi có lần soak tính vào kết luận ghi tag `phase`): p95 của từng hành trình ở phần đầu, giữa, cuối và mức đổi của phần cuối so với phần đầu; không gồm ca đối chứng và lần không tính; không chấm NFR.
+
+Quyết định HITL #3 cho NFR đã duyệt của stress, spike chỉ có kết cục `canary-abort`, `load-not-delivered` (pipeline mục 6.1, đường c): `npm run slo -- <feature> --decide=NFR-n --q=Qn --reason="<lý do kèm số đo>"`.
+
+- Ghi `qa-runs/<feature>/slo-decisions.json`: `verdict` "không đạt", `q`, `reason`, `runs` (các lần chạy làm bằng chứng).
+- Từ chối khi NFR chưa duyệt, `--q` không có dạng `Qn`, lý do trống, không có lần chạy chính thức stress, spike với một trong hai kết cục, hay NFR đã có lần chạy hợp lệ chấm.
+- Chỉ áp khi NFR còn N/A; ô kết luận in "không đạt (quyết định HITL #3, Qn: lý do)".
 
 **`scripts/check-docs.mjs`** (kiểm của máy, không thay người soát):
 
@@ -235,7 +241,7 @@ SCN-06,soak,constant-arrival-rate,10,30s,2/20,NFR-4;NFR-5,ca đối chứng củ
 - `vus`: `n` (cấp trước = tối đa) hay `cấp trước/tối đa`; `nfr_ids`: mã NFR cách bằng `;`, trống khi kịch bản là tải nền không chấm điểm.
 - `notes`: mục đích; ca đối chứng ghi biến lỗi có chủ đích dạng `KHOÁ=GIÁ TRỊ` và NFR dự kiến đỏ.
 - Ca đối chứng dùng hình có trong `load_type` của mọi NFR nó chấm (khuôn trên: `load`); mỗi NFR đã duyệt cần ≥ 1 ca đối chứng làm đỏ threshold của nó: độ trễ bằng biến làm chậm, `checks` và `http_req_failed` bằng biến làm lỗi, `dropped_iterations` bằng làm chậm kèm ít VU (khuôn trên: `SCN-03` làm đỏ NFR-1, NFR-3; `SCN-04` làm đỏ NFR-2; đã chạy thật, mục 4).
-- Mỗi hình có NFR có ca đối chứng cùng hình; hình chỉ chọn executor, nên ca 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (khuôn trên: `SCN-06` cho hình soak; đồ án hiệu năng đầu tiên chạy cách này cho stress, spike, soak) (PF-16). (Khuyến nghị; H bài học 2)
+- Mỗi hình có NFR đã duyệt có ca đối chứng cùng hình; hình chỉ chọn executor, nên ca 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc là đủ (khuôn trên: `SCN-06` cho hình soak; đồ án hiệu năng đầu tiên chạy cách này cho stress, spike, soak) (PF-16). (Khuyến nghị; H bài học 2)
 
 **`pre-flight.md`** (PF-10; người duyệt điền dòng cuối; `run-k6 --official` hình khác smoke dừng khi dòng đó chưa điền):
 
@@ -272,7 +278,7 @@ Phiếu duyệt trước lần chạy chính thức lớn hơn smoke.
                  { "key": "dropped_iterations{scenario:load}", "expr": "count<=30", "ok": true, "nfr": "load-delivery", "value": 0, "samples": null }],
   "metrics": { "http_req_duration{journey:pizza}": { "count": 3001, "med": 60.24, "p(95)": 107.6, "max": 114.81 } },
   "host_before": { "t": "…", "containers": [{ "name": "qp-app", "cpu_pct": 0, "mem_mib": 9.24 }, { "name": "<container khác>", "cpu_pct": 0.02, "mem_mib": 18.95 }] }, "host_after": {},
-  "app_log": { "container": "qp-app", "since": "…", "lines": 3010, "by_level": { "INFO": 3010 }, "top_errors": [] },
+  "app_log": { "container": "qp-app", "since": "…", "bytes": 1415000, "lines": 3010, "by_level": { "INFO": 3010 }, "top_errors": [] },
   "server": { "metric": "quickpizza_server_http_request_duration_seconds", "paths": { "/api/pizza": { "count": 3001, "mean_ms": 60.63, "buckets": {} } } },
   "k6_exit_code": 0, "k6_exit_meaning": "ok", "outcome": "thresholds-ok"
 }
@@ -282,7 +288,8 @@ Phiếu duyệt trước lần chạy chính thức lớn hơn smoke.
 - `stats.samples`: `[container, mili giây từ lúc bắt đầu, CPU %, RAM MiB]`; CPU % tính theo một lõi (container 2 CPU có trần 200 %); `stats.coverage` cho biết mẫu có phủ cả lần chạy không.
 - `thresholds[].samples`: số mẫu của metric (Trend: `count`, Rate: đạt + hỏng; Counter: `null`); 0 thì kết cục `empty-metric`.
 - `host_before`, `host_after`: mọi container của máy (của đồ án và không), CPU % theo một lõi, RAM MiB; lỗi Docker thì có khoá `error`. Số của hai khối này và `app_log` trong khuôn trên minh họa khuôn, không phải số đo.
-- `app_log`: mức đọc từ `"level":"X"` (JSON) hay `level=x`, dòng không có mức tính `OTHER`; chỉ giữ thông điệp (`msg`) của dòng `ERROR`, không giữ giá trị trường khác; cùng khối `server`, đây là bằng chứng phía máy chủ của bảng tra mục 6.
+- `app_log`: đọc `docker logs` theo luồng, tóm tắt từng dòng, không có trần bộ đệm (lần chạy dài ghi hàng chục MB log: khoảng 4,7 KB mỗi iteration ở ứng dụng mẫu); `bytes` là cỡ log đã đọc; lỗi Docker thì khối chỉ có `container`, `since` và `error`, không bỏ trống lặng lẽ (H bài học 16).
+  - Mức đọc từ `"level":"X"` (JSON) hay `level=x`, dòng không có mức tính `OTHER`; chỉ giữ thông điệp (`msg`) của dòng `ERROR`, không giữ giá trị trường khác; cùng khối `server`, đây là bằng chứng phía máy chủ của bảng tra mục 6.
 - `excluded`: chỉ có khi lần chạy bị loại bằng `npm run slo -- … --exclude` (`label`, `reason`).
 - `server`: hiệu histogram phía máy chủ trước / sau lần chạy theo đường dẫn; bucket thô nên phân vị phía máy chủ chỉ là khoảng.
 - Không có khoá `setup_data`, không có token; `check-docs` báo lỗi khi gặp.

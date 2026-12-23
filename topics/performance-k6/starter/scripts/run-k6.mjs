@@ -35,8 +35,8 @@ import { loadTargets, assertAllowed } from './check-target.mjs';
 import { checkK6 } from './check-k6.mjs';
 import { gateIssues } from './check-docs.mjs';
 import { STACK } from './lib/stack.mjs';
-import { docker, dockerAsync, composeImages, isPinned, sampleStats, summarizeStats, statsCoverage, containerLimits, imageDigests, readText, hostSnapshot } from './lib/docker.mjs';
-import { runId as makeRunId, exitMeaning, codeHash, listFiles, promHistogram, histDelta, extractK6, outcome, logSummary } from './lib/run-record.mjs';
+import { docker, dockerAsync, composeImages, isPinned, sampleStats, summarizeStats, statsCoverage, containerLimits, imageDigests, readText, hostSnapshot, streamLogSummary } from './lib/docker.mjs';
+import { runId as makeRunId, exitMeaning, codeHash, listFiles, promHistogram, histDelta, extractK6, outcome } from './lib/run-record.mjs';
 
 export function parseArgs(argv) {
   const res = { feature: null, scn: null, official: false, draft: false, role: null, control: null, appEnv: {}, errors: [] };
@@ -203,8 +203,8 @@ async function main() {
   docker(['rm', '-f', STACK.containers.k6]);
   const histAfter = await serverHist(cfg);
   const hostAfter = hostSnapshot();
-  const appLogs = docker(['logs', '--since', started.toISOString(), STACK.containers.app]);
-  const appLog = appLogs.code === 0 ? { container: STACK.containers.app, since: started.toISOString(), ...logSummary(`${appLogs.stdout}\n${appLogs.stderr}`) } : null;
+  // Read as a stream: a long run writes more log than any output buffer (lesson H16); a failure is kept as { error }.
+  const appLog = { container: STACK.containers.app, since: started.toISOString(), ...(await streamLogSummary(['logs', '--since', started.toISOString(), STACK.containers.app])) };
 
   // 4. Record. The summary is already stripped of setup_data by k6/lib/summary.js; refuse to write a token anyway.
   const summaryText = readText(path.join(outDir, 'summary.json'));

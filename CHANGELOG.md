@@ -52,7 +52,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 12 | +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 3 | cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 160 | +43 ở cụm 8b và vòng sửa (topic `performance-k6`, 2 agent, 1 lệnh, biên bản soát); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W |
+| File trong kit | 161 | +1 biên bản soát bài học H; +43 ở cụm 8b và vòng sửa (topic `performance-k6`, 2 agent, 1 lệnh, biên bản soát); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W |
 
 **Thêm**
 
@@ -379,12 +379,12 @@ Lượt soát duy nhất của topic `performance-k6` (project-manager và qa-re
 - `tools/check-kit.mjs`: K22 chỉ bỏ qua test đơn vị của máy kiểm đích (BL-52 nhận); K21 chỉ bỏ thư mục bỏ qua của topic của đồ án; bảng copy ở `AGENTS.md`, `kickoff-checklist-core.md` trỏ nhãn **Agent tham gia** (R8B-11, 13).
 - CI của code mẫu bắt `slo.md` mới chưa commit; giấy phép PostgreSQL, phiên bản Compose đã chạy, định nghĩa phân vị (R8B-12, 14).
 
-### Bài học đồ án H: topic hiệu năng và code mẫu (2026-12-24)
+### Bài học đồ án H: topic hiệu năng và code mẫu (2026-12-23)
 
 Đưa về kit bài học của đồ án hiệu năng đầu tiên dựng từ kit (nguồn H mới, `core/sources-core.md` mục 1, 2.12; đồ án `qa-performance-k6-by-template`, kit `v0.2.0-dev+f6bfd6e`, chạy `[0a]` → `[9]` một feature, 14 lần chạy chính thức). Quyết định từng bài học: 15 nhận, 3 nhận một phần, phần còn lại hoãn ở BL-61 → BL-63. Theo quyết định chủ kit 34, bài học áp cho mọi topic vào core (LC-25 nguồn của thông tin tiếp nhận, LC-26 chuỗi giống khoá trong test; tên cổng riêng của topic; gộp lượt soát 2 có điều kiện), phần riêng hiệu năng vào topic `performance-k6`. Phần thêm có hiệu lực Khuyến nghị.
 
 - **Số liệu** (`node tools/check-kit.mjs --stats`): bài học core 26 (+2), quy tắc topic hiệu năng 16 (+1, PF-16), bài học topic hiệu năng 5 (+3, LPF-03 → 05), mục checklist của qa-reviewer 131 (+2, CK-PF-17, 18); file trong kit 160 không đổi; BACKLOG 63 mục (+3)
-- **Chạy thử**: viết test đỏ trước khi sửa code (4 lỗi); code mẫu 56 test đơn vị pass (+6), lint 0 lỗi; bản copy mới `kickoff-copy.mjs --topic=performance-k6` (62 file) `npm ci`, 56/56, `check-kit --project` 0 Lỗi. Phần code mới (tag `phase`, chụp tải máy, tóm tắt log ứng dụng) chưa qua lần chạy k6 thật ở kit; đồ án đã chạy cùng cách ở 14 lần chính thức
+- **Chạy thử**: viết test đỏ trước khi sửa code (4 lỗi); code mẫu 56 test đơn vị pass (+6), lint 0 lỗi; bản copy mới `kickoff-copy.mjs --topic=performance-k6` (62 file) `npm ci`, 56/56, `check-kit --project` 0 Lỗi. Phần code mới (tag `phase`, chụp tải máy, tóm tắt log ứng dụng) đã chạy thật ở lượt soát (`reviews/review-kit-v0.2-lessons-h.md`): smoke nháp thoát 0, `thresholds-ok`, 28 iteration, 180 mẫu `docker stats` phủ 94 %; soak nháp 45 s, 5 iteration/giây, 225/225 iteration, bỏ 0, ba phần mỗi phần 75 mẫu; `host_before`, `host_after`, `app_log` có đủ, không lộ token
 - **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; K5 thêm 2 mẫu chuỗi giống khoá; CI của đồ án phát hiện test lấy mẫu phụ thuộc tốc độ máy (bài học 18), đã sửa
 
 **Thêm**
@@ -399,6 +399,23 @@ Lượt soát duy nhất của topic `performance-k6` (project-manager và qa-re
 - Khung mô hình tải: công thức `maxVUs`, `preAllocatedVUs` theo nhịp đỉnh, RAM của k6, trần dữ liệu và câu hỏi nạp trước; pipeline hiệu năng bước 1, 2, 3, mục 5.1, 6.1 (`canary-abort`, `load-not-delivered` ở stress / spike là quan sát, không phải `env-issue`).
 - `pipeline-principles-core.md` mục 3 (tên cổng riêng của topic), 4.4 (gộp lượt soát 2 có điều kiện); khung `intake.md` ý 10, agent `intake`; CK-KICKOFF-02; mục "Cách điền" của phiếu setup-env hiệu năng và bảo mật.
 - `check-docs` của topic hiệu năng bỏ qua `reviews/` ở luật 11; test lấy mẫu `docker stats` không còn ngưỡng độ phủ theo tốc độ máy.
+
+### Vòng sửa sau soát bài học H (2026-12-23)
+
+Lượt soát duy nhất của đợt bài học đồ án H (project-manager và qa-reviewer; RH-01 → RH-07: Nghiêm trọng 0, Lớn 2, Nhỏ 5) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-lessons-h.md`, bảng "Xử lý sau review".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 161 (+1 biên bản soát); mã quy tắc, bài học, checklist không đổi
+- **Chạy thử**: test đỏ trước khi sửa code (log ứng dụng lớn, quyết định HITL #3, bảng theo phần của soak); code mẫu 59 test đơn vị pass (+3), lint 19 file 0 lỗi; bản copy mới `kickoff-copy.mjs --topic=performance-k6`, `npm ci`, 59/59, `check-kit --project` 0 Lỗi; không chạy Docker ở vòng sửa
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo
+
+**Sửa**
+
+- Code mẫu hiệu năng: `app_log` đọc `docker logs` theo luồng (`streamLogSummary`, `createLogSummary`), không còn trần 64 MiB của bộ đệm; lỗi ghi `{ error }`, có trường `bytes`; test với tiến trình giả ghi khoảng 70 MB (RH-01).
+- Kết cục `canary-abort`, `load-not-delivered` ở stress, spike có NFR đã duyệt: câu hỏi HITL #3 với ba đường (đổi NFR thành quan sát theo PF-16, chạy lại sau khi sửa cấu hình VU, ghi "không đạt"); `build-slo --decide=NFR-n --q=Qn --reason` ghi `slo-decisions.json`, `slo.md` in kết luận kèm `Qn`; pipeline mục 5.1, 6.1, 11, tooling mục 4, 5, agent `executor-k6`, lệnh điều phối (RH-02).
+- CK-PF-18 và bước 2 khớp khung mô hình tải mục 4 (`preAllocatedVUs` theo W mong đợi ở load, soak) (RH-03); "mỗi hình có NFR đã duyệt" ở PF-16, CK-PF-17, bước 2, tooling, khung mô hình tải; hình chỉ quan sát không cần ca đối chứng (RH-04).
+- `phaseRows` chỉ đọc lần soak tính vào kết luận, bỏ ca đối chứng (RH-05).
+- `pipeline-principles-core.md` mục 4.4: lượt 2 gộp còn Nghiêm trọng hay Lớn thì sửa, file đã qua cổng bị đổi thì cổng mở lại dạng "bổ sung n"; agent `qa-reviewer` biết mục `## Kiểm lại lượt 2 của <bước trước>` (RH-06).
+- Ngày tiêu đề của đợt bài học H, ý **Chạy thử** trích lần chạy thật của lượt soát (RH-07).
 
 ## v0.1.0 (2026-12-13)
 

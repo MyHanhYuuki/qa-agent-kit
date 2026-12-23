@@ -274,7 +274,7 @@ Biên bản review bước <bước> của feature <feature>.
 Mỗi mục A–E là bảng: `# | Vấn đề | Bằng chứng | Mức | Đề xuất`.
 Kết luận Đạt / Cần sửa / Phải làm lại chọn theo bảng tiêu chí ở `docs/qa-kit/pipeline-principles-core.md` mục 4.2, ghi một câu lý do ngay dưới nhãn mở đầu.
 Mức: **Nghiêm trọng** (làm hỏng các bước sau) · **Lớn** (nên sửa trước khi đi tiếp) · **Nhỏ** (sửa sau được) · **Nghi ngờ** (chưa kiểm chứng, mức thật chưa biết: ghi lý do và cách kiểm). Severity của bug (Critical / High / Medium / Low) là thang khác. Nghĩa và ví dụ từng mức: `docs/qa-kit/pipeline-principles-core.md` mục 4.2.
-Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 thêm mục `## Kiểm lại lượt 2`, orchestrator tự kiểm thêm `## Orchestrator tự kiểm`.
+Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 thêm mục `## Kiểm lại lượt 2`, orchestrator tự kiểm thêm `## Orchestrator tự kiểm`. Khi orchestrator gộp lượt 2 của bước trước vào lần soát này, biên bản thêm mục `## Kiểm lại lượt 2 của <bước trước>`: soát phần đã sửa theo bảng "Xử lý sau review" của biên bản bước trước, ghi mức như lượt 2; còn Nghiêm trọng hay Lớn thì ghi rõ file đã qua cổng nào bị đổi để mở lại cổng đó (`docs/qa-kit/pipeline-principles-core.md` mục 4.4).
 
 ## 8. Bài học (đọc trước khi review)
 - Đọc cột "Lần sau soi chỗ nào" của `docs/qa-kit/lessons-learned-core.md` (LC-) và `docs/qa-kit/lessons-learned-<topic>.md` (bài học topic) khi lập danh sách "phải đúng" (mục 2 bước 2).

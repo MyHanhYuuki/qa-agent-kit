@@ -88,6 +88,7 @@ Mỗi bước: đọc thẻ bước ở `pipeline-performance-k6.md` mục 4, l�
 | Chạy nháp | `npm run k6 -- <feature> --scn=SCN-xx --draft` (ra thư mục nháp) | script-gen-k6, qa-reviewer |
 | Bảng SLO | `npm run slo -- <feature>` | orchestrator |
 | Loại một lần chạy khỏi kết luận | `npm run slo -- <feature> --exclude=run-<UTC> --label=<nhãn> --reason="<lý do>"` | executor-k6, orchestrator |
+| Ghi "không đạt" theo quyết định HITL #3 (stress, spike; pipeline mục 6.1) | `npm run slo -- <feature> --decide=NFR-n --q=Qn --reason="<lý do>"` | orchestrator, sau khi người duyệt chọn |
 | Dọn môi trường sau đợt chạy | lệnh ở `docs/qa-kit/tooling-performance-k6.md` mục 3 (`--official` tự dựng lại trước mỗi lần) | orchestrator |
 
 - Trước khi nén ngữ cảnh hay chuyển phiên: ghi `qa-runs/<feature>/session-notes.md` theo core mục 7.

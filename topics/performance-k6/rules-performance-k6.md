@@ -53,8 +53,8 @@ Quy tắc riêng của kiểm thử hiệu năng phía máy chủ qua HTTP bằn
 ### PF-16. Mỗi dòng NFR chấm một hình tải; mỗi hình có ca đối chứng và số lần riêng
 - **Quy tắc**:
   - Dòng `nfr.csv` đã duyệt chấm đúng một hình tải chấm điểm (`load`, `stress`, `spike`, `soak`); `smoke`, `ci` được thêm vào `load_type` vì không chấm NFR. Cùng ngưỡng cho hai hình thì hai dòng `NFR-n`.
-  - Mỗi hình có NFR có ca đối chứng cùng hình (PF-05). Hình chỉ chọn executor, nên ca đối chứng 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc vẫn hợp lệ.
-  - Số lần của mỗi hình có NFR chốt ở HITL #2: ≥ 3 lần như baseline (PF-04), hoặc quan sát 1 lần. Hình chỉ quan sát thì NFR của hình đó để `approved` khác `yes` kèm lý do ở `q-and-a.md`, kịch bản để `nfr_ids` trống; số đo đọc ở `run-<UTC>.json`, ghi ở `triage.md` là quan sát, không là đạt hay không đạt.
+  - Mỗi hình có NFR đã duyệt có ca đối chứng cùng hình (PF-05). Hình chỉ chọn executor, nên ca đối chứng 30 giây, nhịp nhỏ, làm chậm và làm lỗi cùng lúc vẫn hợp lệ.
+  - Số lần của mỗi hình có NFR chốt ở HITL #2: ≥ 3 lần như baseline (PF-04), hoặc quan sát 1 lần. Hình chỉ quan sát thì NFR của hình đó để `approved` khác `yes` kèm lý do ở `q-and-a.md`, kịch bản để `nfr_ids` trống; số đo đọc ở `run-<UTC>.json`, ghi ở `triage.md` là quan sát, không là đạt hay không đạt. Hình chỉ quan sát không cần ca đối chứng: không có NFR đã duyệt để làm đỏ.
 - **Vì sao**: `build-slo` gộp mọi lần chạy hợp lệ của một NFR, nên một lần stress hỏng làm kết luận ở tải mong đợi thành "chưa kết luận" (LPF-03); hình chạy một lần không bao giờ có kết luận đạt theo PF-04.
 - **Kiểm bằng**: máy: `check-k6` cảnh báo dòng đã duyệt có `load_type` chấm hơn một hình (gồm `*`); qa-reviewer CK-PF-17.
 - **Hiệu lực**: Khuyến nghị

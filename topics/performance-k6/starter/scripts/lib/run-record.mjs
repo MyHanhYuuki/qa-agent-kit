@@ -75,10 +75,21 @@ export function histDelta(before, after) {
  * messages of ERROR lines ("msg"). Messages are the program's own text; values of other fields are not kept.
  */
 export function logSummary(text) {
+  const acc = createLogSummary();
+  acc.push(String(text || ''));
+  return acc.end();
+}
+
+/**
+ * Incremental form of logSummary: push(chunk) takes any slice of the text (a line may span two chunks), end() flushes
+ * the last line and returns { lines, by_level, top_errors }. Lets run-k6 sum up a log of any size read as a stream (lesson H16).
+ */
+export function createLogSummary() {
   const byLevel = {}, errors = {};
-  let lines = 0;
-  for (const line of String(text || '').replace(/\r/g, '').split('\n')) {
-    if (!line.trim()) continue;
+  let lines = 0, rest = '';
+  const addLine = (raw) => {
+    const line = raw.replace(/\r$/, '');
+    if (!line.trim()) return;
     lines++;
     const lv = (/"level"\s*:\s*"([A-Za-z]+)"/.exec(line) ?? /\blevel=([A-Za-z]+)/.exec(line))?.[1]?.toUpperCase() ?? 'OTHER';
     byLevel[lv] = (byLevel[lv] ?? 0) + 1;
@@ -86,9 +97,20 @@ export function logSummary(text) {
       const msg = (/"msg"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(line) ?? /\bmsg="((?:[^"\\]|\\.)*)"/.exec(line))?.[1] ?? '(không có msg)';
       errors[msg.slice(0, 120)] = (errors[msg.slice(0, 120)] ?? 0) + 1;
     }
-  }
-  const top = Object.entries(errors).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
-  return { lines, by_level: byLevel, top_errors: top };
+  };
+  return {
+    push(chunk) {
+      const parts = (rest + String(chunk)).split('\n');
+      rest = parts.pop();
+      for (const l of parts) addLine(l);
+    },
+    end() {
+      if (rest) addLine(rest);
+      rest = '';
+      const top = Object.entries(errors).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+      return { lines, by_level: byLevel, top_errors: top };
+    },
+  };
 }
 
 /** Value a threshold expression reads from a k6 metric: "p(95)<300" -> values["p(95)"]. */

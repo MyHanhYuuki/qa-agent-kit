@@ -7,9 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, faultEnv, faultRules } from '../../scripts/run-k6.mjs';
-import { composeImages, isPinned, parseStatsLine, summarizeStats, mib, sampleStats, statsCoverage, dockerAsync, parseHostSnapshot } from '../../scripts/lib/docker.mjs';
+import { composeImages, isPinned, parseStatsLine, summarizeStats, mib, sampleStats, statsCoverage, dockerAsync, parseHostSnapshot, streamLogSummary } from '../../scripts/lib/docker.mjs';
 import { runId, exitMeaning, promHistogram, histDelta, extractK6, outcome, measured, sampleCount, logSummary } from '../../scripts/lib/run-record.mjs';
-import { sloRows, sloMarkdown, excludeRun, phaseRows } from '../../scripts/build-slo.mjs';
+import { sloRows, sloMarkdown, excludeRun, phaseRows, decideNfr, buildSlo } from '../../scripts/build-slo.mjs';
 import { isAllowed, loadTargets } from '../../scripts/check-target.mjs';
 import { parseNfr, parseScenarios, NFR_HEADER, SCN_HEADER, LOAD_SAFETY } from '../../k6/lib/config.js';
 
@@ -257,6 +257,47 @@ test('SLO: a run excluded with a label stays listed with its reason; labels are 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('SLO: soak control run and runs not counted stay out of the per-part table (lesson H8, review of lessons H)', () => {
+  const m = (x) => ({ count: 100, 'p(95)': x });
+  const phases = (a, b, c) => ({ 'http_req_duration{journey:pizza,phase:early}': m(a), 'http_req_duration{journey:pizza,phase:mid}': m(b), 'http_req_duration{journey:pizza,phase:late}': m(c) });
+  const soak = rec('run-5', 'official', true, 120, { scenario: { id: 'SCN-04', shape: 'soak' }, metrics: phases(100, 110, 150) });
+  const ctl = rec('run-6', 'control', false, 700, { scenario: { id: 'SCN-06', shape: 'soak' }, metrics: phases(600, 650, 700) });
+  const err = rec('run-7', 'official', true, 120, { scenario: { id: 'SCN-04', shape: 'soak' }, outcome: 'run-error', metrics: phases(90, 95, 99) });
+  assert.deepEqual(phaseRows([...three, soak, ctl, err]).map((r) => r.run), ['run-5']);
+});
+
+test('SLO: stress / spike outcome on an approved NFR is decided at HITL #3; "không đạt" is recorded with its question (lesson H13)', () => {
+  const nfr = `${NFR_HEADER}
+NFR-6,pizza,http_req_duration,p(95),<1000,ms,spike,giả định,yes
+NFR-7,pizza,checks,rate,>99,%,load,giả định,yes
+`;
+  const scn = `${SCN_HEADER}
+SCN-07,spike,ramping-arrival-rate,50,1m,10/100,NFR-6,đỉnh
+SCN-02,load,constant-arrival-rate,20,2m,10/50,NFR-7,baseline
+`;
+  const spike = rec('run-20261224T100000Z', 'official', false, null, { scenario: { id: 'SCN-07', shape: 'spike' }, outcome: 'load-not-delivered', thresholds: [] });
+  const rows = sloRows(parseNfr(nfr), parseScenarios(scn), [spike]);
+  assert.equal(rows[0].verdict, 'N/A', 'without a decision the NFR stays N/A');
+  const decided = sloRows(parseNfr(nfr), parseScenarios(scn), [spike], undefined, { 'NFR-6': { verdict: 'không đạt', q: 'Q12', reason: 'ứng dụng ngừng trả lời ở đỉnh' } });
+  assert.equal(decided[0].verdict, 'không đạt');
+  const md = sloMarkdown('f1', decided, [spike]);
+  assert.match(md, /\| không đạt \(quyết định HITL #3, Q12: ứng dụng ngừng trả lời ở đỉnh\) \|/);
+  assert.match(md, /chưa có ca đối chứng đỏ\*\*: NFR-7$/m, 'a decided NFR needs no red control run');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'perf-decide-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'run-results'));
+    fs.writeFileSync(path.join(dir, 'nfr.csv'), nfr);
+    fs.writeFileSync(path.join(dir, 'scenarios.csv'), scn);
+    fs.writeFileSync(path.join(dir, 'run-results', `${spike.run_id}.json`), JSON.stringify(spike));
+    assert.throws(() => decideNfr(dir, 'NFR-9', 'Q12', 'x'), /không có NFR-9/);
+    assert.throws(() => decideNfr(dir, 'NFR-6', '12', 'x'), /--q/);
+    assert.throws(() => decideNfr(dir, 'NFR-6', 'Q12', ' '), /--reason/);
+    assert.throws(() => decideNfr(dir, 'NFR-7', 'Q12', 'x'), /stress, spike/, 'no stress / spike outcome to decide on');
+    assert.deepEqual(decideNfr(dir, 'NFR-6', 'Q12', 'ứng dụng ngừng trả lời ở đỉnh'), { verdict: 'không đạt', q: 'Q12', reason: 'ứng dụng ngừng trả lời ở đỉnh', runs: [spike.run_id] });
+    assert.match(buildSlo(dir, 'f1'), /không đạt \(quyết định HITL #3, Q12/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('check-target.mjs of the starter allows the two QuickPizza targets only', () => {
   const cfg = loadTargets(STARTER, {});
   assert.equal(isAllowed('http://qp-app:3333/api/pizza', cfg), true);
@@ -288,6 +329,22 @@ test('app log summary: lines by level and the most frequent error messages, stru
   assert.equal(s.lines, 6);
   assert.deepEqual(s.top_errors, [['Failed to get ingredients from database', 2], ['Failed to check token', 1]]);
   assert.deepEqual(logSummary('').by_level, {});
+});
+
+test('app log read as a stream (lesson H16): fake child writes over 64 MiB (the old spawnSync cap), every line counted; failure gives { error }', async () => {
+  // 70 000 lines of 1 000 bytes (about 70 MB) on stdout plus 3 ERROR lines on stderr: docker logs replays the app's stderr on stderr.
+  const info = JSON.stringify({ level: 'INFO', msg: 'Recommendation created', pad: 'x'.repeat(940) });
+  const err = JSON.stringify({ level: 'ERROR', msg: 'Failed to check token' });
+  const emitter = `const l=${JSON.stringify(info)}+'\\n';const b=l.repeat(1000);let i=0;const w=()=>{while(i<70){i++;if(!process.stdout.write(b)){process.stdout.once('drain',w);return}}for(let k=0;k<3;k++)process.stderr.write(${JSON.stringify(err)}+'\\n')};w()`;
+  const s = await streamLogSummary([], { cmd: process.execPath, args: ['-e', emitter] });
+  assert.equal(s.error, undefined);
+  assert.ok(s.bytes > 64 * 1024 * 1024, `bytes ${s.bytes}`);
+  assert.deepEqual([s.lines, s.by_level], [70003, { INFO: 70000, ERROR: 3 }]);
+  assert.deepEqual(s.top_errors, [['Failed to check token', 3]]);
+  const bad = await streamLogSummary([], { cmd: process.execPath, args: ['-e', 'process.stderr.write("Error: No such container: qp-app\\n");process.exit(1)'] });
+  assert.match(bad.error, /exit 1.*No such container/);
+  const missing = await streamLogSummary([], { cmd: 'no-such-docker-binary-rh01', args: [] });
+  assert.ok(missing.error, 'spawn error recorded');
 });
 
 test('SLO: p95 per part of a soak run (early / mid / late) is reported, never scored (lesson H8)', () => {

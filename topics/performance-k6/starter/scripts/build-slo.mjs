@@ -4,6 +4,7 @@
 // Usage:
 //   npm run slo -- <feature>      (no argument: every folder of qa-runs/ with an nfr.csv that has rows)
 //   npm run slo -- <feature> --exclude=run-<UTC> --label=<nhãn> --reason="<lý do>"   (marks one run as not counted)
+//   npm run slo -- <feature> --decide=NFR-n --q=Qn --reason="<lý do>"   (HITL #3 decision "không đạt", see below)
 // Columns: baseline runs (role baseline), control runs (role control: fault injected, must fail the NFR), other official
 // runs (role official: stress, spike, soak, rerun). Values are the measured value of the NFR threshold in each run.
 // A run scores NFRs only when it is valid (tooling-performance-k6.md section 4, build-slo):
@@ -21,6 +22,11 @@
 //   chưa đủ bằng chứng        every run meets it, but fewer than 3 runs or no red control run
 //   không đạt                 the threshold failed in ≥ 3 runs
 //   chưa kết luận             the threshold failed in 1 or 2 runs (rerun before calling it a bug)
+// HITL #3 decision (pipeline-performance-k6.md section 6.1, lesson H13): canary-abort / load-not-delivered at stress or
+// spike score no NFR, so the approved NFR of that shape stays N/A. When the reviewer chooses "không đạt" (the system stopped
+// answering or could not hold the rate), --decide writes it to qa-runs/<feature>/slo-decisions.json with the question Qn of
+// q-and-a.md; it applies only while no valid run scores the NFR, and slo.md shows the question and the reason.
+// The two other choices need no code: approved = no in nfr.csv (PF-16), or a rerun after the VU sizing is fixed.
 // One control run counts for every NFR whose threshold failed in it (a slowdown can fail latency and dropped iterations).
 // Only records with mode "official" are read; drafts never reach qa-runs/.
 // Section "Theo phần của lần chạy": p95 of each journey per part of a soak run (tag phase: early / mid / late, k6/lib/config.js
@@ -31,6 +37,9 @@ import { fileURLToPath } from 'node:url';
 import { parseNfr, parseScenarios, listIds, nfrThreshold, LOAD_TOLERANCE, NOT_SCORING_SHAPES, PHASES } from '../k6/lib/config.js';
 import { SCORED_OUTCOMES, CONTROL_OK } from './lib/run-record.mjs';
 
+export const DECISIONS_FILE = 'slo-decisions.json';
+export const DECIDE_SHAPES = ['stress', 'spike'];
+export const DECIDE_OUTCOMES = ['canary-abort', 'load-not-delivered'];
 export const EXCLUDE_LABELS = ['generator-saturated', 'env-issue', 'script-issue', 'data-issue'];
 
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -78,7 +87,7 @@ export function runValidity(runs) {
 }
 
 /** Rows of the SLO table: one per NFR. */
-export function sloRows(nfr, scenarios, runs, validity = runValidity(runs)) {
+export function sloRows(nfr, scenarios, runs, validity = runValidity(runs), decisions = {}) {
   return nfr.map((n) => {
     const scns = scenarios.filter((s) => listIds(s.nfr_ids).includes(n.id)).map((s) => s.id);
     let key = null, expr = null;
@@ -98,17 +107,22 @@ export function sloRows(nfr, scenarios, runs, validity = runValidity(runs)) {
     else if (fails > 0) verdict = 'chưa kết luận';
     else if (scored.length >= 3 && redControl > 0) verdict = 'đạt';
     else verdict = 'chưa đủ bằng chứng';
+    const decision = verdict === 'N/A' && decisions[n.id] ? decisions[n.id] : null;
+    if (decision) verdict = decision.verdict;
     const values = (xs) => xs.map((x) => x.value).filter((v) => typeof v === 'number');
-    return { id: n.id, journey: n.journey, approved: String(n.approved).toLowerCase() === 'yes', threshold: key ? `${key} ${expr}` : `${n.metric} ${n.stat} ${n.threshold}`, scns, baseline: spread(values(baseline)), control: control.length ? `${redControl}/${control.length} đỏ` : '-', redControl, official: spread(values(official)), fails, runs: scored.length, verdict };
+    return { id: n.id, journey: n.journey, approved: String(n.approved).toLowerCase() === 'yes', threshold: key ? `${key} ${expr}` : `${n.metric} ${n.stat} ${n.threshold}`, scns, baseline: spread(values(baseline)), control: control.length ? `${redControl}/${control.length} đỏ` : '-', redControl, official: spread(values(official)), fails, runs: scored.length, verdict, decision };
   });
 }
 
 const PHASE_KEY = /^http_req_duration\{journey:([^,}]+),phase:(early|mid|late)\}$/;
 
-/** p95 per part (early / mid / late) of each soak run that recorded the phase tag; change_pct = late vs early. */
-export function phaseRows(runs) {
+/**
+ * p95 per part (early / mid / late) of each soak run that recorded the phase tag; change_pct = late vs early. Only runs
+ * that count (runValidity) and are not control runs: a control soak injects its own slowdown and would read as a trend.
+ */
+export function phaseRows(runs, validity = runValidity(runs)) {
   const res = [];
-  for (const r of runs.filter((x) => x.scenario?.shape === 'soak')) {
+  for (const r of runs.filter((x) => x.scenario?.shape === 'soak' && x.role !== 'control' && validity.get(x.run_id) === null)) {
     const by = {};
     for (const [k, v] of Object.entries(r.metrics ?? {})) {
       const m = PHASE_KEY.exec(k);
@@ -129,7 +143,8 @@ export function sloMarkdown(feature, rows, runs, validity = runValidity(runs)) {
   const by = (v) => rows.filter((r) => r.verdict === v).length;
   const na = rows.filter((r) => r.verdict.startsWith('N/A')).length;
   const notCounted = runs.filter((r) => validity.get(r.run_id) !== null);
-  const noControl = rows.filter((r) => r.approved && !r.redControl).map((r) => r.id);
+  const noControl = rows.filter((r) => r.approved && !r.redControl && !r.decision).map((r) => r.id);
+  const verdictCell = (r) => (r.decision ? `${r.verdict} (quyết định HITL #3, ${r.decision.q}: ${r.decision.reason})` : r.verdict);
   const lines = [
     `# Bảng SLO của feature ${feature}`,
     '',
@@ -144,7 +159,7 @@ export function sloMarkdown(feature, rows, runs, validity = runValidity(runs)) {
     '',
     '| NFR | Hành trình | Ngưỡng | Kịch bản | Baseline | Đối chứng | Chính thức khác | Kết luận |',
     '|---|---|---|---|---|---|---|---|',
-    ...rows.map((r) => `| ${r.id} | ${r.journey} | \`${r.threshold}\` | ${r.scns.join(', ') || '-'} | ${r.baseline} | ${r.control} | ${r.official} | ${r.verdict} |`),
+    ...rows.map((r) => `| ${r.id} | ${r.journey} | \`${r.threshold}\` | ${r.scns.join(', ') || '-'} | ${r.baseline} | ${r.control} | ${r.official} | ${verdictCell(r)} |`),
     '',
     '## Lần chạy',
     '',
@@ -152,11 +167,11 @@ export function sloMarkdown(feature, rows, runs, validity = runValidity(runs)) {
     '|---|---|---|---|---|---|---|---|',
     ...runs.map((r) => `| ${r.run_id} | ${r.role} | ${r.scenario?.id ?? '-'} | ${r.scenario?.shape ?? '-'} | ${r.k6_exit_code} | ${r.outcome} | ${load(r)} | ${validity.get(r.run_id) ?? 'có'} |`),
   ];
-  const phases = phaseRows(runs);
+  const phases = phaseRows(runs, validity);
   if (phases.length) {
     const pct = (x) => (x === null ? '-' : `${x > 0 ? '+' : ''}${x} %`);
     lines.push('', '## Theo phần của lần chạy', '',
-      'p95 (ms) của từng hành trình theo ba phần của lần soak (tag `phase`); chỉ để đọc xu hướng, không chấm NFR.', '',
+      'p95 (ms) của từng hành trình theo ba phần của lần soak tính vào kết luận, không gồm ca đối chứng (tag `phase`); chỉ để đọc xu hướng, không chấm NFR.', '',
       '| Lần chạy | Hình | Hành trình | Đầu | Giữa | Cuối | Cuối so với đầu |', '|---|---|---|---|---|---|---|',
       ...phases.map((p) => `| ${p.run} | ${p.shape} | ${p.journey} | ${fmt(p.early)} | ${fmt(p.mid)} | ${fmt(p.late)} | ${pct(p.change_pct)} |`));
   }
@@ -168,7 +183,38 @@ export function buildSlo(dir, feature) {
   const scn = fs.existsSync(path.join(dir, 'scenarios.csv')) ? parseScenarios(fs.readFileSync(path.join(dir, 'scenarios.csv'), 'utf8')) : [];
   const runs = loadRuns(dir);
   const validity = runValidity(runs);
-  return sloMarkdown(feature, sloRows(nfr, scn, runs, validity), runs, validity);
+  return sloMarkdown(feature, sloRows(nfr, scn, runs, validity, loadDecisions(dir)), runs, validity);
+}
+
+/** HITL #3 decisions of a feature: { "NFR-n": { verdict, q, reason, runs } } ({} without the file). */
+export function loadDecisions(dir) {
+  const f = path.join(dir, DECISIONS_FILE);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+}
+
+/**
+ * --decide: records the HITL #3 choice "không đạt" for an approved NFR whose stress / spike runs ended canary-abort or
+ * load-not-delivered and that no valid run scores (verdict N/A). The question Qn of q-and-a.md holds the decision.
+ */
+export function decideNfr(dir, nfrId, q, reason) {
+  const nfr = parseNfr(fs.readFileSync(path.join(dir, 'nfr.csv'), 'utf8'));
+  const scn = fs.existsSync(path.join(dir, 'scenarios.csv')) ? parseScenarios(fs.readFileSync(path.join(dir, 'scenarios.csv'), 'utf8')) : [];
+  const n = nfr.find((x) => x.id === nfrId);
+  if (!n) throw new Error(`không có ${nfrId} trong nfr.csv`);
+  if (String(n.approved).toLowerCase() !== 'yes') throw new Error(`${nfrId} chưa duyệt: không cần quyết định`);
+  if (!/^Q\d+$/.test(q || '')) throw new Error('--q phải là mã câu hỏi Qn của q-and-a.md, nơi ghi quyết định HITL #3');
+  if (!String(reason || '').trim()) throw new Error('--reason trống: ghi lý do kèm số đo (vd 503 từ giây 40, bỏ 30 % iteration)');
+  const runs = loadRuns(dir);
+  const validity = runValidity(runs);
+  const scns = scn.filter((s) => listIds(s.nfr_ids).includes(n.id)).map((s) => s.id);
+  const evidence = runs.filter((r) => r.role !== 'control' && !r.excluded && r.dirty !== true && scns.includes(r.scenario?.id)
+    && DECIDE_SHAPES.includes(r.scenario?.shape) && DECIDE_OUTCOMES.includes(r.outcome)).map((r) => r.run_id);
+  if (!evidence.length) throw new Error(`${nfrId}: không có lần chạy chính thức stress, spike nào kết cục ${DECIDE_OUTCOMES.join(' hay ')}`);
+  if (sloRows([n], scn, runs, validity)[0].verdict !== 'N/A') throw new Error(`${nfrId} đã có lần chạy hợp lệ chấm: kết luận theo luật lặp, không ghi quyết định`);
+  const all = loadDecisions(dir);
+  all[nfrId] = { verdict: 'không đạt', q, reason: String(reason).trim(), runs: evidence };
+  fs.writeFileSync(path.join(dir, DECISIONS_FILE), `${JSON.stringify(all, null, 2)}\n`);
+  return loadDecisions(dir)[nfrId];
 }
 
 /** --exclude: writes { label, reason } into one official run record; the run stays listed in slo.md with that reason. */
@@ -193,6 +239,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!arg) { console.error('--exclude cần tên feature'); process.exit(2); }
     try { excludeRun(path.join(root, arg), opt('exclude'), opt('label'), opt('reason')); } catch (e) { console.error(`build-slo: ${e.message}`); process.exit(2); }
     console.log(`qa-runs/${arg}/run-results/${opt('exclude')}.json: không tính (${opt('label')})`);
+  }
+  if (opt('decide')) {
+    if (!arg) { console.error('--decide cần tên feature'); process.exit(2); }
+    try { decideNfr(path.join(root, arg), opt('decide'), opt('q'), opt('reason')); } catch (e) { console.error(`build-slo: ${e.message}`); process.exit(2); }
+    console.log(`qa-runs/${arg}/${DECISIONS_FILE}: ${opt('decide')} không đạt (quyết định HITL #3, ${opt('q')})`);
   }
   const hasRows = (d) => { try { return parseNfr(fs.readFileSync(path.join(root, d, 'nfr.csv'), 'utf8')).length > 0; } catch { return true; } };
   const all = arg ? [arg] : fs.existsSync(root) ? fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'nfr.csv'))) : [];

@@ -69,7 +69,8 @@ Nhãn ở `pipeline-performance-k6.md` mục 6.1; mỗi nhãn kèm bằng chứn
 - `dropped_iterations` rơi về sau trong lần chạy, CPU máy tạo tải thấp: dấu hiệu hệ thống chậm đi, đọc cùng số đo phía máy chủ (PF-09).
 - Tra giả thuyết điểm nghẽn theo bảng ở `docs/qa-kit/tooling-performance-k6.md` mục 6; giả thuyết chỉ ghi khi có số hai phía.
 - Kết quả theo từng NFR với min / trung vị / max khi đủ lần; không ghi "100% pass", không ghi "đạt" vì k6 thoát 0 (PF-06).
-- Kết cục khác `thresholds-ok`, `thresholds-failed`, `control-red-on-target` (`run-error`, `empty-metric`, `canary-abort`, `load-not-delivered`) không chấm NFR: ghi nhãn, không đọc là đạt hay hỏng (bảng kết cục ở `docs/qa-kit/tooling-performance-k6.md` mục 4).
+- Kết cục khác `thresholds-ok`, `thresholds-failed`, `control-red-on-target` (`run-error`, `empty-metric`, `canary-abort`, `load-not-delivered`) không chấm NFR, không đọc là đạt hay hỏng (bảng kết cục ở `docs/qa-kit/tooling-performance-k6.md` mục 4). `run-error`, `empty-metric`: ghi nhãn của bảng mục 6.1 theo nguyên nhân.
+- `canary-abort`, `load-not-delivered` ở stress, spike: không gắn nhãn của bảng mục 6.1, ghi là quan sát ở `triage.md` kèm số đo hai phía; hình có NFR đã duyệt thì đề xuất câu hỏi HITL #3 với ba đường của `docs/qa-kit/pipeline-performance-k6.md` mục 6.1; không tự chạy `--decide`.
 
 ## Báo cho orchestrator
 

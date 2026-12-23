@@ -79,7 +79,7 @@ Tải mục tiêu của hành trình <tên hành trình> trên <hệ thống>: n
 | <SCN-01> | <smoke> | <constant-vus> | <1 VU> | <…> | <…> | <…> |
 
 - Giá trị máy đọc nằm ở `scenarios.csv`; bảng này giữ lý do của từng con số.
-- Mỗi hình có NFR có một ca đối chứng cùng hình (PF-16).
+- Mỗi hình có NFR đã duyệt có một ca đối chứng cùng hình; hình chỉ quan sát không cần (PF-16).
 - Ngân sách phút máy: <tổng phút theo loại, khớp pre-flight>.
 ````
 

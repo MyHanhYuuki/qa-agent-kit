@@ -322,6 +322,7 @@ Chốt ở đồ án mẫu 2026-11-26:
 - **Gộp lượt 2 vào lượt soát kế tiếp**: lượt 2 của một bước (mục 4.2) được làm chung lần gọi qa-reviewer của bước kế tiếp, bớt một lần gọi agent. (Khuyến nghị; H bài học 17)
   - Điều kiện, đủ cả ba: phần sửa không đổi oracle (ngưỡng, expected, AC, số lần chạy, hình tải); cổng của người nằm giữa hai bước đã nhận bảng "Xử lý sau review" của bước trước; chưa có lần chạy chính thức nào dùng phần đã sửa.
   - Biên bản của bước kế tiếp có mục `## Kiểm lại lượt 2 của <bước trước>`; biên bản của bước trước ghi nơi đã kiểm.
+  - Lượt 2 gộp còn Nghiêm trọng hay Lớn ở phần đã sửa thì sửa như lượt 2 thường (mục 4.2); file đã qua cổng của người bị đổi thì cổng đó mở lại theo dạng "bổ sung n" của mục 3 (vd `Chốt HITL #1 (bổ sung n)`), người duyệt xem phần đổi trước khi bước kế tiếp đi tiếp.
   - Luật lượt 2 (quyết định chủ kit 9) và luật trước lần chạy chính thức (mục 4.3) giữ nguyên.
 
 ## 5. Khi không tái hiện được một phát hiện của qa-reviewer
