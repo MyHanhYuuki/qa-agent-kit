@@ -79,7 +79,7 @@ flowchart LR
 | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
 | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
 | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |
-| `mobile-appium` | Ứng dụng di động, Appium | Dự kiến v0.2 |
+| `mobile-appium` | Ứng dụng di động, Appium | Tương lai (dời khỏi v0.2, quyết định chủ kit 43) |
 | `ai-chatbot-llm` | Chatbot dùng LLM | Dự kiến v0.2 |
 
 Quy ước tên topic, khuôn file của một topic và thứ tự nguồn khi viết topic mới: [topics/README.md](topics/README.md).

@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
-- **Số mục**: 73 (`BL-01` → `BL-73`)
+- **Số mục**: 74 (`BL-01` → `BL-74`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -106,6 +106,7 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-71 | D bài học 6; LDB-05 | Đối chứng âm cho bất biến do ràng buộc bảo đảm: migration gỡ ràng buộc trên CSDL dùng một lần (fixture `migrate`), rồi chạy câu phá | Hoãn | Cần migration riêng cho mỗi ràng buộc và vai chủ; DB-03 đã cho cách kiểm ràng buộc thay đối chứng âm | Đồ án D | Đồ án có bug ràng buộc được sửa và cần giữ đối chứng âm cũ |
 | BL-72 | D bài học 16 | Máy kiểm chung cho dòng `Kết luận` của biên bản soát ở mọi topic (chỉ Đạt, Cần sửa, Phải làm lại) | Hoãn | Topic `database-sql` đã kiểm ở `check_docs.py` luật 9; ba topic còn lại cần sửa máy kiểm tài liệu riêng của từng code mẫu | Đồ án D | Lặp ở đồ án của topic khác |
 | BL-73 | D bài học 17 | Máy kiểm báo khi priority của mọi bug chép theo severity (bảng ánh xạ một-một) | Hoãn | Một đồ án; dấu hiệu chưa chắc là lỗi (bảng tiêu chí có thể trùng thật); agent `bug-reporter` đã đòi lý do trỏ dòng của bảng | Đồ án D | Lặp ở đồ án thứ hai, hay review chấm Lớn lần nữa |
+| BL-74 | Quyết định chủ kit 43; BL-21 | Topic `mobile-appium`: Android trên emulator (ảnh Android 14 API 34 `google_apis;x86_64`), Appium 4.1.0 + UiAutomator2 10.9.1 + WebdriverIO 10.1.0 (npm), app mẫu WebdriverIO native-demo-app v2.2.0 (MIT); feature quyền ứng dụng và dữ liệu qua vòng đời app; CI chạy test trên emulator | Hoãn | Dời khỏi v0.2; mới xong bước kiểm nguồn và kế hoạch (cụm 8d-1, chưa thử môi trường); bản ghim cần kiểm lại khi làm | Kế hoạch cụm 8d | Chủ kit mở lại topic mobile |
 
 ## Nguồn
 
@@ -126,3 +127,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - v0.2 (bài học đồ án H, `core/sources-core.md` mục 1, 2.12): BL-61 → BL-63 mới.
 - v0.2 (cụm 8c, topic `database-sql`): BL-21 nhận thêm một phần; BL-29 sửa lý do; BL-64 → BL-68 mới (kế hoạch cụm 8c, bản tóm nguồn và lần thử môi trường của cụm).
 - v0.2 (bài học đồ án D, `core/sources-core.md` mục 1, 2.14): BL-70 → BL-73 mới.
+- v0.2 (quyết định chủ kit 43): BL-74 mới, topic `mobile-appium` dời sang bản tương lai.

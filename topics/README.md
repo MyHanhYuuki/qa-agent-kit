@@ -3,7 +3,8 @@
 Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của một kiểu test với một công cụ, đọc cùng tài liệu core.
 
 - **Topic có sẵn**: 4 (`web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`)
-- **Topic dự kiến v0.2**: `mobile-appium`, `ai-chatbot-llm`
+- **Topic dự kiến v0.2**: `ai-chatbot-llm`
+- **Topic tương lai**: `mobile-appium` (quyết định chủ kit 43)
 - **Quy ước tên**: `<đối tượng>-<công cụ>`; tên file `<loại>-<topic>.<đuôi>`
 - **Chỉ ở kit**: README này không copy sang đồ án; README của từng topic thì có (`readme-<topic>.md`)
 
@@ -29,7 +30,7 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 | `security-web-api` | Bảo mật web và API (OWASP), Playwright + ZAP | v0.2 (có sẵn) |
 | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 | v0.2 (có sẵn) |
 | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg | v0.2 (có sẵn) |
-| `mobile-appium` | Ứng dụng di động, Appium | v0.2 |
+| `mobile-appium` | Ứng dụng di động, Appium | Tương lai |
 | `ai-chatbot-llm` | Chatbot dùng LLM | v0.2 |
 
 - Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → tài liệu tham khảo cùng chủ đề (chỉ lấy ý, viết lại bằng lời của kit, không trích dẫn) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).

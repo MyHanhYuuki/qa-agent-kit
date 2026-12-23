@@ -9,7 +9,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ## v0.2.0 (đang làm)
 
-Đợt topic v0.2: `security-web-api`, `performance-k6`, `database-sql`, `mobile-appium`, `ai-chatbot-llm`. Một tag `kit-v0.2.0` khi đủ 5 topic; mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>` (quyết định chủ kit 28).
+Đợt topic v0.2: `security-web-api`, `performance-k6`, `database-sql`, `ai-chatbot-llm`; `mobile-appium` dời sang bản tương lai (quyết định chủ kit 43, 2026-12-24). Một tag `kit-v0.2.0` khi đủ 4 topic; mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>` (quyết định chủ kit 28).
 
 ### Đợt 7: hướng dẫn trước khi viết (2026-12-13)
 

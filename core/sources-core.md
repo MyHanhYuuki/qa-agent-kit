@@ -490,6 +490,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 40 | Feature của đồ án CSDL đầu tiên: luồng thuê và thanh toán của Pagila (`rental`, `payment`) kèm một migration mở rộng / thu hẹp; Chinook chỉ dùng trong test mẫu của code mẫu | Feature rủi ro cao nhất theo quyết định 36; Chinook không thành feature của đồ án | `pipeline-database-sql.md` mục 7; `README.md` của topic |
 | 41 | Topic database-sql tự đủ, không có topic nền; quy tắc cần dùng của topic web viết lại trong `rules-database-sql.md` | Không kéo Playwright, `PW-nn` hay code mẫu web vào đồ án CSDL | `pipeline-database-sql.md`, `tooling-database-sql.md`, `README.md` của topic |
 | 42 | CI của đồ án CSDL chạy test thật trên service PostgreSQL của GitHub Actions, ảnh ghim digest | CI nạp bản chụp, chạy test đơn vị có gác CSDL và lần nháp; lần chính thức vẫn chạy ở máy sau HITL #2 | `starter/.github/workflows/checks.yml`; `tooling-database-sql.md` mục 3 |
+| 43 | Topic `mobile-appium` dời khỏi v0.2 sang bản tương lai; v0.2 còn 4 topic (`security-web-api`, `performance-k6`, `database-sql`, `ai-chatbot-llm`); phần chuẩn bị đã làm ghi ở BL-74 | Ưu tiên đóng v0.2 gọn; topic mobile cần dựng emulator và CI có emulator, tốn công nhất | `README.md`, `topics/README.md`, `AGENTS.md`; `BACKLOG.md` (chỉ ở kit) BL-74 |
 
 ## 7. Mã soát và đề xuất
 
