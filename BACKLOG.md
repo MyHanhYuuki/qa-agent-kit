@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
-- **Số mục**: 69 (`BL-01` → `BL-69`)
+- **Số mục**: 73 (`BL-01` → `BL-73`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -102,6 +102,10 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-67 | Bản tóm nguồn cụm 8c mục 5; LPW-13, PW-18 | Cách đánh dấu test của bug đã biết trong pytest (marker `xfail` và tùy chọn `strict`) kèm cổng cho phần đang đúng, thay `test.fail()` của topic web | Hoãn | Trang skipping của pytest chưa đọc, tùy chọn `strict` của `xfail` chưa kiểm; đánh dấu cả test có thể che phần đang đúng (LPW-13); trước mắt tách phần đang đúng thành TC riêng | Bản tóm nguồn cụm 8c | Đồ án cơ sở dữ liệu đầu tiên có bug đã duyệt cần giữ test đỏ có chủ đích |
 | BL-68 | Hướng dẫn QA v0.2 mục 5.1 | File `invariants.md` riêng và cột `isolation_level` riêng ở `test-cases.csv` | Hoãn | Kit gom bất biến, truy vấn, đối chứng âm vào `casebook.md` (một sự thật một nơi) và ghi mức cô lập trong bước của TC đồng thời; thêm file và cột là đổi khuôn máy đọc của code mẫu | Hướng dẫn QA v0.2 mục 5.1 | Đồ án có nhiều test đồng thời cần lọc theo mức cô lập bằng máy |
 | BL-69 | R8C-03, R8C-04 | Tách khung đo khỏi tiến trình chạy test của topic `database-sql` (pytest chạy trong tiến trình con không nạp được mã của khung, hồ sơ ký bằng khoá chỉ `run_tests.py` giữ), và máy kiểm SQL đọc cả module được import | Hoãn | Vòng sửa 8c chặn bằng `check_sql.py` SQL-1, SQL-7, gác lúc chạy và plugin kiểm fixture; mã Python cùng tiến trình vẫn có thể lách khi cố ý, phần đó qa-reviewer soát. Làm kín cần đổi kiến trúc code mẫu | Lượt soát cụm 8c | Đồ án thật gặp test lách được gác, hay topic khác cần cùng cơ chế |
+| BL-70 | D bài học 2; LDB-07 | Tách `code_hash` của topic `database-sql` thành phần quyết định kết quả (`tests/`, `db/`, fixture, `lib/`) và phần không (`check_*.py`, `compare_draft.py`, `repro.py`, workflow CI) | Hoãn | Đổi hợp đồng của `run_tests.py` và `build_rtm.py`; chia sai một file là che đổi code thật. Hướng dẫn ở pipeline mục 5.2 đủ cho đồ án tiếp | Đồ án D | Đồ án thứ hai lại phải chạy lại lần chính thức chỉ vì script ngoài test |
+| BL-71 | D bài học 6; LDB-05 | Đối chứng âm cho bất biến do ràng buộc bảo đảm: migration gỡ ràng buộc trên CSDL dùng một lần (fixture `migrate`), rồi chạy câu phá | Hoãn | Cần migration riêng cho mỗi ràng buộc và vai chủ; DB-03 đã cho cách kiểm ràng buộc thay đối chứng âm | Đồ án D | Đồ án có bug ràng buộc được sửa và cần giữ đối chứng âm cũ |
+| BL-72 | D bài học 16 | Máy kiểm chung cho dòng `Kết luận` của biên bản soát ở mọi topic (chỉ Đạt, Cần sửa, Phải làm lại) | Hoãn | Topic `database-sql` đã kiểm ở `check_docs.py` luật 9; ba topic còn lại cần sửa máy kiểm tài liệu riêng của từng code mẫu | Đồ án D | Lặp ở đồ án của topic khác |
+| BL-73 | D bài học 17 | Máy kiểm báo khi priority của mọi bug chép theo severity (bảng ánh xạ một-một) | Hoãn | Một đồ án; dấu hiệu chưa chắc là lỗi (bảng tiêu chí có thể trùng thật); agent `bug-reporter` đã đòi lý do trỏ dòng của bảng | Đồ án D | Lặp ở đồ án thứ hai, hay review chấm Lớn lần nữa |
 
 ## Nguồn
 
@@ -121,3 +125,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - v0.2 (vòng sửa sau soát cụm 8b): BL-52 nhận (`reviews/review-kit-v0.2-8b.md`, R8B-13).
 - v0.2 (bài học đồ án H, `core/sources-core.md` mục 1, 2.12): BL-61 → BL-63 mới.
 - v0.2 (cụm 8c, topic `database-sql`): BL-21 nhận thêm một phần; BL-29 sửa lý do; BL-64 → BL-68 mới (kế hoạch cụm 8c, bản tóm nguồn và lần thử môi trường của cụm).
+- v0.2 (bài học đồ án D, `core/sources-core.md` mục 1, 2.14): BL-70 → BL-73 mới.

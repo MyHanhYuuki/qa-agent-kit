@@ -55,3 +55,39 @@ def test_snapshots_json_pins_every_file():
             assert f["url"].startswith("https://") and len(f["sha256"]) == 64, f
             # pinned: a commit or a release tag in the URL, never a moving branch
             assert "/master/" not in f["url"] and "/main/" not in f["url"], f["url"]
+
+
+class _Body:
+    """urlopen() answer: a context manager whose read() gives the body in one chunk, then b""."""
+
+    def __init__(self, data):
+        self.data = [data, b""]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, n=-1):
+        return self.data.pop(0) if self.data else b""
+
+
+def test_fg64_corrupt_cached_file_is_downloaded_again_and_said_so(tmp_path, monkeypatch):
+    # Lesson D7: a damaged file of db/downloads/ is not a stop; it is removed, downloaded again and the record says so
+    good = b"select 1;\n"
+    monkeypatch.setattr(ls.urllib.request, "urlopen", lambda url, timeout=0: _Body(good))
+    dest = tmp_path / "a.sql"
+    dest.write_bytes(b"select 2;\n")
+    how = ls.download("https://snapshots.example/a.sql", dest, hashlib.sha256(good).hexdigest())
+    assert dest.read_bytes() == good and "tải lại" in how and "SHA-256" in how
+    assert ls.download("https://snapshots.example/a.sql", dest, hashlib.sha256(good).hexdigest()) == "có sẵn"
+
+
+def test_fg64_download_with_another_checksum_stops_and_leaves_no_file(tmp_path, monkeypatch):
+    # The negative case of step 0: a pin that the download does not match (snapshots.json of a temporary copy)
+    monkeypatch.setattr(ls.urllib.request, "urlopen", lambda url, timeout=0: _Body(b"select 1;\n"))
+    dest = tmp_path / "a.sql"
+    with pytest.raises(ls.SnapshotError, match="SHA-256"):
+        ls.download("https://snapshots.example/a.sql", dest, "0" * 64)
+    assert list(tmp_path.iterdir()) == []

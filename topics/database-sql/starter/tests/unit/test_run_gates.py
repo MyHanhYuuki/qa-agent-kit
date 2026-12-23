@@ -121,3 +121,112 @@ def test_fg54_container_must_run_the_pinned_image_on_the_target_port(monkeypatch
     assert dockerutil.verify({"container": "qa-db", "error": "no such container"}, pin, "127.0.0.1", "55432")
     monkeypatch.setenv("QA_DOCKER_CONTEXT", "other")
     assert dockerutil.cmd("ps")[:3] == ["docker", "--context", "other"]
+
+
+# FG-62: a gate delegated to an agent, written as in the frame of template-intake-core.md (core): the label points to the
+# table "Cổng ủy quyền" at the end of q-and-a.md, which holds the date; the row of that gate must exist with a real date.
+DELEGATED = "- **Chốt HITL #{n}**: ủy quyền cho orchestrator, xem bảng Cổng ủy quyền của q-and-a.md\n"
+TABLE_HEAD = ("\n## Cổng ủy quyền\n| Cổng | Người được ủy quyền | Phạm vi | Ngày ủy quyền | Hạn xác nhận | "
+              "Ngày xác nhận của chủ đồ án |\n|---|---|---|---|---|---|\n")
+
+
+def row(gate, day="2026-12-23"):
+    return f"| {gate} | orchestrator | bước của cổng | {day} | 2026-12-30 | |\n"
+
+
+def delegated(rows):
+    return {"intake.md": DELEGATED.format(n=0),
+            "q-and-a.md": DELEGATED.format(n=1) + TABLE_HEAD + "".join(rows),
+            "data-plan.md": DELEGATED.format(n=2)}
+
+
+def test_fg62_delegated_labels_with_dated_rows_open_the_gates(tmp_path):
+    rows = [row("HITL #0"), row("HITL #1"), row("HITL #2")]
+    assert gates.gate_issues(feature(tmp_path, delegated(rows)), "f1") == []
+
+
+def test_fg62_delegated_label_without_its_row_blocks(tmp_path):
+    issues = gates.gate_issues(feature(tmp_path, delegated([row("HITL #0"), row("HITL #1")])), "f1")
+    assert len(issues) == 1 and "data-plan.md" in issues[0]
+
+
+@pytest.mark.parametrize("day", ["<ngày>", "", "2026-02-30", "chưa"])
+def test_fg62_delegated_row_without_a_real_date_blocks(tmp_path, day):
+    rows = [row("HITL #0"), row("HITL #1", day), row("HITL #2")]
+    issues = gates.gate_issues(feature(tmp_path, delegated(rows)), "f1")
+    assert len(issues) == 1 and "q-and-a.md" in issues[0]
+
+
+def test_fg62_row_of_a_later_addition_does_not_open_the_gate_itself(tmp_path):
+    rows = [row("HITL #0"), row("HITL #1 (bổ sung 1)"), row("HITL #2")]
+    assert len(gates.gate_issues(feature(tmp_path, delegated(rows)), "f1")) == 1
+
+
+def test_fg62_delegated_label_with_placeholder_agent_blocks(tmp_path):
+    files = delegated([row("HITL #0"), row("HITL #1"), row("HITL #2")])
+    files["data-plan.md"] = "- **Chốt HITL #2**: ủy quyền cho <agent>, xem bảng Cổng ủy quyền\n"
+    assert len(gates.gate_issues(feature(tmp_path, files), "f1")) == 1
+
+
+# FG-62 (RD-03): only a real row of the table under the heading "## Cổng ủy quyền" opens a delegated gate: not a table
+# in an HTML comment, in a code block or under another heading; the date is real and not after today; the agent of the
+# row is the agent of the label; a word saying the gate is not approved anywhere in the label keeps it closed.
+TABLE = TABLE_HEAD.split("\n", 2)[2]
+
+
+@pytest.mark.parametrize("tail", [
+    "",
+    "\n<!--\n## Cổng ủy quyền\n" + TABLE + row("HITL #1") + "-->\n",
+    "\n```\n## Cổng ủy quyền\n" + TABLE + row("HITL #1") + "```\n",
+    "\n## Ví dụ cách ghi\n" + TABLE + row("HITL #1"),
+    "\n## Cổng ủy quyền\n" + TABLE + row("HITL #1").replace("orchestrator", "ai-khác"),
+    "\n## Cổng ủy quyền\n" + TABLE + row("HITL #1", "2099-01-01"),
+    "\n## Cổng ủy quyền\n\nKhông có.\n\n## Ghi chú\n" + TABLE + row("HITL #1"),
+])
+def test_fg62_delegation_row_outside_the_real_table_does_not_open_the_gate(tmp_path, tail):
+    files = {"intake.md": FILLED["intake.md"], "data-plan.md": FILLED["data-plan.md"],
+             "q-and-a.md": DELEGATED.format(n=1) + tail}
+    issues = gates.gate_issues(feature(tmp_path, files), "f1")
+    assert len(issues) == 1 and "q-and-a.md" in issues[0]
+
+
+@pytest.mark.parametrize("label", [
+    "ủy quyền cho orchestrator, xem bảng Cổng ủy quyền (chưa, chờ chủ đồ án)",
+    "ủy quyền cho orchestrator, xem bảng Cổng ủy quyền — không duyệt",
+    "uỷ quyền cho TBD, xem bảng Cổng ủy quyền",
+    "ủy quyền cho orchestrator, xem bảng Cổng ủy quyền, pending",
+])
+def test_fg62_delegated_label_with_a_negation_anywhere_blocks(tmp_path, label):
+    files = delegated([row("HITL #0"), row("HITL #1"), row("HITL #2")])
+    files["q-and-a.md"] = files["q-and-a.md"].replace(DELEGATED.format(n=1), f"- **Chốt HITL #1**: {label}\n")
+    assert len(gates.gate_issues(feature(tmp_path, files), "f1")) == 1
+
+
+def test_fg62_control_agent_in_backticks_and_uy_spelling_open_the_gate(tmp_path):
+    files = delegated([row("HITL #0"), row("HITL #1").replace("orchestrator", "`orchestrator`"), row("HITL #2")])
+    files["data-plan.md"] = "- **Chốt HITL #2**: uỷ quyền cho `orchestrator`, xem bảng Cổng uỷ quyền\n"
+    assert gates.gate_issues(feature(tmp_path, files), "f1") == []
+
+
+def test_fg42_dated_label_in_the_future_blocks(tmp_path):
+    files = dict(FILLED, **{"data-plan.md": "- **Chốt HITL #2**: 2099-01-01, người duyệt\n"})
+    assert len(gates.gate_issues(feature(tmp_path, files), "f1")) == 1
+
+
+# RD-08: HITL #0 merged into HITL #1 in the frame of template-intake-core.md: "gộp HITL #1, <ngày>, <người duyệt>".
+@pytest.mark.parametrize("value,ok", [
+    ("gộp HITL #1, 2026-12-20, chủ đồ án", True),
+    ("gộp HITL #1, 2026-02-30, chủ đồ án", False),
+    ("gộp HITL #1, 2099-01-01, chủ đồ án", False),
+    ("gộp HITL #1, 2026-12-20, chưa duyệt", False),
+    ("gộp HITL #1, <ngày>, <người duyệt>", False),
+    ("gộp HITL #2, 2026-12-20, chủ đồ án", False),
+])
+def test_fg62_merged_form_of_hitl0(tmp_path, value, ok):
+    files = dict(FILLED, **{"intake.md": f"- **Chốt HITL #0**: {value}\n"})
+    assert (gates.gate_issues(feature(tmp_path, files), "f1") == []) is ok
+
+
+def test_fg62_merged_form_only_for_hitl0(tmp_path):
+    files = dict(FILLED, **{"data-plan.md": "- **Chốt HITL #2**: gộp HITL #1, 2026-12-20, chủ đồ án\n"})
+    assert len(gates.gate_issues(feature(tmp_path, files), "f1")) == 1

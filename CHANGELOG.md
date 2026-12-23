@@ -45,7 +45,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Họ checklist theo topic performance-k6 | 1 | `CK-PF` (cụm 8b) |
 | Sơ đồ theo topic performance-k6 | 7 | +2 sơ đồ README (agent, vận hành); trong `topics/performance-k6/` (cụm 8b) |
 | Quy tắc topic database-sql | 21 | `DB-01` → `DB-21` (cụm 8c) |
-| Bài học topic database-sql | 2 | `LDB-01`, `LDB-02` (cụm 8c) |
+| Bài học topic database-sql | 7 | +5 ở đợt bài học đồ án D (LDB-03 → 07); `LDB-01`, `LDB-02` (cụm 8c) |
 | Agent theo topic database-sql | 7 | nhãn **Agent tham gia**, gồm `script-gen-sql`, `executor-sql` (cụm 8c) |
 | Họ checklist theo topic database-sql | 1 | `CK-DB` (cụm 8c) |
 | Sơ đồ theo topic database-sql | 7 | trong `topics/database-sql/` (cụm 8c) |
@@ -57,7 +57,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 14 | +2 ở cụm 8c (`script-gen-sql`, `executor-sql`); +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 4 | cụm 8c: `qa-orchestrator-database-sql.md`; cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 225 | +5 vòng sửa cụm 8c (biên bản soát, `explore.py`, `lib/casebook.py`, `lib/dockerutil.py`, `test_framework.py`); +59 ở cụm 8c (topic `database-sql`, 2 agent, 1 lệnh); +44 ở cụm 8b và vòng sửa; +1 CI của code mẫu; +3 vòng sửa bài học S; +20 cụm 8a; +13 cụm 8-0 và bài học W |
+| File trong kit | 239 | +1 vòng sửa bài học D; +13 ở bài học D (2 script, 3 file test, 8 file dữ liệu mẫu); +5 vòng sửa cụm 8c; +59 ở cụm 8c (topic `database-sql`, 2 agent, 1 lệnh); +44 ở cụm 8b và vòng sửa; +1 CI của code mẫu; +3 vòng sửa bài học S; +20 cụm 8a; +13 cụm 8-0 và bài học W |
 
 **Thêm**
 
@@ -464,6 +464,47 @@ Lượt soát duy nhất của topic `database-sql` (project-manager và qa-revi
 - `neg` chạy truy vấn của `casebook.md` (0 / ≥ 1 / 0 dòng); plugin bỏ thuộc tính test tự ghi, thấy fixture của khung bị thay thì `run-error`; `check_sql.py` SQL-1, SQL-2, SQL-3 chặt hơn; fixture `q` đòi gọi cả `q.oracle` (R8C-03, 04).
 - `run_tests.py`: môi trường của pytest không có mật khẩu quản trị, migration qua cổng riêng; nhãn cổng dạng `YYYY-MM-DD, <người duyệt>`; `requirement/requirement.md` phải commit; CI đặt mật khẩu ngẫu nhiên, nháp mọi feature, so `rtm.md` sinh lại (R8C-05, 11, 14).
 - DB-02, DB-03, DB-06, DB-11, DB-14, DB-17, DB-18, DB-20, glossary, sơ đồ 2.3, CK-DB-05, CK-DB-16, khung casebook, phiếu setup-env, agent `executor-sql`, `script-gen-sql`, lệnh điều phối: một mô hình ba lớp `snapshot` / `transaction` / `disposable`, người nạp bản chụp là orchestrator, lệnh theo code (R8C-07 → 13).
+
+### Vòng sửa sau soát bài học D (2026-12-23)
+
+Lượt soát duy nhất của đợt bài học đồ án D (project-manager và qa-reviewer; RD-01 → RD-12: Nghiêm trọng 0, Lớn 5, Nhỏ 7) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8c-d.md`, bảng "Xử lý sau review".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 239 (+1 biên bản soát); mã quy tắc, bài học, checklist, BACKLOG không đổi
+- **Chạy thử**: test đỏ trước khi sửa code (64 hỏng); code mẫu 281 test đơn vị pass, 1 bỏ qua khi chưa có CSDL; bản copy mới `kickoff-copy.mjs --topic=database-sql` (96 file), venv Python 3.12.10, `pip install --require-hashes`. CSDL thật (Docker context `default`, `127.0.0.1:55432`): nạp Pagila, Chinook khớp bản ghim; `QA_REQUIRE_DB=1` 301 pass (gồm FG-63, FG-66 → FG-68); nháp `example` `passed` 7/7, `compare_draft.py` khớp; ca đỏ của lượt soát trên CSDL đều đỏ; `repro.py` thật 2 lần, `22012`, không mật khẩu ở đầu ra; dọn `compose down -v --remove-orphans`
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--project=<bản copy mới>` 0 Lỗi, 0 Cảnh báo
+
+**Sửa**
+
+- Đối chứng trên dữ liệu sửa tạm: test bắt `InvariantViolated` vẫn đỏ (plugin `lib/pytest_record.py`), RTM ghi `Failed` khi `repaired` khác 0, `check_sql.py` SQL-3 từ chối `neg` trong `try`, `pytest.raises`, `suppress`; FG-67 (RD-01).
+- Câu sửa tạm: một lệnh DML, số dòng đổi không vượt số dòng vi phạm; bản ghi `before` bằng số vi phạm, thêm `repair_rows` (RD-07).
+- `repro.py`: danh sách lệnh psql cho phép, `docker exec -u 65534`, `POSTGRES_PASSWORD` rỗng, môi trường lọc, mật khẩu che ở `repro-output.txt`; FG-68 (RD-02).
+- `lib/gates.py`: bảng dưới `## Cổng ủy quyền` (ngoài chú thích, khối code), ngày không sau hôm nay, agent của dòng khớp nhãn, chữ phủ định ở cả nhãn; dạng gộp HITL #0 của khuôn core (RD-03, RD-08).
+- `compare_draft.py`: chỗ hỏng là khung của file test, loại lỗi, số dòng vi phạm, số đếm của `neg` (bản ghi thêm `where`, `exc`, `crash`); nháp mới nhất hỏng hay của code khác thì mã 1 (RD-04, RD-05).
+- `check_docs.py` luật 9 đúng ba chữ, cả `Kết luận lượt n` (RD-06); RTM gắn bug không trỏ TC vào dòng AC và cảnh báo (RD-09); CI chạy được khi `qa-runs/` chưa có feature (RD-10).
+- Tooling mục 3, 4, 5 và bảng xanh giả, khung sổ truy vấn, pipeline bước 6 và mục 12, README code mẫu ghi các hành vi trên; số nhận của đợt bài học D (RD-11).
+
+### Cụm 8c: bài học đồ án D (2026-12-23)
+
+Đưa về kit bài học của đồ án cơ sở dữ liệu đầu tiên dựng từ kit (nguồn D mới, `core/sources-core.md` mục 1, 2.14; đồ án `qa-database-sql-by-template`, kit `v0.2.0-dev+37c4203`, chạy `[0a]` → `[9]` một feature trên Pagila, 25 TC, 7 bug). Quyết định từng bài học: 14 nhận, 3 nhận một phần (D2, D16, D17), phần còn lại hoãn ở BL-70 → BL-73. Bài học riêng topic vào `database-sql`; hai bài học về agent chung (kết luận của qa-reviewer, lý do severity / priority) chỉ thêm một câu, máy kiểm chung hoãn. Phần thêm có hiệu lực Khuyến nghị. Lượt soát và vòng sửa: mục "Vòng sửa sau soát bài học D".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): bài học topic database-sql 7 (+5, LDB-03 → 07); file trong kit 238 (+13); mã quy tắc, checklist không đổi; BACKLOG 73 mục (+4: BL-70 → BL-73)
+- **Chạy thử**: viết test đỏ trước khi sửa code (3 file lỗi thu thập, 19 test hỏng); code mẫu 205 test đơn vị pass, 1 bỏ qua không cần CSDL (cụm 8c: 147); bản copy mới `kickoff-copy.mjs --topic=database-sql` (96 file), venv Python 3.12, `pip install --require-hashes`, 205 pass; bản copy đã gỡ bộ mẫu (`tests/test_*_example.py`, `qa-runs/example/`, migration 001): 205 pass, `check_sql`, `check_docs` 0 lỗi. Phần cần CSDL chạy ở vòng sửa (mục "Vòng sửa sau soát bài học D")
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--project=<bản copy mới>` 0 Lỗi
+
+**Thêm**
+
+- Nguồn D ở `core/sources-core.md` mục 1, bảng quyết định từng bài học ở mục 2.14; LDB-03 (CI luôn đỏ vì bug đang mở), LDB-04 (đối chứng âm trên bản chụp đã vi phạm), LDB-05 (câu phá dựa vào lỗ hổng), LDB-06 (`OR NOT EXISTS` chậm), LDB-07 (script thêm sau lần chính thức).
+- Code mẫu: `scripts/compare_draft.py` (lần nháp tái hiện lần chính thức từng test; nháp cũ hơn lần chính thức bị từ chối) và bước CI dùng nó; `scripts/repro.py` (SQL tái hiện của bug N ≥ 2 lần, CSDL mới mỗi lần, vai test, SQLSTATE); `neg(…, repair=)` và `negative_control_repaired`; cột Bug của RTM từ `defects.md`, đầu RTM ghi lần chạy, commit, máy chủ; khuôn `viewpoint.csv` (10 cột) và feature mẫu có `viewpoint.csv`; `check_docs.py` luật 9 (kết luận của biên bản soát), luật 10 (nhãn cổng ghi trước review, cảnh báo).
+- Test đơn vị FG-61 → FG-66; dữ liệu của test đơn vị ở `tests/unit/fixtures/example/`.
+- BL-70 (tách `code_hash`), BL-71 (đối chứng qua migration gỡ ràng buộc), BL-72 (máy kiểm kết luận cho mọi topic), BL-73 (máy kiểm priority chép severity).
+
+**Sửa**
+
+- `lib/gates.py`: nhận nhãn ủy quyền theo khuôn của `template-intake-core.md`, kiểm dòng `HITL #n` có ngày ở bảng "Cổng ủy quyền"; khuôn core không đổi.
+- `load_snapshot.py`: file tải sẵn hỏng được tải lại, in và ghi "tải lại"; pipeline bước 0 sửa câu ca kiểm âm (bản sao tạm với SHA-256 sai).
+- Test migration mẫu chỉ gọi phiên bản 1; tooling mục 6: giữ bộ mẫu làm smoke, gỡ cả ba phần cùng lúc.
+- DB-03 (bản chụp đã vi phạm, bất biến do ràng buộc bảo đảm); khung sổ truy vấn (hàng "Sửa tạm", mẹo `LEFT JOIN`); pipeline bước 6, 7, mục 5.2 (code xong trước lần chính thức), 6.1, 12 (CI so lần chính thức, thứ tự commit); tooling mục 2 → 6 (ghi file LF trên Windows); README của topic (thứ tự viết `intake.md` khi lời giao việc đã định đích), README code mẫu.
+- Lệnh `qa-orchestrator-database-sql.md` luật 3, agent `executor-sql` (dạng ủy quyền, code xong trước lần chính thức), `qa-reviewer` (không có kết luận thứ tư), `bug-reporter` (lý do severity, priority trỏ dòng của bảng tiêu chí).
 
 ## v0.1.0 (2026-12-13)
 

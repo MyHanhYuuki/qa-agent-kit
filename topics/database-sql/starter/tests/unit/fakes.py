@@ -10,6 +10,7 @@ TS = pq.TransactionStatus
 class FakeCursor:
     def __init__(self, rows):
         self.rows = list(rows)
+        self.rowcount = len(self.rows)  # rows changed, for a DML statement of the tests
 
     def fetchone(self):
         return self.rows[0] if self.rows else None

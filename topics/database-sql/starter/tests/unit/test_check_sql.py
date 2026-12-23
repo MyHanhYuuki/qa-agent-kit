@@ -226,3 +226,18 @@ def test_unit_tests_are_not_checked():
 
 def test_starter_tests_pass_the_checker():
     assert check_sql.check_tree(ROOT) == []
+
+
+@pytest.mark.parametrize("body", [
+    # RD-01: the violation of a repaired control caught by the test
+    '    with pytest.raises(Exception, match="violation query"):\n'
+    '        neg(chinook, "INV-01", "update public.invoice set total = 1", repair="update public.invoice set total = 2")\n'
+    '    rows = [1]\n',
+    '    try:\n        rows = neg(chinook, "INV-01", "update public.invoice set total = 1")\n'
+    '    except AssertionError:\n        rows = [1]\n',
+    '    import contextlib\n    with contextlib.suppress(AssertionError):\n'
+    '        rows = neg(chinook, "INV-01", "update public.invoice set total = 1")\n',
+    NEG_LINE + '    try:\n        neg(chinook, "INV-01", "update public.invoice set total = 1")\n    finally:\n        pass\n',
+])
+def test_sql3_negative_control_inside_raises_or_try_is_refused(body):
+    assert "SQL-3" in rules(CLEAN.replace(NEG_LINE, body))

@@ -31,7 +31,8 @@ Bạn là **executor-sql agent**, bước 4 của pipeline cơ sở dữ liệu.
 
 ## Phase 0: Kiểm điều kiện vào
 
-- Ba nhãn cổng đã điền dạng `YYYY-MM-DD, <người duyệt>`; `run_tests.py --official` tự dừng trước khi kết nối khi một nhãn chưa đúng dạng, hay khi host ngoài `qa-targets.json` (DB-14, DB-20).
+- Ba nhãn cổng đã điền dạng `YYYY-MM-DD, <người duyệt>` hay dạng ủy quyền có dòng ngày ở bảng "Cổng ủy quyền"; `run_tests.py --official` tự dừng trước khi kết nối khi một nhãn chưa đúng dạng, hay khi host ngoài `qa-targets.json` (DB-14, DB-20).
+- Mọi thay đổi code (test, `scripts/` gồm script của CI, `db/`) đã xong và đã commit: sửa sau lần chính thức đổi `code_hash`, RTM ghi mọi TC "Hết hiệu lực" tới lần chính thức mới (`pipeline-database-sql.md` mục 5.2, LDB-07).
 - `python scripts/check_sql.py` 0 lỗi; ảnh PostgreSQL ghim digest theo `docker-compose.yml`; bản chụp khớp SHA-256 (DB-01, DB-13).
 - Template khoá kết nối; không phiên nào khác đang mở tới template (lệnh sao sẽ lỗi sau vài giây) (DB-15).
 - Executor không nạp bản chụp: lần chạy báo thiếu hồ sơ nạp hay `invalid-dirty-template` thì dừng, báo orchestrator nạp lại (`python db/load_snapshot.py`).
@@ -74,3 +75,4 @@ Nhãn ở `docs/qa-kit/pipeline-database-sql.md` mục 6.1; mỗi nhãn kèm b�
 - Thân bài: K (ý của kit, viết ở v0.2 theo hướng dẫn PM v0.2 mục 2.3 (e), (f), 3.8 và hướng dẫn QA v0.2 mục 5.6); khung agent theo `doc-standard-core.md` mục 10, theo agent `executor-k6` của kit.
 - Mức cô lập, mã lỗi, template database: O tài liệu PostgreSQL 18 (đọc 2026-12-23, `sources-core.md` mục 2.13).
 - Baseline trước / sau, template khoá kết nối, x/N: lần thử môi trường của topic 2026-12-23 (K).
+- Phase 0 ý code đã xong trước lần chính thức, dạng nhãn ủy quyền: bài học đồ án D (`sources-core.md` mục 2.14), hiệu lực Khuyến nghị.

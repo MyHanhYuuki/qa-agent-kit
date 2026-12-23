@@ -129,3 +129,52 @@ def negative_control(conn, query, mutate, mutate_params=None, min_rows=1, expect
     if last:
         raise GuardError(f"savepoint rollback did not restore the data: {len(last)} row(s) after the control")
     return rows
+
+
+REPAIR_DML = re.compile(r"^\s*(update|delete|insert)\b", re.I)
+
+
+def check_repair(repair):
+    """The repair is one UPDATE, DELETE or INSERT (no second statement, no TRUNCATE or DDL): its row count bounds it."""
+    text = (repair or "").strip().rstrip(";").strip()
+    if not text:
+        raise GuardError("negative_control_repaired needs the repair statement written by the test")
+    if ";" in text:
+        raise GuardError("the repair must be one statement (no ';' inside): a second statement escapes the row count")
+    if not REPAIR_DML.match(text):
+        raise GuardError("the repair must be one UPDATE, DELETE or INSERT on the violating rows (no TRUNCATE, DDL)")
+    return text
+
+
+def negative_control_repaired(conn, query, mutate, mutate_params=None, repair=None, repair_params=None, min_rows=1,
+                              expect=None):
+    """Negative control when the data of the run may already violate the invariant (sample data nobody repairs):
+      1. the violation query on the data of the run: its rows are the violations, kept for the caller;
+      2. inside a savepoint: the repair written by the test, one UPDATE, DELETE or INSERT that changes at most as many
+         rows as step 1 returned (else GuardError: emptying a table would leave the control a proof on a near-empty
+         database), then the query must return 0 rows (else GuardError), then negative_control() on the repaired data
+         (0 / >= min_rows / 0); the savepoint is rolled back;
+      3. after the rollback: the query returns as many rows as in step 1 (else GuardError).
+    Returns (rows of the broken data, violations of step 1, rows changed by the repair). The caller reports the
+    violations (InvariantViolated); the control proves the query can turn red, it never hides what the data of the run
+    holds (lesson D5)."""
+    if conn.info.transaction_status != TS.INTRANS:
+        raise GuardError("negative control needs the outer transaction: a transaction block would commit the repair")
+    repair = check_repair(repair)
+    violations = conn.execute(query).fetchall()
+    rows = None
+    with conn.transaction():
+        changed = conn.execute(repair, repair_params).rowcount
+        if not isinstance(changed, int) or changed < 0 or changed > len(violations):
+            raise GuardError(f"the repair changed {changed} row(s), the violation query returns {len(violations)}: "
+                             "repair only the violating rows")
+        left = conn.execute(query).fetchall()
+        if left:
+            raise GuardError(f"the repair left {len(left)} violating row(s): the control would not start from clean data")
+        rows = negative_control(conn, query, mutate, mutate_params, min_rows=min_rows, expect=expect)
+        raise psycopg.Rollback()
+    after = conn.execute(query).fetchall()
+    if len(after) != len(violations):
+        raise GuardError(f"savepoint rollback did not restore the data: {len(after)} violating row(s), "
+                         f"{len(violations)} before the repair")
+    return rows, violations, changed

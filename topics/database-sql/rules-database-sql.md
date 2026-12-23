@@ -133,11 +133,13 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Mỗi truy vấn vi phạm có đối chứng âm: trong giao dịch của test, cố ý tạo một dòng vi phạm, thấy truy vấn trả đúng dòng đó, rồi rollback. Truy vấn chưa từng trả dòng trên đối chứng âm là oracle chưa chứng minh.
   - Test kiểm bất biến và đối chứng âm bằng một lời gọi `neg(conn, "INV-nn", câu phá, tham số)`: fixture chạy đúng truy vấn của `casebook.md` trước, trong và sau lần phá; test không tự viết lại truy vấn, không tự ghi kết quả đối chứng.
   - Dữ liệu gốc đã đạt bất biến thì đối chứng âm phải thử cả miền mà dữ liệu gốc không có (vd Chinook: mọi `quantity` = 1 nên đối chứng thử `quantity` > 1).
+  - Bản chụp đã vi phạm bất biến: đối chứng chạy trên dữ liệu sửa tạm trong savepoint (`neg(…, repair=…)`), rồi test vẫn báo vi phạm của dữ liệu gốc; không bỏ đối chứng, không nới bất biến. (Khuyến nghị; D bài học 5)
+  - Bất biến do ràng buộc của CSDL bảo đảm (vai test không tắt được ràng buộc): TC kiểm ràng buộc (thao tác vi phạm bị từ chối, đọc lại) thay cho đối chứng âm; ràng buộc được thêm khi sửa bug thì đổi TC theo, ghi ở `casebook.md`. (Khuyến nghị; D bài học 6)
   - Bất biến suy từ dữ liệu hiện có là quan sát, không phải oracle (C-09); số bất thường đếm được trên dữ liệu mẫu thành câu hỏi ở bước 1.
 - **Vì sao**: truy vấn join sai luôn trả 0 dòng là xanh giả (C-02, C-11; LPW-08).
 - **Kiểm bằng**: máy: `check_sql.py` SQL-3, SQL-7; fixture `neg`; `build_rtm.py` đòi bản ghi của `neg` cho mỗi mã ở cột `invariant` của CSV, SHA-256 khớp `casebook.md`; qa-reviewer CK-DB-01, CK-DB-05.
 - **Hiệu lực**: Bắt buộc cho đối chứng âm (C-02, C-11); Khuyến nghị cho dạng truy vấn
-- **Nguồn**: P C-02, C-11, LPW-08; K lần thử môi trường (bất biến tổng hoá đơn 412 / 412 trên Chinook, `quantity` luôn 1); hướng dẫn QA v0.2 DB-03
+- **Nguồn**: P C-02, C-11, LPW-08; K lần thử môi trường (bất biến tổng hoá đơn 412 / 412 trên Chinook, `quantity` luôn 1); hướng dẫn QA v0.2 DB-03; D bài học 5, 6 (LDB-04, LDB-05)
 
 ### DB-19. Oracle độc lập với đối tượng đang test
 - **Quy tắc**:
@@ -221,7 +223,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Lần chạy thử dùng `--draft`, không ghi `run-results/`; chỉ executor-sql chạy `--official`.
   - Số test đã chạy đối chiếu số TC tự động hoá (C-04); thiếu test không phải "đạt".
 - **Vì sao**: cổng chỉ ghi trong tài liệu thì bị bỏ qua; kết quả không gắn phiên bản code và dữ liệu thì không tái hiện được (C-05); lần thử đè kết quả thật (LC-15).
-- **Kiểm bằng**: máy: `run_tests.py` (cổng dạng `YYYY-MM-DD, <người duyệt>`, file đã commit gồm `requirement/requirement.md`, hồ sơ), `build_rtm.py` (mọi test của TC, TC không có kết quả); test đơn vị có ca đỏ cho từng cổng; CI sinh lại `rtm.md` và so bản commit; qa-reviewer CK-DB-19.
+- **Kiểm bằng**: máy: `run_tests.py` (cổng dạng `YYYY-MM-DD, <người duyệt>` hay dạng ủy quyền có ngày ở bảng "Cổng ủy quyền", file đã commit gồm `requirement/requirement.md`, hồ sơ), `build_rtm.py` (mọi test của TC, TC không có kết quả); test đơn vị có ca đỏ cho từng cổng; CI sinh lại `rtm.md` và so bản commit; qa-reviewer CK-DB-19.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: P C-04, C-05; LC-15; K (kế hoạch của topic: cổng do script kiểm)
 

@@ -195,6 +195,45 @@ def test_fg49_rows_left_after_the_rollback_are_refused():
         sqlguard.negative_control(conn, "select bad", "update t set q = %s", (2,))
 
 
+
+# FG-63: the snapshot already violates the invariant (sample data nobody repairs). Without a repair the check stops at
+# step 1 and the query is never shown red on broken data; with repair= the control runs on data repaired inside a
+# savepoint, then the violation on the data of the run is reported (lesson D5).
+REPAIR = "update t set q = 1 where q <> 1"
+
+
+def test_fg63_repaired_data_lets_the_control_run_and_keeps_the_violation():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], [(7,)], [], [(1,)]]))])
+    rows, violations, changed = sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR)
+    assert rows == [(7,)] and violations == [(1,)]
+    assert conn.log == ["select bad", "savepoint", REPAIR, "select bad", "select bad", "savepoint", "update t set q = %s",
+                        "select bad", "rollback to savepoint", "select bad", "rollback to savepoint", "select bad"]
+
+
+def test_fg63_repair_that_leaves_violations_is_refused():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [(1,)]]))])
+    with pytest.raises(sqlguard.GuardError, match="repair"):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR)
+
+
+def test_fg63_repaired_control_that_stays_green_fails():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], []]))])
+    with pytest.raises(sqlguard.NegativeControlNotRed):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR)
+
+
+def test_fg63_repair_not_rolled_back_is_refused():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], [(7,)], [], []]))])
+    with pytest.raises(sqlguard.GuardError, match="rollback"):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR)
+
+
+def test_fg63_repaired_control_needs_the_outer_transaction():
+    conn = FakeConn(status=TS.IDLE, answers=[("select bad", [])])
+    with pytest.raises(sqlguard.GuardError, match="outer transaction"):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR)
+
+
 # RTM: a result counts only from a valid official run of the current code.
 def _rtm_run(outcome="passed", valid=True, code_hash="h1", tests=None, mode="official"):
     return {"run_id": "run-20261223T000000Z", "mode": mode, "outcome": outcome, "valid": valid, "code_hash": code_hash,
@@ -319,7 +358,7 @@ def test_fg39b_written_records_are_lf_on_every_machine(tmp_path):
     # Path.write_text translates "\n" to CRLF on Windows: check_docs rule 1 would then fail every record and RTM
     import shutil
     root = tmp_path
-    shutil.copytree(Path(__file__).resolve().parents[2] / "qa-runs" / "example", root / "qa-runs" / "example")
+    shutil.copytree(Path(__file__).resolve().parent / "fixtures" / "example", root / "qa-runs" / "example")
     build_rtm.build(root, "example")
     assert b"\r\n" not in (root / "qa-runs" / "example" / "rtm.md").read_bytes()
 
@@ -350,3 +389,45 @@ def test_fg58_catalog_entry_is_not_a_table_of_the_pinned_counts():
     assert run(report([t("passed")]), before=snap, after=snap)["outcome"] == "passed"
     leak = run(report([t("passed")]), before=snap, after={**ROWS, "#catalog": {"rows": 13, "hash": "c2"}})
     assert leak["outcome"] == "invalid-leak" and "#catalog" in leak["baseline_diff"]["pagila"]
+
+
+# FG-67 (RD-01): a repaired control that found violations on the data of the run proves the query can turn red, never
+# that the invariant holds. The RTM reads the record: repaired > 0 is Failed whatever the outcome of the test (a test
+# that caught InvariantViolated passes in pytest; lib/pytest_record.py turns it red too, see test_framework.py).
+def test_fg67_passed_test_whose_repaired_control_found_violations_is_failed_in_the_rtm():
+    rec = dict(NEG, before=7, repaired=7, repair_rows=7)
+    st = _status([_rtm_run(tests=[_inv_test(props={"negative_control": [rec]})])])
+    assert st["status"] == "Failed" and "INV-01" in st["note"]
+
+
+def test_fg67_repaired_record_without_a_count_is_not_passed():
+    rec = dict(NEG, repaired="7")
+    assert _status([_rtm_run(tests=[_inv_test(props={"negative_control": [rec]})])])["status"] != "Passed"
+
+
+def test_fg67_control_repaired_control_on_clean_data_is_passed():
+    rec = dict(NEG, repaired=0, repair_rows=0)
+    assert _status([_rtm_run(tests=[_inv_test(props={"negative_control": [rec]})])])["status"] == "Passed"
+
+
+# FG-63 (RD-07): the repair is one UPDATE, DELETE or INSERT that changes at most as many rows as the violation query
+# returns; emptying the tables would leave the control a proof on a near-empty database.
+@pytest.mark.parametrize("repair", ["delete from t; delete from u", "truncate t", "drop table t",
+                                    "update t set q = 1; select 1"])
+def test_fg63_repair_must_be_one_dml_statement(repair):
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], [(7,)], [], [(1,)]]))])
+    with pytest.raises(sqlguard.GuardError, match="repair"):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=repair)
+
+
+def test_fg63_repair_that_changes_more_rows_than_the_violations_is_refused():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], [(7,)], [], [(1,)]])),
+                             ("delete from t", [(i,) for i in range(50)])])
+    with pytest.raises(sqlguard.GuardError, match="50"):
+        sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair="delete from t")
+
+
+def test_fg63_repair_returns_the_rows_it_changed():
+    conn = FakeConn(answers=[("select bad", Seq([[(1,)], [], [], [(7,)], [], [(1,)]]))])
+    res = sqlguard.negative_control_repaired(conn, "select bad", "update t set q = %s", (2,), repair=REPAIR + ";")
+    assert res == ([(7,)], [(1,)], 1)

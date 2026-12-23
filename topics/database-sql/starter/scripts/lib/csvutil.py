@@ -1,4 +1,5 @@
-"""CSV frame of test-cases.csv (tooling-database-sql.md section 5): one definition for check_docs.py and build_rtm.py."""
+"""CSV frames of viewpoint.csv and test-cases.csv (tooling-database-sql.md section 5): one definition for check_docs.py
+and build_rtm.py."""
 import csv
 import io
 from pathlib import Path
@@ -10,6 +11,11 @@ TC_HEADER = (
     "object", "data_layer", "invariant",
 )
 DATA_LAYERS = ("snapshot", "transaction", "disposable")
+# The 8 columns of the shared viewpoint frame, then object and invariant; axis is the kind of check of the coverage
+# table of step 1 (object x kind of check).
+VP_HEADER = ("viewpoint_id", "axis", "description", "priority", "linked_ac", "scope", "source", "screen", "object", "invariant")
+VP_AXES = ("constraint", "logic", "query", "reconciliation", "transaction", "concurrency", "migration", "privilege")
+SCOPES = ("in", "out")
 
 
 def read_csv(path):

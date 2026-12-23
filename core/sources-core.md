@@ -2,7 +2,7 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B, W, S, H (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W, S, H, D (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
@@ -19,6 +19,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
 | `H` | qa-performance-k6-by-template: đồ án hiệu năng đầu tiên dựng từ kit (topic `performance-k6`, một hành trình ghi dữ liệu có token trên hệ thống mẫu chạy cục bộ; repo riêng, không link); chữ H (hiệu năng) vì P đã là nguồn gốc của kit | `2abcda5` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 14 lần chạy chính thức (smoke, 5 ca đối chứng, baseline ×3, stress, spike ×3, soak), bảng SLO, review cuối; bài học đánh số 1–18 (18 thêm sau khi đóng đồ án) | Trích `H ai-log #n`, `H bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.12 |
+| `D` | qa-database-sql-by-template: đồ án cơ sở dữ liệu đầu tiên dựng từ kit (topic `database-sql`, một feature thuê và thanh toán trên bộ dữ liệu mẫu nạp vào PostgreSQL cục bộ; repo riêng, không link); chữ D (database) | `68504f9` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 25 TC, lần chạy chính thức, 7 bug (4 sản phẩm, 3 chất lượng dữ liệu), RTM, CI xanh, review cuối; bài học đánh số 1–17 | Trích `D bài học n`; viết gọn, bỏ số đo riêng của dữ liệu mẫu khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.14 |
 | `B` | ai-chatbot-testing: đồ án chatbot dùng LLM của chủ kit (repo riêng, không link) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -339,6 +340,30 @@ Mục có đích ở topic hoặc agent:
 - Trích tài liệu PostgreSQL bằng đường `/docs/18/`, không `/docs/current/` (đã trỏ bản 19 từ 2026-11-19); chọn bản 18 vì Pagila cần bản ≥ 18 và bản 18 còn hỗ trợ.
 - Nhận định của hướng dẫn QA v0.2 mục 5 và PM v0.2 mục 2.3 đã sửa theo trang chính thức: giấy phép Pagila (PostgreSQL License từ 4.1.2), trigger `last_updated` không có trên `payment`, Pagila cần extension pgvector và vai `postgres`, Chinook xoá và tạo lại CSDL ở đầu script, tên bảng Chinook viết thường, thêm `40P01` và timeout, nguồn psycopg cho DB-08.
 - Dữ liệu mẫu và ảnh không đi kèm kit hay đồ án: chỉ ghi URL ghim, SHA-256, digest. Không chép mô tả hay sơ đồ từ trang tài liệu Sakila. Nhận định giấy phép là đọc văn bản giấy phép, không phải tư vấn pháp lý.
+
+### 2.14 Bài học của đồ án D (đồ án cơ sở dữ liệu đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | CI của code mẫu luôn đỏ khi feature có bug đang mở | Code mẫu: `scripts/compare_draft.py` (lần nháp tái hiện lần chính thức), bước CI, test đơn vị FG-61; tooling của topic mục 3, 4; pipeline của topic mục 12; LDB-03 |
+| 2 | Script thêm sau lần chính thức làm kết quả "Hết hiệu lực" | Pipeline của topic mục 5.2; agent `executor-sql` phase 0; LDB-07. Tách `code_hash` theo phần quyết định kết quả hoãn ở BL-70 (chỉ ở kit) |
+| 3 | Nhãn cổng ủy quyền theo khuôn core bị máy kiểm của topic từ chối | Code mẫu: `scripts/lib/gates.py` nhận dạng ủy quyền của [template-intake-core.md](template-intake-core.md), kiểm dòng có ngày ở bảng "Cổng ủy quyền"; FG-62; tooling mục 5; lệnh điều phối luật 3, agent `executor-sql`. Khuôn core không đổi |
+| 4 | Gỡ bộ mẫu làm hỏng test đơn vị và CI | Code mẫu: dữ liệu test đơn vị ở `tests/unit/fixtures/example/`; test migration mẫu chỉ gọi phiên bản 1; tooling mục 6 |
+| 5 | `neg` không chạy được khi bản chụp đã vi phạm bất biến | Code mẫu: `neg(…, repair=)`, `negative_control_repaired` ở `lib/sqlguard.py`, FG-63; DB-03; khung sổ truy vấn; tooling mục 4; pipeline mục 6.1; LDB-04 |
+| 6 | Câu phá của đối chứng âm dựa vào chính lỗ hổng đang test | DB-03 (kiểm ràng buộc thay đối chứng âm); khung sổ truy vấn; LDB-05. Đối chứng qua migration gỡ ràng buộc trên CSDL dùng một lần hoãn ở BL-71 (chỉ ở kit) |
+| 7 | Pipeline mô tả ca kiểm âm của bước 0 khác hành vi của `load_snapshot.py` | Code mẫu: lần nạp in và ghi "tải lại" khi file tải sẵn hỏng, FG-64; pipeline bước 0 (ca kiểm âm dùng bản sao tạm với SHA-256 sai); tooling mục 4 |
+| 8 | Khuôn `viewpoint.csv` của topic không có | Tooling mục 5 (10 cột); code mẫu: `VP_HEADER`, `VP_AXES` ở `lib/csvutil.py`, `check_docs.py` luật 3, 4; `viewpoint.csv` của feature mẫu |
+| 9 | Thứ tự mở đồ án khi lời giao việc đã định đích | README của topic mục "Cách dùng" |
+| 10 | Script ghi file trên Windows sinh CRLF | Tooling mục 3 |
+| 11 | Truy vấn vi phạm dạng `OR NOT EXISTS` chậm trên bảng phân vùng | Khung sổ truy vấn mục "Cách dùng"; LDB-06 |
+| 12 | RTM không có cột bug | Code mẫu: `build_rtm.py` đọc bảng tổng hợp của `defects.md`, cột Bug, đầu RTM ghi lần chạy, commit, máy chủ; FG-65; tooling mục 4; pipeline bước 7 |
+| 13 | Không có công cụ chạy SQL tái hiện của bug | Code mẫu: `scripts/repro.py`, FG-66; khuôn đầu `repro.sql` ở tooling mục 5; pipeline bước 6 |
+| 14 | CI xanh ngay lần đầu nhờ thứ tự commit | Pipeline của topic mục 12; LDB-03 |
+| 15 | Nhãn cổng ghi trước review khi cổng ủy quyền cho orchestrator | Code mẫu: `check_docs.py` luật 10 (cảnh báo); lệnh điều phối luật 3 |
+| 16 | Kết luận "Đạt có điều kiện" ngoài ba kết luận của qa-reviewer | Agent `qa-reviewer` mục 7 (không có kết luận thứ tư); code mẫu: `check_docs.py` luật 9. Máy kiểm chung cho mọi topic hoãn ở BL-72 (chỉ ở kit) |
+| 17 | Severity, priority lệch bảng của kế hoạch khi tác giả và người duyệt là một | Agent `bug-reporter` mục 3 (lý do trỏ dòng của bảng tiêu chí). Máy kiểm priority chép severity hoãn ở BL-73 (chỉ ở kit) |
+
+- Mọi phần thêm từ nguồn D có hiệu lực Khuyến nghị; bài học 1 → 15 riêng topic `database-sql`; 16, 17 đổi agent chung bằng một câu, máy kiểm chung hoãn; số đo của dữ liệu mẫu ở lại đồ án. Dữ liệu Pagila, Chinook không đi kèm kit.
 
 ## 3. Sổ xung đột đã giải
 

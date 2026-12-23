@@ -241,7 +241,8 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 | Lệnh | Dựng môi trường theo [tooling-database-sql.md](tooling-database-sql.md) mục 3; `python db/load_snapshot.py`; `pytest tests/unit`; `python scripts/check_sql.py`; `python scripts/check_docs.py`; test mẫu chạy nháp trên feature mẫu của code mẫu: `python scripts/run_tests.py example --draft` |
 | Xong khi | SHA-256 khớp, nạp thoát 0, baseline ghi được; test mẫu đạt và đối chứng âm của test đối soát mẫu đỏ (C-02); một host ngoài `qa-targets.json` bị từ chối; CI xanh |
 
-- Ca kiểm âm của bước 0: sửa một byte của bản chụp đã tải thì `load_snapshot.py` dừng vì SHA-256 khác; đổi host kết nối sang host lạ thì script từ chối trước khi kết nối (DB-13, DB-14).
+- Ca kiểm âm của bước 0: trong một bản sao tạm của đồ án, sửa một ký tự SHA-256 ở `db/snapshots.json` thì `load_snapshot.py` dừng vì bản tải về sai SHA-256 (mã thoát 1); đổi host kết nối sang host lạ thì script từ chối trước khi kết nối (DB-13, DB-14).
+- File tải sẵn ở `db/downloads/` bị hỏng không làm dừng lần nạp: script xoá, tải lại, in và ghi "tải lại" ở hồ sơ nạp. (Khuyến nghị; D bài học 7)
 - Nạp đầy đủ chỉ một lần mỗi container hay khi đổi bản chụp (khoảng 5–6 giây với Pagila); sao CSDL từ template khoảng 0,1–0,25 giây. (Khuyến nghị; K lần thử môi trường 2026-12-23)
 - Docker gọi từ script hay đặt `MSYS_NO_PATHCONV=1` trên Git Bash, vì Git Bash đổi đường dẫn trong tham số của container ([tooling-database-sql.md](tooling-database-sql.md) mục 3). (Khuyến nghị; K lần thử môi trường 2026-12-23)
 
@@ -314,11 +315,12 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 
 - Tái hiện độc lập: CSDL mới sao từ template, SQL viết tay khác code test (truy vấn khác đường, giá trị khác), ≥ 2 lần (DB-21).
 - Bug ghi engine, phiên bản, SHA-256 bản chụp, mức cô lập khi liên quan, SQL tái hiện tối thiểu tham số hoá, trạng thái trước / sau vài dòng đã che (DB-12, DB-21).
-- SQL tái hiện lưu ở `qa-runs/<feature>/evidence/bugs/<BUG>/repro.sql`, chạy bằng vai test trên CSDL dùng một lần. (Khuyến nghị; K ý của kit)
+- SQL tái hiện lưu ở `qa-runs/<feature>/evidence/bugs/<BUG>/repro.sql` (khuôn đầu file ở [tooling-database-sql.md](tooling-database-sql.md) mục 5), chạy bằng `python scripts/repro.py <feature> <BUG> --dataset=<dataset>`: mỗi lần một CSDL mới sao từ template, vai test, lỗi in SQLSTATE; đầu ra ở `repro-output.txt` cùng thư mục, mật khẩu đã che. (Khuyến nghị; D bài học 13)
+- `repro.sql` chỉ có SQL và lệnh psql trong danh sách cho phép (tooling mục 4); lệnh khác thì `repro.py` dừng trước khi đụng CSDL.
 
 ### Bước 7, 8, 9
 
-- RTM bằng `python scripts/build_rtm.py <feature>` ra `rtm.md`: AC → TC → lần chạy chính thức hợp lệ mới nhất → kết quả → bug.
+- RTM bằng `python scripts/build_rtm.py <feature>` ra `rtm.md`: AC → TC → lần chạy chính thức hợp lệ mới nhất → kết quả → bug. Cột Bug đọc bảng tổng hợp của `defects.md` (cột Bug hay Mã, TC, Trạng thái); đầu RTM ghi lần chạy, commit, phiên bản máy chủ (D bài học 12).
 - TC chỉ "đạt" khi đạt ở lần chạy hợp lệ của code hiện tại và, nếu gắn `INV-nn`, đối chứng âm đã đỏ trong test đó; TC không có lần chạy hợp lệ ghi "Chưa chạy", kết quả của code cũ ghi "Hết hiệu lực"; AC chỉ đạt khi mọi TC của nó đạt (C-05, C-15; trạng thái đầy đủ ở [tooling-database-sql.md](tooling-database-sql.md) mục 4).
 - Review cuối thêm họ `CK-DB`; cổng commit: không file dữ liệu tải về, kết quả đã che (DB-12).
 - Hoàn tất: báo cáo mở đầu bằng bảng môi trường (engine, phiên bản, digest, bản chụp và SHA-256), bảng phủ đối tượng × loại kiểm, mục "Cải tiến trong tương lai" ghi phần chưa phủ ([template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9).
@@ -351,6 +353,7 @@ Test phá huỷ: [người duyệt | chỉ trên CSDL dùng một lần]
 ### 5.2 Luật trước lần chạy chính thức
 
 - Như [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.3, thay `qa-runs/` và lệnh chạy thử bằng `run-results/` và `--draft`; thêm: `check_sql.py` 0 lỗi, mỗi đối chứng âm đã đỏ ở lần nháp, baseline lần nháp khớp, ảnh PostgreSQL ghim digest, bản chụp khớp SHA-256.
+- Mọi thay đổi code đã xong và đã commit: test, `scripts/` (kể cả script của CI như `compare_draft.py`), `db/`, workflow CI. `code_hash` của lần chạy gồm `tests/`, `scripts/`, `db/`; sửa một file trong đó sau lần chính thức thì RTM ghi mọi TC "Hết hiệu lực" tới lần chính thức mới (LDB-07). (Khuyến nghị; D bài học 2)
 
 ## 6. Phân loại kết quả
 
@@ -366,6 +369,7 @@ Test phá huỷ: [người duyệt | chỉ trên CSDL dùng một lần]
 
 - Không có nhãn `flaky`: test đồng thời báo x/N với N định trước; lỗi 1/N là ứng viên bug (C-49).
 - Lỗi `40001`, `40P01` ở test đồng thời là hành vi đúng khi hệ thống chạy lại hay báo người dùng theo bất biến; nuốt lỗi là `real-bug` (DB-06).
+- Bản chụp đã vi phạm bất biến: test dùng `neg(…, repair=…)`, đối chứng âm chạy trên dữ liệu sửa tạm, test vẫn đỏ trên dữ liệu gốc; nhãn `data-issue` khi nguyên nhân là dữ liệu, `real-bug` khi CSDL để lọt (thiếu ràng buộc). Không có bản ghi đối chứng thì là `script-issue` (LDB-04). (Khuyến nghị; D bài học 5)
 - Kỳ vọng của test viết sai so với bất biến đã duyệt là lỗi bộ đo: về test-impl qua HITL #2 thu nhỏ ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1), không tự sửa cho khớp kết quả (C-48).
 
 ### 6.2 Cách một lần chạy có thể báo đạt sai
@@ -386,7 +390,7 @@ Mỗi dòng là một cách lần chạy ra "đạt" mà không chứng minh gì
 | Baseline so giá trị sequence | Mọi lần chạy có ghi đều lệch, người đọc quen bỏ qua lệch và bỏ sót rò thật | `run_tests.py` so số dòng và mã băm nội dung mỗi bảng, bỏ sequence (DB-17) |
 | Cột `last_update` đổi theo trigger sau migration bị loại âm thầm khỏi phép so | Bước xuống "trả về như cũ" trong khi dữ liệu đã khác | Test migration mẫu so dấu vân tay có và không có cột đó, luật ghi ở `data-plan.md` (DB-07) |
 | `search_path` của kết nối test rỗng hay trỏ schema khác | Function của Pagila gọi tên bảng không kèm schema: lỗi `42P01`, hay đọc nhầm bảng cùng tên ở schema riêng của test | Kết nối của `tests/conftest.py` giữ `search_path` có `public` (DB-16) |
-| Lần chạy chính thức khi cổng chưa chốt | Kết quả trên bất biến, TC chưa duyệt | `run_tests.py --official` dừng khi nhãn `Chốt HITL #0`, `#1`, `#2` không có dạng `YYYY-MM-DD, <người duyệt>` (DB-20) |
+| Lần chạy chính thức khi cổng chưa chốt | Kết quả trên bất biến, TC chưa duyệt | `run_tests.py --official` dừng khi nhãn `Chốt HITL #0`, `#1`, `#2` không có dạng `YYYY-MM-DD, <người duyệt>` hay dạng ủy quyền có dòng ngày ở bảng "Cổng ủy quyền" (DB-20) |
 
 - Tên ca đỏ trong `tests/unit/` và câu báo của từng máy kiểm: [tooling-database-sql.md](tooling-database-sql.md) mục 4. Dòng nào chưa có ca đỏ thì qa-reviewer ghi phát hiện mức Lớn ở lượt soát bước 3.
 
@@ -466,7 +470,9 @@ Kết quả của một lần chạy (`run_tests.py`, ghi ở `run-<UTC>.json`; 
 
 ## 12. CI
 
-- CI của code mẫu dựng PostgreSQL làm service container trên runner Linux (ảnh ghim digest), nạp bản chụp, chạy `pytest tests/unit`, `check_sql.py`, `check_docs.py` và test mẫu; CSDL là của chính đồ án, không phải hệ thống của người khác.
+- CI của code mẫu dựng PostgreSQL làm service container trên runner Linux (ảnh ghim digest), nạp bản chụp, chạy `pytest tests/unit`, `check_sql.py`, `check_docs.py` và lần nháp của mọi feature; CSDL là của chính đồ án, không phải hệ thống của người khác.
+- CI xanh nghĩa là lần nháp tái hiện lần chính thức. Feature đã có lần chính thức: `compare_draft.py` đòi cùng tập test, cùng kết cục, cùng chỗ hỏng trong file test và cùng số dòng vi phạm, đủ bản ghi `neg`; test của bug đã duyệt đỏ mà CI vẫn xanh. Chưa có lần chính thức: lần nháp phải đạt (LDB-03). (Khuyến nghị; D bài học 1)
+- Thứ tự commit cho lần CI đầu xanh: commit test và script, chạy chính thức trên commit đó, commit kết quả, rồi đẩy cả hai. Đẩy test trước khi có lần chính thức thì CI đỏ vì lần nháp phải đạt. (Khuyến nghị; D bài học 14)
 - Ảnh trong ví dụ của tài liệu GitHub không ghim phiên bản; workflow của code mẫu ghim digest ([tooling-database-sql.md](tooling-database-sql.md) mục 3). (Khuyến nghị; O GitHub Docs PostgreSQL service containers)
 
 ## Nguồn
@@ -475,4 +481,5 @@ Kết quả của một lần chạy (`run_tests.py`, ghi ở `run-<UTC>.json`; 
 - Bước, cổng, sơ đồ bắt buộc, nhãn phân loại: hướng dẫn PM v0.2 mục 2.3 (e) → (j); hướng dẫn QA v0.2 mục 5.1, 5.2, 5.6, 5.7 (bản lưu ở `reviews/`, chỉ ở kit).
 - Quyết định chủ kit 27 (PostgreSQL + pytest + Chinook, thêm Pagila), 36 (giảm trước điểm yếu), 40 (feature đầu tiên), 41 (topic tự đủ), 42 (CI chạy test thật).
 - Template database, giao dịch, khoá, mã lỗi, `EXPLAIN`, psycopg, pytest, CTFL v4.0.1, GitHub Actions: nguồn O đọc 2026-12-23 ([sources-core.md](sources-core.md) mục 2.13).
+- Bài học của đồ án cơ sở dữ liệu đầu tiên dựng từ kit (nguồn D, [sources-core.md](sources-core.md) mục 2.14): bước 0, bước 6, bước 7, mục 5.2, 6.1, 12; hiệu lực Khuyến nghị.
 - Thời gian nạp và sao, bẫy `transaction()`, trigger `last_updated` sau backfill, `search_path`, quyền của vai test, mục 6.2: lần thử môi trường của topic 2026-12-23 (K, ý của kit).

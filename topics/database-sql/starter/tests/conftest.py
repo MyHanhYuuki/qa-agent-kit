@@ -8,6 +8,11 @@
 - neg: neg(conn, "INV-nn", mutate, mutate_params): runs the violation query of INV-nn read from the casebook.md of the
   feature (never a query passed by the test): 0 rows on the data, rows on data broken inside a savepoint, 0 rows after
   the rollback. The record (invariant, query hash, row counts) goes to the run record through lib/pytest_record.py.
+  neg(..., repair=<SQL>, repair_params=…): when the data of the run already violates INV-nn, the control runs on data
+  repaired inside a savepoint (lib/sqlguard.py negative_control_repaired: one UPDATE, DELETE or INSERT changing at most
+  as many rows as the query returns), is recorded (before = repaired = violating rows), and the test then fails with
+  InvariantViolated for the violations of the data itself (data-issue or real-bug at triage). A test that catches the
+  exception still fails: lib/pytest_record.py fails the call phase of a test whose record has repaired > 0.
 - disposable: database copied from a template for tests that must commit (concurrency, migration); dropped at the end.
 - repeat: records x/N of a test repeated N times (concurrency) in the run record.
 - migrate: migrate(direction, db) asks run_tests.py to run scripts/migrate.py on a disposable database; the pytest
@@ -99,7 +104,7 @@ def neg(request):
     features = _marker_args(request.node, "feature")
     invariants = _marker_args(request.node, "invariant")
 
-    def run(conn, inv, mutate, mutate_params=None, min_rows=1, expect=None):
+    def run(conn, inv, mutate, mutate_params=None, min_rows=1, expect=None, repair=None, repair_params=None):
         if inv not in invariants:
             pytest.fail(f"neg({inv!r}): the test is not marked @pytest.mark.invariant({inv!r})")
         if len(features) != 1:
@@ -107,10 +112,24 @@ def neg(request):
         query = casebook.queries(ROOT / "qa-runs" / features[0] / "casebook.md").get(inv)
         if not query:
             pytest.fail(f"neg: {inv} has no ```sql block in qa-runs/{features[0]}/casebook.md")
-        rows = sqlguard.negative_control(conn, query, mutate, mutate_params, min_rows=min_rows, expect=expect)
-        pytest_record.add(request.node.nodeid, "negative_control",
-                          {"invariant": inv, "query_sha256": casebook.query_hash(query), "before": 0,
-                           "broken": len(rows), "after": 0})
+        violations, changed = [], 0
+        if repair is None:
+            rows = sqlguard.negative_control(conn, query, mutate, mutate_params, min_rows=min_rows, expect=expect)
+        else:
+            rows, violations, changed = sqlguard.negative_control_repaired(
+                conn, query, mutate, mutate_params, repair=repair, repair_params=repair_params, min_rows=min_rows,
+                expect=expect)
+        rec = {"invariant": inv, "query_sha256": casebook.query_hash(query), "before": len(violations),
+               "broken": len(rows), "after": 0}
+        if repair is not None:
+            # violating rows of the data of the run, removed for the control only, and the rows the repair changed.
+            # repaired > 0 fails the test even when it catches the exception below (lib/pytest_record.py) and is
+            # Failed in the RTM (build_rtm.py)
+            rec["repaired"], rec["repair_rows"] = len(violations), changed
+        pytest_record.add(request.node.nodeid, "negative_control", rec)
+        if violations:
+            raise sqlguard.InvariantViolated(f"{inv}: violation query returns {len(violations)} row(s) on the data of "
+                                             f"the run (negative control red on repaired data): {violations[:5]}")
         return rows
     return run
 

@@ -1,0 +1,7 @@
+viewpoint_id,axis,description,priority,linked_ac,scope,source,screen,object,invariant
+VP-01,constraint,"Lượt thuê chỉ trỏ bản đĩa có thật, không ghi trùng",high,AC-1,in,requirement,,public.rental,
+VP-02,reconciliation,"Tổng hoá đơn bằng tổng các dòng",high,AC-2,in,requirement,,public.invoice;public.invoice_line,INV-01
+VP-03,logic,"film_in_stock trả đúng bản đĩa còn sẵn",high,AC-3,in,requirement,,public.film_in_stock,
+VP-04,concurrency,"Tăng giá thuê đồng thời không mất cập nhật; chờ khoá có hạn",high,AC-4,in,requirement,,public.film,
+VP-05,migration,"Migration 001 lên, xuống, lên lại",high,AC-5,in,requirement,,public.rental,
+VP-06,privilege,"Vai test không tạo được bảng trên public",medium,,out,intake.md,,public,

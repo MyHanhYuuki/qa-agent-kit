@@ -5,7 +5,9 @@ First, the database container (Docker context QA_DOCKER_CONTEXT, default "defaul
 image digest pinned in docker-compose.yml and publish 5432 on QA_DB_HOST:QA_DB_PORT, the target of qa-targets.json:
 docker exec then reaches the same server as the guarded connections (DB-14). Otherwise stop with exit 1.
 For each dataset of db/snapshots.json (default: all), in this order; any failure stops with exit 1:
-  1. download every file to db/downloads/<dataset>/ (reused when present) and check its SHA-256 against the pin
+  1. download every file to db/downloads/<dataset>/ and check its SHA-256 against the pin. A file already there is
+     reused when its SHA-256 matches; otherwise it is removed and downloaded again ("tải lại", printed and kept in the
+     record). Only a download whose SHA-256 differs from the pin stops the load (no file left).
   2. remove the exact lines listed in strip_lines (each must occur once)
   3. create or update the test role qa_test (LOGIN CREATEDB, no superuser; password from QA_DB_TEST_PASSWORD)
   4. drop the old database (template flag off first), create it again, owned by postgres
@@ -58,12 +60,14 @@ def verify_sha256(path, want):
 
 def download(url, dest, want):
     dest.parent.mkdir(parents=True, exist_ok=True)
+    again = False
     if dest.is_file():
         try:
             verify_sha256(dest, want)
             return "có sẵn"
         except SnapshotError:
             dest.unlink()
+            again = True
     tmp = dest.with_suffix(dest.suffix + ".part")
     with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
         while chunk := r.read(1 << 20):
@@ -74,7 +78,7 @@ def download(url, dest, want):
         tmp.unlink()
         raise
     tmp.replace(dest)
-    return "đã tải"
+    return "tải lại: file có sẵn sai SHA-256" if again else "đã tải"
 
 
 def strip_lines(text, drop):
@@ -126,6 +130,8 @@ def load(name, ds, container):
         dest = DOWNLOADS / name / f["name"]
         how = download(f["url"], dest, f["sha256"])
         files.append({"name": f["name"], "sha256": f["sha256"], "bytes": dest.stat().st_size, "download": how})
+        if how.startswith("tải lại"):
+            print(f"{name}: {f['name']}: {how}")
     with dbutil.connect_admin("postgres", autocommit=True) as admin:
         ensure_role(admin)
         recreate_db(admin, name)

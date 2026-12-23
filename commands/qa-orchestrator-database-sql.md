@@ -71,7 +71,7 @@ Mỗi bước: đọc thẻ bước ở `pipeline-database-sql.md` mục 4, làm
 
 1. Mọi kết nối (bước 0, truy vấn khám phá ở `[1]`, lần nháp ở `[3]`, `[4]`) chỉ tới host trong `qa-targets.json`; script từ chối thì dừng, đặt `hitl_pending = "HITL #0"` (DB-14).
 2. Truy vấn khám phá ở `[1]` chỉ chạy bằng `python scripts/explore.py <dataset> <file.sql>`: CSDL dùng một lần, vai test, chỉ đọc, rollback; không kết nối template, không dùng `psql` trong container (vai `postgres`) (DB-15).
-3. Lần chạy chính thức chỉ bằng `run_tests.py --official`; nhãn cổng thiếu hay sai dạng `YYYY-MM-DD, <người duyệt>` thì script dừng, orchestrator gửi phiếu cổng còn thiếu, không tự điền nhãn (DB-20).
+3. Lần chạy chính thức chỉ bằng `run_tests.py --official`; nhãn cổng thiếu hay sai dạng (`YYYY-MM-DD, <người duyệt>` hay `ủy quyền cho <agent>, xem bảng Cổng ủy quyền` kèm dòng có ngày ở bảng đó) thì script dừng, orchestrator gửi phiếu cổng còn thiếu, không tự điền nhãn (DB-20). Cổng ủy quyền cho orchestrator: nhãn chỉ ghi sau khi file review của bước có mặt; `check_docs.py` luật 10 cảnh báo nhãn ghi trước review (D bài học 15).
 4. Lần chạy có baseline lệch: không chấm, tạm dừng, xử lý nguyên nhân rồi chạy lần mới; không sửa file kết quả (DB-17).
 5. Mỗi truy vấn vi phạm phải có đối chứng âm đã đỏ ở lần nháp trước lần chính thức; không đạt thì về bước 5 (DB-03).
 6. Phiếu HITL #3 gồm: ứng viên bug (TC, `INV-nn`, mã lần chạy, vài dòng đã che), `data-issue` của bản chụp (chủ dữ liệu quyết), câu hỏi `spec-gap`, đề xuất severity theo C-16 (DB-21).
@@ -97,3 +97,4 @@ Mỗi bước: đọc thẻ bước ở `pipeline-database-sql.md` mục 4, làm
 
 - Khung: `commands/qa-orchestrator-performance-k6.md` của kit (khuôn trạng thái, bảng việc trỏ core, bảng bước), hướng dẫn PM v0.2 mục 3.2 (lệnh mỏng theo topic); quyết định chủ kit 24, 30.
 - Luật riêng của topic: `pipeline-database-sql.md` mục 4, 5; quy tắc DB-03, DB-14, DB-15, DB-17, DB-20, DB-21.
+- Luật 3 (dạng ủy quyền, nhãn sau review): bài học đồ án D (`sources-core.md` mục 2.14), hiệu lực Khuyến nghị.

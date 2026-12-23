@@ -9,7 +9,8 @@ Rules (exit 1 when any is broken; each rule has a red case in tests/unit/test_ch
   SQL-2  superuser in tests: admin password variable, connect_admin, conn_params, psycopg.connect, user postgres,
          role admin, SET ROLE / SESSION AUTHORIZATION (tests connect with dbutil.connect, the test role)
   SQL-3  a test marked @pytest.mark.invariant("INV-nn") has, for every INV-nn, a call neg(conn, "INV-nn", ...) as a
-         statement of the test body (not under if, for, while, try); neg with an id outside the marker
+         statement of the test body (not under if, for, while, try); neg with an id outside the marker; neg inside try
+         or a with block of pytest.raises / contextlib.suppress (the test would catch the failure of the control)
   SQL-4  SQL built from data: f-string, + , % or str.format on SQL text (use parameters %s, psycopg.sql for names)
   SQL-5  a test without @pytest.mark.feature (function or module pytestmark) or without @pytest.mark.tc
   SQL-6  commit, rollback or autocommit on a rollback fixture (pagila, chinook): it would end the outer transaction
@@ -229,6 +230,32 @@ def _top_statements(fn):
     return out
 
 
+CATCH = {"raises", "suppress", "warns"}
+
+
+def _caught_neg_calls(fn):
+    """neg calls inside try (any part) or inside a with block of pytest.raises / contextlib.suppress: the test could
+    catch InvariantViolated or NegativeControlNotRed and pass."""
+    out = []
+
+    def visit(n, caught):
+        if isinstance(n, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            caught = True
+        if isinstance(n, (ast.With, ast.AsyncWith)):
+            for it in n.items:
+                f = it.context_expr.func if isinstance(it.context_expr, ast.Call) else it.context_expr
+                name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
+                caught = caught or name in CATCH
+        if caught and isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "neg":
+            out.append(n)
+        for c in ast.iter_child_nodes(n):
+            visit(c, caught)
+
+    for st in fn.body:
+        visit(st, False)
+    return out
+
+
 def _neg_calls(st):
     v = st.test if isinstance(st, ast.Assert) else getattr(st, "value", None) \
         if isinstance(st, (ast.Expr, ast.Assign, ast.AnnAssign)) else None
@@ -295,6 +322,8 @@ def check_source(name, text):
             inv = _resolve(_arg(c, 1, "inv"), [])
             if inv not in invs:
                 add("SQL-3", c.lineno, f"neg với mã {inv!r}: mã phải là chuỗi INV-nn có trong marker invariant")
+        for c in _caught_neg_calls(fn):
+            add("SQL-3", c.lineno, "neg trong try hay pytest.raises / suppress: test bắt lỗi của đối chứng âm thì vẫn đạt")
         for inv in invs:
             if inv not in covered:
                 add("SQL-3", fn.lineno, f'{fn.name}: thiếu neg(conn, "{inv}", …) ở thân test (đối chứng âm của bất biến)')

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Requirement traceability matrix: python scripts/build_rtm.py <feature>  ->  qa-runs/<feature>/rtm.md
 
-Reads requirement.md (AC-n), test-cases.csv, casebook.md, run-results/run-*.json. A result counts only from a VALID
-OFFICIAL run (outcome passed, failed or incomplete; never run-error, invalid-*, nor a draft).
+Reads requirement.md (AC-n), test-cases.csv, casebook.md, run-results/run-*.json and, when present, the summary table of
+defects.md (column Bug or Mã, column TC, column Trạng thái, optional column AC): every bug is listed with its status on
+the rows of its TCs and of their ACs; a bug without TC goes on the row of its AC and is a warning; the head names the latest valid official run, its commit and the database server.
+A result counts only from a VALID OFFICIAL run (outcome passed, failed or incomplete; never run-error, invalid-*, nor a draft).
 Status of one test in one run:
+  Failed                 also a passed test whose record holds a negative control with repaired other than 0: the
+                         control ran on repaired data because the data of the run violates the invariant (RD-01)
   Passed                 passed; when its TCs have invariants in the invariant column of test-cases.csv (the source of
                          truth), the invariant marker of the test equals that column and the run record holds, for each
                          INV-nn, a negative control written by the neg fixture: 0 rows on the data, rows on the broken
@@ -47,6 +51,9 @@ def test_status(t, csv_inv, inv_hash):
     if marker != want:
         return "Chưa đủ bằng chứng", f"marker invariant {sorted(marker)} khác test-cases.csv {sorted(want)}"
     recs = [r for r in t.get("properties", {}).get("negative_control", []) if isinstance(r, dict)]
+    bad = sorted({str(r.get("invariant")) for r in recs if "repaired" in r and r.get("repaired") != 0})
+    if bad:
+        return "Failed", f"{', '.join(bad)}: dữ liệu của lần chạy vi phạm (đối chứng trên dữ liệu sửa tạm, repaired > 0)"
     for inv in sorted(want):
         ok = [r for r in recs if r.get("invariant") == inv and r.get("before") == 0 and r.get("after") == 0
               and isinstance(r.get("broken"), int) and r["broken"] > 0]
@@ -98,6 +105,47 @@ def results_by_tc(runs, code_hash, csv_inv=None, inv_hash=None):
     return res
 
 
+BUG = re.compile(r"\bBUG-\d+\b")
+TC_ID = re.compile(r"\bTC-\d{3}\b")
+
+
+AC_ID = re.compile(r"\bAC-\d+\b")
+
+
+def defects(path):
+    """[(bug, [TC], status, [AC])] from the first table of defects.md whose header has Bug (or Mã), TC and Trạng thái;
+    the column AC, when present, places a bug without TC on the row of its AC."""
+    if not Path(path).is_file():
+        return None
+    out, cols = [], None
+    for line in Path(path).read_text(encoding="utf-8").replace("\r", "").split("\n"):
+        if not line.startswith("|"):
+            if cols is not None and out:
+                break
+            cols = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cols is None:
+            names = [c.strip("* ") for c in cells]
+            bug = next((i for i, c in enumerate(names) if c in ("Bug", "Mã")), None)
+            if bug is not None and "TC" in names and "Trạng thái" in names:
+                cols = (bug, names.index("TC"), names.index("Trạng thái"), names.index("AC") if "AC" in names else None)
+            continue
+        if len(cells) <= max(c for c in cols if c is not None) or set(cells[0]) <= set("-: "):
+            continue
+        m = BUG.search(cells[cols[0]])
+        if m:
+            status = (cells[cols[2]].split() or ["?"])[0].strip("`*")
+            acs = AC_ID.findall(cells[cols[3]]) if cols[3] is not None else []
+            out.append((m.group(0), TC_ID.findall(cells[cols[1]]), status, acs))
+    return out
+
+
+def latest_official(runs):
+    ok = [r for r in runs if r.get("mode") == "official" and r.get("valid")]
+    return max(ok, key=lambda r: r.get("run_id", "")) if ok else None
+
+
 def cell(s):
     return str(s or "").replace("|", "\\|").replace("\n", " ")
 
@@ -118,27 +166,46 @@ def build(root, feature):
     inv_hash = {k: casebook.query_hash(v) for k, v in casebook.queries(fdir / "casebook.md").items() if v}
     runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((fdir / "run-results").glob("run-*.json"))]
     res = results_by_tc(runs, record.code_hash(root), csv_inv, inv_hash)
-    warns = [f"{tc} có kết quả nhưng không có trong test-cases.csv" for tc in res if tc not in {r['tc_id'] for r in rows}]
+    tc_ids = {r["tc_id"] for r in rows}
+    warns = [f"{tc} có kết quả nhưng không có trong test-cases.csv" for tc in res if tc not in tc_ids]
+    bugs = defects(fdir / "defects.md")
+    bugs_of, bugs_of_ac = {}, {}
+    for bug, tcs, status, bug_acs in bugs or []:
+        for tc in tcs:
+            bugs_of.setdefault(tc, []).append(f"{bug} ({status})")
+        warns += [f"{bug} ở defects.md trỏ {tc} không có trong test-cases.csv" for tc in tcs if tc not in tc_ids]
+        if not tcs:
+            for ac in bug_acs:
+                bugs_of_ac.setdefault(ac, []).append(f"{bug} ({status})")
+            where = f"gắn vào dòng {', '.join(bug_acs)}" if bug_acs else "không vào dòng nào của RTM"
+            warns.append(f"{bug} ở defects.md không trỏ TC nào: {where}")
+    last = latest_official(runs)
+    last_txt = (f"{last['run_id']}, commit {last.get('commit') or '–'}, "
+                f"PostgreSQL {(last.get('server') or {}).get('server_version', '–')}") if last else "chưa có"
     lines = [f"# RTM của feature {feature}", "",
-             "Ma trận truy vết AC → TC → kết quả lần chạy chính thức hợp lệ, sinh bằng `scripts/build_rtm.py`; không sửa tay.", "",
+             "Ma trận truy vết AC → TC → kết quả lần chạy chính thức hợp lệ → bug, sinh bằng `scripts/build_rtm.py`; không sửa tay.", "",
              f"- **Lần chạy đọc được**: {len(runs)}, hợp lệ chính thức {sum(1 for r in runs if r.get('mode') == 'official' and r.get('valid'))}",
+             f"- **Lần chạy chính thức mới nhất**: {last_txt}",
+             f"- **Bug**: {f'{len(bugs)} ở defects.md' if bugs is not None else 'chưa có defects.md'}",
              f"- **AC**: {len(acs)}; TC {len(rows)}",
              "- **Luật**: mọi test của TC trong mọi lần chạy chính thức hợp lệ của code hiện tại, xấu nhất thắng; "
              "bất biến theo cột invariant của CSV, cần đối chứng âm đỏ của fixture neg",
-             "", "## Theo AC", "", "| AC | TC | Kết quả TC | Kết luận AC |", "|---|---|---|---|"]
+             "", "## Theo AC", "", "| AC | TC | Kết quả TC | Kết luận AC | Bug |", "|---|---|---|---|---|"]
     for ac in acs:
         tcs = [r["tc_id"] for r in rows if ac in split(r.get("linked_ac"))]
         st = [res.get(tc, {}).get("status", "Chưa chạy") for tc in tcs]
         verdict = "Đạt" if tcs and all(s == "Passed" for s in st) else "Không đạt" if any(s.startswith("Failed") for s in st) else "Cần xem lại"
-        lines.append(f"| {ac} | {', '.join(tcs) or '–'} | {', '.join(st) or '–'} | {verdict} |")
+        ac_bugs = list(dict.fromkeys([b for tc in tcs for b in bugs_of.get(tc, [])] + bugs_of_ac.get(ac, [])))
+        lines.append(f"| {ac} | {', '.join(tcs) or '–'} | {', '.join(st) or '–'} | {verdict} | {'; '.join(ac_bugs) or '–'} |")
     lines += ["", "## Chi tiết", "",
-              "| TC | Tiêu đề | Đối tượng | Lớp dữ liệu | Bất biến | Kết quả | Test đạt | x/N | Lần chạy | Ghi chú |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+              "| TC | Tiêu đề | Đối tượng | Lớp dữ liệu | Bất biến | Kết quả | Test đạt | x/N | Lần chạy | Bug | Ghi chú |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         x = res.get(r["tc_id"], {})
         lines.append(f"| {r['tc_id']} | {cell(r.get('title'))} | {cell(r.get('object'))} | {cell(r.get('data_layer'))} | "
                      f"{cell(r.get('invariant'))} | {x.get('status', 'Chưa chạy')} | {x.get('tests', '–')} | "
-                     f"{cell(x.get('x_of_n')) or '–'} | {', '.join(x.get('runs', [])) or '–'} | {cell(x.get('note')) or '–'} |")
+                     f"{cell(x.get('x_of_n')) or '–'} | {', '.join(x.get('runs', [])) or '–'} | "
+                     f"{'; '.join(bugs_of.get(r['tc_id'], [])) or '–'} | {cell(x.get('note')) or '–'} |")
         if not x and r.get("automation_feasibility") == "automatable":
             warns.append(f"{r['tc_id']} automatable chưa có kết quả hợp lệ")
     if warns:

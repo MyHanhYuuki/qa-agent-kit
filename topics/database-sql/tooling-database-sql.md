@@ -47,14 +47,17 @@ db/
   downloads/<dataset>/    file tải về (không commit)
 scripts/
   run_tests.py  migrate.py  explore.py  check_sql.py  check_docs.py  check_target.py  build_rtm.py
+  compare_draft.py  repro.py
   lib/env.py  dbutil.py  sqlguard.py  record.py  gates.py  csvutil.py  casebook.py  dockerutil.py  pytest_record.py
 tests/
   conftest.py             fixture pagila, chinook, q, neg, disposable, repeat, migrate (chỉ file này định nghĩa)
   test_*_example.py       test mẫu của feature example
   unit/                   test đơn vị của script (test_false_green.py, test_guards_db.py …)
+  unit/fixtures/example/  dữ liệu của test đơn vị (bản chép feature example, không phụ thuộc qa-runs/)
 qa-runs/<feature>/
-  intake.md  q-and-a.md  data-plan.md  casebook.md  test-cases.csv  requirement/requirement.md  defects.md
-  rtm.md (sinh)  run-results/run-<UTC>.json  run-<UTC>.log
+  intake.md  q-and-a.md  data-plan.md  casebook.md  viewpoint.csv  test-cases.csv  requirement/requirement.md
+  defects.md  evidence/bugs/<BUG>/repro.sql  repro-output.txt (sinh)
+  rtm.md (sinh)  run-results/run-<UTC>.json  run-<UTC>.log  reviews/
 test-results/db-draft/<feature>/run-<UTC>.*   lần chạy nháp (không commit)
 test-results/snapshots/<dataset>.json          hồ sơ nạp: số dòng, hash nội dung từng bảng (không commit)
 test-results/explore/<UTC>-<file>.md           kết quả khám phá chỉ đọc của bước 1 (không commit)
@@ -97,9 +100,12 @@ python scripts/run_tests.py example --draft
 - Docker có nhiều context: script luôn gọi `docker --context <QA_DOCKER_CONTEXT>` (mặc định `default`), không theo context hiện tại của máy; lệnh gõ tay cũng ghi `--context default`. Trước `docker exec` của lần nạp và trước lần chính thức, script kiểm container chạy digest ghim và mở 5432 ở đúng `QA_DB_HOST:QA_DB_PORT` (DB-14).
 - Script gọi Docker không qua shell nên Git Bash không đổi đường dẫn; lệnh `docker` gõ tay có đường dẫn trong container đặt `MSYS_NO_PATHCONV=1`.
 - Console Windows không UTF-8: script tự ghi UTF-8; lệnh Python gõ tay in tiếng Việt đặt `PYTHONIOENCODING=utf-8`.
+- Script tự viết ghi file bằng `open(…, "w", encoding="utf-8", newline="\n")` hay `write_text(…, newline="\n")`: `Path.write_text` mặc định ghi CRLF trên Windows, `check_docs.py` luật 1 báo lỗi. (Khuyến nghị; D bài học 10)
 - Dọn sau đợt chạy: `docker --context default compose down -v --remove-orphans` (xoá container và volume; ảnh giữ lại), xoá `db/downloads/` khi không cần tải lại.
 - CI (`.github/workflows/checks.yml`): PostgreSQL là service của job, cùng ảnh và digest, cổng `55432`. Service khởi động với `trust`; bước đầu đặt mật khẩu ngẫu nhiên (che trong log) cho `postgres`, đổi kết nối TCP sang `scram-sha-256`, nên test không có đường superuser nào như ở máy. `QA_DB_CONTAINER` lấy id của service.
 - CI chạy nháp mọi feature của `qa-runs/`, sinh lại `rtm.md` của mọi feature có `run-results/` và đỏ khi khác bản đã commit. CI không chạy lần chính thức: CI không có cổng người duyệt, lần chính thức chỉ chạy ở máy sau HITL #2 (DB-06).
+- `qa-runs/` chưa có feature (đã gỡ bộ mẫu): vòng lặp của CI chạy 0 lần (`shopt -s nullglob`), bước nháp xanh.
+- Feature đã có lần chính thức: CI xanh khi lần nháp tái hiện lần chính thức hợp lệ mới nhất (`compare_draft.py`, mục 4), nên test của bug đã duyệt đỏ mà CI không đỏ thường trực. Chưa có lần chính thức: lần nháp phải đạt. `run_tests.py` thoát 2 (dừng trước khi đụng CSDL) luôn làm CI đỏ (LDB-03).
 
 ## 4. Lệnh và hợp đồng script
 
@@ -115,11 +121,14 @@ python scripts/run_tests.py example --draft
 | Lần chạy chính thức | `python scripts/run_tests.py <feature> --official` | chỉ executor-sql, sau HITL #2 |
 | Migration thử tay | `python scripts/migrate.py up\|down --db=<bản sao> [--to=N]` (bản sao của `--draft --keep`) | script-gen-sql |
 | RTM | `python scripts/build_rtm.py <feature>` | orchestrator, sau lần chạy chính thức |
+| So lần nháp với lần chính thức | `python scripts/compare_draft.py <feature>` (sau `run_tests.py <feature> --draft`) | CI; script-gen-sql trước khi đẩy |
+| Tái hiện bug (bước 6) | `python scripts/repro.py <feature> <BUG-nn> --dataset=<dataset> [--times=N]` | bug-reporter |
 | Sinh lại file khoá | `uv pip compile pyproject.toml --universal --generate-hashes --python-version 3.12 --no-header -o requirements-lock.txt` | người dựng dự án, khi đổi gói |
 
 **`db/load_snapshot.py`** (mỗi bản chụp của `db/snapshots.json`; lỗi nào cũng dừng, mã thoát 1):
 
-- Tải từng file vào `db/downloads/<dataset>/` (có sẵn thì dùng lại), kiểm SHA-256 với bản ghim; sai thì xoá file và dừng.
+- Tải từng file vào `db/downloads/<dataset>/`, kiểm SHA-256 với bản ghim. File có sẵn đúng SHA-256 thì dùng lại; sai thì xoá, tải lại, in và ghi `tải lại: file có sẵn sai SHA-256` ở hồ sơ nạp.
+- Bản tải về sai SHA-256: xoá file tạm, dừng (mã thoát 1). Ca kiểm âm của bước 0 dùng bản sao tạm của đồ án với một ký tự SHA-256 sửa ở `db/snapshots.json` (pipeline bước 0).
 - Bỏ đúng các dòng ở `strip_lines` (mỗi dòng phải có đúng một lần); tạo hay đổi mật khẩu vai `qa_test`; xoá CSDL cũ (bỏ cờ template trước), tạo lại thuộc `postgres`.
 - Đẩy từng file vào `psql -X -q -v ON_ERROR_STOP=1 -U postgres` trong container và kiểm mã thoát: không có `ON_ERROR_STOP` thì psql chạy tiếp sau lỗi và CSDL thiếu bảng trông như đã xong.
 - Chạy `db/prep_<dataset>.sql` (gỡ `CREATE` trên `public`, quyền của `qa_test`, `REFRESH MATERIALIZED VIEW`); so số dòng mọi bảng với `row_counts` ghim; đánh dấu template không nhận kết nối.
@@ -139,6 +148,10 @@ python scripts/run_tests.py example --draft
 - `q.sut()` chạy SQL đang test, `q.oracle()` chạy kỳ vọng độc lập; oracle trùng câu SQL đang test hay gọi đối tượng của marker `sut` thì lỗi; test mang `sut` không gọi đủ `q.sut` và `q.oracle` thì lỗi teardown (DB-19).
 - `neg(conn, "INV-nn", câu phá, tham số phá)`: fixture đọc truy vấn vi phạm từ khối `sql` của `INV-nn` trong `casebook.md` của feature, không nhận truy vấn từ test. Truy vấn phải trả 0 dòng trên dữ liệu, ≥ 1 dòng sau câu phá trong savepoint, 0 dòng sau rollback. Mã phải có trong marker `invariant` của test (DB-03).
 - `neg` ghi vào hồ sơ: mã bất biến, SHA-256 của truy vấn đã chuẩn hoá, số dòng ba lần chạy. RTM so SHA-256 đó với khối `sql` hiện tại của `casebook.md`.
+- `neg(…, repair=<câu sửa>, repair_params=…)`: bản chụp đã vi phạm bất biến. Fixture đếm dòng vi phạm, chạy câu sửa trong savepoint (sau câu sửa phải còn 0 dòng), chạy đối chứng như trên, rollback, kiểm số dòng vi phạm như trước. Có dòng vi phạm thì test đỏ `InvariantViolated` (LDB-04).
+- Câu sửa: một lệnh `UPDATE`, `DELETE` hay `INSERT`, không có `;` ở giữa; số dòng đổi không vượt số dòng vi phạm. Sai thì `GuardError`: xoá cả bảng làm đối chứng chỉ còn chứng minh trên bảng gần rỗng.
+- Bản ghi của câu sửa: `before` và `repaired` bằng số dòng vi phạm, `repair_rows` là số dòng câu sửa đã đổi.
+- `repaired` khác 0 thì test đỏ cả khi test bắt ngoại lệ (`pytest.raises`, `try`) hay bỏ qua sau đó: plugin `lib/pytest_record.py` đánh đỏ pha call; RTM ghi `Failed`; `check_sql.py` SQL-3 từ chối `neg` trong `try`, `pytest.raises`, `suppress`.
 - `disposable(template)`: CSDL `qa_tmp_<ngẫu nhiên>` sao từ template cho test cần commit (đồng thời, migration), xoá cuối test; `repeat(x, n, mô tả)` ghi x/N (DB-06).
 - `migrate(hướng, CSDL)`: nhờ `run_tests.py` chạy `migrate.py` trên CSDL dùng một lần; tiến trình pytest không giữ mật khẩu vai migration.
 - Thuộc tính của hồ sơ (`negative_control`, `x_of_n`) chỉ do fixture ghi qua `lib/pytest_record.py`; giá trị test tự ghi bằng `record_property` không được tính (liệt kê ở `ignored_properties`).
@@ -186,6 +199,9 @@ python scripts/run_tests.py example --draft
 | Superuser từ test qua mật khẩu quản trị trong môi trường | FG-48, FG-59, SQL-2 | Ca đỏ 8c: test gọi `conn_params(ADMIN…)`: `EnvError`, TC `Failed` |
 | Oracle trùng SQL hay gọi đối tượng đang test | FG-20, FG-21, FG-57, SQL-1 | Ca đỏ 8c: kỳ vọng bằng `execute` cùng SQL: lỗi teardown, `run-error` |
 | Bất biến không có đối chứng âm, đối chứng âm không đỏ, đối chứng âm ngoài giao dịch | FG-22, FG-23, FG-28, SQL-3 | |
+| Bản chụp đã vi phạm: đối chứng không chạy; câu sửa tạm còn sót dòng, không rollback, sửa nhiều dòng hơn số vi phạm | FG-63 | Lỗi thật của đồ án D (LDB-04); câu sửa xoá cả bảng: `GuardError` |
+| Test bắt `InvariantViolated` của đối chứng trên dữ liệu sửa tạm rồi đạt | FG-67, SQL-3 | Ca đỏ của lượt soát RD-01: test `failed`, RTM `Failed` |
+| CI đỏ thường trực vì bug đã duyệt; lần nháp cũ, hỏng, của code khác, khác lần chính thức (cả số dòng vi phạm) | FG-61 | Lỗi thật của đồ án D (LDB-03) |
 | Đối chứng âm không gắn truy vấn bất biến, tự ghi, fixture bị thay | FG-45, FG-49, FG-55, FG-56, SQL-3, SQL-7 | Ca đỏ 8c: `neg("select 1")` → `Failed`; tự ghi, `conftest.py` con → mã thoát 2 |
 | Bất biến chỉ ở CSV, marker của test khác CSV | FG-44 | Ca đỏ 8c: TC `Chưa đủ bằng chứng` |
 | Nhiều test một TC, lần chạy lại cùng code che lần hỏng | FG-43, FG-46 | Ca đỏ 8c: `Failed 1/2`; `Failed 0/1 → Passed 1/1` |
@@ -193,6 +209,8 @@ python scripts/run_tests.py example --draft
 | Khám phá bước 1 ghi dữ liệu hay để lại CSDL | FG-60 | Câu `delete` lỗi `25006`, bản sao đã xoá |
 | Kết quả của lần chạy lỗi, không hợp lệ, nháp, code cũ vào RTM | FG-24 → FG-27 | |
 | Cổng chưa điền, file chưa commit, cờ chế độ sai | FG-40 → FG-42, FG-47 | Từ chối thật: thiếu nhãn, `chưa duyệt`, file cổng chưa commit; mã thoát 2 |
+| Cổng ủy quyền không có dòng ngày ở bảng "Cổng ủy quyền"; bảng trong chú thích, khối code, mục khác; ngày tương lai; agent khác | FG-62 | |
+| `repro.sql` dùng lệnh psql ra shell, đọc biến môi trường, đổi CSDL; mật khẩu vào `repro-output.txt` | FG-68 | Ca đỏ của lượt soát RD-02: mã thoát 2 |
 | Container khác của context khác, cổng khác | FG-52, FG-54 | |
 | Checksum sai, dòng cần bỏ thiếu, psql không dừng ở lỗi, số dòng lệch | FG-50 → FG-53 | |
 | x/N ghi lặp theo pha của pytest; file ghi CRLF trên Windows | FG-39, FG-39b | Lỗi thật của lần thử đầu, đã sửa |
@@ -217,19 +235,40 @@ python scripts/run_tests.py example --draft
 
 - Luật `last_update` (DB-07): backfill bằng `UPDATE` kích trigger `last_updated`, nên sau `down` mọi dòng `rental` có `last_update` mới; test mẫu so dấu vân tay bảng không có cột đó (phải bằng trước) và có cột đó (phải khác, đúng mọi dòng đổi), ghi ngoại lệ ở `data-plan.md`.
 
-**`scripts/build_rtm.py`**: đọc `requirement/requirement.md` (AC-n), `test-cases.csv`, `casebook.md`, `run-results/run-*.json`; chỉ lần chạy chính thức hợp lệ (`passed`, `failed`, `incomplete`).
+**`scripts/build_rtm.py`**: đọc `requirement/requirement.md` (AC-n), `test-cases.csv`, `casebook.md`, `run-results/run-*.json`, bảng tổng hợp của `defects.md`; chỉ lần chạy chính thức hợp lệ (`passed`, `failed`, `incomplete`).
 
 - Mỗi test: `Passed` khi đạt và, nếu TC có bất biến ở cột `invariant` của CSV (nguồn chuẩn), marker của test bằng cột đó và có bản ghi `negative_control` của `neg` cho từng mã (0 / ≥ 1 / 0 dòng, SHA-256 khớp `casebook.md`); thiếu thì `Chưa đủ bằng chứng`.
 - Mỗi TC: mọi test của TC trong mọi lần chạy chính thức hợp lệ của `code_hash` hiện tại, xấu nhất thắng: `Failed` > `Lỗi chạy` > `Failed (xfail)` > `Skipped` > `Chưa đủ bằng chứng` > `Passed`. Cột "Test đạt" ghi x/N số test.
 - Từ hai lần chạy cùng code: cột "Ghi chú" liệt kê từng lần (vd `Failed 0/1 → Passed 1/1`); chạy lại không che lần hỏng; x/N cộng dồn. Chỉ có kết quả của code cũ: `Hết hiệu lực`; không có: `Chưa chạy`.
 - AC `Đạt` khi có TC và mọi TC `Passed`; cảnh báo TC `automatable` chưa có kết quả.
+- Cột Bug (bảng theo AC và bảng chi tiết): bảng đầu tiên của `defects.md` có cột `Bug` (khuôn của agent bug-reporter) hay `Mã`, cột `TC`, cột `Trạng thái`; ô ghi `BUG-nn (trạng thái)`. Bug trỏ TC không có trong CSV là cảnh báo. Bug không trỏ TC vào dòng AC của cột `AC` (khi bảng có cột đó) và là cảnh báo.
+- Đầu RTM ghi lần chạy chính thức hợp lệ mới nhất (mã, commit, phiên bản PostgreSQL) và số bug của `defects.md`.
+
+**`scripts/compare_draft.py`** (CI; mã thoát 0 khớp, 1 khác hay lần nháp không hợp lệ, 2 đầu vào sai):
+
+- So lần nháp mới nhất ở `test-results/db-draft/<feature>/` với lần chính thức hợp lệ mới nhất ở `run-results/`.
+- Lần nháp là file mới nhất; file đó không đọc được thì mã thoát 1, không lùi về file cũ hơn. `code_hash` của lần nháp phải bằng code hiện tại.
+- Đòi: lần nháp hợp lệ, không cũ hơn lần chính thức; cùng tập test; cùng kết cục từng test (test nay đạt cũng là khác: chạy lại lần chính thức); mọi bản ghi `neg` của lần chính thức có lại, cùng SHA-256 truy vấn, cùng số dòng vi phạm (`before`, `repaired`, `repair_rows`).
+- Test cùng hỏng thì hỏng cùng chỗ: cùng khung trong file test (`where`), cùng loại lỗi (`exc`), cùng số dòng của "returns N row(s)" (`crash`). Khung trong cùng (hàm phụ của `lib/`) giống nhau với mọi bất biến nên không đủ. Bản ghi thiếu `where` (code mẫu cũ) là khác.
+- x/N in cho cả hai lần, chỉ kết cục của test quyết định. `code_hash` khác thì in lưu ý "Hết hiệu lực" (pipeline mục 5.2).
+- Chưa có lần chính thức hợp lệ: lần nháp phải `passed`.
+
+**`scripts/repro.py`** (bước 6, DB-21; mã thoát 0 mọi lần đã chạy, 1 một lần không chạy được, 2 đầu vào sai):
+
+- Đọc `qa-runs/<feature>/evidence/bugs/<BUG-nn>/repro.sql`; chạy N lần (mặc định 2, tối thiểu 2).
+- Trước mọi việc: file chỉ có SQL và lệnh psql trong danh sách cho phép (`\set`, `\unset`, `\echo`, `\pset`, `\x`, `\timing`, `\errverbose`, `\if` … `\endif`), mỗi lệnh một dòng, không có dấu `` ` ``. Lệnh khác (`\!`, `\getenv`, `\setenv`, `\c`, `\connect`, `\o`, `\w`, `\i`, `\copy`, `\g`, `\gexec`) hay dấu `\` sau SQL cùng dòng: mã thoát 2. Chuỗi SQL cần `\` thì dùng `chr(92)`.
+- Mỗi lần: sao template thành `qa_tmp_repro_<ngẫu nhiên>` bằng vai test; `psql -X -v VERBOSITY=verbose` trong container bằng người dùng không đặc quyền 65534 (không phải root), qua TCP bằng `qa_test` (mật khẩu qua `-e PGPASSWORD`, không ở dòng lệnh); `POSTGRES_PASSWORD` của container để rỗng; docker chỉ nhận biến môi trường cần cho nó; xoá bản sao kể cả khi lỗi.
+- Đầu ra: `repro-output.txt` cùng thư mục (LF); mỗi lần một dòng đầu: lần i/N, CSDL, template, phiên bản máy chủ, vai, giờ UTC, mã thoát của psql. Mật khẩu có trong môi trường (vai quản trị, vai test, biến tên có PASSWORD, SECRET, TOKEN) thay bằng `***`.
+- Trước mọi việc: container chạy digest ghim, mở 5432 ở `QA_DB_HOST:QA_DB_PORT` (DB-14). File tự quyết `ON_ERROR_STOP` (khuôn ở mục 5).
 
 **`scripts/check_docs.py`** (mã thoát 1 khi có lỗi):
 
-- 1 CRLF; 2 link tương đối; 3 dòng tiêu đề `test-cases.csv` đúng khuôn, không dòng dài hơn.
-- 4 mã `TC-xxx`, `linked_ac` có trong requirement, `invariant` có trong `casebook.md`, `data_layer` thuộc `snapshot`, `transaction`, `disposable` (ba lớp của DB-18).
+- 1 CRLF; 2 link tương đối; 3 dòng tiêu đề `test-cases.csv`, `viewpoint.csv` đúng khuôn, không dòng dài hơn.
+- 4 mã `TC-xxx`, `linked_ac` có trong requirement, `invariant` có trong `casebook.md`, `data_layer` thuộc `snapshot`, `transaction`, `disposable` (ba lớp của DB-18); ở `viewpoint.csv`: mã `VP-nn` không lặp, `axis`, `scope` đúng giá trị của khuôn, `linked_ac`, `invariant` như trên.
 - 5 mỗi mục `## INV-nn.` của `casebook.md` có nhãn Nguồn, Đối tượng, Trạng thái, TC, khối `sql` và đối chứng âm.
 - 6 có lần chạy chính thức thì ba nhãn cổng đã điền; 7 email, đường dẫn máy; 8 kết quả không có mật khẩu, `mode` là `official`.
+- 9 nhãn `Kết luận` (cả `Kết luận lượt n`) ở `reviews/*.md` của feature chỉ là Đạt, Cần sửa hay Phải làm lại, tuỳ chọn dấu chấm; lý do ghi ở dòng dưới (agent qa-reviewer mục 7).
+- 10 nhãn cổng đã ghi (dạng ngày hay ủy quyền) mà `reviews/` chưa có file review của bước: `review-intake.md` (HITL #0), `review-test-design.md` (#1), `review-test-impl.md` (#2) (cảnh báo).
 - 11 chữ hẹn theo bước (cảnh báo; cùng biểu thức với máy kiểm của kit).
 
 **Lần chạy thử của topic** (2026-12-23, một máy Windows 11, Docker Desktop, bản copy mới qua `kickoff-copy.mjs`):
@@ -247,6 +286,17 @@ python scripts/run_tests.py example --draft
 
 ## 5. Khuôn file
 
+**`viewpoint.csv`** (10 cột: 8 cột của khuôn chung, thêm `object`, `invariant`; một định nghĩa ở `scripts/lib/csvutil.py`, `check_docs.py` kiểm):
+
+```
+viewpoint_id,axis,description,priority,linked_ac,scope,source,screen,object,invariant
+VP-02,reconciliation,"Tổng hoá đơn bằng tổng các dòng",high,AC-2,in,requirement,,public.invoice;public.invoice_line,INV-01
+```
+
+- 8 cột đầu theo nghĩa ở khuôn chung của topic web (`screen` để trống); `scope` là `in` hay `out`, ghi cả điểm ngoài phạm vi kèm `source`.
+- `axis`: loại kiểm của bảng phủ bước 1: `constraint`, `logic`, `query`, `reconciliation`, `transaction`, `concurrency`, `migration`, `privilege`.
+- `object`, `invariant`: như `test-cases.csv`. Khuôn thêm ở bài học đồ án D (bài học 8).
+
 **`test-cases.csv`** (19 cột: 16 cột của khuôn chung, thêm `object`, `data_layer`, `invariant`; một định nghĩa ở `scripts/lib/csvutil.py`, `check_docs.py` kiểm, `build_rtm.py` đọc):
 
 ```
@@ -263,7 +313,27 @@ TC-003,,"Tổng hoá đơn bằng tổng các dòng","Bản sao của lần ch�
 **Nhãn cổng** (`run_tests.py --official` và `check_docs.py` dùng chung `scripts/lib/gates.py`): `- **Chốt HITL #0**:` ở `intake.md`, `- **Chốt HITL #1**:` ở `q-and-a.md`, `- **Chốt HITL #2**:` ở `data-plan.md`.
 
 - Giá trị đã điền có dạng `YYYY-MM-DD, <người duyệt>` (ngày có thật, tên hay vai), vd `2026-12-23, trưởng nhóm QA`.
-- Không tính: còn `<…>`, thiếu ngày, chữ như `chưa`, `không`, `TBD`.
+- `Chốt HITL #0` gộp vào HITL #1: `gộp HITL #1, YYYY-MM-DD, <người duyệt>` (khuôn của `template-intake-core.md`); kiểm như dạng có ngày.
+- Cổng ủy quyền theo khuôn của `template-intake-core.md`: `ủy quyền cho <agent>, xem bảng Cổng ủy quyền …`. Script đọc bảng đầu tiên dưới tiêu đề `## Cổng ủy quyền` của `q-and-a.md`, bỏ chú thích HTML và khối code; bảng ở mục khác không tính.
+- Dòng `HITL #n` của bảng: cột "Người được ủy quyền" là agent của nhãn; cột "Ngày ủy quyền" là ngày có thật. Dòng `HITL #n (bổ sung k)` không mở cổng gốc. Ngày xác nhận của chủ đồ án không cần để chạy (chỉ cần cho điều kiện xong của feature).
+- Không tính: còn `<…>`, thiếu ngày, ngày sau hôm nay, chữ như `chưa`, `không`, `TBD` ở bất kỳ chỗ nào của nhãn.
+
+**`evidence/bugs/<BUG-nn>/repro.sql`** (đầu file; `repro.py` chạy, `repro-output.txt` giữ đầu ra):
+
+```
+-- BUG-nn: <tiêu đề ngắn> (<AC-n>)
+-- Chạy bằng scripts/repro.py trên CSDL mới sao từ template <dataset>, vai qa_test; mọi thay đổi rollback ở cuối.
+\set ON_ERROR_STOP on
+select current_setting('server_version') as server, current_database() as database, current_user as role;
+begin;
+-- trước: <truy vấn trạng thái trước>
+<thao tác tái hiện, giá trị khác code test>
+-- mong đợi: <trích AC / Qn>; thực tế: <…>
+-- sau: <truy vấn trạng thái sau>
+rollback;
+```
+
+- Câu tái hiện viết tay, khác đường với code test (DB-21); lệnh mong đợi bị từ chối thì để `ON_ERROR_STOP off` cho đoạn đó để thấy SQLSTATE.
 
 **`db/snapshots.json`** (mỗi bản chụp một khoá; `url` và `sha256` cùng một dòng):
 
@@ -309,11 +379,12 @@ TC-003,,"Tổng hoá đơn bằng tổng các dòng","Bản sao của lần ch�
 | `scripts/lib/sqlguard.py` (`ROLLBACK_FIXTURES`), `tests/conftest.py` | Một fixture rollback mỗi bản chụp, cùng tên dataset | `check_sql.py` SQL-6, SQL-7 và fixture dùng cùng danh sách |
 | `scripts/lib/env.py` | Tên vai test, cổng mặc định | Giá trị riêng ở một chỗ |
 | `scripts/migrate.py` (`TEMPLATES`), `db/migrations/` | Tên template không được migrate; migration của đồ án | Template giữ nguyên bản chụp |
-| `tests/test_*_example.py`, `qa-runs/example/`, `db/migrations/001_*` | Xoá khi feature thật có test; giữ tới khi bước 0 xong (smoke của bước 0 là `run_tests.py example --draft`) | Test mẫu chứng minh môi trường và gác, không thuộc feature nào |
-| `.github/workflows/checks.yml` | Không chỉnh feature: CI chạy nháp mọi thư mục của `qa-runs/` | CI chạy test thật trên CSDL của đồ án |
-| Còn lại (`run_tests.py`, máy kiểm, `lib/record.py`, `lib/gates.py`, `lib/pytest_record.py`, test đơn vị) | Không chỉnh | Máy kiểm của quy tắc |
+| `tests/test_*_example.py`, `qa-runs/example/`, `db/migrations/001_*` | Giữ làm smoke của bước 0 (`run_tests.py example --draft`); gỡ cả ba cùng lúc khi không cần nữa | Test mẫu chứng minh môi trường và gác, không thuộc feature nào |
+| `.github/workflows/checks.yml` | Không chỉnh feature: CI chạy nháp mọi thư mục của `qa-runs/`, so với lần chính thức | CI chạy test thật trên CSDL của đồ án |
+| Còn lại (`run_tests.py`, `compare_draft.py`, `repro.py`, máy kiểm, `lib/record.py`, `lib/gates.py`, `lib/pytest_record.py`, test đơn vị) | Không chỉnh | Máy kiểm của quy tắc |
 
 - Hệ CSDL khác PostgreSQL: `load_snapshot.py` (lệnh nạp trong container, template), `lib/dbutil.py` (danh mục hệ thống, `CREATE DATABASE … TEMPLATE`, hash nội dung) và gác `txid_current()` của `lib/sqlguard.py` phải viết lại; đây là việc của một topic mới, không phải chỉnh ở bước 0.
+- Gỡ bộ mẫu không làm hỏng test đơn vị: dữ liệu của chúng ở `tests/unit/fixtures/example/`. Migration của đồ án đánh số tiếp (`002_…`); test migration mẫu chỉ gọi phiên bản 1 (`to=1`, `to=0`), nên vẫn đạt khi có `002`. (Khuyến nghị; D bài học 4)
 - Phải tự tạo cho mỗi feature: `qa-runs/<feature>/intake.md`, `q-and-a.md`, `data-plan.md`, `casebook.md` (khi có bất biến), `test-cases.csv`, `requirement/requirement.md`.
 
 ## 7. Bảng công cụ của agent
@@ -345,4 +416,5 @@ Topic không có `mcp-database-sql.md`: không agent nào dùng công cụ MCP h
 - PostgreSQL 18: O tài liệu `/docs/18/` (CREATE DATABASE, template database mục 22.3, mức cô lập mục 13.2, khoá mục 13.3, xử lý lỗi tuần tự hoá mục 13.5, ràng buộc mục 5.5, quyền mục 5.8, phụ lục mã lỗi; đọc 2026-12-23) ([sources-core.md](sources-core.md) mục 2).
 - psycopg 3: O tài liệu giao dịch, tham số truy vấn, lỗi (bản 3.3.10); pytest: O tài liệu fixture, marker (bản 9.2.0).
 - Pagila: O repo tại commit ghim (LICENSE, file SQL); Chinook: O repo, release v1.4.5; GitHub Actions: O trang service container PostgreSQL.
-- Ảnh, digest, vai, quyền, bẫy psycopg, thời gian, số dòng, luật `last_update`: lần thăm dò môi trường và lần chạy thử của topic (2026-12-23), chưa qua đồ án thật (Khuyến nghị).
+- Ảnh, digest, vai, quyền, bẫy psycopg, thời gian, số dòng, luật `last_update`: lần thăm dò môi trường và lần chạy thử của topic (2026-12-23) (Khuyến nghị).
+- `compare_draft.py`, `repro.py`, `neg(…, repair=)`, cột Bug của RTM, khuôn `viewpoint.csv`, nhãn ủy quyền, luật 9, 10 của `check_docs.py`, dữ liệu test đơn vị ở `fixtures/`, câu "tải lại" của lần nạp, ghi file LF: bài học đồ án D ([sources-core.md](sources-core.md) mục 2.14), hiệu lực Khuyến nghị.

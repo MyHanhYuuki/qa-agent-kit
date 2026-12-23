@@ -3,10 +3,10 @@
 Tài liệu và code mẫu của topic kiểm thử cơ sở dữ liệu quan hệ bằng SQL, pytest và psycopg trên PostgreSQL chạy cục bộ.
 
 - **Pipeline**: `[0a]`, `[0]` → `[9]`; HITL #0 → #3, commit / push
-- **Mã**: `DB-01` → `DB-21`, `LDB-01` → `LDB-02`, `CK-DB`
+- **Mã**: `DB-01` → `DB-21`, `LDB-01` → `LDB-07`, `CK-DB`
 - **Topic nền**: không có (quyết định chủ kit 41)
 - **Đích khi copy**: `docs/qa-kit/`, `readme-database-sql.md`; `starter/` vào gốc repo
-- **Đã kiểm chứng**: chưa có đồ án đóng; lần thử môi trường với Pagila, Chinook
+- **Đã kiểm chứng**: lần thử môi trường; một đồ án thật (nguồn D, một feature)
 
 ## Mục tiêu
 
@@ -19,6 +19,7 @@ Tài liệu và code mẫu của topic kiểm thử cơ sở dữ liệu quan h�
 **Mở đồ án mới** (ở repo kit)
 
 1. Đưa yêu cầu cho AI, vd "Kiểm thử luồng `<luồng>` trên bộ dữ liệu `<bộ dữ liệu>` nạp vào PostgreSQL cục bộ". AI tiếp nhận `[0a]`, ghi `intake.md` (đích, bản chụp, vai) rồi dừng ở HITL #0; chưa có kết nối nào tới CSDL.
+   - Lời giao việc đã định đích, bản chụp, vai (và ủy quyền cổng): AI vẫn viết `intake.md` đầu tiên, chép quyết định từ lời giao việc, ghi dòng ủy quyền ở bảng "Cổng ủy quyền" của `q-and-a.md`, rồi mới copy kit và dựng bước 0. (Khuyến nghị; D bài học 9)
 2. Sau HITL #0: `node tools/kickoff-copy.mjs --topic=database-sql --to=<thư mục đồ án>`; điền `docs/qa-kit/setup-env-database-sql.md`; làm `CK-KICKOFF-01` → `21`; bước 0 dựng PostgreSQL bằng ảnh ghim digest, nạp bản chụp, test mẫu và đối chứng âm ([pipeline-database-sql.md](pipeline-database-sql.md) mục 4).
 3. Ở repo đồ án: `/qa-orchestrator <feature>`; AI đi bước 1 → 9, dừng ở HITL #1 → #3 và cổng commit.
 
@@ -34,15 +35,16 @@ Tài liệu và code mẫu của topic kiểm thử cơ sở dữ liệu quan h�
 <đồ án>/
 ├── CLAUDE.md, README.md            # thứ tự đọc cho AI; trang đầu cho người đọc
 ├── .claude/agents/, commands/      # agent của topic, lệnh /qa-orchestrator
-├── .github/workflows/checks.yml    # CI: PostgreSQL service, test đơn vị, máy kiểm, test mẫu
+├── .github/workflows/checks.yml    # CI: PostgreSQL service, test đơn vị, máy kiểm, nháp so lần chính thức
 ├── docs/qa-kit/                    # file core và topic, readme-database-sql.md, bản đồ README.md
 ├── docs/ke-hoach-kiem-thu.md, ai-log.md
 ├── qa-targets.json, docker-compose.yml   # đích được phép; PostgreSQL ghim digest
 ├── db/                             # snapshots.json, load_snapshot.py, prep_<dataset>.sql, migrations/
 ├── qa-runs/<feature>/              # intake, requirement, test-cases.csv, data-plan, casebook,
-│                                   # q-and-a, triage, defects, rtm, reviews/, run-results/
-├── scripts/                        # migrate, run_tests, check_sql, check_docs, build_rtm, lib/
-└── tests/                          # conftest.py, test_*_example.py, unit/ (test của script)
+│                                   # q-and-a, viewpoint.csv, triage, defects, rtm, reviews/,
+│                                   # run-results/, evidence/bugs/<BUG>/repro.sql
+├── scripts/                        # migrate, run_tests, compare_draft, repro, máy kiểm, build_rtm, lib/
+└── tests/                          # conftest.py, test_*_example.py, unit/ (test của script, fixtures/)
 ```
 
 Cây đầy đủ và tên file chính xác: [tooling-database-sql.md](tooling-database-sql.md) mục 2.
@@ -169,7 +171,7 @@ flowchart LR
 |---|---|---|---|---|
 | `pipeline-database-sql.md` | Bước, bảng vai (agent phải copy), 4 sơ đồ (luồng chính, vòng đời dữ liệu của một test, ba lớp dữ liệu, migration lên / xuống / lên), bảng cổng, nhãn phân loại, cách báo đạt sai, bảng chạy tiếp, định nghĩa xong | Mở đồ án; mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
 | `rules-database-sql.md` | Quy tắc `DB-01` → `DB-21` | Mọi bước | Mọi agent, qa-reviewer | Người giữ kit |
-| `lessons-learned-database-sql.md` | Bài học `LDB-01` → `LDB-02` và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết fixture, nạp bản chụp | qa-reviewer, test-design, script-gen-sql, executor-sql | Người giữ kit, sau mỗi đồ án |
+| `lessons-learned-database-sql.md` | Bài học `LDB-01` → `LDB-07` và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết fixture, nạp bản chụp | qa-reviewer, test-design, script-gen-sql, executor-sql | Người giữ kit, sau mỗi đồ án |
 | `checklist-database-sql.md` | Họ checklist `CK-DB-01` → `CK-DB-21` của qa-reviewer | Mỗi lượt soát | qa-reviewer | Người giữ kit |
 | `setup-env-database-sql.md` | Phiếu môi trường: hệ CSDL và bản, đích, bản chụp và checksum, vai và quyền, dữ liệu giả, người duyệt test phá huỷ | Trước bước 0 | AI mở đồ án | Chủ đồ án điền ở bản copy |
 | `tooling-database-sql.md` | Công nghệ ghim bản, cây thư mục, dựng môi trường, lệnh và hợp đồng script, khuôn file, việc cần chỉnh khi dùng CSDL khác, bảng công cụ của agent, nâng PostgreSQL | Bước 0; khi chạy, khi phân tích | Mọi agent, người dựng dự án | Người giữ kit |
@@ -239,3 +241,4 @@ Thứ tự đọc dạng danh sách:
 - Sơ đồ agent và vận hành: bảng vai, thẻ bước và bảng cổng ở pipeline mục 3 → 5; tooling mục 2 → 4; code mẫu (`load_snapshot.py`, `run_tests.py`, `build_rtm.py`, `docker-compose.yml`, `.github/workflows/checks.yml`).
 - Chuẩn trích: ISTQB không có giáo trình riêng về CSDL (danh sách chứng chỉ trên istqb.org đọc 2026-12-23); kỹ thuật thiết kế theo CTFL v4.0.1 mục 4.2; ISO/IEC 25012:2008 chỉ nhắc tên ([sources-core.md](sources-core.md) mục 2.13).
 - File hoãn (hướng dẫn tự động hoá, kế hoạch test mẫu, khung requirement riêng): `BACKLOG.md` của kit (chỉ ở kit), BL-64.
+- Thứ tự viết `intake.md` khi lời giao việc đã định đích: bài học đồ án D ([sources-core.md](sources-core.md) mục 2.14), hiệu lực Khuyến nghị.

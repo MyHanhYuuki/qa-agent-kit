@@ -186,3 +186,161 @@ def test_fg60_exploration_is_read_only_and_leaves_no_database():
     lines, failed = explore.explore("pagila", "select count(*) as n from public.film;\ndelete from public.film;\n")
     assert failed and any("25006" in x for x in lines) and any("| 1000 |" in x for x in lines)
     assert set(dbutil.list_dbs("")) == before
+
+
+def test_fg63_repaired_negative_control_on_a_database_that_violates_the_invariant(scratch):
+    # Lesson D5: the copy holds a violation (committed here on purpose); the control runs on repaired data inside a
+    # savepoint and the violation of the data itself is returned, unchanged after the rollback
+    query = "select rental_id from public.rental where return_date < rental_date order by 1"
+    with dbutil.connect(scratch) as c:
+        pre = [r[0] for r in c.execute(query).fetchall()]
+        c.execute("update public.rental set return_date = rental_date - interval '1 day' where rental_id = 1")
+        c.commit()
+    c = dbutil.connect(scratch)
+    try:
+        sqlguard.begin_outer_tx(c)
+        rows, violations, changed = sqlguard.negative_control_repaired(
+            c, query, "update public.rental set return_date = rental_date - interval '1 day' where rental_id = %s", (2,),
+            repair="update public.rental set return_date = rental_date where return_date < rental_date")
+        assert [r[0] for r in rows] == [2]
+        assert [r[0] for r in violations] == sorted(set(pre) | {1}) and changed == len(violations)
+        assert [r[0] for r in c.execute(query).fetchall()] == sorted(set(pre) | {1})
+    finally:
+        c.rollback()
+        c.close()
+
+
+def test_fg66_repro_runs_twice_on_new_copies_as_the_test_role(tmp_path):
+    # Lesson D13: verbose errors carry the SQLSTATE; every copy is dropped
+    import shutil
+    from pathlib import Path
+
+    import repro
+    root = Path(__file__).resolve().parents[2]
+    (tmp_path / "db").mkdir()
+    shutil.copy(root / "db" / "snapshots.json", tmp_path / "db" / "snapshots.json")
+    shutil.copy(root / "docker-compose.yml", tmp_path / "docker-compose.yml")
+    bug = tmp_path / "qa-runs" / "f" / "evidence" / "bugs" / "BUG-01"
+    bug.mkdir(parents=True)
+    (bug / "repro.sql").write_text("select current_user as role;\nselect 1 / 0;\n", encoding="utf-8", newline="\n")
+    before = set(dbutil.list_dbs(""))
+    assert repro.main(["f", "BUG-01", "--dataset=pagila"], root=tmp_path) == 0
+    text = (bug / "repro-output.txt").read_text(encoding="utf-8")
+    assert "Lần 1/2" in text and "Lần 2/2" in text and text.count("qa_test") >= 4 and text.count("22012") == 2
+    assert set(dbutil.list_dbs("")) == before
+
+
+def test_fg63_repair_that_empties_the_table_is_refused(scratch):
+    # RD-07: a repair may change at most as many rows as the violation query returns
+    query = "select rental_id from public.rental where return_date < rental_date order by 1"
+    with dbutil.connect(scratch) as c:
+        c.execute("update public.rental set return_date = rental_date - interval '1 day' where rental_id = 1")
+        c.commit()
+    c = dbutil.connect(scratch)
+    try:
+        sqlguard.begin_outer_tx(c)
+        for repair in ("delete from public.payment; delete from public.rental", "delete from public.payment"):
+            with pytest.raises(sqlguard.GuardError, match="repair"):
+                with c.transaction():
+                    sqlguard.negative_control_repaired(c, query, "update public.rental set return_date = rental_date "
+                                                       "- interval '1 day' where rental_id = %s", (2,), repair=repair)
+    finally:
+        c.rollback()
+        c.close()
+
+
+SWALLOW = '''import pytest
+
+pytestmark = pytest.mark.feature("f1")
+BREAK = "update public.rental set return_date = rental_date - interval '1 day' where rental_id = 1"
+MUTATE = "update public.rental set return_date = rental_date - interval '1 day' where rental_id = %s"
+REPAIR = "update public.rental set return_date = rental_date where return_date < rental_date"
+
+
+@pytest.mark.tc("TC-001")
+@pytest.mark.invariant("INV-01")
+def test_caught(pagila, neg):
+    pagila.execute(BREAK)
+    with pytest.raises(Exception, match="violation query"):
+        neg(pagila, "INV-01", MUTATE, (2,), repair=REPAIR)
+
+
+@pytest.mark.tc("TC-002")
+@pytest.mark.invariant("INV-01")
+def test_try(pagila, neg):
+    pagila.execute(BREAK)
+    try:
+        neg(pagila, "INV-01", MUTATE, (2,), repair=REPAIR)
+    except AssertionError:
+        pass
+
+
+@pytest.mark.tc("TC-003")
+@pytest.mark.invariant("INV-01")
+def test_control_clean(pagila, neg):
+    assert neg(pagila, "INV-01", MUTATE, (2,), repair=REPAIR)
+'''
+
+
+def test_fg67_test_that_catches_the_violation_of_a_repaired_control_still_fails(scratch, tmp_path):
+    # RD-01: the run record and pytest both say failed, whatever the test does with InvariantViolated
+    import json
+    import shutil
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    (tmp_path / "tests").mkdir()
+    shutil.copy(root / "tests" / "conftest.py", tmp_path / "tests" / "conftest.py")
+    shutil.copy(root / "pyproject.toml", tmp_path / "pyproject.toml")
+    (tmp_path / "tests" / "test_swallow.py").write_text(SWALLOW, encoding="utf-8")
+    cb = tmp_path / "qa-runs" / "f1"
+    cb.mkdir(parents=True)
+    (cb / "casebook.md").write_text("## INV-01. Trả trước thuê\n\n```sql\nselect rental_id from public.rental "
+                                    "where return_date < rental_date\n```\n", encoding="utf-8")
+    out = tmp_path / "r.json"
+    env = {**os.environ, "QA_RESULTS_FILE": str(out), "QA_RUN_DB_PAGILA": scratch, "PYTHONDONTWRITEBYTECODE": "1",
+           "PYTHONPATH": os.pathsep.join([str(root / "scripts"), str(root / "db")])}
+    r = subprocess.run([sys.executable, "-m", "pytest", "tests", "-p", "lib.pytest_record", "-q", "--rootdir",
+                        str(tmp_path)], cwd=tmp_path, env=env, capture_output=True, text=True)
+    res = {t["nodeid"].split("::")[-1]: t for t in json.loads(out.read_text(encoding="utf-8"))["tests"]}
+    assert r.returncode == 1, r.stdout[-2000:]
+    assert res["test_caught"]["outcome"] == "failed" and res["test_try"]["outcome"] == "failed"
+    assert "InvariantViolated" in (res["test_caught"]["exc"] or "")
+    assert res["test_control_clean"]["outcome"] == "passed"
+    rec = res["test_caught"]["properties"]["negative_control"][0]
+    assert rec["repaired"] >= 1 and rec["before"] == rec["repaired"] and rec["repair_rows"] == rec["repaired"]
+
+
+def _repro_project(tmp_path, sql):
+    import shutil
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    (tmp_path / "db").mkdir()
+    shutil.copy(root / "db" / "snapshots.json", tmp_path / "db" / "snapshots.json")
+    shutil.copy(root / "docker-compose.yml", tmp_path / "docker-compose.yml")
+    bug = tmp_path / "qa-runs" / "f" / "evidence" / "bugs" / "BUG-01"
+    bug.mkdir(parents=True)
+    (bug / "repro.sql").write_text(sql, encoding="utf-8", newline="\n")
+    return bug
+
+
+LEAK = "\\getenv p PGPASSWORD\n\\echo :p\n\\! id -un\n\\connect postgres\nselect 1;\n"
+
+
+def test_fg68_repro_with_psql_meta_commands_stops_before_any_database_work(tmp_path):
+    # RD-02: psql meta-commands: a shell in the container, the password from the environment, another database
+    import repro
+    bug = _repro_project(tmp_path, LEAK)
+    before = set(dbutil.list_dbs(""))
+    assert repro.main(["f", "BUG-01", "--dataset=pagila"], root=tmp_path) == 2
+    assert not (bug / "repro-output.txt").exists() and set(dbutil.list_dbs("")) == before
+
+
+def test_fg68_repro_runs_as_an_unprivileged_user_and_hides_passwords(tmp_path):
+    import repro
+    pw = os.environ["QA_DB_TEST_PASSWORD"]
+    bug = _repro_project(tmp_path, "\\set ON_ERROR_STOP on\nselect current_user as role, '" + pw + "' as typed;\n")
+    assert repro.main(["f", "BUG-01", "--dataset=pagila"], root=tmp_path) == 0
+    text = (bug / "repro-output.txt").read_text(encoding="utf-8")
+    assert pw not in text and "***" in text and "qa_test" in text

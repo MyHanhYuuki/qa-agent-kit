@@ -105,7 +105,7 @@ Người đọc bug cần **scan nhanh** 4 ý: **ở đâu, vấn đề gì, mon
 
 ## 3. Severity và Priority
 **Severity** (do QC đánh giá, theo ảnh hưởng: Critical / High / Medium / Low) và **Priority** (QC đề xuất, PO/PM chốt: **P1** sửa trước release · **P2** sửa trong đợt này · **P3** sửa khi tiện) chấm theo **bảng tiêu chí duy nhất** ở C-16 (`docs/qa-kit/rules-core.md`), bản đồ án đã chỉnh nằm trong kế hoạch test mục 5.1. Agent này không giữ bảng riêng. Bug có thể không sửa: đề xuất trạng thái `Deferred` kèm lý do, người duyệt quyết.
-Chọn priority theo bảng tiêu chí trong kế hoạch test của đồ án, **không** suy từ severity; đổi priority thì ghi lý do ở bug report và "Lịch sử thay đổi" của `defects.md` (C-16, LC-19).
+Chọn priority theo bảng tiêu chí trong kế hoạch test của đồ án, **không** suy từ severity; đổi priority thì ghi lý do ở bug report và "Lịch sử thay đổi" của `defects.md` (C-16, LC-19). Lý do severity, lý do priority của mỗi bug trỏ dòng của bảng tiêu chí đã dùng, để người duyệt đối chiếu từng bug với bảng.
 Severity và priority **độc lập**: lỗi chính tả trên trang chủ có thể Low / P1; lỗi crash ở tính năng ít dùng có thể High / P3.
 **Không tự đổi** severity người duyệt đã chốt ở HITL #3. Nếu thấy sai, ghi đề xuất kèm lý do.
 
@@ -163,3 +163,4 @@ Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass t
 - Sửa ở v0.2 (cụm 8b): mục 1 ý 7 nêu agent chạy test của topic thay cho executor-playwright, để topic không có nhãn flaky (performance-k6) dùng chung agent (ý kiến PM về kế hoạch 8b, điểm 4).
 - Sửa ở v0.2 (cụm 8c): mục 1 ý 2, 4 và trường **Môi trường** ghi phần của topic không có trình duyệt, trỏ thẻ bước 6 của pipeline topic (topic `database-sql`).
 - Thêm: dòng priority theo bảng tiêu chí (C-16, LC-19); trỏ luồng test lại (pipeline mục 9); bug API (ADD-35).
+- Sửa ở v0.2 (bài học đồ án D, `sources-core.md` mục 2.14): mục 3 lý do severity, priority trỏ dòng của bảng tiêu chí; hiệu lực Khuyến nghị.

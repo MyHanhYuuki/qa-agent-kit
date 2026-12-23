@@ -272,7 +272,7 @@ Biên bản review bước <bước> của feature <feature>.
 ## Việc cần làm trước khi sang bước sau (xếp theo mức độ)
 ```
 Mỗi mục A–E là bảng: `# | Vấn đề | Bằng chứng | Mức | Đề xuất`.
-Kết luận Đạt / Cần sửa / Phải làm lại chọn theo bảng tiêu chí ở `docs/qa-kit/pipeline-principles-core.md` mục 4.2, ghi một câu lý do ngay dưới nhãn mở đầu.
+Kết luận Đạt / Cần sửa / Phải làm lại chọn theo bảng tiêu chí ở `docs/qa-kit/pipeline-principles-core.md` mục 4.2, ghi một câu lý do ngay dưới nhãn mở đầu; không có kết luận thứ tư (vd "Đạt có điều kiện"): còn Lớn thì kết luận là Cần sửa.
 Mức: **Nghiêm trọng** (làm hỏng các bước sau) · **Lớn** (nên sửa trước khi đi tiếp) · **Nhỏ** (sửa sau được) · **Nghi ngờ** (chưa kiểm chứng, mức thật chưa biết: ghi lý do và cách kiểm). Severity của bug (Critical / High / Medium / Low) là thang khác. Nghĩa và ví dụ từng mức: `docs/qa-kit/pipeline-principles-core.md` mục 4.2.
 Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 thêm mục `## Kiểm lại lượt 2`, orchestrator tự kiểm thêm `## Orchestrator tự kiểm`. Khi orchestrator gộp lượt 2 của bước trước vào lần soát này, biên bản thêm mục `## Kiểm lại lượt 2 của <bước trước>`: soát phần đã sửa theo bảng "Xử lý sau review" của biên bản bước trước, ghi mức như lượt 2; còn Nghiêm trọng hay Lớn thì ghi rõ file đã qua cổng nào bị đổi để mở lại cổng đó (`docs/qa-kit/pipeline-principles-core.md` mục 4.4).
 
@@ -290,3 +290,4 @@ Bên sửa điền bảng "Xử lý sau review" cuối file (C-24); lượt 2 th
 - Sửa ở v0.2 (cụm 8-0): `tools:` bỏ công cụ MCP, ghép lúc copy theo `mcp-<topic>.md` mục 3 (CK-KICKOFF-21); họ CK-SG, CK-EXEC, CK-HEAL, CK-API và lệnh riêng của ý 12, 13 chuyển nguyên văn sang `checklist-web-api-playwright.md`, mã giữ nguyên (hướng dẫn PM v0.2 mục 3.7; G-13 của bản gộp hướng dẫn v0.2); họ mới CK-INT (quyết định chủ kit 30).
 - Mục 8: thay bảng L1 – L21 bằng lời dẫn tới file bài học của kit (hướng dẫn hợp nhất v0.1 của PM mục 4.2; L `MyHanhThem/README.md`: mục 8 để trống cho từng dự án).
 - CK-FINAL-05, 06: bài học 15, 16, 18 của đồ án đầu tiên dựng từ kit (nguồn W, `docs/qa-kit/sources-core.md` mục 2.8); mã mới lấy số trống tiếp theo của họ.
+- Sửa ở v0.2 (bài học đồ án D, `sources-core.md` mục 2.14): mục 7 không có kết luận thứ tư; hiệu lực Khuyến nghị.

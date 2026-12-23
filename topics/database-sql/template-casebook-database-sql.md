@@ -15,6 +15,10 @@ Khung `qa-runs/<feature>/casebook.md`: mỗi bất biến một mục gồm ngu�
 - Truy vấn kỳ vọng độc lập (khối thứ hai) dùng tham số `%s` khi test gọi bằng `q.oracle`.
 - Truy vấn kỳ vọng độc lập đi đường khác đối tượng đang test (DB-19); không cần khi kỳ vọng là "0 dòng vi phạm" và truy vấn vi phạm chỉ đọc bảng gốc.
 - Đối chứng âm chạy bằng `neg(conn, "INV-nn", câu phá, tham số)` trong giao dịch của test, rollback savepoint; phải thử cả miền dữ liệu gốc không có (DB-03).
+- Bản chụp đã vi phạm bất biến: thêm câu sửa tạm `neg(…, repair=<câu sửa>)`. Fixture chạy đối chứng trên dữ liệu đã sửa trong savepoint, ghi bản ghi, rollback, rồi báo vi phạm của dữ liệu gốc (test đỏ, nhãn `data-issue` hay `real-bug`). Câu sửa ghi ở hàng "Sửa tạm" của bảng đối chứng (LDB-04).
+- Câu sửa là một lệnh `UPDATE`, `DELETE` hay `INSERT` chỉ trên dòng vi phạm: số dòng đổi không vượt số dòng truy vấn vi phạm trả về. Không gọi `neg` trong `try` hay `pytest.raises`: test vẫn đỏ, `check_sql.py` từ chối.
+- Bất biến do ràng buộc của CSDL bảo đảm (khoá ngoại, `CHECK`, `UNIQUE`): vai test không chèn được dòng vi phạm, nên không có câu phá. Kiểm ràng buộc thay cho đối chứng âm: thao tác vi phạm bị từ chối đúng SQLSTATE, đọc lại không có dòng ghi (DB-03, LDB-05).
+- Điều kiện tham chiếu nhiều bảng: viết `LEFT JOIN … WHERE <khoá chính> IS NULL` tới khoá chính, không nối nhiều `NOT EXISTS` bằng `OR`. Trên bảng phân vùng, dạng `OR NOT EXISTS` có thể chậm hàng chục lần (LDB-06).
 
 ## Khung
 
@@ -48,6 +52,7 @@ Truy vấn kỳ vọng độc lập (khi kỳ vọng là một giá trị):
 
 | Bước | Thao tác | Mong đợi |
 |---|---|---|
+| Sửa tạm | <chỉ khi bản chụp đã vi phạm: câu sửa trong savepoint, tham số `repair=`> | 0 dòng sau câu sửa |
 | 1 | Chạy truy vấn vi phạm trên dữ liệu | 0 dòng |
 | 2 | <câu phá: tạo dòng vi phạm, giá trị ngoài miền dữ liệu gốc>, chạy lại truy vấn | Trả đúng dòng của câu phá |
 | 3 | Rollback savepoint, chạy lại truy vấn | 0 dòng; baseline không đổi |
@@ -68,4 +73,5 @@ Ví dụ một mục đã điền cho bộ dữ liệu Chinook `v1.4.5`; số d�
 ## Nguồn
 
 - Khung: hướng dẫn PM v0.2 mục 2.3 (e) (oracle, đối soát), hướng dẫn QA v0.2 mục 5.2.1, 5.2.5 (bản lưu ở `reviews/`, chỉ ở kit); ý sổ truy vấn đối soát lấy từ tài liệu tham khảo cùng chủ đề, viết lại bằng lời của kit (quyết định chủ kit 4).
+- Sửa tạm khi bản chụp đã vi phạm, kiểm ràng buộc thay đối chứng âm, dạng `LEFT JOIN`: bài học đồ án D ([sources-core.md](sources-core.md) mục 2.14), hiệu lực Khuyến nghị.
 - Số liệu Chinook: đếm trên file `Chinook_PostgreSql.sql` v1.4.5 và kiểm lại sau khi nạp ở lần thử môi trường 2026-12-23 ([sources-core.md](sources-core.md) mục 2.13).
