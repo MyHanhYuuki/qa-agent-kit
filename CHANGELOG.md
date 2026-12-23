@@ -422,7 +422,7 @@ Lượt soát duy nhất của đợt bài học đồ án H (project-manager v�
 - `pipeline-principles-core.md` mục 4.4: lượt 2 gộp còn Nghiêm trọng hay Lớn thì sửa, file đã qua cổng bị đổi thì cổng mở lại dạng "bổ sung n"; agent `qa-reviewer` biết mục `## Kiểm lại lượt 2 của <bước trước>` (RH-06).
 - Ngày tiêu đề của đợt bài học H, ý **Chạy thử** trích lần chạy thật của lượt soát (RH-07).
 
-### Cụm 8c: topic database-sql (2026-12-24)
+### Cụm 8c: topic database-sql (2026-12-23)
 
 Topic kiểm thử cơ sở dữ liệu quan hệ bằng Python 3.12 + pytest + psycopg 3 trên PostgreSQL 18.7 (ảnh pgvector ghim digest) chạy cục bộ; dữ liệu mẫu Pagila (PostgreSQL License) và Chinook (MIT) tải theo URL ghim + SHA-256, không đóng gói. Topic tự đủ, không có topic nền. Kiểm nguồn chính thức (nguồn O ở `core/sources-core.md` mục 2.13) và thử môi trường trước khi viết; danh sách "cách một lần chạy báo đạt sai" viết thành test đỏ trước code. Lượt soát PM + QA và vòng sửa ghi ở mục sau.
 
@@ -465,24 +465,6 @@ Lượt soát duy nhất của topic `database-sql` (project-manager và qa-revi
 - `run_tests.py`: môi trường của pytest không có mật khẩu quản trị, migration qua cổng riêng; nhãn cổng dạng `YYYY-MM-DD, <người duyệt>`; `requirement/requirement.md` phải commit; CI đặt mật khẩu ngẫu nhiên, nháp mọi feature, so `rtm.md` sinh lại (R8C-05, 11, 14).
 - DB-02, DB-03, DB-06, DB-11, DB-14, DB-17, DB-18, DB-20, glossary, sơ đồ 2.3, CK-DB-05, CK-DB-16, khung casebook, phiếu setup-env, agent `executor-sql`, `script-gen-sql`, lệnh điều phối: một mô hình ba lớp `snapshot` / `transaction` / `disposable`, người nạp bản chụp là orchestrator, lệnh theo code (R8C-07 → 13).
 
-### Vòng sửa sau soát bài học D (2026-12-23)
-
-Lượt soát duy nhất của đợt bài học đồ án D (project-manager và qa-reviewer; RD-01 → RD-12: Nghiêm trọng 0, Lớn 5, Nhỏ 7) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8c-d.md`, bảng "Xử lý sau review".
-
-- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 239 (+1 biên bản soát); mã quy tắc, bài học, checklist, BACKLOG không đổi
-- **Chạy thử**: test đỏ trước khi sửa code (64 hỏng); code mẫu 281 test đơn vị pass, 1 bỏ qua khi chưa có CSDL; bản copy mới `kickoff-copy.mjs --topic=database-sql` (96 file), venv Python 3.12.10, `pip install --require-hashes`. CSDL thật (Docker context `default`, `127.0.0.1:55432`): nạp Pagila, Chinook khớp bản ghim; `QA_REQUIRE_DB=1` 301 pass (gồm FG-63, FG-66 → FG-68); nháp `example` `passed` 7/7, `compare_draft.py` khớp; ca đỏ của lượt soát trên CSDL đều đỏ; `repro.py` thật 2 lần, `22012`, không mật khẩu ở đầu ra; dọn `compose down -v --remove-orphans`
-- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--project=<bản copy mới>` 0 Lỗi, 0 Cảnh báo
-
-**Sửa**
-
-- Đối chứng trên dữ liệu sửa tạm: test bắt `InvariantViolated` vẫn đỏ (plugin `lib/pytest_record.py`), RTM ghi `Failed` khi `repaired` khác 0, `check_sql.py` SQL-3 từ chối `neg` trong `try`, `pytest.raises`, `suppress`; FG-67 (RD-01).
-- Câu sửa tạm: một lệnh DML, số dòng đổi không vượt số dòng vi phạm; bản ghi `before` bằng số vi phạm, thêm `repair_rows` (RD-07).
-- `repro.py`: danh sách lệnh psql cho phép, `docker exec -u 65534`, `POSTGRES_PASSWORD` rỗng, môi trường lọc, mật khẩu che ở `repro-output.txt`; FG-68 (RD-02).
-- `lib/gates.py`: bảng dưới `## Cổng ủy quyền` (ngoài chú thích, khối code), ngày không sau hôm nay, agent của dòng khớp nhãn, chữ phủ định ở cả nhãn; dạng gộp HITL #0 của khuôn core (RD-03, RD-08).
-- `compare_draft.py`: chỗ hỏng là khung của file test, loại lỗi, số dòng vi phạm, số đếm của `neg` (bản ghi thêm `where`, `exc`, `crash`); nháp mới nhất hỏng hay của code khác thì mã 1 (RD-04, RD-05).
-- `check_docs.py` luật 9 đúng ba chữ, cả `Kết luận lượt n` (RD-06); RTM gắn bug không trỏ TC vào dòng AC và cảnh báo (RD-09); CI chạy được khi `qa-runs/` chưa có feature (RD-10).
-- Tooling mục 3, 4, 5 và bảng xanh giả, khung sổ truy vấn, pipeline bước 6 và mục 12, README code mẫu ghi các hành vi trên; số nhận của đợt bài học D (RD-11).
-
 ### Cụm 8c: bài học đồ án D (2026-12-23)
 
 Đưa về kit bài học của đồ án cơ sở dữ liệu đầu tiên dựng từ kit (nguồn D mới, `core/sources-core.md` mục 1, 2.14; đồ án `qa-database-sql-by-template`, kit `v0.2.0-dev+37c4203`, chạy `[0a]` → `[9]` một feature trên Pagila, 25 TC, 7 bug). Quyết định từng bài học: 14 nhận, 3 nhận một phần (D2, D16, D17), phần còn lại hoãn ở BL-70 → BL-73. Bài học riêng topic vào `database-sql`; hai bài học về agent chung (kết luận của qa-reviewer, lý do severity / priority) chỉ thêm một câu, máy kiểm chung hoãn. Phần thêm có hiệu lực Khuyến nghị. Lượt soát và vòng sửa: mục "Vòng sửa sau soát bài học D".
@@ -505,6 +487,24 @@ Lượt soát duy nhất của đợt bài học đồ án D (project-manager v�
 - Test migration mẫu chỉ gọi phiên bản 1; tooling mục 6: giữ bộ mẫu làm smoke, gỡ cả ba phần cùng lúc.
 - DB-03 (bản chụp đã vi phạm, bất biến do ràng buộc bảo đảm); khung sổ truy vấn (hàng "Sửa tạm", mẹo `LEFT JOIN`); pipeline bước 6, 7, mục 5.2 (code xong trước lần chính thức), 6.1, 12 (CI so lần chính thức, thứ tự commit); tooling mục 2 → 6 (ghi file LF trên Windows); README của topic (thứ tự viết `intake.md` khi lời giao việc đã định đích), README code mẫu.
 - Lệnh `qa-orchestrator-database-sql.md` luật 3, agent `executor-sql` (dạng ủy quyền, code xong trước lần chính thức), `qa-reviewer` (không có kết luận thứ tư), `bug-reporter` (lý do severity, priority trỏ dòng của bảng tiêu chí).
+
+### Vòng sửa sau soát bài học D (2026-12-23)
+
+Lượt soát duy nhất của đợt bài học đồ án D (project-manager và qa-reviewer; RD-01 → RD-12: Nghiêm trọng 0, Lớn 5, Nhỏ 7) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8c-d.md`, bảng "Xử lý sau review".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 239 (+1 biên bản soát); mã quy tắc, bài học, checklist, BACKLOG không đổi
+- **Chạy thử**: test đỏ trước khi sửa code (64 hỏng); code mẫu 281 test đơn vị pass, 1 bỏ qua khi chưa có CSDL; bản copy mới `kickoff-copy.mjs --topic=database-sql` (96 file), venv Python 3.12.10, `pip install --require-hashes`. CSDL thật (Docker context `default`, `127.0.0.1:55432`): nạp Pagila, Chinook khớp bản ghim; `QA_REQUIRE_DB=1` 301 pass (gồm FG-63, FG-66 → FG-68); nháp `example` `passed` 7/7, `compare_draft.py` khớp; ca đỏ của lượt soát trên CSDL đều đỏ; `repro.py` thật 2 lần, `22012`, không mật khẩu ở đầu ra; dọn `compose down -v --remove-orphans`
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--project=<bản copy mới>` 0 Lỗi, 0 Cảnh báo
+
+**Sửa**
+
+- Đối chứng trên dữ liệu sửa tạm: test bắt `InvariantViolated` vẫn đỏ (plugin `lib/pytest_record.py`), RTM ghi `Failed` khi `repaired` khác 0, `check_sql.py` SQL-3 từ chối `neg` trong `try`, `pytest.raises`, `suppress`; FG-67 (RD-01).
+- Câu sửa tạm: một lệnh DML, số dòng đổi không vượt số dòng vi phạm; bản ghi `before` bằng số vi phạm, thêm `repair_rows` (RD-07).
+- `repro.py`: danh sách lệnh psql cho phép, `docker exec -u 65534`, `POSTGRES_PASSWORD` rỗng, môi trường lọc, mật khẩu che ở `repro-output.txt`; FG-68 (RD-02).
+- `lib/gates.py`: bảng dưới `## Cổng ủy quyền` (ngoài chú thích, khối code), ngày không sau hôm nay, agent của dòng khớp nhãn, chữ phủ định ở cả nhãn; dạng gộp HITL #0 của khuôn core (RD-03, RD-08).
+- `compare_draft.py`: chỗ hỏng là khung của file test, loại lỗi, số dòng vi phạm, số đếm của `neg` (bản ghi thêm `where`, `exc`, `crash`); nháp mới nhất hỏng hay của code khác thì mã 1 (RD-04, RD-05).
+- `check_docs.py` luật 9 đúng ba chữ, cả `Kết luận lượt n` (RD-06); RTM gắn bug không trỏ TC vào dòng AC và cảnh báo (RD-09); CI chạy được khi `qa-runs/` chưa có feature (RD-10).
+- Tooling mục 3, 4, 5 và bảng xanh giả, khung sổ truy vấn, pipeline bước 6 và mục 12, README code mẫu ghi các hành vi trên; số nhận của đợt bài học D (RD-11).
 
 ## v0.1.0 (2026-12-13)
 
