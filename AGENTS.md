@@ -5,7 +5,7 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 - **Kit gồm**: agent, lệnh `/qa-orchestrator` theo topic, tài liệu core và topic
 - **Topic có sẵn**: `web-api-playwright` (web, API), `security-web-api` (bảo mật), `performance-k6` (hiệu năng), `database-sql` (CSDL)
 - **Người dùng đưa**: yêu cầu test, URL, tài liệu, lưu ý
-- **Phiên bản**: v0.1.0; v0.2.0 đang làm
+- **Phiên bản**: v0.2.0
 - **Chỉ ở kit**: file này không copy sang đồ án
 
 ## 1. Đọc theo thứ tự

@@ -7,7 +7,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 - **Số liệu**: đếm bằng `node tools/check-kit.mjs --stats` (K8 so bảng)
 - **Việc để sau**: [BACKLOG.md](BACKLOG.md)
 
-## v0.2.0 (đang làm)
+## v0.2.0 (2026-12-24)
 
 Đợt topic v0.2: `security-web-api`, `performance-k6`, `database-sql`; `mobile-appium` dời sang bản tương lai (quyết định chủ kit 43); không làm topic `ai-chatbot-llm`, chatbot đã chạy ở dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) (quyết định chủ kit 44), cả hai ngày 2026-12-24. Một tag `kit-v0.2.0` khi đủ 3 topic; mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>` (quyết định chủ kit 28).
 
