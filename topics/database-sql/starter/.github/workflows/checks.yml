@@ -1,8 +1,11 @@
 # Checks of a database project on its own PostgreSQL service (the database belongs to the project, not to another
-# system): packages with hashes, unit tests, checkers, sample data loaded from the pinned URLs, database guards, and a
-# draft run of the example feature (tooling-database-sql.md section 4). Official runs happen locally after the gates.
-# The service image is pinned by digest. It trusts connections (POSTGRES_HOST_AUTH_METHOD=trust) because it lives only
-# for this job on the runner; the password variables below are placeholders the scripts require, not secrets.
+# system): packages with hashes, unit tests, checkers, sample data loaded from the pinned URLs, database guards, a draft
+# run of every feature of qa-runs/, and the RTM of every feature with official results built again and compared with
+# the committed rtm.md (tooling-database-sql.md section 4). Official runs happen locally after the human gates: CI has
+# no gate approval and no committed-state check of its own, so a CI run is a draft and never enters the RTM.
+# The service image is pinned by digest. It starts with POSTGRES_HOST_AUTH_METHOD=trust (no password to store); the
+# first step sets random passwords for postgres and switches TCP connections to scram-sha-256, so a test cannot open a
+# superuser connection without the password, which run_tests.py never hands to pytest (as on a local machine).
 name: checks
 
 on:
@@ -33,8 +36,6 @@ jobs:
     env:
       QA_DB_HOST: 127.0.0.1
       QA_DB_PORT: "55432"
-      QA_DB_ADMIN_PASSWORD: ci-trust
-      QA_DB_TEST_PASSWORD: ci-trust
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,9 +44,21 @@ jobs:
           python-version: "3.12"
       - name: Cài gói (có hash)
         run: python -m pip install --require-hashes -r requirements-lock.txt
-      - name: Container của CSDL
-        # psql of db/load_snapshot.py runs inside the service container (docker exec), as with docker-compose.yml locally
-        run: echo "QA_DB_CONTAINER=${{ job.services.postgres.id }}" >> "$GITHUB_ENV"
+      - name: Container của CSDL, mật khẩu ngẫu nhiên
+        # psql of db/load_snapshot.py runs inside the service container (docker exec, local socket, still trusted)
+        env:
+          CID: ${{ job.services.postgres.id }}
+        run: |
+          admin="$(openssl rand -hex 24)"; test="$(openssl rand -hex 24)"
+          echo "::add-mask::$admin"; echo "::add-mask::$test"
+          docker exec "$CID" psql -X -q -v ON_ERROR_STOP=1 -U postgres -c "alter role postgres password '$admin'"
+          docker exec "$CID" sh -c 'sed -i -E "s/^(host.*)trust$/\1scram-sha-256/" "$PGDATA/pg_hba.conf"'
+          docker exec "$CID" psql -X -q -v ON_ERROR_STOP=1 -U postgres -c "select pg_reload_conf()"
+          {
+            echo "QA_DB_CONTAINER=$CID"
+            echo "QA_DB_ADMIN_PASSWORD=$admin"
+            echo "QA_DB_TEST_PASSWORD=$test"
+          } >> "$GITHUB_ENV"
       - id: sql
         name: check_sql
         run: python scripts/check_sql.py
@@ -62,8 +75,23 @@ jobs:
         run: QA_REQUIRE_DB=1 python -m pytest tests/unit
       - id: draft
         if: always() && steps.load.conclusion == 'success'
-        name: Lần chạy nháp của feature mẫu
-        run: python scripts/run_tests.py example --draft
+        name: Lần chạy nháp của mọi feature
+        run: |
+          rc=0
+          for d in qa-runs/*/; do
+            f="$(basename "$d")"
+            python scripts/run_tests.py "$f" --draft || rc=1
+          done
+          exit $rc
+      - id: rtm
+        if: always()
+        name: RTM sinh lại bằng bản đã commit
+        run: |
+          for d in qa-runs/*/; do
+            if [ -d "$d/run-results" ]; then python scripts/build_rtm.py "$(basename "$d")"; fi
+          done
+          git status --porcelain -- qa-runs
+          test -z "$(git status --porcelain -- qa-runs)"
       - name: Tóm tắt
         if: always()
         run: |
@@ -74,7 +102,8 @@ jobs:
             echo "| check_docs | ${{ steps.docs.outcome }} |"
             echo "| nạp bản chụp | ${{ steps.load.outcome }} |"
             echo "| test đơn vị | ${{ steps.unit.outcome }} |"
-            echo "| lần chạy nháp example | ${{ steps.draft.outcome }} |"
+            echo "| lần chạy nháp mọi feature | ${{ steps.draft.outcome }} |"
+            echo "| RTM khớp bản commit | ${{ steps.rtm.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

@@ -1,9 +1,11 @@
 """Human gates of a feature and committed run files: checked by run_tests.py --official and check_docs.py (rule 6)."""
 import re
 import subprocess
+from datetime import date
 from pathlib import Path
 
-# (file of qa-runs/<feature>/, label): filled = has a value and no <…> placeholder left.
+# (file of qa-runs/<feature>/, label). Filled = the value is "YYYY-MM-DD, <approver>" (a real date, a name or role), no
+# <…> placeholder and no word saying it is not approved (chưa, không duyệt, TBD …).
 GATES = (
     ("intake.md", "Chốt HITL #0"),
     ("q-and-a.md", "Chốt HITL #1"),
@@ -20,13 +22,26 @@ def label_line(path, name):
     return None
 
 
+APPROVAL = re.compile(r"^(\d{4}-\d{2}-\d{2})\s*,\s*(\S.*)$")
+NOT_APPROVED = re.compile(r"chưa|không|từ chối|tbd|todo|pending|\?", re.I)
+
+
 def filled(line):
-    return bool(line) and not re.search(r"<[^>]*>|:\s*$", line)
+    if not line or re.search(r"<[^>]*>", line):
+        return False
+    m = APPROVAL.match(line.split(":", 1)[1].strip()) if ":" in line else None
+    if not m or NOT_APPROVED.search(m.group(2)):
+        return False
+    try:
+        date.fromisoformat(m.group(1))
+    except ValueError:
+        return False
+    return True
 
 
 def gate_issues(root, feature):
     base = Path(root) / "qa-runs" / feature
-    return [f"qa-runs/{feature}/{f}: thiếu nhãn \"- **{name}**:\" đã điền (ngày, người duyệt)"
+    return [f"qa-runs/{feature}/{f}: thiếu nhãn \"- **{name}**:\" đã điền dạng YYYY-MM-DD, người duyệt"
             for f, name in GATES if not filled(label_line(base / f, name))]
 
 

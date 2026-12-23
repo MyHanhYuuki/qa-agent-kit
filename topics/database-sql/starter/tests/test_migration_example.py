@@ -1,27 +1,17 @@
 """Example: migration 001 up, down, up on a disposable database (feature example, AC-5).
 
-The migration runs through scripts/migrate.py, the documented migration role (owner of the sample objects); the test
-itself connects only as the test role to check the result.
+The migration runs through the migrate fixture: run_tests.py runs scripts/migrate.py as the migration role (owner of
+the sample objects) on the disposable database; the pytest process has no password of that role. The test connects
+only as the test role to check the result.
 
 Explicit rule for last_update: the backfill UPDATE of 001 fires the trigger last_updated, so every row of rental gets a
 new last_update and down cannot give the old values back. "Down leaves no trace" is therefore checked on every column
 except last_update, and the test asserts that last_update is the only difference (all rows changed, nothing else)."""
-import subprocess
-import sys
-from pathlib import Path
-
 import pytest
 
 from lib import dbutil
 
 pytestmark = pytest.mark.feature("example")
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def migrate(direction, db):
-    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrate.py"), direction, f"--db={db}"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=ROOT)
-    assert p.returncode == 0, p.stdout + p.stderr
 
 
 def state(db):
@@ -41,7 +31,7 @@ def state(db):
 
 
 @pytest.mark.tc("TC-007")
-def test_migration_up_down_up(disposable):
+def test_migration_up_down_up(disposable, migrate):
     db = disposable("pagila")
     before = state(db)
     migrate("up", db)

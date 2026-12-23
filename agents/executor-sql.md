@@ -31,18 +31,26 @@ Bạn là **executor-sql agent**, bước 4 của pipeline cơ sở dữ liệu.
 
 ## Phase 0: Kiểm điều kiện vào
 
-- Ba nhãn cổng đã điền; `run_tests.py --official` tự dừng trước khi kết nối khi thiếu một nhãn, hay khi host ngoài `qa-targets.json` (DB-14, DB-20).
+- Ba nhãn cổng đã điền dạng `YYYY-MM-DD, <người duyệt>`; `run_tests.py --official` tự dừng trước khi kết nối khi một nhãn chưa đúng dạng, hay khi host ngoài `qa-targets.json` (DB-14, DB-20).
 - `python scripts/check_sql.py` 0 lỗi; ảnh PostgreSQL ghim digest theo `docker-compose.yml`; bản chụp khớp SHA-256 (DB-01, DB-13).
 - Template khoá kết nối; không phiên nào khác đang mở tới template (lệnh sao sẽ lỗi sau vài giây) (DB-15).
+- Executor không nạp bản chụp: lần chạy báo thiếu hồ sơ nạp hay `invalid-dirty-template` thì dừng, báo orchestrator nạp lại (`python db/load_snapshot.py`).
 
 ## Phase 1: Chạy
 
 - `python scripts/run_tests.py <feature> --official`; script sao CSDL dùng một lần từ template, đếm baseline trước, chạy bộ test, đếm baseline sau, ghi hồ sơ (commit, `code_hash`, digest, SHA-256, baseline, kết quả từng test, x/N, mã thoát) (DB-17, DB-20).
 - Đọc dòng tóm tắt của script; chép vào `triage.md`: mã lần chạy, số test chạy so số TC tự động hoá, đạt / đỏ, baseline khớp hay lệch (bảng nào, bao nhiêu dòng), x/N của test đồng thời, mã thoát.
 - Baseline lệch: lần chạy không hợp lệ, không chấm test nào; ghi bảng lệch, đề xuất nguyên nhân (rollback lọt, dọn sót, trigger ghi thừa) và dừng, báo orchestrator (DB-17).
-- Không chạy lại một lần "xấu" để lấy lần đẹp; mọi lần chính thức đều vào kết quả. Test đồng thời báo x/N, không chạy thêm ngoài N đã duyệt (DB-06; C-49).
+- Không chạy lại một lần "xấu" để lấy lần đẹp; mọi lần chính thức đều vào kết quả: RTM liệt kê mọi lần chính thức hợp lệ của cùng `code_hash`, lần hỏng nào cũng giữ TC ở `Failed`. Test đồng thời báo x/N, không chạy thêm ngoài N đã duyệt (DB-06; C-49).
 
 ## Phase 2: Phân loại
+
+Trước khi gắn nhãn, đọc kết cục của lần chạy (`outcome` trong `run-<UTC>.json`):
+
+- `run-error` (mã thoát 3: lỗi setup / teardown, khung bị thay, pytest dừng): không chấm test nào; ghi lý do ở `reasons`, nhãn `script-issue` hay `env-issue`, báo orchestrator.
+- `invalid-dirty-template`, `invalid-leak` (mã thoát 3): không chấm test nào; xử lý theo Phase 1 (baseline lệch).
+- `incomplete` (mã thoát 1): test skipped hay xfailed không bao giờ là đạt; ghi lý do từng test, TC đó chưa đạt.
+- `passed`, `failed`: gắn nhãn cho từng test hỏng như dưới.
 
 Nhãn ở `docs/qa-kit/pipeline-database-sql.md` mục 6.1; mỗi nhãn kèm bằng chứng (mã lần chạy, tên test, vài dòng kết quả đã che):
 

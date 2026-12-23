@@ -2,11 +2,12 @@
 
 Order of the outcome (the first that applies wins):
   run-error               the report cannot be trusted: pytest exit 2-5, no test, collected != reported, error in
-                          setup / teardown, test without TC id, exit code inconsistent with the results
+                          setup / teardown, test without TC id, exit code inconsistent with the results, a framework
+                          fixture defined outside tests/conftest.py or another conftest.py (lib/pytest_record.py)
   invalid-dirty-template  baseline of the fresh copy differs from the row counts pinned in db/snapshots.json, or from
                           the content hash recorded when the template was loaded (test-results/snapshots/)
-  invalid-leak            baseline after the tests differs from before (rows, content, new table), or a disposable
-                          database was left behind
+  invalid-leak            baseline after the tests differs from before (rows, content, new table, catalog of user
+                          objects: schema, function, view, sequence, trigger, owner), or a disposable database was left
   failed                  a test failed (xpassed counts as failed: xfail_strict)
   incomplete              a test was skipped or xfailed: never a pass
   passed                  every test passed and the run is valid
@@ -24,7 +25,8 @@ def run_id(now=None):
 
 
 def counts_of(snapshot):
-    return {k: v["rows"] for k, v in snapshot.items()}
+    """Row count per table; keys starting with # (the catalog entry of dbutil.snapshot) are not tables."""
+    return {k: v["rows"] for k, v in snapshot.items() if not k.startswith("#")}
 
 
 def diff(before, after):
@@ -48,6 +50,7 @@ def evaluate(report, expected_counts, baseline_before, baseline_after, leftover_
             errors.append(f"pytest thu {report.get('collected')} test, báo cáo có {len(tests)}")
         errors += [f"lỗi ở setup / teardown: {t['nodeid']}" for t in tests if t["outcome"] == "error"]
         errors += [f"test không có mã TC: {t['nodeid']}" for t in tests if not t.get("tc")]
+        errors += [f"khung bị thay: {v}" for v in report.get("framework_violations") or []]
         failing = by["failed"] + by["xpassed"]
         if status == 1 and not failing and not by["error"]:
             errors.append("pytest thoát 1 nhưng không test nào hỏng")

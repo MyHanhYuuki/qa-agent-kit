@@ -27,7 +27,7 @@ Họ checklist `CK-DB` mà qa-reviewer đọc sau họ chung khi soát một fea
 
 - [ ] **CK-DB-01** Mỗi bất biến `INV-nn` có câu kiểm được, nguồn đã duyệt, truy vấn trả chỉ dòng vi phạm; kỳ vọng tính độc lập, không gọi chính function, view, câu SQL đang test; bất biến suy từ dữ liệu hiện có ghi là quan sát (DB-03, DB-19; C-09)
 - [ ] **CK-DB-02** Ràng buộc trong phạm vi (khoá chính, `UNIQUE` gồm ca nhiều dòng `NULL`, khoá ngoại, `NOT NULL`, `CHECK`, trigger) có TC; giá trị biên chỉ cho phân vùng có thứ tự (CTFL v4.0.1 mục 4.2.2); trigger có bảng quyết định theo điều kiện (DB-03)
-- [ ] **CK-DB-05** Mỗi truy vấn vi phạm có đối chứng âm đã đỏ trong giao dịch rồi rollback; đối chứng thử cả miền dữ liệu gốc không có; join không bỏ âm thầm dòng cần thấy (DB-03, DB-09)
+- [ ] **CK-DB-05** Mỗi truy vấn vi phạm có đối chứng âm đã đỏ trong giao dịch rồi rollback, chạy qua `neg(conn, "INV-nn", …)` với truy vấn của `casebook.md`; đối chứng thử cả miền dữ liệu gốc không có; join không bỏ âm thầm dòng cần thấy (DB-03, DB-09)
 - [ ] **CK-DB-06** Mọi thao tác bị từ chối và mọi nhánh lỗi giữa giao dịch có bước đọc lại mọi bảng liên quan so mốc trước thao tác (DB-04, DB-05)
 - [ ] **CK-DB-10** Mỗi số liệu có đơn vị; đếm khoá phân biệt khi join; bản ghi thử lại không cộng thêm (DB-09)
 - [ ] **CK-DB-11** Cột chữ tiếng Việt có TC độ dài, có dấu / không dấu, hoa thường, NFC / NFD theo quy ước đã duyệt, hay câu hỏi khi chưa có quy ước (DB-10)
@@ -40,7 +40,7 @@ Họ checklist `CK-DB` mà qa-reviewer đọc sau họ chung khi soát một fea
 - [ ] **CK-DB-04** Test chạy bằng vai không superuser có quyền tối thiểu; nạp, migration bằng vai chủ; function `SECURITY DEFINER` được ghi rõ khi test quyền (DB-02)
 - [ ] **CK-DB-13** Chỉ dữ liệu giả; bằng chứng vài dòng, đã che email, số điện thoại; bản chụp ghi URL ghim, SHA-256, giấy phép ở `db/snapshots.json` và phiếu setup-env; không file dữ liệu tải về nào được commit (DB-12, DB-13)
 - [ ] **CK-DB-15** Bản chụp nạp bằng `ON_ERROR_STOP` có kiểm mã thoát, đã chạy file chuẩn bị, có baseline lúc nạp; template mang `IS_TEMPLATE`, `ALLOW_CONNECTIONS false` (DB-15)
-- [ ] **CK-DB-16** `data-plan.md` chia ba lớp dữ liệu, mỗi TC có `data_layer` và cách cô lập; test phá huỷ có người duyệt và chỉ chạy trên CSDL dùng một lần; luật cho cột đổi theo trigger đã ghi (DB-18, DB-17)
+- [ ] **CK-DB-16** `data-plan.md` chia ba lớp dữ liệu (`snapshot`, `transaction`, `disposable`), mỗi TC có `data_layer` và cách cô lập; test phá huỷ có người duyệt và chỉ chạy trên CSDL dùng một lần; luật cho cột đổi theo trigger đã ghi (DB-18, DB-17)
 
 ## 4. Code test và lần chạy (bước `[3]`, `[4]`, `[7]`)
 

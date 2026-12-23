@@ -70,8 +70,8 @@ Mỗi bước: đọc thẻ bước ở `pipeline-database-sql.md` mục 4, làm
 ## Luật riêng của topic khi điều phối
 
 1. Mọi kết nối (bước 0, truy vấn khám phá ở `[1]`, lần nháp ở `[3]`, `[4]`) chỉ tới host trong `qa-targets.json`; script từ chối thì dừng, đặt `hitl_pending = "HITL #0"` (DB-14).
-2. Truy vấn khám phá ở `[1]` chỉ đọc, bằng vai test, trên CSDL dùng một lần trong giao dịch rollback; không kết nối template (DB-15).
-3. Lần chạy chính thức chỉ bằng `run_tests.py --official`; thiếu nhãn cổng thì script dừng, orchestrator gửi phiếu cổng còn thiếu, không tự điền nhãn (DB-20).
+2. Truy vấn khám phá ở `[1]` chỉ chạy bằng `python scripts/explore.py <dataset> <file.sql>`: CSDL dùng một lần, vai test, chỉ đọc, rollback; không kết nối template, không dùng `psql` trong container (vai `postgres`) (DB-15).
+3. Lần chạy chính thức chỉ bằng `run_tests.py --official`; nhãn cổng thiếu hay sai dạng `YYYY-MM-DD, <người duyệt>` thì script dừng, orchestrator gửi phiếu cổng còn thiếu, không tự điền nhãn (DB-20).
 4. Lần chạy có baseline lệch: không chấm, tạm dừng, xử lý nguyên nhân rồi chạy lần mới; không sửa file kết quả (DB-17).
 5. Mỗi truy vấn vi phạm phải có đối chứng âm đã đỏ ở lần nháp trước lần chính thức; không đạt thì về bước 5 (DB-03).
 6. Phiếu HITL #3 gồm: ứng viên bug (TC, `INV-nn`, mã lần chạy, vài dòng đã che), `data-issue` của bản chụp (chủ dữ liệu quyết), câu hỏi `spec-gap`, đề xuất severity theo C-16 (DB-21).
@@ -83,8 +83,9 @@ Mỗi bước: đọc thẻ bước ở `pipeline-database-sql.md` mục 4, làm
 |---|---|---|
 | Máy kiểm tài liệu, trước mỗi lượt qa-reviewer | `python scripts/check_docs.py` | orchestrator |
 | Máy kiểm SQL, test đơn vị | `python scripts/check_sql.py`, `pytest tests/unit` | agent của bước, orchestrator |
-| Nạp bản chụp vào template | `python db/load_snapshot.py` | orchestrator (bước 0, đổi bản chụp) |
-| Migration | `python scripts/migrate.py up --db=<bản sao>`, `python scripts/migrate.py down --db=<bản sao>` | script-gen-sql (qua test), orchestrator |
+| Nạp bản chụp vào template | `python db/load_snapshot.py` | orchestrator (bước 0, đổi bản chụp, khi executor-sql báo) |
+| Khám phá chỉ đọc | `python scripts/explore.py <dataset> <file.sql>` | test-design, test-impl |
+| Migration | trong test: fixture `migrate`; thử tay: `python scripts/migrate.py up --db=<bản sao>`, `python scripts/migrate.py down --db=<bản sao>` | script-gen-sql, orchestrator |
 | Lần chạy chính thức | `python scripts/run_tests.py <feature> --official` | chỉ executor-sql |
 | Chạy nháp | `python scripts/run_tests.py <feature> --draft` (ra thư mục nháp) | script-gen-sql, qa-reviewer |
 | RTM | `python scripts/build_rtm.py <feature>` | orchestrator |

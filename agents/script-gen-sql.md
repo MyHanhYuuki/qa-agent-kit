@@ -34,7 +34,7 @@ Bạn là **script-gen-sql agent**, bước 3 của pipeline cơ sở dữ liệ
 - `qa-runs/<feature>/test-cases.csv`: TC đã duyệt; cột `object`, `data_layer`, `invariant` (khuôn ở `docs/qa-kit/tooling-database-sql.md` mục 5).
 - `qa-runs/<feature>/data-plan.md`: lớp dữ liệu, cách cô lập, luật cột đổi theo trigger, test phá huỷ đã duyệt.
 - `qa-runs/<feature>/casebook.md`: bất biến `INV-nn`, truy vấn vi phạm, truy vấn kỳ vọng độc lập, đối chứng âm.
-- `tests/`, `scripts/lib/`: code hiện có; đọc trước để dùng lại fixture của `tests/conftest.py` và tiện ích.
+- `tests/`, `scripts/lib/`: code hiện có; đọc trước để dùng lại fixture của `tests/conftest.py` và tiện ích. Không thêm `conftest.py` khác, không định nghĩa lại fixture của khung, không `record_property` (SQL-7).
 
 ## Git: không dùng lệnh làm đổi cây làm việc
 
@@ -46,11 +46,11 @@ Không chạy `git stash`, `git reset`, `git checkout -- <file>`, `git restore`;
 2. Test dùng fixture giao dịch của `tests/conftest.py`: kết nối vai test, giao dịch ngoài đã mở; `with conn.transaction()` trong test chỉ là savepoint; không `commit()` (DB-16; LDB-01).
 3. Test cần commit thật (hai kết nối, migration) dùng fixture CSDL dùng một lần sao từ template; không kết nối vào template (DB-15, DB-16).
 4. SQL tham số hoá bằng `%s` / `%(tên)s`; tên bảng, cột động qua `psycopg.sql.Identifier`; không ghép chuỗi (DB-08).
-5. Kỳ vọng từ số tính tay trên dữ liệu test tạo, hay truy vấn kỳ vọng độc lập của `casebook.md`; không gọi function, view, câu SQL đang test để tính kỳ vọng (DB-19).
-6. Mỗi truy vấn vi phạm có test đối chứng âm: tạo dòng vi phạm trong giao dịch, thấy truy vấn trả đúng dòng đó; thử cả miền dữ liệu gốc không có (DB-03).
+5. Kỳ vọng từ số tính tay trên dữ liệu test tạo, hay truy vấn kỳ vọng độc lập của `casebook.md` chạy bằng `q.oracle`; test mang `sut` gọi đối tượng đang test chỉ qua `q.sut`, SQL viết thẳng hay hằng gán một lần (DB-19; SQL-1).
+6. Mỗi `INV-nn` ở cột `invariant` của TC: marker `invariant` bằng đúng cột đó và một câu `neg(conn, "INV-nn", câu phá, tham số)` ở thân test; truy vấn lấy từ `casebook.md`, test không viết lại; câu phá thử cả miền dữ liệu gốc không có (DB-03; SQL-3).
 7. Thao tác bị từ chối: đọc lại mọi bảng liên quan, so mốc trước thao tác (DB-04, DB-05).
 8. Test đồng thời: hai kết nối thật, mức cô lập và thứ tự thao tác theo TC, `lock_timeout` hay `statement_timeout` ở mỗi phiên, mong đợi cho `40001` / `40P01`; số lần N theo `data-plan.md` (DB-06).
-9. Migration của feature: `db/migrations/NNN_<tên>.up.sql` và `.down.sql`; test chạy lên, xuống, lên lại, so trước / sau theo luật ở `data-plan.md` (DB-07).
+9. Migration của feature: `db/migrations/NNN_<tên>.up.sql` và `.down.sql`; test gọi fixture `migrate("up", db)` trên CSDL dùng một lần, chạy lên, xuống, lên lại, so trước / sau theo luật ở `data-plan.md` (DB-07).
 10. Chạy `pytest tests/unit`, `python scripts/check_sql.py`, `python scripts/check_docs.py`; còn lỗi thì sửa trước khi giao.
 11. Chạy nháp `python scripts/run_tests.py <feature> --draft` (ra thư mục nháp), tối đa 2 lần mỗi TC: mọi đối chứng âm đỏ, test khác đạt hay đỏ đúng bug đã biết, baseline sau = trước. Liệt kê từng lần trong báo cáo giao việc.
 

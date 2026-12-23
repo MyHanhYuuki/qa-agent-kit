@@ -1,6 +1,8 @@
 """Connections, baseline (rows + content hash per table), fingerprints, databases copied from a template.
 
 Every identifier is composed with psycopg.sql (never string concatenation, rule SQL-4); every value is a parameter."""
+import hashlib
+
 import psycopg
 from psycopg import sql
 
@@ -38,13 +40,60 @@ def rowcounts(conn):
             for s, t in tables(conn)}
 
 
+# One line per user-defined object, by name (never oid: a copy of the template has other oids). Temporary schemas of
+# ended sessions stay in pg_namespace and are left out; sequence values are not part of it (FG-14).
+CATALOG_SQL = """
+with ns as (
+  select oid, nspname from pg_namespace
+  where nspname <> all(%(sys)s) and nspname not like 'pg\\_temp\\_%%' and nspname not like 'pg\\_toast\\_temp\\_%%'
+)
+select 'schema ' || nspname || ' ' || pg_get_userbyid(n.nspowner) || ' ' || coalesce(n.nspacl::text, '')
+  from pg_namespace n where n.oid in (select oid from ns)
+union all
+select 'class ' || ns.nspname || '.' || c.relname || ' ' || c.relkind::text || ' ' || pg_get_userbyid(c.relowner) || ' '
+       || coalesce(c.relacl::text, '') || ' ' || case when c.relkind in ('v', 'm') then md5(pg_get_viewdef(c.oid)) else '' end
+  from pg_class c join ns on ns.oid = c.relnamespace
+union all
+select 'column ' || ns.nspname || '.' || c.relname || '.' || a.attname || ' ' || format_type(a.atttypid, a.atttypmod)
+       || ' ' || a.attnotnull::text || ' ' || coalesce(pg_get_expr(d.adbin, d.adrelid), '')
+  from pg_attribute a join pg_class c on c.oid = a.attrelid join ns on ns.oid = c.relnamespace
+  left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+  where a.attnum > 0 and not a.attisdropped
+union all
+select 'function ' || ns.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ') '
+       || pg_get_userbyid(p.proowner) || ' ' || md5(coalesce(p.prosrc, '')) || ' ' || coalesce(p.proacl::text, '')
+  from pg_proc p join ns on ns.oid = p.pronamespace
+union all
+select 'trigger ' || c.relname || '.' || t.tgname || ' ' || t.tgenabled::text || ' ' || md5(pg_get_triggerdef(t.oid))
+  from pg_trigger t join pg_class c on c.oid = t.tgrelid join ns on ns.oid = c.relnamespace where not t.tgisinternal
+union all
+select 'constraint ' || ns.nspname || '.' || co.conname || ' ' || md5(pg_get_constraintdef(co.oid))
+  from pg_constraint co join ns on ns.oid = co.connamespace
+union all
+select 'type ' || ns.nspname || '.' || t.typname || ' ' || t.typtype::text from pg_type t join ns on ns.oid = t.typnamespace
+union all
+select 'policy ' || pol.polname || ' ' || pol.polrelid::regclass::text from pg_policy pol
+union all
+select 'extension ' || extname || ' ' || extversion from pg_extension
+"""
+
+
+def catalog(conn):
+    """Fingerprint of the user-defined objects of the database: number of objects and an order-independent hash."""
+    rows = [r[0] for r in conn.execute(CATALOG_SQL, {"sys": list(SYSTEM_SCHEMAS)}).fetchall()]
+    h = hashlib.md5("\n".join(sorted(rows)).encode("utf-8")).hexdigest()
+    return {"rows": len(rows), "hash": h}
+
+
 def snapshot(conn):
-    """Baseline of every table of every user schema: row count and an order-independent hash of the content."""
+    """Baseline of every table of every user schema (row count and an order-independent hash of the content), plus the
+    entry "#catalog": fingerprint of the user-defined objects (a schema, function or view left by a test changes it)."""
     q = sql.SQL("select count(*), md5(coalesce(string_agg(md5(x::text), '' order by md5(x::text)), '')) from {} x")
     res = {}
     for s, t in tables(conn):
         n, h = conn.execute(q.format(sql.Identifier(s, t))).fetchone()
         res[f"{s}.{t}"] = {"rows": n, "hash": h}
+    res["#catalog"] = catalog(conn)
     return res
 
 

@@ -419,6 +419,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 - **33, 34**: chủ kit chốt ngày 2026-12-18 ở vòng sửa sau soát bài học đồ án W (RW-10, RW-11); bảng dưới là bản đầy đủ, việc sửa ghi ở bảng "Xử lý sau review" của `reviews/review-kit-v0.2-lessons-w.md` (chỉ ở kit).
 - **35, 36**: chủ kit chốt ngày 2026-12-22 khi đóng đồ án bảo mật, trước topic performance; bảng dưới là bản đầy đủ.
 - **37 → 39**: chủ kit chốt ngày 2026-12-23 cho topic performance, theo ý kiến của project-manager về kế hoạch cụm 8b; bảng dưới là bản đầy đủ.
+- **40 → 42**: chủ kit duyệt ngày 2026-12-23 cho topic database-sql, theo đề xuất của project-manager ở kế hoạch cụm 8c; bảng dưới là bản đầy đủ.
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
@@ -461,6 +462,9 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 37 | Feature của đồ án performance đầu tiên: luồng gợi ý pizza `POST /api/pizza` của QuickPizza (ghi cơ sở dữ liệu, có token, hành trình chính), kèm tải nền đọc không chấm điểm; chấm sao và hành trình đầy đủ ghi "chưa phủ" | Feature rủi ro cao nhất theo quyết định 36; ca đối chứng dùng cơ chế làm chậm, làm lỗi có sẵn của hệ thống | `setup-env-performance-k6.md`; pipeline của topic |
 | 38 | Không có kịch bản chạy trên bản công khai của hệ thống mẫu ở v0.2; ý này vào BACKLOG | Luật đích của topic tải giữ một nghĩa, không ngoại lệ "được phép một chút" | PF-02; `BACKLOG.md` (chỉ ở kit) |
 | 39 | Topic performance tự đủ, không có topic nền; phần chung nhỏ của code mẫu web chép lại, mỗi file chép ghi nguồn ở đầu file; tách thành thư viện chung khi topic thứ ba cần | Không kéo Playwright vào đồ án tải; code chép có nguồn để sửa hai bên | `pipeline-performance-k6.md`, `tooling-performance-k6.md`; `BACKLOG.md` (chỉ ở kit) |
+| 40 | Feature của đồ án CSDL đầu tiên: luồng thuê và thanh toán của Pagila (`rental`, `payment`) kèm một migration mở rộng / thu hẹp; Chinook chỉ dùng trong test mẫu của code mẫu | Feature rủi ro cao nhất theo quyết định 36; Chinook không thành feature của đồ án | `pipeline-database-sql.md` mục 7; `README.md` của topic |
+| 41 | Topic database-sql tự đủ, không có topic nền; quy tắc cần dùng của topic web viết lại trong `rules-database-sql.md` | Không kéo Playwright, `PW-nn` hay code mẫu web vào đồ án CSDL | `pipeline-database-sql.md`, `tooling-database-sql.md`, `README.md` của topic |
+| 42 | CI của đồ án CSDL chạy test thật trên service PostgreSQL của GitHub Actions, ảnh ghim digest | CI nạp bản chụp, chạy test đơn vị có gác CSDL và lần nháp; lần chính thức vẫn chạy ở máy sau HITL #2 | `starter/.github/workflows/checks.yml`; `tooling-database-sql.md` mục 3 |
 
 ## 7. Mã soát và đề xuất
 

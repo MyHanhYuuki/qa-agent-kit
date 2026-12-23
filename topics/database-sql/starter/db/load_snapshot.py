@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Load the pinned sample data into template databases: python db/load_snapshot.py [dataset ...]
 
+First, the database container (Docker context QA_DOCKER_CONTEXT, default "default"; lib/dockerutil.py) must run the
+image digest pinned in docker-compose.yml and publish 5432 on QA_DB_HOST:QA_DB_PORT, the target of qa-targets.json:
+docker exec then reaches the same server as the guarded connections (DB-14). Otherwise stop with exit 1.
 For each dataset of db/snapshots.json (default: all), in this order; any failure stops with exit 1:
   1. download every file to db/downloads/<dataset>/ (reused when present) and check its SHA-256 against the pin
   2. remove the exact lines listed in strip_lines (each must occur once)
   3. create or update the test role qa_test (LOGIN CREATEDB, no superuser; password from QA_DB_TEST_PASSWORD)
   4. drop the old database (template flag off first), create it again, owned by postgres
-  5. feed each file to psql inside the database container as postgres with ON_ERROR_STOP=1 and check the exit code
+  5. feed each file to psql inside the database container (docker --context <context> exec) as postgres with ON_ERROR_STOP=1 and check the exit code
      (without ON_ERROR_STOP psql goes on after an error and a half-loaded database looks done)
   6. run db/prep_<dataset>.sql (privileges of qa_test, REVOKE CREATE on public, materialized view refresh)
   7. compare the row count of every table with row_counts of the pin
@@ -14,7 +17,8 @@ For each dataset of db/snapshots.json (default: all), in this order; any failure
      connection makes CREATE DATABASE … TEMPLATE fail with 55006), qa_test can copy it
   9. write test-results/snapshots/<dataset>.json (checksums, counts, content hash of every table, seconds): run_tests.py
      compares every fresh copy with it, so a template changed in place (same row counts) is caught too
-Environment: QA_DB_ADMIN_PASSWORD, QA_DB_TEST_PASSWORD, QA_DB_HOST, QA_DB_PORT, QA_DB_CONTAINER (tooling section 3)."""
+Environment: QA_DB_ADMIN_PASSWORD, QA_DB_TEST_PASSWORD, QA_DB_HOST, QA_DB_PORT, QA_DB_CONTAINER, QA_DOCKER_CONTEXT
+(tooling section 3)."""
 import hashlib
 import json
 import subprocess
@@ -26,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from psycopg import sql  # noqa: E402
 
-from lib import dbutil, env  # noqa: E402
+from lib import dbutil, dockerutil, env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOTS = ROOT / "db" / "snapshots.json"
@@ -83,7 +87,7 @@ def strip_lines(text, drop):
 
 
 def psql_command(container, dbname):
-    return ["docker", "exec", "-i", container, "psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", dbname]
+    return [*dockerutil.cmd("exec", "-i", container), "psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", dbname]
 
 
 def psql(container, dbname, data, what):
@@ -156,6 +160,12 @@ def main(argv=None):
         print(f"Không có dataset {', '.join(unknown)} trong db/snapshots.json")
         return 2
     container = env.get(env.CONTAINER)
+    issues = dockerutil.verify(dockerutil.container_info(container), dockerutil.pinned_image(ROOT),
+                               env.get(env.HOST), env.get(env.PORT))
+    if issues:
+        for i in issues:
+            print(f"Dừng: {i}")
+        return 1
     try:
         for n in names:
             r = load(n, data[n], container)

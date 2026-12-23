@@ -5,32 +5,47 @@ Exactly one of --official (record in qa-runs/<feature>/run-results/) or --draft 
 Before any database work, stop with exit 2 when:
   - --official and a human gate is not filled: Chốt HITL #0 (intake.md), #1 (q-and-a.md), #2 (data-plan.md);
   - --official and a run file is not committed (tests/, scripts/, db/, pyproject.toml, requirements-lock.txt,
-    docker-compose.yml, qa-targets.json; test-cases.csv, casebook.md and the three gate files of the feature);
-  - --official and the database container does not run the image digest pinned in docker-compose.yml;
+    docker-compose.yml, qa-targets.json; requirement/requirement.md, test-cases.csv, casebook.md and the three gate
+    files of the feature);
+  - --official and the database container (Docker context QA_DOCKER_CONTEXT, default "default") does not run the image
+    digest pinned in docker-compose.yml or does not publish the port of the target (lib/dockerutil.py);
   - --official and the load record of a template (test-results/snapshots/<dataset>.json, content baseline) is missing;
   - check_sql.py finds an error; the server is not in qa-targets.json; a template of db/snapshots.json is not loaded.
 Then: a fresh copy of every template for this run (qa_run_<run>_<dataset>), baseline of every table (rows + content
-hash), pytest on the tests marked @pytest.mark.feature(<feature>) as the test role, baseline again, copies dropped.
+hash, catalog of user objects), pytest on the tests marked @pytest.mark.feature(<feature>) as the test role, baseline
+again, copies dropped.
+pytest gets a scrubbed environment: no QA_DB_ADMIN_PASSWORD, no PG* variable, PGPASSFILE pointing to an empty file, so
+no test can open a superuser connection. Migrations of a test go through the migrate fixture: this process listens on
+127.0.0.1 (random port, one-time token in QA_MIGRATE_ADDR, QA_MIGRATE_TOKEN) and runs scripts/migrate.py itself, only on
+a disposable database (prefix qa_tmp_) of the server.
 Outcome and exit code (lib/record.py): passed 0; failed, incomplete (skipped / xfailed) 1; wrong input or gate 2;
 run-error, invalid-dirty-template, invalid-leak 3. Record: run-<UTC>.json (section 5 of the tooling) and run-<UTC>.log."""
 import argparse
+import io
 import json
 import os
 import platform
-import re
+import secrets
+import socketserver
 import subprocess
 import sys
 import tempfile
+import threading
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_sql  # noqa: E402
-from lib import dbutil, env, gates, record  # noqa: E402
+import migrate as migrate_script  # noqa: E402
+from lib import dbutil, dockerutil, env, gates, record  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_FILES = ["tests", "scripts", "db", "pyproject.toml", "requirements-lock.txt", "docker-compose.yml", "qa-targets.json"]
-FEATURE_FILES = ["test-cases.csv", "casebook.md", "data-plan.md", "intake.md", "q-and-a.md"]
+FEATURE_FILES = ["requirement/requirement.md", "test-cases.csv", "casebook.md", "data-plan.md", "intake.md", "q-and-a.md"]
+# Never handed to pytest: the admin password and every libpq variable that could carry another role or a password file.
+SCRUBBED = (env.ADMIN_PASSWORD, "PGPASSWORD", "PGPASSFILE", "PGUSER", "PGSERVICE", "PGSERVICEFILE", "PGHOST", "PGPORT",
+            "PGDATABASE", "PGSSLKEY", "POSTGRES_PASSWORD")
 
 
 def parse_args(argv):
@@ -47,22 +62,61 @@ def parse_args(argv):
 
 
 def pinned_image(root):
-    p = Path(root) / "docker-compose.yml"
-    m = re.search(r"^\s*image:\s*(\S+@sha256:[0-9a-f]{64})", p.read_text(encoding="utf-8"), re.M) if p.is_file() else None
-    return m.group(1) if m else None
+    return dockerutil.pinned_image(root)
 
 
-def container_image(container):
-    """Image of the running database container: id and repo digests (docker CLI, no shell)."""
-    try:
-        img = subprocess.run(["docker", "inspect", "--format", "{{.Image}}", container], capture_output=True, text=True, timeout=30)
-        if img.returncode != 0:
-            return {"container": container, "error": img.stderr.strip()[:200]}
-        iid = img.stdout.strip()
-        dg = subprocess.run(["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", iid], capture_output=True, text=True, timeout=30)
-        return {"container": container, "image_id": iid, "repo_digests": json.loads(dg.stdout or "[]") if dg.returncode == 0 else []}
-    except (OSError, subprocess.TimeoutExpired, ValueError) as e:
-        return {"container": container, "error": str(e)[:200]}
+def pytest_env(base, extra):
+    """Environment of the pytest process: base without the scrubbed variables, libpq password file disabled."""
+    out = {k: v for k, v in base.items() if k.upper() not in SCRUBBED and not k.upper().startswith("PGPASS")}
+    out["PGPASSFILE"] = os.devnull
+    return {**out, **extra}
+
+
+class MigrateBroker:
+    """Runs scripts/migrate.py for the migrate fixture of tests/conftest.py (module docstring)."""
+
+    def __init__(self, root):
+        self.root, self.token, self.log = Path(root), secrets.token_hex(16), []
+        broker = self
+
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                try:
+                    req = json.loads(self.rfile.readline(65536) or b"{}")
+                    ok, out = broker.serve(req)
+                except Exception as e:  # noqa: BLE001 (answered to the fixture, which fails the test)
+                    ok, out = False, f"{type(e).__name__}: {e}"
+                self.wfile.write((json.dumps({"ok": ok, "output": out}, ensure_ascii=False) + "\n").encode("utf-8"))
+
+        self.server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Handler)
+        self.server.daemon_threads = True
+
+    def serve(self, req):
+        if not secrets.compare_digest(str(req.get("token", "")), self.token):
+            return False, "token sai"
+        direction, db, to = req.get("direction"), str(req.get("db", "")), req.get("to")
+        if direction not in ("up", "down") or (to is not None and not isinstance(to, int)):
+            return False, "direction phải là up hay down, to là số"
+        if not db.startswith(dbutil.DISPOSABLE_PREFIX) or db not in dbutil.list_dbs(dbutil.DISPOSABLE_PREFIX):
+            return False, f"{db}: migration chỉ chạy trên CSDL dùng một lần ({dbutil.DISPOSABLE_PREFIX}…) đang có"
+        buf = io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                steps = migrate_script.migrate(direction, db, self.root / "db" / "migrations", to)
+        except (migrate_script.MigrationError, env.EnvError, env.TargetError) as e:
+            self.log.append(f"migrate {direction} {db}: {e}")
+            return False, f"{buf.getvalue()}{e}"
+        self.log.append(f"migrate {direction} {db}: {len(steps)} phiên bản")
+        return True, buf.getvalue()
+
+    def __enter__(self):
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        host, port = self.server.server_address[:2]
+        return {"QA_MIGRATE_ADDR": f"{host}:{port}", "QA_MIGRATE_TOKEN": self.token}
+
+    def __exit__(self, *exc):
+        self.server.shutdown()
+        self.server.server_close()
 
 
 def versions():
@@ -111,10 +165,10 @@ def main(argv=None):
     rid = record.run_id(started)
     issues = preflight(ROOT, a)
     snapshots = json.loads((ROOT / "db" / "snapshots.json").read_text(encoding="utf-8"))["datasets"]
-    image = container_image(env.get(env.CONTAINER))
+    image = dockerutil.container_info(env.get(env.CONTAINER))
     pinned = pinned_image(ROOT)
-    if a.mode == "official" and not (pinned and any(d.split("@")[-1] == pinned.split("@")[-1] for d in image.get("repo_digests", []))):
-        issues.append(f"container {image.get('container')} không chạy ảnh ghim {pinned} ({image.get('error') or image.get('repo_digests')})")
+    if a.mode == "official":
+        issues += dockerutil.verify(image, pinned, env.get(env.HOST), env.get(env.PORT))
     if not issues:
         try:
             loaded = set(dbutil.list_dbs(""))
@@ -138,6 +192,7 @@ def main(argv=None):
     # every database of the server, not only the qa_tmp_ prefix: a test may create one under any name and leave it
     dbs_before = set(dbutil.list_dbs(""))
     report, before, after, leftover, log, made = None, {}, {}, [], "", []
+    broker = MigrateBroker(ROOT)
     try:
         for ds, name in dbs.items():
             dbutil.create_db(name, ds)
@@ -146,11 +201,12 @@ def main(argv=None):
         with dbutil.connect(dbs[next(iter(dbs))]) as c:
             server = dbutil.server_info(c)
             c.rollback()
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td, broker as broker_env:
             res_file = Path(td) / "results.json"
-            run_env = {**os.environ, "QA_RESULTS_FILE": str(res_file), "PYTHONDONTWRITEBYTECODE": "1",
-                       "PYTHONPATH": os.pathsep.join([str(ROOT / "scripts"), str(ROOT / "db")]),
-                       **{f"QA_RUN_DB_{ds.upper()}": n for ds, n in dbs.items()}}
+            run_env = pytest_env(os.environ, {
+                "QA_RESULTS_FILE": str(res_file), "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONPATH": os.pathsep.join([str(ROOT / "scripts"), str(ROOT / "db")]),
+                **broker_env, **{f"QA_RUN_DB_{ds.upper()}": n for ds, n in dbs.items()}})
             cmd = [sys.executable, "-m", "pytest", "tests", "--ignore=tests/unit", "--feature", a.feature,
                    "-p", "lib.pytest_record", "-q"]
             p = subprocess.run(cmd, cwd=ROOT, env=run_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -189,7 +245,7 @@ def main(argv=None):
         "datasets": {ds: {"id": snapshots[ds]["id"], "files": [{"name": f["name"], "sha256": f["sha256"]} for f in snapshots[ds]["files"]],
                           "run_db": dbs[ds], "kept": a.keep} for ds in dbs},
         "baseline_before": before, "baseline_after": after, "baseline_diff": result["baseline_diff"],
-        "leftover_disposable": leftover,
+        "leftover_disposable": leftover, "migrations": broker.log,
         "collected": (report or {}).get("collected"), "pytest_exit": (report or {}).get("exitstatus"),
         "results": result["results"], "tests": tests,
         "repeats": [{"nodeid": t["nodeid"], **x} for t in tests for x in t.get("properties", {}).get("x_of_n", [])],

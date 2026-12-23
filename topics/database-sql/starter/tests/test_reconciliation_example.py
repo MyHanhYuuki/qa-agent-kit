@@ -2,33 +2,23 @@
 
 INV-01 (casebook.md): the total of an invoice equals the sum of unit_price x quantity of its lines. Every quantity of
 Chinook is 1, so a wrong query that forgets quantity also returns 0 rows on the original data: the negative control
-sets a quantity to 2 to prove the query sees quantity."""
+sets a quantity to 2 to prove the query sees quantity.
+
+The violation query is not written here: the neg fixture reads it from the ```sql block of INV-01 in casebook.md and runs
+it on the data (0 rows), on the broken data (the invoice of the changed line) and after the rollback (0 rows)."""
 import pytest
 
 pytestmark = pytest.mark.feature("example")
-
-# Expected: 0 rows. Parameters only; the query is the one written in casebook.md INV-01.
-INV_01 = """
-select i.invoice_id, i.total, sum(l.unit_price * l.quantity) as lines_total
-from public.invoice i
-join public.invoice_line l on l.invoice_id = i.invoice_id
-group by i.invoice_id, i.total
-having i.total <> sum(l.unit_price * l.quantity)
-"""
 
 
 @pytest.mark.tc("TC-003")
 @pytest.mark.invariant("INV-01")
 def test_invoice_total_equals_its_lines(chinook, neg):
-    assert chinook.execute(INV_01).fetchall() == []
     line_id, invoice_id = chinook.execute(
         "select invoice_line_id, invoice_id from public.invoice_line where quantity = %s order by invoice_line_id limit 1",
         (1,)).fetchone()
-    rows = neg(chinook, INV_01, None,
-               "update public.invoice_line set quantity = %s where invoice_line_id = %s", (2, line_id))
+    rows = neg(chinook, "INV-01", "update public.invoice_line set quantity = %s where invoice_line_id = %s", (2, line_id))
     assert [r[0] for r in rows] == [invoice_id]
-    # the savepoint was rolled back: the check is green again
-    assert chinook.execute(INV_01).fetchall() == []
 
 
 @pytest.mark.tc("TC-004")

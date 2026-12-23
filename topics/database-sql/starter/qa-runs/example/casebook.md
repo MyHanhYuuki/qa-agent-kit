@@ -13,7 +13,7 @@ Bất biến của feature mẫu theo khung `template-casebook-database-sql.md`:
 - **Đơn vị đếm**: hoá đơn (`invoice_id`); join một-nhiều nên gom theo `invoice_id` trước khi so
 - **Trạng thái**: Đã duyệt
 
-Truy vấn vi phạm (trả chỉ dòng sai; 0 dòng là đạt; hằng `INV_01` của test):
+Truy vấn vi phạm (trả chỉ dòng sai; 0 dòng là đạt; fixture `neg` đọc và chạy đúng khối này):
 
 ```sql
 select i.invoice_id, i.total, sum(l.unit_price * l.quantity) as lines_total
@@ -23,12 +23,12 @@ group by i.invoice_id, i.total
 having i.total <> sum(l.unit_price * l.quantity)
 ```
 
-Đối chứng âm (trong savepoint của test, rollback ngay sau khi chạy):
+Đối chứng âm (`neg(chinook, "INV-01", câu phá, tham số)`, trong savepoint của test):
 
 | Bước | Thao tác | Mong đợi |
 |---|---|---|
-| 1 | Đặt `quantity` = 2 cho dòng `invoice_line` đầu tiên (mọi `quantity` của bản chụp là 1: giá trị ngoài miền dữ liệu gốc) | Ghi được |
-| 2 | Chạy truy vấn vi phạm | Trả đúng hoá đơn của dòng ở bước 1 |
+| 1 | Chạy truy vấn vi phạm trên dữ liệu | 0 dòng |
+| 2 | Đặt `quantity` = 2 cho dòng `invoice_line` đầu tiên (mọi `quantity` của bản chụp là 1: ngoài miền dữ liệu gốc), chạy lại | Trả đúng hoá đơn của dòng đã sửa |
 | 3 | Rollback savepoint | Truy vấn vi phạm lại trả 0 dòng; baseline không đổi |
 
 - **TC**: TC-003 (kiểm trên dữ liệu và đối chứng âm trong cùng test)

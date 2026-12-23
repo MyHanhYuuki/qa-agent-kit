@@ -29,9 +29,11 @@ def test_fg51_listed_line_missing_or_repeated_stops(text):
         ls.strip_lines(text, ["DROP DATABASE x;"])
 
 
-def test_fg52_psql_stops_on_the_first_error_and_ignores_psqlrc():
+def test_fg52_psql_stops_on_the_first_error_and_ignores_psqlrc(monkeypatch):
+    monkeypatch.delenv("QA_DOCKER_CONTEXT", raising=False)
     cmd = ls.psql_command("qa-db", "pagila")
-    assert cmd[:3] == ["docker", "exec", "-i"]
+    # R8C-12: the Docker context is always named (default "default"), never the current context of the machine
+    assert cmd[:5] == ["docker", "--context", "default", "exec", "-i"]
     assert "ON_ERROR_STOP=1" in cmd and "-X" in cmd and cmd[cmd.index("-U") + 1] == "postgres"
 
 

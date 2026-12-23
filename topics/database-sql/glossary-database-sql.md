@@ -29,7 +29,7 @@ Thuật ngữ riêng của topic `database-sql`; thuật ngữ chung ở `glossa
 | Template database | CSDL làm nguồn cho `CREATE DATABASE … TEMPLATE`; không được có kết nối nào khác lúc sao; vai không superuser chỉ sao được khi là chủ hay template mang `IS_TEMPLATE` | Template nạp từ bản chụp, khoá bằng `ALLOW_CONNECTIONS false` |
 | CSDL dùng một lần | CSDL sao từ template cho một lần chạy hay một test cần commit, xoá sau khi xong | CSDL của test migration |
 | Baseline số dòng | Số dòng mỗi bảng gốc đếm trước và sau lần chạy; sau phải bằng trước | `run-<UTC>.json` (DB-17) |
-| Ba lớp dữ liệu | Lớp 1 schema và dữ liệu tham chiếu (chỉ đọc), lớp 2 dữ liệu chung của feature, lớp 3 dữ liệu riêng của từng test | Cột `data_layer` (DB-18) |
+| Ba lớp dữ liệu | `snapshot`: bản sao của lần chạy, chỉ đọc; `transaction`: ghi trong giao dịch ngoài, rollback; `disposable`: CSDL dùng một lần cho test cần commit | Cột `data_layer` (DB-18) |
 | Savepoint | Điểm trong giao dịch để quay lui một phần; `with conn.transaction()` của psycopg tạo savepoint khi đã có giao dịch, tạo giao dịch thật (commit lúc ra khối) khi chưa có | LDB-01 |
 | Sequence | Bộ sinh số cho cột tự tăng; thay đổi thấy ngay với giao dịch khác và không quay lui khi rollback | Baseline không so giá trị sequence |
 | `SECURITY DEFINER` | Function chạy với quyền của chủ function, không của vai gọi | `rewards_report` của Pagila |

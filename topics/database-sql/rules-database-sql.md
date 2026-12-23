@@ -25,7 +25,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Câu lệnh ghi, xoá, `DROP`, `TRUNCATE`, migration chỉ chạy trên CSDL dựng lại được từ bản chụp của đồ án (template và bản sao dùng một lần), không bao giờ trên CSDL thật hay dùng chung của tổ chức.
   - Cổng của PostgreSQL trong `docker-compose.yml` chỉ mở trên `127.0.0.1`.
 - **Vì sao**: lỗi của test trên CSDL không đặt lại được là mất dữ liệu thật; kết nối nhầm host là tác động hệ thống không được phép (C-47).
-- **Kiểm bằng**: máy: script của code mẫu kiểm host kết nối với `qa-targets.json` trước khi kết nối ([tooling-database-sql.md](tooling-database-sql.md) mục 4); qa-reviewer CK-DB-14.
+- **Kiểm bằng**: máy: script của code mẫu kiểm host kết nối với `qa-targets.json` trước khi kết nối; đường `docker exec` của lần nạp gọi `docker --context` đã định và kiểm container chạy digest ghim, mở 5432 ở đúng `host:cổng` của đích ([tooling-database-sql.md](tooling-database-sql.md) mục 3, 4); qa-reviewer CK-DB-14.
 - **Hiệu lực**: Bắt buộc
 - **Nguồn**: C-47, C-45; hướng dẫn QA v0.2 mục 5.9
 
@@ -45,8 +45,9 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Vai test chỉ có quyền đã cấp sau khi nạp (`USAGE` schema, `SELECT/INSERT/UPDATE/DELETE` bảng, `USAGE` sequence, `EXECUTE` function); không `TRUNCATE`, không sửa cấu trúc bảng của dữ liệu mẫu.
   - "Không superuser" không có nghĩa là không tạo được gì: vai test là chủ bản sao nên tạo được schema riêng, extension trusted; phạm vi được phép ghi ở phiếu setup-env.
   - Function `SECURITY DEFINER` chạy với quyền chủ dù vai test gọi; test quyền ghi rõ điều này.
+  - Tiến trình chạy test không giữ mật khẩu vai chủ: test cần migration nhờ script chạy lần chạy làm thay (fixture `migrate`).
 - **Vì sao**: superuser bỏ qua mọi kiểm tra quyền, nên lỗi quyền của hệ thống và lỗi của test đều bị che; tài liệu PostgreSQL khuyên làm việc bằng vai không superuser.
-- **Kiểm bằng**: máy: `check_sql.py` báo test mở kết nối superuser; qa-reviewer CK-DB-04.
+- **Kiểm bằng**: máy: `check_sql.py` SQL-2 báo test mở kết nối superuser; `run_tests.py` bỏ mật khẩu quản trị khỏi môi trường của pytest; qa-reviewer CK-DB-04.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: O PostgreSQL 18 mục 21.2 (thuộc tính vai), 5.8 (quyền); C-45; K lần thử môi trường (vai, quyền, `SECURITY DEFINER`); hướng dẫn QA v0.2 DB-02 (sửa: tài khoản chỉ đọc thay bằng vai không superuser trên bản sao)
 
@@ -84,8 +85,9 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
 
 ### DB-18. Kế hoạch dữ liệu ba lớp; mỗi test case ghi lớp và cách dọn
 - **Quy tắc**:
-  - `data-plan.md` của feature chia dữ liệu ba lớp: (1) schema và dữ liệu tham chiếu của bản chụp: chỉ đọc với test; (2) dữ liệu chung của feature, tạo một lần cho bộ test; (3) dữ liệu riêng của từng test, tạo trong test.
-  - Mỗi dòng `test-cases.csv` ghi `data_layer` và cách cô lập: giao dịch rollback (mặc định) hay CSDL dùng một lần (test cần commit, đồng thời, migration).
+  - `data-plan.md` của feature chia dữ liệu theo ba lớp, cũng là ba giá trị của cột `data_layer`: `snapshot` (bản sao của lần chạy, test chỉ đọc), `transaction` (dòng test thêm, sửa trong giao dịch ngoài, rollback cuối test), `disposable` (CSDL dùng một lần cho test cần commit: đồng thời, migration; xoá cuối test).
+  - Dữ liệu chung cho nhiều test cần commit tạo trong CSDL dùng một lần của các test đó, thuộc lớp `disposable`; không tạo dữ liệu chung trên bản sao của lần chạy.
+  - Mỗi dòng `test-cases.csv` ghi `data_layer`; `transaction` là mặc định.
   - Test phá huỷ (xoá hàng loạt, `DROP`, đổi cấu trúc) ghi người duyệt ở `data-plan.md`, chỉ chạy trên CSDL dùng một lần.
 - **Vì sao**: không chỉ ra lớp thì test ghi vào dữ liệu tham chiếu, các test sau đọc dữ liệu đã đổi; kế hoạch dữ liệu là chỗ người duyệt thấy test nào cần commit.
 - **Kiểm bằng**: máy: `check_docs.py` kiểm cột `data_layer`, nhãn `Chốt HITL #2` ở `data-plan.md`; qa-reviewer CK-DB-16.
@@ -105,7 +107,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
 ### DB-17. Không để lại dấu: baseline số dòng sau lần chạy bằng trước
 - **Quy tắc**:
   - Lần chạy chính thức ghi baseline số dòng mỗi bảng (bảng gốc, không đếm phân vùng riêng) trước và sau; lệch thì lần chạy không hợp lệ, không chấm test nào của lần đó.
-  - Baseline so số dòng và mã băm nội dung của mọi bảng trong mọi schema người dùng (sửa nội dung giữ nguyên số dòng vẫn bị bắt), không so giá trị sequence: sequence không quay lui khi rollback.
+  - Baseline so số dòng và mã băm nội dung của mọi bảng trong mọi schema người dùng (sửa nội dung giữ nguyên số dòng vẫn bị bắt), cùng dấu vân tay danh mục đối tượng (schema, function, view, sequence, trigger, chủ sở hữu); không so giá trị sequence: sequence không quay lui khi rollback.
   - Cột đổi theo trigger (vd `last_update` của Pagila sau backfill) có luật rõ ở `data-plan.md`: so cả cột hay loại cột kèm lý do; không loại âm thầm.
   - Lệch baseline là `script-issue` (dọn sai, rollback lọt) cho tới khi chứng minh do hệ thống ghi thừa (trigger, function).
 - **Vì sao**: dữ liệu rò giữa test làm kết quả phụ thuộc thứ tự; một lần rò không ai thấy làm mọi lần sau đo trên dữ liệu khác bản chụp.
@@ -115,7 +117,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
 
 ### DB-11. Dọn theo id đã tạo, theo thứ tự khoá ngoại, báo dòng sót
 - **Quy tắc**:
-  - Dữ liệu đã commit vào CSDL mà lần chạy còn đếm baseline (dữ liệu chung lớp 2): dọn chỉ các id test đã tạo, con trước cha, trong teardown, trước khi đếm baseline sau; dọn lỗi thì báo danh sách id sót.
+  - Dữ liệu một test commit vào CSDL mà lần chạy còn đếm baseline (khi không dùng được CSDL dùng một lần của lớp `disposable`, DB-18): dọn chỉ các id test đã tạo, con trước cha, trong teardown, trước khi đếm baseline sau; dọn lỗi thì báo danh sách id sót.
   - Cuối đợt dòng sót 0; CSDL dùng một lần đã xoá; template không đổi.
   - Không xoá rộng theo mẫu tên.
 - **Vì sao**: xoá rộng có thể trúng dữ liệu không phải của test; dọn sót làm baseline lệch ở lần sau.
@@ -127,12 +129,13 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
 
 ### DB-03. Bất biến có nguồn; truy vấn vi phạm có đối chứng âm đã đỏ
 - **Quy tắc**:
-  - Mỗi bất biến `INV-nn` ở `casebook.md` có: câu kiểm được, nguồn đã duyệt (requirement, câu trả lời `Qn`, quy ước được duyệt ở HITL #1), một truy vấn vi phạm tham số hoá trả **chỉ các dòng sai**; 0 dòng là đạt.
+  - Mỗi bất biến `INV-nn` ở `casebook.md` có: câu kiểm được, nguồn đã duyệt (requirement, câu trả lời `Qn`, quy ước được duyệt ở HITL #1), một truy vấn vi phạm trả **chỉ các dòng sai** (khối `sql` của mục, không tham số); 0 dòng là đạt.
   - Mỗi truy vấn vi phạm có đối chứng âm: trong giao dịch của test, cố ý tạo một dòng vi phạm, thấy truy vấn trả đúng dòng đó, rồi rollback. Truy vấn chưa từng trả dòng trên đối chứng âm là oracle chưa chứng minh.
+  - Test kiểm bất biến và đối chứng âm bằng một lời gọi `neg(conn, "INV-nn", câu phá, tham số)`: fixture chạy đúng truy vấn của `casebook.md` trước, trong và sau lần phá; test không tự viết lại truy vấn, không tự ghi kết quả đối chứng.
   - Dữ liệu gốc đã đạt bất biến thì đối chứng âm phải thử cả miền mà dữ liệu gốc không có (vd Chinook: mọi `quantity` = 1 nên đối chứng thử `quantity` > 1).
   - Bất biến suy từ dữ liệu hiện có là quan sát, không phải oracle (C-09); số bất thường đếm được trên dữ liệu mẫu thành câu hỏi ở bước 1.
 - **Vì sao**: truy vấn join sai luôn trả 0 dòng là xanh giả (C-02, C-11; LPW-08).
-- **Kiểm bằng**: máy: `check_sql.py` báo truy vấn đối soát không có đối chứng âm; test của đối chứng âm trong bộ test; qa-reviewer CK-DB-01, CK-DB-05.
+- **Kiểm bằng**: máy: `check_sql.py` SQL-3, SQL-7; fixture `neg`; `build_rtm.py` đòi bản ghi của `neg` cho mỗi mã ở cột `invariant` của CSV, SHA-256 khớp `casebook.md`; qa-reviewer CK-DB-01, CK-DB-05.
 - **Hiệu lực**: Bắt buộc cho đối chứng âm (C-02, C-11); Khuyến nghị cho dạng truy vấn
 - **Nguồn**: P C-02, C-11, LPW-08; K lần thử môi trường (bất biến tổng hoá đơn 412 / 412 trên Chinook, `quantity` luôn 1); hướng dẫn QA v0.2 DB-03
 
@@ -184,7 +187,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Mỗi phiên đặt `lock_timeout` hay `statement_timeout`: không có deadlock thì phiên chờ khoá chờ vô hạn.
   - Chạy N lần định trước, báo x/N (C-49); không gắn nhãn `flaky` mặc định.
 - **Vì sao**: tài liệu PostgreSQL yêu cầu ứng dụng sẵn sàng chạy lại cả giao dịch khi lỗi tuần tự hoá; lần thử môi trường thấy lost update 20 / 20 ở Read Committed, write skew phá bất biến ở Repeatable Read, `55P03` khi hết `lock_timeout`.
-- **Kiểm bằng**: máy: `run-<UTC>.json` có x/N của test đồng thời; qa-reviewer CK-DB-07.
+- **Kiểm bằng**: máy: `run-<UTC>.json` có x/N của test đồng thời; `build_rtm.py` cộng x/N và giữ mọi lần chính thức của cùng `code_hash`, lần hỏng không bị lần chạy lại che; qa-reviewer CK-DB-07.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: O PostgreSQL 18 mục 13.2, 13.3.4, 13.5, phụ lục mã lỗi; O psycopg 3 trang lỗi (`SerializationFailure`, `DeadlockDetected`); C-49; K lần thử môi trường; hướng dẫn QA v0.2 DB-06 (thêm `40P01`, timeout)
 
@@ -218,7 +221,7 @@ Quy tắc riêng của kiểm thử cơ sở dữ liệu quan hệ bằng SQL, p
   - Lần chạy thử dùng `--draft`, không ghi `run-results/`; chỉ executor-sql chạy `--official`.
   - Số test đã chạy đối chiếu số TC tự động hoá (C-04); thiếu test không phải "đạt".
 - **Vì sao**: cổng chỉ ghi trong tài liệu thì bị bỏ qua; kết quả không gắn phiên bản code và dữ liệu thì không tái hiện được (C-05); lần thử đè kết quả thật (LC-15).
-- **Kiểm bằng**: máy: `run_tests.py` (cổng, hồ sơ), `build_rtm.py` (TC không có kết quả); test đơn vị có ca đỏ cho từng cổng; qa-reviewer CK-DB-19.
+- **Kiểm bằng**: máy: `run_tests.py` (cổng dạng `YYYY-MM-DD, <người duyệt>`, file đã commit gồm `requirement/requirement.md`, hồ sơ), `build_rtm.py` (mọi test của TC, TC không có kết quả); test đơn vị có ca đỏ cho từng cổng; CI sinh lại `rtm.md` và so bản commit; qa-reviewer CK-DB-19.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: P C-04, C-05; LC-15; K (kế hoạch của topic: cổng do script kiểm)
 

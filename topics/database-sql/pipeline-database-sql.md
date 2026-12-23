@@ -10,10 +10,10 @@ Các bước, agent, cổng duyệt và điều kiện xong của pipeline kiể
 
 ## Quy ước
 
-- Câu không gắn nhãn là quy tắc của kit đã chốt (quyết định chủ kit 24 → 30, 36, 39) hoặc luật chung của core; câu từ nguồn O hay ý của kit chưa chạy ở đồ án thật gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
+- Câu không gắn nhãn là quy tắc của kit đã chốt (quyết định chủ kit 24 → 30, 36, 40 → 42) hoặc luật chung của core; câu từ nguồn O hay ý của kit chưa chạy ở đồ án thật gắn nhãn cuối câu `(Khuyến nghị; <nguồn>)`.
 - **Số bước** theo khung chung ([pipeline-principles-core.md](pipeline-principles-core.md) mục 10); topic không có bước phụ. Bước `[5]` là vòng sửa code test của script-gen-sql (không có healer).
 - Lệnh, thư mục là của code mẫu ([tooling-database-sql.md](tooling-database-sql.md) mục 2, 3, 4); dữ liệu mẫu là Pagila và Chinook nạp vào PostgreSQL 18.7 chạy cục bộ bằng Docker.
-- Topic không có topic nền: không copy Playwright, quy tắc `PW-nn` hay code mẫu web; quy tắc cần dùng đã viết lại trong `rules-database-sql.md` (cùng lý do quyết định chủ kit 39).
+- Topic không có topic nền: không copy Playwright, quy tắc `PW-nn` hay code mẫu web; quy tắc cần dùng đã viết lại trong `rules-database-sql.md` (quyết định chủ kit 41).
 - Mức phát hiện của review viết bằng chữ (Nghiêm trọng, Lớn, Nhỏ, Nghi ngờ); severity của bug (Critical / High / Medium / Low) là thang khác.
 - "CSDL" là cơ sở dữ liệu; "bản chụp" là file dữ liệu mẫu ghim URL và SHA-256 (`DS-xx`); "template" là CSDL mẫu nạp từ bản chụp, nguồn sao cho mọi CSDL dùng một lần ([glossary-database-sql.md](glossary-database-sql.md)).
 - **Hình khối trong sơ đồ**: chữ nhật = agent, script hoặc việc tính; bo tròn = qa-reviewer; hình thoi = cổng của người; lục giác = rẽ nhánh do orchestrator, agent hay script quyết; hình bình hành = file, CSDL.
@@ -27,7 +27,7 @@ Khác topic web ở sáu chỗ:
 1. Bước 0 nạp bản chụp có checksum vào template và ghi baseline số dòng mỗi bảng; mọi lần chạy chính thức bắt đầu từ CSDL mới sao từ template (DB-13, DB-15).
 2. Test basis là bất biến nghiệp vụ `INV-nn` có nguồn đã duyệt; oracle là truy vấn vi phạm trả chỉ dòng sai, kèm đối chứng âm đã đỏ, ghi ở `casebook.md` (DB-03, DB-19).
 3. Kế hoạch dữ liệu ba lớp là đầu ra bắt buộc của bước 2; mỗi test case ghi lớp dữ liệu và cách cô lập (DB-18).
-4. Không có trình duyệt, không có MCP: test-design khám phá bằng truy vấn chỉ đọc qua Bash, ra thư mục nháp.
+4. Không có trình duyệt, không có MCP: test-design khám phá bằng truy vấn chỉ đọc qua `scripts/explore.py`, kết quả ra thư mục nháp.
 5. Sau mỗi lần chạy kiểm "không để lại dấu": baseline sau bằng trước, lệch thì lần chạy không hợp lệ (DB-17); không có nhãn `flaky`, test đồng thời báo x/N (DB-06).
 6. Bug report kèm SQL tái hiện tối thiểu chạy được trên CSDL mới từ bản chụp (DB-21).
 
@@ -127,41 +127,47 @@ sequenceDiagram
 
 ### 2.3 Ba lớp dữ liệu và ai được ghi
 
-Sơ đồ cho thấy lớp dữ liệu nào nằm ở đâu, script hay vai nào được ghi vào lớp đó.
+Sơ đồ cho thấy ba lớp dữ liệu của cột `data_layer` (`snapshot`, `transaction`, `disposable`), CSDL của mỗi lớp và script hay vai được ghi vào đó.
 
 ```mermaid
 flowchart LR
     DS[/"Bản chụp DS-xx<br/>URL ghim, SHA-256"/]
     LD["load_snapshot.py<br/>vai postgres"]
-    L1[/"Lớp 1: template<br/>schema, dữ liệu tham chiếu"/]
-    CL[/"CSDL dùng một lần<br/>chủ: qa_test"/]
-    MG["migrate.py<br/>vai postgres"]
-    FS["fixture chung<br/>lớp 2, dọn theo id"]
-    TX["test trong giao dịch<br/>lớp 3, rollback"]
+    TP[/"Template<br/>khoá kết nối"/]
+    RC[/"Bản sao của lần chạy<br/>chủ: qa_test"/]
+    DC[/"CSDL dùng một lần<br/>qa_tmp_…"/]
+    SN["snapshot<br/>test chỉ đọc"]
+    TX["transaction<br/>giao dịch ngoài, rollback"]
+    CM["disposable<br/>test cần commit"]
+    MG["migrate.py qua fixture migrate<br/>vai postgres"]
     HD{"HITL #2<br/>test phá huỷ"}
     RB{{"run_tests.py<br/>baseline trước = sau"}}
-    DS -- "kiểm SHA-256, nạp" --> LD --> L1
-    L1 -- "CREATE DATABASE … TEMPLATE" --> CL
-    MG -- "lên / xuống / lên" --> CL
-    FS -- "ghi, commit" --> CL
-    TX -- "ghi, không commit" --> CL
-    HD -. "duyệt" .-> TX
-    CL --> RB
+    DS -- "kiểm SHA-256, nạp" --> LD --> TP
+    TP -- "CREATE DATABASE … TEMPLATE" --> RC
+    TP -- "fixture disposable" --> DC
+    SN -- "đọc" --> RC
+    TX -- "ghi, không commit" --> RC
+    CM -- "ghi, commit, xoá cuối test" --> DC
+    MG -- "lên / xuống / lên" --> DC
+    HD -. "duyệt" .-> CM
+    RC --> RB
+    DC -. "còn sót thì invalid-leak" .-> RB
 
     classDef agent fill:#E1F5EE,stroke:#1D9E75,color:#1b1b1b
     classDef review fill:#E8E6FA,stroke:#6a5fc9,color:#1b1b1b
     classDef human fill:#FAEEDA,stroke:#BA7517,color:#1b1b1b
     classDef file fill:#FAECE7,stroke:#D85A30,color:#1b1b1b
-    class LD,MG,FS,TX,RB agent
+    class LD,SN,TX,CM,MG,RB agent
     class HD human
-    class DS,L1,CL file
+    class DS,TP,RC,DC file
 ```
 
 Đọc sơ đồ:
 
-- Lớp 1 chỉ `load_snapshot.py` ghi; template khoá kết nối (`ALLOW_CONNECTIONS false`), test không bao giờ kết nối vào template (DB-15).
-- Lớp 2 tạo một lần cho bộ test trên CSDL dùng một lần, dọn theo id trước khi đếm baseline sau (DB-11); lớp 3 nằm trong giao dịch của test, rollback cuối test (DB-16).
-- Migration trên bảng của dữ liệu mẫu chạy bằng vai chủ đối tượng (`postgres`), vì vai test không sửa được cấu trúc bảng (DB-02); mỗi TC ghi lớp ở cột `data_layer` (DB-18).
+- Template chỉ `load_snapshot.py` ghi; template khoá kết nối (`ALLOW_CONNECTIONS false`), test không bao giờ kết nối vào template (DB-15).
+- `snapshot` và `transaction` dùng bản sao của lần chạy qua fixture `pagila`, `chinook`; `transaction` rollback cuối test, baseline sau phải bằng trước (DB-16, DB-17).
+- `disposable` dùng CSDL riêng của test, xoá cuối test; dữ liệu chung của nhiều test cần commit tạo trong CSDL đó, không ở bản sao của lần chạy (DB-11, DB-18).
+- Migration trên bảng của dữ liệu mẫu chạy bằng vai chủ đối tượng (`postgres`) do `run_tests.py` giữ mật khẩu, test gọi qua fixture `migrate` (DB-02).
 
 ### 2.4 Migration lên, xuống, lên lại
 
@@ -188,7 +194,7 @@ stateDiagram-v2
 
 - Sau mỗi bước so phiên bản schema, số dòng, tổng và băm theo nhóm của cột quan trọng; đếm giống nhau chưa đủ (DB-07).
 - V0' so với V0 theo luật ở `data-plan.md`: backfill bằng `UPDATE` trên bảng có trigger `last_updated` đổi `last_update` của mọi dòng, bước xuống không trả lại; luật ghi rõ so có hay không có cột đó. (Khuyến nghị; K lần thử môi trường 2026-12-23)
-- Lệnh: `python scripts/migrate.py up`, `python scripts/migrate.py down`; test mẫu `tests/test_migration_example.py` ([tooling-database-sql.md](tooling-database-sql.md) mục 4).
+- Lệnh: fixture `migrate("up", db)`, `migrate("down", db)` trong test; thử tay `python scripts/migrate.py up --db=<bản sao>`, `python scripts/migrate.py down --db=<bản sao>`; test mẫu `tests/test_migration_example.py` ([tooling-database-sql.md](tooling-database-sql.md) mục 4).
 
 ## 3. Agent tham gia và bảng vai
 
@@ -245,7 +251,7 @@ Mỗi bước gọi qa-reviewer sau khi xong, theo [pipeline-principles-core.md]
 |---|---|
 | Hoạt động ISTQB | Phân tích test (CTFL v4.0.1 mục 1.4.1); kỹ thuật ở mục 4.2 |
 | Đầu ra | `spec-review.md` (đối tượng CSDL: bảng, ràng buộc, function, trigger, view; quan sát `O-xx`), `viewpoint.csv` (cột `invariant`), `casebook.md` mục bất biến theo [template-casebook-database-sql.md](template-casebook-database-sql.md), `q-and-a.md` |
-| Khám phá | Chỉ truy vấn chỉ đọc (`SELECT`, đọc catalog, `EXPLAIN` không `ANALYZE`) bằng vai test trên CSDL dùng một lần, trong giao dịch rollback; lệnh qua Bash, kết quả ra thư mục nháp ([tooling-database-sql.md](tooling-database-sql.md) mục 4) |
+| Khám phá | Chỉ truy vấn chỉ đọc (`SELECT`, đọc catalog, `EXPLAIN` không `ANALYZE`) bằng `python scripts/explore.py <dataset> <file.sql>`: CSDL dùng một lần, vai test, chỉ đọc, rollback; kết quả ra `test-results/explore/` ([tooling-database-sql.md](tooling-database-sql.md) mục 4) |
 | Máy kiểm | `python scripts/check_docs.py` 0 lỗi |
 | Orchestrator kiểm | Mỗi `INV-nn` có câu kiểm được và nguồn (requirement, `Qn`) hay câu hỏi; điểm mơ hồ (NULL, làm tròn tiền, múi giờ, collation) thành câu hỏi |
 | Review | `reviews/review-test-design.md` (CK-DB-01, 02, 10, 11, 21) |
@@ -370,14 +376,17 @@ Mỗi dòng là một cách lần chạy ra "đạt" mà không chứng minh gì
 |---|---|---|
 | Rollback lọt: test dùng `with conn.transaction()` khi chưa có giao dịch ngoài, psycopg commit lúc ra khối (LDB-01) | Test sau đọc dữ liệu đã đổi; CSDL không còn là bản chụp | Fixture của `tests/conftest.py` dừng khi kết nối không ở trong giao dịch; `run_tests.py` so baseline sau với trước (DB-16, DB-17) |
 | Template bẩn: template bị sửa hay nạp thiếu bảng nhưng psql vẫn thoát như xong (LDB-02) | Mọi lần chạy đo trên dữ liệu khác bản chụp đã ghim | `load_snapshot.py` kiểm SHA-256 và mã thoát của `psql -v ON_ERROR_STOP=1`; `run_tests.py` so baseline của CSDL mới với baseline ghi lúc nạp (DB-15) |
-| Baseline lệch sau lần chạy (dọn sót, trigger ghi thừa) | Kết quả phụ thuộc thứ tự test | `run_tests.py` đánh dấu lần chạy không hợp lệ, thoát khác 0 (DB-17) |
-| Oracle dùng lại câu SQL, function hay view đang test | Sai của đối tượng xuất hiện ở cả hai phía, test luôn xanh | `check_sql.py` (DB-19) |
-| Truy vấn vi phạm không có đối chứng âm, hay join sai luôn trả 0 dòng | Bất biến "đạt" mà truy vấn không bắt được dòng sai nào | `check_sql.py` báo truy vấn đối soát thiếu đối chứng âm; test đối chứng âm trong bộ test (DB-03) |
+| Baseline lệch sau lần chạy (dọn sót, trigger ghi thừa, schema, function, view mới) | Kết quả phụ thuộc thứ tự test | `run_tests.py` so cả dấu vân tay danh mục, đánh dấu lần chạy không hợp lệ, thoát khác 0 (DB-17) |
+| Oracle dùng lại câu SQL, function hay view đang test | Sai của đối tượng xuất hiện ở cả hai phía, test luôn xanh | `check_sql.py` SQL-1; fixture `q` đòi test mang `sut` gọi cả `q.sut` lẫn `q.oracle` (DB-19) |
+| Truy vấn vi phạm không có đối chứng âm, hay join sai luôn trả 0 dòng | Bất biến "đạt" mà truy vấn không bắt được dòng sai nào | `neg` chạy đúng truy vấn của `casebook.md` (0 / ≥ 1 / 0 dòng); `check_sql.py` SQL-3; RTM so SHA-256 của truy vấn (DB-03) |
+| Đối chứng âm tự ghi, fixture của khung bị định nghĩa lại | RTM nhận "đỏ" không do khung đo | `check_sql.py` SQL-7; plugin bỏ giá trị test tự ghi, thấy fixture lạ thì `run-error` (DB-03) |
+| Một TC nhiều test, hay chạy lại cùng code tới khi đạt | Test hỏng hay lần hỏng bị che | `build_rtm.py` gộp mọi test, mọi lần chạy cùng `code_hash`, xấu nhất thắng (DB-06, DB-20) |
+| Test có mật khẩu superuser trong môi trường | Test đổi template, quyền, đọc dữ liệu ngoài vai | `run_tests.py` lọc môi trường của pytest; migration qua fixture `migrate` (DB-02) |
 | Test không được thu thập hay không chạy (tên file, marker lọc hết) | Ít test hơn kế hoạch mà lần chạy vẫn thoát 0 | `run_tests.py` ghi kết quả từng test; `build_rtm.py` báo TC tự động hoá không có kết quả (DB-20; C-04) |
 | Baseline so giá trị sequence | Mọi lần chạy có ghi đều lệch, người đọc quen bỏ qua lệch và bỏ sót rò thật | `run_tests.py` so số dòng và mã băm nội dung mỗi bảng, bỏ sequence (DB-17) |
 | Cột `last_update` đổi theo trigger sau migration bị loại âm thầm khỏi phép so | Bước xuống "trả về như cũ" trong khi dữ liệu đã khác | Test migration mẫu so dấu vân tay có và không có cột đó, luật ghi ở `data-plan.md` (DB-07) |
 | `search_path` của kết nối test rỗng hay trỏ schema khác | Function của Pagila gọi tên bảng không kèm schema: lỗi `42P01`, hay đọc nhầm bảng cùng tên ở schema riêng của test | Kết nối của `tests/conftest.py` giữ `search_path` có `public` (DB-16) |
-| Lần chạy chính thức khi cổng chưa chốt | Kết quả trên bất biến, TC chưa duyệt | `run_tests.py --official` dừng khi thiếu nhãn `Chốt HITL #0`, `#1`, `#2` (DB-20) |
+| Lần chạy chính thức khi cổng chưa chốt | Kết quả trên bất biến, TC chưa duyệt | `run_tests.py --official` dừng khi nhãn `Chốt HITL #0`, `#1`, `#2` không có dạng `YYYY-MM-DD, <người duyệt>` (DB-20) |
 
 - Tên ca đỏ trong `tests/unit/` và câu báo của từng máy kiểm: [tooling-database-sql.md](tooling-database-sql.md) mục 4. Dòng nào chưa có ca đỏ thì qa-reviewer ghi phát hiện mức Lớn ở lượt soát bước 3.
 
@@ -385,11 +394,12 @@ Kết quả của một lần chạy (`run_tests.py`, ghi ở `run-<UTC>.json`; 
 
 - `passed` (mã thoát 0); `failed`, `incomplete` (mã 1); sai đầu vào hay cổng chưa mở (mã 2).
 - `run-error`, `invalid-dirty-template`, `invalid-leak` (mã 3): lần chạy không hợp lệ dù test có thể xanh.
-- RTM chỉ tính lần chính thức `passed` hay `failed`; trạng thái TC: Passed, Failed, Failed (xfail), Skipped, Chưa chạy, Hết hiệu lực, Chưa đủ bằng chứng (bất biến chưa có đối chứng âm đỏ).
+- RTM chỉ tính lần chính thức hợp lệ (`passed`, `failed`, `incomplete`); mọi test của TC trong mọi lần chạy của code hiện tại, xấu nhất thắng; trạng thái TC: Passed, Failed, Lỗi chạy, Failed (xfail), Skipped, Chưa chạy, Hết hiệu lực, Chưa đủ bằng chứng (bất biến ở cột `invariant` của CSV chưa có đối chứng âm đỏ của `neg`).
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
 
 - Tên feature `<bộ dữ liệu>-<nhóm bảng hay luồng>` (vd `pagila-rental-payment`, `chinook-invoice`); test ở `tests/test_<nhóm>.py`.
+- Feature đầu tiên của đồ án CSDL: luồng thuê và thanh toán của Pagila (`pagila-rental-payment`) kèm một migration mở rộng / thu hẹp; Chinook chỉ dùng trong test mẫu của code mẫu (quyết định chủ kit 40).
 - Mã của feature: `AC-n`, `INV-nn` (bất biến), `TC-xxx`, `DS-xx` (bản chụp), `run-<UTC>` (lần chạy), cùng `Qn`, `O-xx`, `TD-xx`, `BUG-xx` như core; `Qn`, `BUG-xx` chạy tiếp số khi thêm feature.
 - Requirement viết AC dạng `- **AC-n**: …` ở `qa-runs/<feature>/requirement/requirement.md`; dữ liệu mẫu không có requirement nên đồ án viết ticket mô phỏng, nguồn của bất biến là ticket và câu trả lời `Qn`.
 
@@ -463,6 +473,6 @@ Kết quả của một lần chạy (`run_tests.py`, ghi ở `run-<UTC>.json`; 
 
 - Khung pipeline: [pipeline-principles-core.md](pipeline-principles-core.md) mục 3, 10, 11, 12; thứ tự mục theo topic `performance-k6` của kit.
 - Bước, cổng, sơ đồ bắt buộc, nhãn phân loại: hướng dẫn PM v0.2 mục 2.3 (e) → (j); hướng dẫn QA v0.2 mục 5.1, 5.2, 5.6, 5.7 (bản lưu ở `reviews/`, chỉ ở kit).
-- Quyết định chủ kit 27 (PostgreSQL + pytest + Chinook, thêm Pagila), 36 (giảm trước điểm yếu), 39 (topic tự đủ, áp cùng lý do).
+- Quyết định chủ kit 27 (PostgreSQL + pytest + Chinook, thêm Pagila), 36 (giảm trước điểm yếu), 40 (feature đầu tiên), 41 (topic tự đủ), 42 (CI chạy test thật).
 - Template database, giao dịch, khoá, mã lỗi, `EXPLAIN`, psycopg, pytest, CTFL v4.0.1, GitHub Actions: nguồn O đọc 2026-12-23 ([sources-core.md](sources-core.md) mục 2.13).
 - Thời gian nạp và sao, bẫy `transaction()`, trigger `last_updated` sau backfill, `search_path`, quyền của vai test, mục 6.2: lần thử môi trường của topic 2026-12-23 (K, ý của kit).

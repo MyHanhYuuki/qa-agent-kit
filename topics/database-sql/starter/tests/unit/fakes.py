@@ -33,8 +33,12 @@ class FakeTransaction:
         return kind is not None and issubclass(kind, psycopg.Rollback)
 
 
+class Seq(list):
+    """Rows of successive executions of the same query: [rows of call 1, rows of call 2, …]; the last one repeats."""
+
+
 class FakeConn:
-    """answers: (substring of the SQL, rows) pairs, the first match wins; xids: values of txid_current() in order."""
+    """answers: (substring of the SQL, rows or Seq) pairs, the first match wins; xids: values of txid_current() in order."""
 
     def __init__(self, status=TS.INTRANS, answers=(), xids=(100,), superuser="off", user="qa_test", search_path="public"):
         self.info = SimpleNamespace(transaction_status=status)
@@ -55,6 +59,8 @@ class FakeConn:
             return FakeCursor([(self.settings["search_path"],)])
         for part, rows in self.answers:
             if part in q:
+                if isinstance(rows, Seq):
+                    return FakeCursor(rows.pop(0) if len(rows) > 1 else rows[0])
                 return FakeCursor(rows)
         return FakeCursor([(1,)])
 

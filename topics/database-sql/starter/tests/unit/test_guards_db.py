@@ -132,3 +132,57 @@ def test_fg38_fixture_search_path_keeps_public(scratch):
         with pytest.raises(psycopg.errors.UndefinedTable):
             c.execute("select public.film_in_stock(1, 1)")
         c.rollback()
+
+
+def test_fg58_schema_function_view_left_by_a_test_change_the_catalog_baseline(scratch):
+    # R8C-08: qa_test owns its copy and can create a schema, a function, a view: only tables were compared before
+    with dbutil.connect(scratch) as c:
+        before = dbutil.snapshot(c)
+        c.rollback()
+    with dbutil.connect(scratch, autocommit=True) as c:
+        c.execute("create schema leak")
+        c.execute("create function leak.f() returns int language sql as 'select 1'")
+        c.execute("create view leak.v as select 1 as x")
+    with dbutil.connect(scratch) as c:
+        after = dbutil.snapshot(c)
+        c.rollback()
+    assert {k: v for k, v in after.items() if k != "#catalog"} == {k: v for k, v in before.items() if k != "#catalog"}
+    assert after["#catalog"]["rows"] > before["#catalog"]["rows"] and after["#catalog"]["hash"] != before["#catalog"]["hash"]
+
+
+def test_fg58_control_rolled_back_rows_and_temp_tables_keep_the_catalog(scratch):
+    with dbutil.connect(scratch) as c:
+        before = dbutil.snapshot(c)["#catalog"]
+        c.rollback()
+        c.execute("create temp table t_tmp(x int)")
+        c.execute(INSERT, (1, 1, 1))
+        c.rollback()
+    with dbutil.connect(scratch) as c:
+        assert dbutil.snapshot(c)["#catalog"] == before
+        c.rollback()
+
+
+def test_fg59_superuser_connection_without_the_admin_password_fails(scratch):
+    # R8C-05: the environment run_tests.py hands to pytest; a test trying postgres has no password to use
+    import subprocess
+    import sys
+
+    import run_tests
+    code = ("import psycopg, os\n"
+            "try:\n"
+            "    psycopg.connect(host=os.environ.get('QA_DB_HOST', '127.0.0.1'), port=int(os.environ.get('QA_DB_PORT', '55432')),"
+            " user='postgres', dbname='postgres', connect_timeout=5).close()\n"
+            "    print('CONNECTED')\n"
+            "except psycopg.OperationalError as e:\n"
+            "    print('REFUSED', str(e).splitlines()[0][:80])\n")
+    p = subprocess.run([sys.executable, "-c", code], env=run_tests.pytest_env(os.environ, {}), capture_output=True, text=True)
+    assert p.stdout.startswith("REFUSED"), p.stdout + p.stderr
+
+
+def test_fg60_exploration_is_read_only_and_leaves_no_database():
+    # R8C-09: step 1 explores a disposable copy as qa_test; a write fails (25006), the copy is dropped
+    import explore
+    before = set(dbutil.list_dbs(""))
+    lines, failed = explore.explore("pagila", "select count(*) as n from public.film;\ndelete from public.film;\n")
+    assert failed and any("25006" in x for x in lines) and any("| 1000 |" in x for x in lines)
+    assert set(dbutil.list_dbs("")) == before

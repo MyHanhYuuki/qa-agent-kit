@@ -70,3 +70,54 @@ def test_fg42_uncommitted_run_file_blocks_an_official_run(tmp_path):
 
 def test_fg42_not_a_git_repository_blocks_an_official_run(tmp_path):
     assert gates.uncommitted(tmp_path, ["tests"]) == ["(không phải repo git)"]
+
+
+@pytest.mark.parametrize("value", [
+    # R8C-11: a value that is not "YYYY-MM-DD, approver" does not open an official run
+    "chưa duyệt", "2026-12-23", "2026-13-40, người duyệt", "2026-12-23, chưa duyệt", "người duyệt, 2026-12-23",
+    "2026-12-23, TBD",
+])
+def test_fg47_gate_value_must_be_a_date_and_an_approver(tmp_path, value):
+    files = dict(FILLED, **{"intake.md": f"- **Chốt HITL #0**: {value}\n"})
+    assert len(gates.gate_issues(feature(tmp_path, files), "f1")) == 1
+
+
+def test_fg47_requirement_is_a_feature_file_that_must_be_committed():
+    assert "requirement/requirement.md" in run_tests.FEATURE_FILES
+
+
+def test_fg48_pytest_gets_no_admin_password_nor_libpq_password_source():
+    # R8C-05: the pytest process cannot open a superuser connection: no admin password, no PG* variable, no pgpass file
+    import os
+    base = {"QA_DB_ADMIN_PASSWORD": "x", "QA_DB_TEST_PASSWORD": "t", "PGPASSWORD": "x", "pgpassfile": "f", "PGUSER": "postgres",
+            "PATH": "p"}
+    out = run_tests.pytest_env(base, {"QA_RUN_DB_PAGILA": "db"})
+    assert out == {"QA_DB_TEST_PASSWORD": "t", "PATH": "p", "PGPASSFILE": os.devnull, "QA_RUN_DB_PAGILA": "db"}
+
+
+def test_fg48_migrate_broker_refuses_a_wrong_token_and_a_database_other_than_disposable(monkeypatch):
+    b = run_tests.MigrateBroker(".")
+    try:
+        assert b.serve({"token": "x", "direction": "up", "db": "qa_tmp_a"}) == (False, "token sai")
+        assert not b.serve({"token": b.token, "direction": "drop", "db": "qa_tmp_a"})[0]
+        monkeypatch.setattr(run_tests.dbutil, "list_dbs", lambda prefix: ["qa_tmp_a"])
+        for db in ("pagila", "qa_run_x_pagila", "postgres", "qa_tmp_b"):
+            assert not b.serve({"token": b.token, "direction": "up", "db": db})[0], db
+    finally:
+        b.server.server_close()
+
+
+def test_fg54_container_must_run_the_pinned_image_on_the_target_port(monkeypatch):
+    # R8C-12: docker exec of the loader reaches the same server as the guarded connections
+    from lib import dockerutil
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    pin = "img@sha256:" + "a" * 64
+    good = {"container": "qa-db", "repo_digests": [pin], "ports": {"5432/tcp": [{"HostIp": "127.0.0.1", "HostPort": "55432"}]}}
+    assert dockerutil.verify(good, pin, "127.0.0.1", "55432") == []
+    assert len(dockerutil.verify(good, pin, "127.0.0.1", "55433")) == 1
+    assert len(dockerutil.verify({**good, "repo_digests": ["img@sha256:" + "b" * 64]}, pin, "127.0.0.1", "55432")) == 1
+    wide = {**good, "ports": {"5432/tcp": [{"HostIp": "0.0.0.0", "HostPort": "55432"}]}}
+    assert len(dockerutil.verify(wide, pin, "127.0.0.1", "55432")) == 1
+    assert dockerutil.verify({"container": "qa-db", "error": "no such container"}, pin, "127.0.0.1", "55432")
+    monkeypatch.setenv("QA_DOCKER_CONTEXT", "other")
+    assert dockerutil.cmd("ps")[:3] == ["docker", "--context", "other"]

@@ -57,7 +57,7 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
 | Agent | 14 | +2 ở cụm 8c (`script-gen-sql`, `executor-sql`); +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
 | Lệnh điều phối | 4 | cụm 8c: `qa-orchestrator-database-sql.md`; cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 220 | +59 ở cụm 8c (topic `database-sql`, 2 agent, 1 lệnh); +44 ở cụm 8b và vòng sửa; +1 CI của code mẫu; +3 vòng sửa bài học S; +20 cụm 8a; +13 cụm 8-0 và bài học W |
+| File trong kit | 225 | +5 vòng sửa cụm 8c (biên bản soát, `explore.py`, `lib/casebook.py`, `lib/dockerutil.py`, `test_framework.py`); +59 ở cụm 8c (topic `database-sql`, 2 agent, 1 lệnh); +44 ở cụm 8b và vòng sửa; +1 CI của code mẫu; +3 vòng sửa bài học S; +20 cụm 8a; +13 cụm 8-0 và bài học W |
 
 **Thêm**
 
@@ -442,6 +442,28 @@ Topic kiểm thử cơ sở dữ liệu quan hệ bằng Python 3.12 + pytest + 
 
 - `tools/check-kit.mjs`, `tools/kickoff-copy.mjs`: nhận code mẫu Python (đuôi `.py`, `.toml`, `.sql`, `.csv`; K20 với `STEP_PLACEHOLDER` của Python; K22 nhận test máy kiểm đích Python, file khoá, dòng tải có SHA-256 ghim; K25 đòi file khoá cạnh `pyproject.toml`; `--name` điền tên gói Python).
 - Agent `bug-reporter`: câu chữ cho topic không có trình duyệt.
+
+### Cụm 8c: soát và sửa (2026-12-23)
+
+Lượt soát duy nhất của topic `database-sql` (project-manager và qa-reviewer; R8C-01 → R8C-14: Nghiêm trọng 1, Lớn 8, Nhỏ 5) và vòng sửa duy nhất (quyết định chủ kit 23): `reviews/review-kit-v0.2-8c.md`, bảng "Xử lý sau review".
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): file trong kit 225 (+1 biên bản soát, +4 file code mẫu); quyết định chủ kit 42 (+3: 40 → 42); mã quy tắc, bài học, checklist không đổi; BACKLOG 69 mục (+1: BL-69)
+- **Chạy thử** (PostgreSQL cục bộ, Docker context `default`): nạp lại hai bản chụp có dấu vân tay danh mục; nháp `example` `passed` 7/7; mọi ca đỏ của biên bản soát đều bị bắt: lần chính thức `failed` (superuser `EnvError`, `neg("select 1")`), `run-error` (oracle bằng SQL đang test), mã thoát 2 (tự ghi đối chứng âm, `conftest.py` con, cổng `chưa duyệt`), `invalid-leak` (schema, function, view); RTM `Failed 1/2`, `Chưa đủ bằng chứng`, `Failed 0/1 → Passed 1/1`
+- **Test đơn vị**: 147 pass, 1 bỏ qua không cần CSDL; 161 pass có CSDL (cụm 8c: 100, 110); mỗi ca đỏ của biên bản một test
+- **Copy thử**: `kickoff-copy.mjs --topic=database-sql` (83 file), venv Python 3.12, `pip install --require-hashes`; `check-kit --project` 0 Lỗi
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo
+
+**Thêm**
+
+- Quyết định chủ kit 40 → 42 (feature đầu tiên Pagila thuê và thanh toán, topic tự đủ, CI chạy test thật), chủ kit duyệt 2026-12-23: `core/sources-core.md` mục 6; README, pipeline của topic trích số mới thay quyết định 39.
+- Code mẫu: `scripts/explore.py` (khám phá chỉ đọc của bước 1), `lib/casebook.py` (truy vấn `INV-nn` và SHA-256), `lib/dockerutil.py` (`docker --context`, digest, cổng); luật `check_sql.py` SQL-7 (khung); fixture `migrate`; dấu vân tay danh mục trong baseline; BL-69.
+
+**Sửa**
+
+- `build_rtm.py`: mọi test của TC, mọi lần chính thức cùng `code_hash`, xấu nhất thắng; bất biến lấy từ cột `invariant` của CSV; đối chứng âm chỉ tính bản ghi của `neg` có SHA-256 khớp `casebook.md` (R8C-01, 02, 03, 06).
+- `neg` chạy truy vấn của `casebook.md` (0 / ≥ 1 / 0 dòng); plugin bỏ thuộc tính test tự ghi, thấy fixture của khung bị thay thì `run-error`; `check_sql.py` SQL-1, SQL-2, SQL-3 chặt hơn; fixture `q` đòi gọi cả `q.oracle` (R8C-03, 04).
+- `run_tests.py`: môi trường của pytest không có mật khẩu quản trị, migration qua cổng riêng; nhãn cổng dạng `YYYY-MM-DD, <người duyệt>`; `requirement/requirement.md` phải commit; CI đặt mật khẩu ngẫu nhiên, nháp mọi feature, so `rtm.md` sinh lại (R8C-05, 11, 14).
+- DB-02, DB-03, DB-06, DB-11, DB-14, DB-17, DB-18, DB-20, glossary, sơ đồ 2.3, CK-DB-05, CK-DB-16, khung casebook, phiếu setup-env, agent `executor-sql`, `script-gen-sql`, lệnh điều phối: một mô hình ba lớp `snapshot` / `transaction` / `disposable`, người nạp bản chụp là orchestrator, lệnh theo code (R8C-07 → 13).
 
 ## v0.1.0 (2026-12-13)
 

@@ -5,15 +5,16 @@ Khung `qa-runs/<feature>/casebook.md`: mỗi bất biến một mục gồm ngu�
 - **Ai điền**: test-design (bất biến, bước 1); test-impl (truy vấn, đối chứng âm, bước 2); script-gen-sql dùng ở bước 3
 - **Duyệt**: bất biến ở HITL #1; truy vấn và đối chứng âm ở HITL #2
 - **Quy tắc**: DB-03, DB-08, DB-09, DB-19 ở [rules-database-sql.md](rules-database-sql.md)
-- **Máy đọc**: tên mục, mã `INV-nn` theo [tooling-database-sql.md](tooling-database-sql.md) mục 5
+- **Máy đọc**: mục `INV-nn` và khối `sql` đầu tiên theo [tooling-database-sql.md](tooling-database-sql.md) mục 4, 5
 
 ## Cách dùng
 
 - Chép phần trong khối khung sang `qa-runs/<feature>/casebook.md`, thay mọi `<…>`; mỗi bất biến một mục `## INV-nn`.
 - Bất biến không có nguồn đã duyệt thì để trạng thái `Chờ Qn`, không viết truy vấn kiểm như oracle (C-09).
-- SQL viết tham số hoá (`%(tên)s`), không chép giá trị cố định của dữ liệu mẫu vào câu kiểm (DB-08).
+- Khối `sql` đầu tiên của mục là truy vấn vi phạm: không tham số, chạy trên toàn bản sao; fixture `neg` chạy đúng khối này, RTM so SHA-256 của nó. Không chép giá trị cố định của dữ liệu mẫu vào câu kiểm (DB-08).
+- Truy vấn kỳ vọng độc lập (khối thứ hai) dùng tham số `%s` khi test gọi bằng `q.oracle`.
 - Truy vấn kỳ vọng độc lập đi đường khác đối tượng đang test (DB-19); không cần khi kỳ vọng là "0 dòng vi phạm" và truy vấn vi phạm chỉ đọc bảng gốc.
-- Đối chứng âm chạy trong giao dịch của test rồi rollback; phải thử cả miền dữ liệu gốc không có (DB-03).
+- Đối chứng âm chạy bằng `neg(conn, "INV-nn", câu phá, tham số)` trong giao dịch của test, rollback savepoint; phải thử cả miền dữ liệu gốc không có (DB-03).
 
 ## Khung
 
@@ -34,7 +35,7 @@ Khung `qa-runs/<feature>/casebook.md`: mỗi bất biến một mục gồm ngu�
 Truy vấn vi phạm (trả chỉ dòng sai; 0 dòng là đạt):
 
 ```sql
-<SELECT … WHERE <điều kiện vi phạm> AND <lọc theo tham số> ;>
+<SELECT … WHERE <điều kiện vi phạm> ;>
 ```
 
 Truy vấn kỳ vọng độc lập (khi kỳ vọng là một giá trị):
@@ -43,13 +44,13 @@ Truy vấn kỳ vọng độc lập (khi kỳ vọng là một giá trị):
 <SELECT … từ bảng gốc, đường khác đối tượng đang test ;>
 ```
 
-Đối chứng âm (trong giao dịch của test, rollback cuối test):
+Đối chứng âm (fixture `neg` trong giao dịch của test, rollback savepoint):
 
 | Bước | Thao tác | Mong đợi |
 |---|---|---|
-| 1 | <tạo dòng vi phạm, giá trị ngoài miền dữ liệu gốc> | <ghi được hay bị ràng buộc chặn: ghi rõ> |
-| 2 | Chạy truy vấn vi phạm | Trả đúng dòng của bước 1 |
-| 3 | Rollback | Baseline không đổi |
+| 1 | Chạy truy vấn vi phạm trên dữ liệu | 0 dòng |
+| 2 | <câu phá: tạo dòng vi phạm, giá trị ngoài miền dữ liệu gốc>, chạy lại truy vấn | Trả đúng dòng của câu phá |
+| 3 | Rollback savepoint, chạy lại truy vấn | 0 dòng; baseline không đổi |
 
 - **TC**: <TC-xxx (kiểm trên dữ liệu), TC-yyy (đối chứng âm)>
 - **Kết quả gần nhất**: <run-UTC, số dòng vi phạm | chưa chạy>

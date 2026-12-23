@@ -4,7 +4,7 @@ Tài liệu và code mẫu của topic kiểm thử cơ sở dữ liệu quan h�
 
 - **Pipeline**: `[0a]`, `[0]` → `[9]`; HITL #0 → #3, commit / push
 - **Mã**: `DB-01` → `DB-21`, `LDB-01` → `LDB-02`, `CK-DB`
-- **Topic nền**: không có (quyết định chủ kit 39)
+- **Topic nền**: không có (quyết định chủ kit 41)
 - **Đích khi copy**: `docs/qa-kit/`, `readme-database-sql.md`; `starter/` vào gốc repo
 - **Đã kiểm chứng**: chưa có đồ án đóng; lần thử môi trường với Pagila, Chinook
 
@@ -159,8 +159,9 @@ flowchart LR
 
 - `run_tests.py` không đạt điều kiện (host ngoài `qa-targets.json`, nhãn cổng chưa điền ở lần chính thức) thì không kết nối tới CSDL; lần nạp dừng khi SHA-256 khác (DB-13, DB-14, DB-20).
 - Mỗi lần chính thức sao một CSDL dùng một lần từ template bằng vai test, đếm baseline trước và sau, lệch thì lần chạy không hợp lệ; template không bao giờ nhận kết nối của test (DB-15, DB-17; [tooling-database-sql.md](tooling-database-sql.md) mục 4).
-- Lần nháp `--draft` ghi ra thư mục nháp, không vào `run-results/`; migration chạy bằng `python scripts/migrate.py up|down --db=<bản sao>` với vai chủ đối tượng, bảng phiên bản `public.qa_schema_version` (tooling mục 4).
-- CI dựng PostgreSQL service của chính nó trên runner, nạp bản chụp và chạy test; không kết nối tới máy hay CSDL khác ([pipeline-database-sql.md](pipeline-database-sql.md) mục 12).
+- Lần nháp `--draft` ghi ra thư mục nháp, không vào `run-results/`; test gọi migration qua fixture `migrate`, `run_tests.py` chạy `migrate.py` với vai chủ đối tượng, pytest không có mật khẩu vai đó (tooling mục 4).
+- Khám phá ở bước 1 chỉ qua `python scripts/explore.py <dataset> <file.sql>`: CSDL dùng một lần, vai test, chỉ đọc (tooling mục 4).
+- CI dựng PostgreSQL service của chính nó trên runner, nạp bản chụp, chạy nháp mọi feature, so `rtm.md` sinh lại với bản commit; không kết nối tới máy hay CSDL khác (quyết định chủ kit 42; [pipeline-database-sql.md](pipeline-database-sql.md) mục 12).
 
 ## File
 

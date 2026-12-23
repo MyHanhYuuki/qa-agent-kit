@@ -5,7 +5,7 @@ in test_guards_db.py (FG-30 onwards)."""
 from pathlib import Path
 
 import pytest
-from fakes import TS, FakeConn
+from fakes import TS, FakeConn, Seq
 
 import build_rtm
 from lib import dbutil, sqlguard
@@ -166,20 +166,33 @@ def test_fg21_oracle_calling_the_object_under_test_is_refused(oracle_sql):
 def test_fg22_negative_control_that_stays_green_fails():
     conn = FakeConn(answers=[("select bad", [])])
     with pytest.raises(sqlguard.NegativeControlNotRed):
-        sqlguard.negative_control(conn, "select bad", (), "update t set q = 2", ())
+        sqlguard.negative_control(conn, "select bad", "update t set q = %s", (2,))
 
 
 def test_fg23_negative_control_without_outer_transaction_is_refused():
-    conn = FakeConn(status=TS.IDLE, answers=[("select bad", [(7,)])])
+    conn = FakeConn(status=TS.IDLE, answers=[("select bad", Seq([[], [(7,)], []]))])
     with pytest.raises(sqlguard.GuardError, match="outer transaction"):
-        sqlguard.negative_control(conn, "select bad", (), "update t set q = 2", ())
+        sqlguard.negative_control(conn, "select bad", "update t set q = %s", (2,))
 
 
 def test_fg23_control_negative_control_red_and_rolled_back():
-    conn = FakeConn(answers=[("select bad", [(7,)])])
-    rows = sqlguard.negative_control(conn, "select bad", (), "update t set q = 2", ())
+    conn = FakeConn(answers=[("select bad", Seq([[], [(7,)], []]))])
+    rows = sqlguard.negative_control(conn, "select bad", "update t set q = %s", (2,))
     assert rows == [(7,)]
-    assert conn.log[0] == "savepoint" and conn.log[-1] == "rollback to savepoint"
+    assert conn.log == ["select bad", "savepoint", "update t set q = %s", "select bad", "rollback to savepoint", "select bad"]
+
+
+def test_fg49_red_query_without_mutation_is_not_a_negative_control():
+    # R8C-03: a query that returns rows on the data itself ("select 1") proves nothing: the check fails first
+    conn = FakeConn(answers=[("select 1", [(1,)])])
+    with pytest.raises(sqlguard.InvariantViolated):
+        sqlguard.negative_control(conn, "select 1", "select 1")
+
+
+def test_fg49_rows_left_after_the_rollback_are_refused():
+    conn = FakeConn(answers=[("select bad", Seq([[], [(7,)], [(7,)]]))])
+    with pytest.raises(sqlguard.GuardError, match="rollback"):
+        sqlguard.negative_control(conn, "select bad", "update t set q = %s", (2,))
 
 
 # RTM: a result counts only from a valid official run of the current code.
@@ -205,13 +218,76 @@ def test_fg27_draft_run_gives_no_result_to_the_rtm():
     assert build_rtm.results_by_tc([_rtm_run(mode="draft")], code_hash="h1") == {}
 
 
+CSV_INV = {"TC-003": {"INV-01"}}
+INV_HASH = {"INV-01": "hash-of-casebook-query"}
+NEG = {"invariant": "INV-01", "query_sha256": "hash-of-casebook-query", "before": 0, "broken": 1, "after": 0}
+
+
+def _inv_test(props=None, marker=("INV-01",), outcome="passed", nodeid="tests/test_x.py::test_inv"):
+    test = t(outcome, nodeid=nodeid, tc=("TC-003",))
+    test["invariant"] = list(marker)
+    test["properties"] = {"negative_control": [dict(NEG)]} if props is None else props
+    return test
+
+
+def _status(runs, tc="TC-003"):
+    return build_rtm.results_by_tc(runs, code_hash="h1", csv_inv=CSV_INV, inv_hash=INV_HASH)[tc]
+
+
 def test_fg28_invariant_passed_without_red_negative_control_is_not_passed():
-    test = t("passed", tc=("TC-003",))
-    test["invariant"] = ["INV-01"]
-    res = build_rtm.results_by_tc([_rtm_run(tests=[test])], code_hash="h1")
-    assert res["TC-003"]["status"] == "Chưa đủ bằng chứng"
-    test["properties"] = {"negative_control": ["red: 1 row"]}
-    assert build_rtm.results_by_tc([_rtm_run(tests=[test])], code_hash="h1")["TC-003"]["status"] == "Passed"
+    assert _status([_rtm_run(tests=[_inv_test(props={})])])["status"] == "Chưa đủ bằng chứng"
+    assert _status([_rtm_run(tests=[_inv_test()])])["status"] == "Passed"
+
+
+def test_fg44_invariant_of_the_csv_without_marker_on_the_test_is_not_passed():
+    # R8C-02: test-cases.csv is the source of truth; a test that drops the marker does not skip the negative control
+    res = _status([_rtm_run(tests=[_inv_test(props={}, marker=())])])
+    assert res["status"] == "Chưa đủ bằng chứng" and "khác test-cases.csv" in res["note"]
+
+
+def test_fg45_negative_control_not_written_by_the_fixture_is_not_counted():
+    # R8C-03: a string written with record_property, a record of another query, a record without the rollback check
+    for props in ({"negative_control": ["red: forged"]},
+                  {"negative_control": [dict(NEG, query_sha256="hash-of-select-1")]},
+                  {"negative_control": [dict(NEG, before=None)]},
+                  {"negative_control": [dict(NEG, invariant="INV-02")]}):
+        assert _status([_rtm_run(tests=[_inv_test(props=props)])])["status"] == "Chưa đủ bằng chứng", props
+
+
+def test_fg43_one_failed_test_of_a_tc_fails_the_tc_whatever_the_order():
+    # R8C-01: two tests (parametrize) of TC-001, the failed one first: the TC is Failed, 1/2 passed
+    for order in (("failed", "passed"), ("passed", "failed")):
+        tests = [t(o, nodeid=f"tests/test_x.py::test_p[{i}]") for i, o in enumerate(order)]
+        res = build_rtm.results_by_tc([_rtm_run(outcome="failed", tests=tests)], code_hash="h1")["TC-001"]
+        assert (res["status"], res["tests"]) == ("Failed", "1/2")
+
+
+def test_fg43_skipped_or_unproven_test_of_a_tc_keeps_it_from_passed():
+    tests = [t("passed"), t("skipped", nodeid="tests/test_x.py::test_b")]
+    assert build_rtm.results_by_tc([_rtm_run(outcome="incomplete", tests=tests)], code_hash="h1")["TC-001"]["status"] == "Skipped"
+    both = [_inv_test(), _inv_test(props={}, nodeid="tests/test_x.py::test_inv2")]
+    assert _status([_rtm_run(tests=both)])["status"] == "Chưa đủ bằng chứng"
+
+
+def test_fg46_run_again_on_the_same_code_does_not_hide_the_failed_run():
+    # R8C-06: official run failed 19/20, the same code run again passed 20/20: the TC stays Failed, both runs listed
+    runs = []
+    for i, (out, x) in enumerate((("failed", 19), ("passed", 20))):
+        test = t(out, tc=("TC-005",), properties={"x_of_n": [{"x": x, "n": 20, "what": "w"}]})
+        runs.append({**_rtm_run(outcome=out, tests=[test]), "run_id": f"run-2026122{i}T000000Z"})
+    res = build_rtm.results_by_tc(runs, code_hash="h1")["TC-005"]
+    assert res["status"] == "Failed"
+    assert res["runs"] == ["run-20261220T000000Z", "run-20261221T000000Z"]
+    assert "chạy lại cùng code: Failed 0/1 → Passed 1/1" in res["note"] and res["x_of_n"] == "39/40 w"
+    # a new code_hash starts again: only the run of the current code counts
+    runs[0]["code_hash"] = "old"
+    assert build_rtm.results_by_tc(runs, code_hash="h1")["TC-005"]["status"] == "Passed"
+
+
+def test_fg55_framework_fixture_redefined_makes_the_run_a_run_error():
+    rep = report([t("passed")])
+    rep["framework_violations"] = ["tests/sub/conftest.py: neg"]
+    assert run(rep)["outcome"] == "run-error"
 
 
 def test_fg29_skipped_is_not_passed_in_the_rtm():
@@ -219,19 +295,24 @@ def test_fg29_skipped_is_not_passed_in_the_rtm():
     assert res["TC-001"]["status"] == "Skipped"
 
 
-def test_fg39_recorded_property_is_counted_once_not_once_per_phase():
-    # pytest hands the whole user_properties list to the setup, call and teardown reports: x/N must not be repeated
+def test_fg39_recorded_property_is_counted_once_and_test_written_values_are_ignored(tmp_path, monkeypatch):
+    # pytest hands the whole user_properties list to the setup, call and teardown reports: x/N must not be repeated.
+    # R8C-03: only the fixtures (pytest_record.add) write properties; record_property of a test is listed, not counted
+    import json
     from types import SimpleNamespace
 
     from lib import pytest_record as pr
-    props = []
+    pr._items["t::fg39"] = {"nodeid": "t::fg39", "tc": ["TC-001"], "invariant": [], "sut": [], "feature": []}
+    pr.add("t::fg39", "x_of_n", {"x": 20, "n": 20, "what": "w"})
+    forged = [("negative_control", "red: forged"), ("x_of_n", {"x": 1, "n": 1, "what": "w"})]
     for when in ("setup", "call", "teardown"):
-        if when == "call":
-            props.append(("x_of_n", {"x": 20, "n": 20, "what": "w"}))
         pr.pytest_runtest_logreport(SimpleNamespace(nodeid="t::fg39", when=when, outcome="passed", skipped=False,
-                                                    failed=False, duration=0.0, user_properties=list(props)))
-    assert pr._phases["t::fg39"]["properties"] == {"x_of_n": [{"x": 20, "n": 20, "what": "w"}]}
-    assert pr._outcome(pr._phases["t::fg39"]["phases"]) == "passed"
+                                                    failed=False, duration=0.0, user_properties=list(forged)))
+    monkeypatch.setenv("QA_RESULTS_FILE", str(tmp_path / "r.json"))
+    pr.pytest_sessionfinish(None, 0)
+    rec = next(x for x in json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))["tests"] if x["nodeid"] == "t::fg39")
+    assert rec["properties"] == {"x_of_n": [{"x": 20, "n": 20, "what": "w"}]}
+    assert rec["ignored_properties"] == ["negative_control", "x_of_n"] and rec["outcome"] == "passed"
 
 
 def test_fg39b_written_records_are_lf_on_every_machine(tmp_path):
@@ -251,3 +332,21 @@ def test_fg11b_template_changed_in_place_with_same_row_counts_invalidates_the_ru
     ok = evaluate(report([t("passed")]), expected_counts=EXPECTED, baseline_before={"pagila": ROWS},
                   baseline_after={"pagila": ROWS}, expected_baseline={"pagila": ROWS})
     assert ok["outcome"] == "passed"
+
+
+def test_fg57_test_marked_sut_without_oracle_call_fails_at_teardown():
+    # R8C-04, runtime side of SQL-1: q.sut alone (expected value from anywhere else) is refused by the fixture q
+    q = sqlguard.Queries(sut_objects=["public.film_in_stock"])
+    q.sut(FakeConn(), "select * from public.film_in_stock(1, 1)")
+    with pytest.raises(sqlguard.GuardError, match="q.oracle"):
+        q.check_used()
+    q.oracle(FakeConn(), "select inventory_id from public.inventory")
+    q.check_used()
+
+
+def test_fg58_catalog_entry_is_not_a_table_of_the_pinned_counts():
+    # R8C-08: the catalog fingerprint is part of the baseline but not of the row counts of db/snapshots.json
+    snap = {**ROWS, "#catalog": {"rows": 10, "hash": "c1"}}
+    assert run(report([t("passed")]), before=snap, after=snap)["outcome"] == "passed"
+    leak = run(report([t("passed")]), before=snap, after={**ROWS, "#catalog": {"rows": 13, "hash": "c2"}})
+    assert leak["outcome"] == "invalid-leak" and "#catalog" in leak["baseline_diff"]["pagila"]

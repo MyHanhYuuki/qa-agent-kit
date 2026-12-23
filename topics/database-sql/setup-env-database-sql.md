@@ -4,7 +4,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử cơ sở
 
 - **Ai điền**: AI điền trước từ `intake.md`, chủ đồ án xác nhận trước bước 0
 - **Ô bắt buộc**: cột "Bắt buộc" ghi Có; ô trống thì AI hỏi, gom một lần (C-19)
-- **Bí mật**: chỉ ghi tên biến, giá trị ở `.env` (C-39), không bắt buộc
+- **Bí mật**: chỉ ghi tên biến; giá trị gõ ở dòng lệnh (tooling mục 3; C-39)
 - **Danh sách kiểm**: CK-KICKOFF-01 → 06 ([kickoff-checklist-core.md](kickoff-checklist-core.md) mục 1); DB-12 → DB-15
 
 ## Cách điền
@@ -45,7 +45,7 @@ Phiếu người dùng điền trước khi mở đồ án kiểm thử cơ sở
 | Vai nạp bản chụp, chạy migration | | Có | `postgres` (superuser mặc định của ảnh): Pagila gán chủ mọi đối tượng cho vai tên đúng `postgres`, nên compose giữ tên vai mặc định; migration trên bảng Pagila cần chủ đối tượng | `load_snapshot.py`, `migrate.py` (DB-02) |
 | Vai test: thuộc tính, quyền | | Có | `qa_test`: `LOGIN`, `CREATEDB`, không superuser; `USAGE` schema `public`, `SELECT/INSERT/UPDATE/DELETE` bảng, `USAGE, SELECT` sequence, `EXECUTE` function; không `TRUNCATE`, không sửa cấu trúc bảng mẫu | `tests/conftest.py`, `run_tests.py` |
 | Việc vai test làm được trong bản sao của mình | | Có | Là chủ bản sao: tạo schema riêng, extension trusted, `ALTER DATABASE … SET`; không `DROP` / `ALTER` bảng của Pagila | phạm vi test quyền (DB-02) |
-| Tên biến mật khẩu của từng vai | | Có | Theo [tooling-database-sql.md](tooling-database-sql.md) mục 3; giá trị chỉ ở `.env` | C-39 |
+| Tên biến mật khẩu của từng vai | | Có | Theo [tooling-database-sql.md](tooling-database-sql.md) mục 3; giá trị gõ ở dòng lệnh, không ghi vào file của đồ án | C-39 |
 
 ## 4. Phạm vi và người quyết
 

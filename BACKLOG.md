@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.1.0; v0.2.0 đang làm
-- **Số mục**: 68 (`BL-01` → `BL-68`)
+- **Số mục**: 69 (`BL-01` → `BL-69`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -101,6 +101,7 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-66 | Lần thử môi trường cụm 8c mục 1.2 | Nạp Pagila trên ảnh PostgreSQL không có pgvector: bỏ khối `vector` / `film_embedding` sau khi kiểm SHA-256 file gốc, ghi SHA-256 file sau khi bỏ | Hoãn | Ảnh `pgvector/pgvector` ghim digest chạy được ở máy và làm service container trên CI; cách bỏ khối đã thử nhưng thêm một bước sửa dữ liệu tải về | Lần thử môi trường cụm 8c | CI hay máy của đồ án không dùng được ảnh có pgvector |
 | BL-67 | Bản tóm nguồn cụm 8c mục 5; LPW-13, PW-18 | Cách đánh dấu test của bug đã biết trong pytest (marker `xfail` và tùy chọn `strict`) kèm cổng cho phần đang đúng, thay `test.fail()` của topic web | Hoãn | Trang skipping của pytest chưa đọc, tùy chọn `strict` của `xfail` chưa kiểm; đánh dấu cả test có thể che phần đang đúng (LPW-13); trước mắt tách phần đang đúng thành TC riêng | Bản tóm nguồn cụm 8c | Đồ án cơ sở dữ liệu đầu tiên có bug đã duyệt cần giữ test đỏ có chủ đích |
 | BL-68 | Hướng dẫn QA v0.2 mục 5.1 | File `invariants.md` riêng và cột `isolation_level` riêng ở `test-cases.csv` | Hoãn | Kit gom bất biến, truy vấn, đối chứng âm vào `casebook.md` (một sự thật một nơi) và ghi mức cô lập trong bước của TC đồng thời; thêm file và cột là đổi khuôn máy đọc của code mẫu | Hướng dẫn QA v0.2 mục 5.1 | Đồ án có nhiều test đồng thời cần lọc theo mức cô lập bằng máy |
+| BL-69 | R8C-03, R8C-04 | Tách khung đo khỏi tiến trình chạy test của topic `database-sql` (pytest chạy trong tiến trình con không nạp được mã của khung, hồ sơ ký bằng khoá chỉ `run_tests.py` giữ), và máy kiểm SQL đọc cả module được import | Hoãn | Vòng sửa 8c chặn bằng `check_sql.py` SQL-1, SQL-7, gác lúc chạy và plugin kiểm fixture; mã Python cùng tiến trình vẫn có thể lách khi cố ý, phần đó qa-reviewer soát. Làm kín cần đổi kiến trúc code mẫu | Lượt soát cụm 8c | Đồ án thật gặp test lách được gác, hay topic khác cần cùng cơ chế |
 
 ## Nguồn
 
