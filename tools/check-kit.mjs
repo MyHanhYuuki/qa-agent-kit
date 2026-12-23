@@ -88,7 +88,8 @@ const warn = (k, where, msg) => out[k].warn.push(`${where}: ${msg}`);
 const info = (k, msg) => out[k].info.push(msg);
 
 // ---------- files ----------
-const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt']);
+// .py, .toml, .sql: Python starter (database-sql); .csv: frames and data of the starters.
+const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt', '.py', '.toml', '.sql', '.csv']);
 const TEXT_NAMES = new Set(['.gitignore', '.gitattributes', '.env.example']);
 function walk(dir, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -890,16 +891,18 @@ for (const f of ['core/pipeline-principles-core.md', ...TOPICS.map((t) => `comma
 // Placeholder bound to a pipeline step, written into a document (doc-standard-core.md section 15, lesson W15); same
 // pattern as check 11 of starter/scripts/check-docs.mjs. Used by K20 (copied docs) and K24 (files that dictate wording).
 // One definition: the literal below must be the same, character for character, as the line `const STEP_PLACEHOLDER = …;`
-// of every topic's starter/scripts/check-docs.mjs (checked below, K20), and must match the first "Không đạt" sentence of
+// of every topic's starter/scripts/check-docs.mjs, or the raw string of `STEP_PLACEHOLDER = r"…"` of a Python starter's
+// scripts/check_docs.py (translated to Python re there) (checked below, K20), and must match the first "Không đạt" sentence of
 // doc-standard-core.md section 15 (test case of that check). Inline code spans (`…`) are skipped: they quote a sentence.
 // Gate names ("chờ HITL #0") are not matched: they are valid status values and history ("sửa sau HITL #1").
 const STEP_PLACEHOLDER = /(?<!\p{L})(?:(?:chờ|đợi|đọc|bổ sung|quan sát|điền|xem lại|cập nhật)(?: lại)? (?:ở |tại |sau |đến |tới )?bước \[?\d|(?:chờ|đợi) (?:đến |tới |sau )?(?:lúc|khi) viết (?:code|script)|sẽ (?:\p{L}+ ){1,3}(?:ở |tại |sau )bước \[?\d)/iu;
 const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER);
 {
   const own = (fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/^const STEP_PLACEHOLDER = (.*);$/m) ?? [])[1];
-  for (const f of ALL.filter((x) => /^topics\/[^/]+\/starter\/scripts\/check-docs\.mjs$/.test(x))) {
-    const theirs = (raw.get(f).match(/^const STEP_PLACEHOLDER = (.*);$/m) ?? [])[1];
-    if (!theirs) err('K20', f, 'không thấy dòng "const STEP_PLACEHOLDER = …;" (kiểm 11 cần cùng biểu thức với tools/check-kit.mjs)');
+  for (const f of ALL.filter((x) => /^topics\/[^/]+\/starter\/scripts\/check[-_]docs\.(mjs|py)$/.test(x))) {
+    const py = f.endsWith('.py');
+    const theirs = (raw.get(f).match(py ? /^STEP_PLACEHOLDER = r"(.*)"$/m : /^const STEP_PLACEHOLDER = (.*);$/m) ?? [])[1];
+    if (!theirs) err('K20', f, `không thấy dòng "${py ? 'STEP_PLACEHOLDER = r"…"' : 'const STEP_PLACEHOLDER = …;'}" (kiểm 11 cần cùng biểu thức với tools/check-kit.mjs)`);
     else if (theirs !== own) err('K20', f, 'STEP_PLACEHOLDER khác tools/check-kit.mjs: chép đúng từng chữ một biểu thức (doc-standard-core.md mục 15)');
   }
   const ds = 'core/doc-standard-core.md';
@@ -944,15 +947,19 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
   const hostsIn = (s) => [...s.matchAll(/\bhttps?:\/\/([^/\s'"`)\]>,]+)/gi)].map((m) => m[1].replace(/:\d+$/, '').replace(/^[^@]*@/, ''));
   for (const t of TOPICS.filter((x) => TOPIC[x].impact)) {
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
-    // Not target defaults: the lockfile (package registry URLs) and unit tests of a target guard, which must name
+    // Not target defaults: lockfiles (package registry URLs) and unit tests of a target guard, which must name
     // off-list hosts to prove they are blocked. A unit test counts as a target-guard test only when it imports the
-    // guard (a module named check-target or target-guard) or calls assertTarget (BL-52); other unit tests are checked.
-    const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|target-guard)[^'"]*['"]|\bassertTarget\s*\(/;
-    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md') && !f.endsWith('/package-lock.json')
-      && !(/\/tests\/unit\/[^/]+\.(unit\.ts|test\.mjs)$/.test(f) && GUARD_TEST.test(raw.get(f) ?? '')));
-    if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check-target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
+    // guard (a module named check-target, check_target or target-guard) or calls assertTarget / assert_target (BL-52);
+    // other unit tests are checked. A pinned download (sample data: URL and its SHA-256 on the same line) is not a target.
+    const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|target-guard)[^'"]*['"]|\bassertTarget\s*\(|^\s*(?:import\s+check_target|from\s+check_target\s+import)\b|\bassert_target\s*\(/m;
+    const LOCKFILE = /\/(package-lock\.json|requirements[^/]*\.txt|uv\.lock|poetry\.lock)$/;
+    const PINNED_DOWNLOAD = /sha256["']?\s*[:=]\s*["']?[0-9a-f]{64}\b/i;
+    const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md') && !LOCKFILE.test(f)
+      && !(/\/tests\/unit\/([^/]+\.(unit\.ts|test\.mjs)|test_[^/]+\.py)$/.test(f) && GUARD_TEST.test(raw.get(f) ?? '')));
+    if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check[-_]target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
     for (const f of code) linesOf(f).forEach((l, i) => {
       if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs
+      if (PINNED_DOWNLOAD.test(l)) return;
       for (const h of hostsIn(l.replace(/\s\/\/\s.*$/, ''))) if (!LOCAL(h)) err('K22', loc(f, i), `URL mặc định tới host công khai ${h} (topic ${t} tác động lên đích)`);
     });
     const sf = `topics/${t}/setup-env-${t}.md`;
@@ -1016,6 +1023,9 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
 // package.json comes with package-lock.json; every relative import of the starter (and base starter) points to a file of
 // the starter; no name of the old sample system (label **Tên hệ thống cũ** of tooling-<topic>.md section 6) stays in
 // starter code or config (README excepted: it may explain the history). Typechecking itself is too heavy for this script.
+// Python starter: pyproject.toml comes with a lockfile (requirements*.txt with hashes, uv.lock or poetry.lock), and every
+// import of a local module (a top-level name found in the starter root, scripts/, db/ or the file's folder: the pytest
+// pythonpath of the starter) points to a module file or a package of the starter.
 {
   for (const t of TOPICS) {
     const dirs = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
@@ -1023,6 +1033,24 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
     if (!files.length) continue;
     const own = `topics/${t}/starter/`;
     if (raw.has(`${own}package.json`) && !ALL.includes(`${own}package-lock.json`)) err('K25', `${own}package.json`, 'thiếu package-lock.json (npm ci của bước 0 cần lockfile)');
+    if (raw.has(`${own}pyproject.toml`) && !ALL.some((f) => f.startsWith(own) && /^(requirements[^/]*\.txt|uv\.lock|poetry\.lock)$/.test(f.slice(own.length)))) err('K25', `${own}pyproject.toml`, 'thiếu file khoá (requirements-lock.txt có hash, uv.lock hay poetry.lock) cho lần cài của bước 0');
+    {
+      const PY_ROOTS = ['', 'scripts/', 'db/'];
+      const pyHas = (dir, mod) => { const p = (dir ? dir + '/' : '') + mod.split('.').join('/'); return dirs.some((d) => ALL.includes(`${d}${p}.py`) || ALL.includes(`${d}${p}/__init__.py`)); };
+      const pyTop = (dir, top) => pyHas(dir, top) || dirs.some((d) => ALL.some((f) => f.startsWith(`${d}${dir ? dir + '/' : ''}${top}/`)));
+      for (const f of files.filter((x) => x.endsWith('.py') && raw.has(x))) {
+        const base = dirs.find((d) => f.startsWith(d));
+        const here = path.posix.dirname(f.slice(base.length)).replace(/^\.$/, '');
+        linesOf(f).forEach((l, i) => {
+          const m = l.match(/^\s*(?:from\s+([\w.]+)\s+import\b|import\s+([\w.]+))/);
+          if (!m) return;
+          const mod = m[1] ?? m[2], top = mod.split('.')[0];
+          const roots = [here, ...PY_ROOTS.map((r) => r.replace(/\/$/, ''))];
+          const local = roots.filter((r) => pyTop(r, top));
+          if (local.length && !local.some((r) => pyHas(r, mod))) err('K25', loc(f, i), `import "${mod}" trỏ tới module không có trong code mẫu`);
+        });
+      }
+    }
     const inStarter = (rel) => dirs.some((d) => ALL.includes(d + rel));
     const EXT = ['', '.ts', '.mts', '.js', '.mjs', '.json', '/index.ts', '/index.js'];
     for (const f of files.filter((x) => /\.(ts|mts|js|mjs)$/.test(x) && raw.has(x))) {
@@ -1085,7 +1113,7 @@ if (PROJECT) {
       for (const x of pAll.filter((y) => /^\.claude\/.*README\.md$/i.test(y))) err('K21', x, 'README không được đặt trong .claude/');
       if (has.has('docs/qa-kit/README.md') && /<vX\.Y\.Z>|<topic>|<số agent>/.test(fs.readFileSync(path.join(PROJECT, 'docs/qa-kit/README.md'), 'utf8'))) err('K21', 'docs/qa-kit/README.md', 'bản đồ còn ô <…> chưa điền');
       // Package name placeholder of a starter (kickoff-copy.mjs --name fills it; CK-KICKOFF-07, Khuyến nghị: Cảnh báo).
-      for (const p of ['package.json', 'package-lock.json']) if (has.has(p) && fs.readFileSync(path.join(PROJECT, p), 'utf8').includes('"<ten-do-an>"')) warn('K21', p, 'tên gói còn "<ten-do-an>": copy lại với kickoff-copy.mjs --name=<tên-gói> hoặc sửa ở cả package.json và package-lock.json');
+      for (const p of ['package.json', 'package-lock.json', 'pyproject.toml']) if (has.has(p) && fs.readFileSync(path.join(PROJECT, p), 'utf8').includes('"<ten-do-an>"')) warn('K21', p, 'tên gói còn "<ten-do-an>": copy lại với kickoff-copy.mjs --name=<tên-gói> hoặc sửa ở package.json, package-lock.json, pyproject.toml');
       // Kit version label (pipeline-principles-core.md section 7). The map and the orchestrator state template are both
       // written by kickoff-copy.mjs from ONE value, so a difference between them is a mechanical fact (hand edit or a copy
       // mixed from two kit builds): Lỗi. Placeholder left, wrong form, CLAUDE.md and ai-log #1 (written by the AI) differ:

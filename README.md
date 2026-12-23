@@ -3,8 +3,8 @@
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
 - **Phiên bản**: v0.1.0 ([CHANGELOG.md](CHANGELOG.md))
-- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`; 3 topic dự kiến ở v0.2
-- **Agent**: 12, cùng lệnh điều phối `/qa-orchestrator` theo topic
+- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; 2 topic dự kiến
+- **Agent**: 14, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
@@ -25,7 +25,7 @@ flowchart LR
     TO[/"topics/topic/<br/>pipeline, rules, lessons, setup-env"/]
     ST[/"topics/topic/starter/<br/>code mẫu"/]
     CM["commands/<br/>qa-orchestrator"]
-    AS["agents/<br/>9 agent"]
+    AS["agents/<br/>11 agent theo bước"]
     CK(["tools/check-kit.mjs"])
     RV[/"reviews/<br/>biên bản soát kit"/]
     LOG[/"CHANGELOG.md, BACKLOG.md"/]
@@ -59,13 +59,14 @@ flowchart LR
 | Thư mục, file | Nội dung | README |
 |---|---|---|
 | `AGENTS.md` | Cửa vào cho AI: thứ tự đọc, chọn topic, bảng copy, thêm topic, đưa bài học về kit | |
-| `agents/` | Kho agent: intake (tiếp nhận), 9 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
+| `agents/` | Kho agent: intake (tiếp nhận), 11 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
 | `commands/` | Mỗi topic một lệnh điều phối, copy thành `/qa-orchestrator` | [commands/README.md](commands/README.md) |
 | `core/` | Quy tắc `C-nn`, nguyên tắc pipeline, bài học `LC-nn`, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu | [core/README.md](core/README.md) |
 | `topics/` | Mỗi thư mục con một topic | [topics/README.md](topics/README.md) |
 | `topics/web-api-playwright/` | Pipeline `[0a]`, `[0]` → `[9]`, checklist riêng của qa-reviewer, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
 | `topics/security-web-api/` | Kiểm thử bảo mật web và API trên hệ thống cục bộ, topic nền `web-api-playwright`: pipeline có `[4z]`, quy tắc `SEC-nn`, checklist `CK-SEC`, khung RoE, máy kiểm đích, script ZAP trong Docker | [topics/security-web-api/README.md](topics/security-web-api/README.md) |
 | `topics/performance-k6/` | Kiểm thử hiệu năng phía máy chủ qua HTTP bằng k6 trong Docker trên hệ thống cục bộ, topic tự đủ: quy tắc `PF-nn`, checklist `CK-PF`, khung mô hình tải, cổng pre-flight, bảng SLO sinh bằng script | [topics/performance-k6/README.md](topics/performance-k6/README.md) |
+| `topics/database-sql/` | Kiểm thử cơ sở dữ liệu quan hệ bằng SQL, pytest, psycopg trên PostgreSQL cục bộ, topic tự đủ: quy tắc `DB-nn`, checklist `CK-DB`, bản chụp ghim checksum, sổ truy vấn đối soát, kiểm "không để lại dấu" | [topics/database-sql/README.md](topics/database-sql/README.md) |
 | `tools/` | Máy kiểm của kit, script copy kit sang đồ án | [tools/README.md](tools/README.md) |
 | `reviews/` | Biên bản soát kit theo phiên bản | [reviews/README.md](reviews/README.md) |
 | `CHANGELOG.md`, `BACKLOG.md`, `CLAUDE.md` | Lịch sử phiên bản; việc hoãn, bác; quy ước khi sửa kit | |
@@ -77,7 +78,7 @@ flowchart LR
 | `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
 | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
 | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
-| `database-sql` | Cơ sở dữ liệu, SQL | Dự kiến v0.2 |
+| `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |
 | `mobile-appium` | Ứng dụng di động, Appium | Dự kiến v0.2 |
 | `ai-chatbot-llm` | Chatbot dùng LLM | Dự kiến v0.2 |
 

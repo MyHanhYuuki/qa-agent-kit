@@ -44,15 +44,20 @@ Phần A sửa core, `AGENTS.md`, hai file của topic web, BACKLOG; phần B (a
 | Agent theo topic performance-k6 | 7 | nhãn **Agent tham gia**, gồm `script-gen-k6`, `executor-k6` (cụm 8b) |
 | Họ checklist theo topic performance-k6 | 1 | `CK-PF` (cụm 8b) |
 | Sơ đồ theo topic performance-k6 | 7 | +2 sơ đồ README (agent, vận hành); trong `topics/performance-k6/` (cụm 8b) |
+| Quy tắc topic database-sql | 21 | `DB-01` → `DB-21` (cụm 8c) |
+| Bài học topic database-sql | 2 | `LDB-01`, `LDB-02` (cụm 8c) |
+| Agent theo topic database-sql | 7 | nhãn **Agent tham gia**, gồm `script-gen-sql`, `executor-sql` (cụm 8c) |
+| Họ checklist theo topic database-sql | 1 | `CK-DB` (cụm 8c) |
+| Sơ đồ theo topic database-sql | 7 | trong `topics/database-sql/` (cụm 8c) |
 | Mục checklist mở và đóng đồ án | 29 | `CK-KICKOFF-01` → `21`, `CK-CLOSE-01` → `08` (+4) |
 | Dòng sổ xung đột | 36 | không đổi |
-| Sơ đồ Mermaid | 34 | +2 sơ đồ README của topic performance-k6; +4 sơ đồ README (agent, vận hành) của topic `web-api-playwright`, `security-web-api`; +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
-| Mục checklist của qa-reviewer | 131 | +18 `CK-PF` (cụm 8b, bài học H); +13 `CK-SEC` (cụm 8a); +7 `CK-INT`; +4 bài học W; +2 chuẩn tài liệu; `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` ở `checklist-web-api-playwright.md`, mã giữ nguyên |
-| Họ mã checklist của qa-reviewer | 17 | +1 ở cụm 8b (`CK-PF`); +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
+| Sơ đồ Mermaid | 41 | +7 ở cụm 8c (topic `database-sql`); +2 sơ đồ README của topic performance-k6; +4 sơ đồ README (agent, vận hành) của topic `web-api-playwright`, `security-web-api`; +5 ở cụm 8b (topic `performance-k6`); +1 (HITL #0 ở `pipeline-principles-core.md` mục 3.2); +4 ở cụm 8a (topic `security-web-api`) |
+| Mục checklist của qa-reviewer | 152 | +21 `CK-DB` (cụm 8c); +18 `CK-PF` (cụm 8b, bài học H); +13 `CK-SEC` (cụm 8a); +7 `CK-INT`; +4 bài học W; +2 chuẩn tài liệu; `CK-SG`, `CK-EXEC`, `CK-HEAL`, `CK-API` ở `checklist-web-api-playwright.md`, mã giữ nguyên |
+| Họ mã checklist của qa-reviewer | 18 | +1 ở cụm 8c (`CK-DB`); +1 ở cụm 8b (`CK-PF`); +1 (`CK-INT`); +1 ở cụm 8a (`CK-SEC`) |
 | Mục checklist họ `CK-INT` | 7 | tiếp nhận `[0a]` |
-| Agent | 12 | +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
-| Lệnh điều phối | 3 | cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
-| File trong kit | 161 | +1 biên bản soát bài học H; +43 ở cụm 8b và vòng sửa (topic `performance-k6`, 2 agent, 1 lệnh, biên bản soát); +1 CI của code mẫu; +3 ở vòng sửa sau soát bài học S; +20 ở cụm 8a; +13 ở cụm 8-0 và đợt bài học W |
+| Agent | 14 | +2 ở cụm 8c (`script-gen-sql`, `executor-sql`); +2 ở cụm 8b (`script-gen-k6`, `executor-k6`); +2 (`intake`, `project-manager`); +1 ở cụm 8a (`executor-zap`) |
+| Lệnh điều phối | 4 | cụm 8c: `qa-orchestrator-database-sql.md`; cụm 8b: `qa-orchestrator-performance-k6.md`; `commands/qa-orchestrator-web-api-playwright.md`; cụm 8a: `qa-orchestrator-security-web-api.md`; copy thành `/qa-orchestrator` |
+| File trong kit | 220 | +59 ở cụm 8c (topic `database-sql`, 2 agent, 1 lệnh); +44 ở cụm 8b và vòng sửa; +1 CI của code mẫu; +3 vòng sửa bài học S; +20 cụm 8a; +13 cụm 8-0 và bài học W |
 
 **Thêm**
 
@@ -416,6 +421,27 @@ Lượt soát duy nhất của đợt bài học đồ án H (project-manager v�
 - `phaseRows` chỉ đọc lần soak tính vào kết luận, bỏ ca đối chứng (RH-05).
 - `pipeline-principles-core.md` mục 4.4: lượt 2 gộp còn Nghiêm trọng hay Lớn thì sửa, file đã qua cổng bị đổi thì cổng mở lại dạng "bổ sung n"; agent `qa-reviewer` biết mục `## Kiểm lại lượt 2 của <bước trước>` (RH-06).
 - Ngày tiêu đề của đợt bài học H, ý **Chạy thử** trích lần chạy thật của lượt soát (RH-07).
+
+### Cụm 8c: topic database-sql (2026-12-24)
+
+Topic kiểm thử cơ sở dữ liệu quan hệ bằng Python 3.12 + pytest + psycopg 3 trên PostgreSQL 18.7 (ảnh pgvector ghim digest) chạy cục bộ; dữ liệu mẫu Pagila (PostgreSQL License) và Chinook (MIT) tải theo URL ghim + SHA-256, không đóng gói. Topic tự đủ, không có topic nền. Kiểm nguồn chính thức (nguồn O ở `core/sources-core.md` mục 2.13) và thử môi trường trước khi viết; danh sách "cách một lần chạy báo đạt sai" viết thành test đỏ trước code. Lượt soát PM + QA và vòng sửa ghi ở mục sau.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): 21 quy tắc topic (`DB-01` → `DB-21`), 2 bài học (`LDB-01`, `LDB-02`), 21 mục `CK-DB`; agent 14 (+2), lệnh điều phối 4 (+1), sơ đồ Mermaid 41 (+7), file trong kit 220 (+59); BACKLOG 68 mục (+5: BL-64 → BL-68)
+- **Chạy thử** (PostgreSQL cục bộ): nạp Pagila 122 209 dòng, Chinook 15 607 dòng, khớp số đã ghim; lần nháp 7/7 TC; lần chính thức bị từ chối (mã 2) khi nhãn cổng trống hay file cổng chưa commit, sau commit đạt 7/7, RTM 5/5 AC; 6 ca phá có chủ đích (fixture không mở giao dịch ngoài, test ghi qua kết nối riêng, commit qua bí danh kết nối, template thêm dòng, template sửa dòng giữ số dòng, CSDL bỏ lại) đều làm lần chạy không hợp lệ (mã 3). Container, mạng, volume đã xoá
+- **Test đơn vị**: 100 pass không cần CSDL, 110 pass có CSDL; ca "xanh giả" FG-01 → FG-53 viết đỏ trước code; mỗi luật của `check_sql.py`, `check_docs.py` có ca đỏ
+- **Copy thử**: `kickoff-copy.mjs --topic=database-sql` (85 file); `check-kit --project` 0 Lỗi
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; `--mermaid` hợp lệ toàn bộ
+
+**Thêm**
+
+- `topics/database-sql/`: README (cách dùng, agent của topic, cấu trúc vận hành), pipeline (4 sơ đồ; bảng "cách một lần chạy có thể báo đạt sai" kèm máy kiểm bắt từng cách), quy tắc, bài học (LDB-01 `transaction()` của psycopg commit khi không có giao dịch ngoài, LDB-02 psql thiếu `ON_ERROR_STOP`), checklist, phiếu môi trường, thuật ngữ, khuôn sổ truy vấn đối soát, tooling.
+- Code mẫu: nạp bản chụp có kiểm SHA-256 và chuẩn bị sau nạp (thu quyền tạo bảng của `PUBLIC`, làm mới view vật chất hoá, template không nhận kết nối); migration lên / xuống có bảng phiên bản; fixture tự mở giao dịch ngoài, kiểm vai, `search_path`; CSDL dùng một lần sao từ template; `run_tests.py` kiểm cổng, file chưa commit, baseline số dòng và mã băm nội dung trước / sau; `check_sql.py`, `check_docs.py`, `check_target.py`, `build_rtm.py`; CI chạy PostgreSQL service ghim digest và test thật.
+- Agent `script-gen-sql`, `executor-sql`; lệnh `commands/qa-orchestrator-database-sql.md`; BL-64 → BL-68.
+
+**Sửa**
+
+- `tools/check-kit.mjs`, `tools/kickoff-copy.mjs`: nhận code mẫu Python (đuôi `.py`, `.toml`, `.sql`, `.csv`; K20 với `STEP_PLACEHOLDER` của Python; K22 nhận test máy kiểm đích Python, file khoá, dòng tải có SHA-256 ghim; K25 đòi file khoá cạnh `pyproject.toml`; `--name` điền tên gói Python).
+- Agent `bug-reporter`: câu chữ cho topic không có trình duyệt.
 
 ## v0.1.0 (2026-12-13)
 

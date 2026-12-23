@@ -1,0 +1,84 @@
+# Checks of a database project on its own PostgreSQL service (the database belongs to the project, not to another
+# system): packages with hashes, unit tests, checkers, sample data loaded from the pinned URLs, database guards, and a
+# draft run of the example feature (tooling-database-sql.md section 4). Official runs happen locally after the gates.
+# The service image is pinned by digest. It trusts connections (POSTGRES_HOST_AUTH_METHOD=trust) because it lives only
+# for this job on the runner; the password variables below are placeholders the scripts require, not secrets.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d # 1.0.0-pg18 (PostgreSQL 18.7)
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      QA_DB_HOST: 127.0.0.1
+      QA_DB_PORT: "55432"
+      QA_DB_ADMIN_PASSWORD: ci-trust
+      QA_DB_TEST_PASSWORD: ci-trust
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Cài gói (có hash)
+        run: python -m pip install --require-hashes -r requirements-lock.txt
+      - name: Container của CSDL
+        # psql of db/load_snapshot.py runs inside the service container (docker exec), as with docker-compose.yml locally
+        run: echo "QA_DB_CONTAINER=${{ job.services.postgres.id }}" >> "$GITHUB_ENV"
+      - id: sql
+        name: check_sql
+        run: python scripts/check_sql.py
+      - id: docs
+        if: always() && steps.sql.conclusion != 'skipped'
+        name: check_docs
+        run: python scripts/check_docs.py
+      - id: load
+        name: Nạp bản chụp
+        run: python db/load_snapshot.py
+      - id: unit
+        if: always() && steps.load.conclusion == 'success'
+        name: Test đơn vị (gồm gác trên CSDL thật)
+        run: QA_REQUIRE_DB=1 python -m pytest tests/unit
+      - id: draft
+        if: always() && steps.load.conclusion == 'success'
+        name: Lần chạy nháp của feature mẫu
+        run: python scripts/run_tests.py example --draft
+      - name: Tóm tắt
+        if: always()
+        run: |
+          {
+            echo "| Kiểm | Kết quả |"
+            echo "|---|---|"
+            echo "| check_sql | ${{ steps.sql.outcome }} |"
+            echo "| check_docs | ${{ steps.docs.outcome }} |"
+            echo "| nạp bản chụp | ${{ steps.load.outcome }} |"
+            echo "| test đơn vị | ${{ steps.unit.outcome }} |"
+            echo "| lần chạy nháp example | ${{ steps.draft.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: draft-run
+          path: test-results/db-draft/
+          if-no-files-found: ignore

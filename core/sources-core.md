@@ -14,7 +14,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 |---|---|---|---|---|
 | `P` | playwright-ai-qa-portfolio (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit) | `867d71c` | Đã chạy thật: 5 feature, 231 TC, 57 bug riêng (64 bug report) | Nguyên văn tối đa; ưu tiên 1 |
 | `L` | learn-ai-automation-test (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit): `CLAUDE.md`, `MyHanhThem/`, `.claude/`, `kb/`, `README.md` | `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây | Được trích nguyên văn cả thư mục gốc (quyết định chủ kit 3); ưu tiên 2 |
-| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; topic `security-web-api`: OWASP WSTG v4.2, ZAP, Juice Shop, CVSS v4.0 (mục 2.9); `performance-k6`: k6 (mục 2.11) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
+| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; nguồn của từng topic v0.2: mục 2.9 (`security-web-api`), 2.11 (`performance-k6`), 2.13 (`database-sql`) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
@@ -312,6 +312,33 @@ Mục có đích ở topic hoặc agent:
 | 18 | Test của code mẫu đòi độ phủ mẫu `docker stats` phụ thuộc tốc độ máy, CI đỏ ở runner chung | Code mẫu: `tests/unit/run.test.mjs` bỏ ngưỡng 45 %, giữ kiểm độ trải mốc thời gian |
 
 - Mọi phần thêm từ nguồn H có hiệu lực Khuyến nghị; bài học 1 → 8, 13, 15 riêng topic hiệu năng; 9, 10, 11, 14, 17 chung (core, khung, máy kiểm của kit; quyết định chủ kit 34); số đo của hệ thống được test ở lại đồ án.
+
+### 2.13 Nguồn O của topic `database-sql` (đọc 2026-12-23)
+
+| Nguồn | Trang | Dùng ở |
+|---|---|---|
+| PostgreSQL: chính sách phiên bản (18.7 hỗ trợ tới 2030-11-14; 19 ra 2026-11-19) | https://www.postgresql.org/support/versioning/ | DB-01; setup-env; tooling của topic |
+| PostgreSQL 18 mục 13.2 mức cô lập (Read Uncommitted chạy như Read Committed; sequence không rollback) | https://www.postgresql.org/docs/18/transaction-iso.html | DB-01, DB-06, DB-17; glossary |
+| PostgreSQL 18 mục 13.5 xử lý lỗi tuần tự hoá (`40001`, chạy lại cả giao dịch, có thể chạy lại `40P01`); phụ lục mã lỗi | https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html , https://www.postgresql.org/docs/18/errcodes-appendix.html | DB-06; glossary |
+| PostgreSQL 18 mục 13.3 khoá tường minh (13.3.4 deadlock, chờ khoá vô hạn khi không có deadlock) | https://www.postgresql.org/docs/18/explicit-locking.html | DB-06, DB-07; glossary |
+| PostgreSQL 18 mục 5.5 ràng buộc (`UNIQUE` và `NULL`, khoá ngoại không tự có chỉ mục bên con) | https://www.postgresql.org/docs/18/ddl-constraints.html | CK-DB-02; glossary |
+| PostgreSQL 18 mục 21.2 thuộc tính vai, mục 5.8 quyền, `GRANT` | https://www.postgresql.org/docs/18/role-attributes.html , https://www.postgresql.org/docs/18/ddl-priv.html , https://www.postgresql.org/docs/18/sql-grant.html | DB-02; setup-env |
+| PostgreSQL 18 `CREATE DATABASE`, mục 22.3 template database (không kết nối khác lúc sao, `IS_TEMPLATE`, `ALLOW_CONNECTIONS`, không chạy trong khối giao dịch) | https://www.postgresql.org/docs/18/sql-createdatabase.html , https://www.postgresql.org/docs/18/manage-ag-templatedbs.html | DB-15, DB-16; glossary |
+| PostgreSQL 18 `EXPLAIN`, mục 14.1 (`ANALYZE` chạy thật câu lệnh) | https://www.postgresql.org/docs/18/sql-explain.html , https://www.postgresql.org/docs/18/using-explain.html | pipeline của topic bước 1; glossary |
+| psycopg 3.3.10 (LGPL-3.0): giao dịch, tham số (mục "Danger: SQL injection"), lỗi (`SerializationFailure`, `DeadlockDetected`) | https://www.psycopg.org/psycopg3/docs/basic/transactions.html , https://www.psycopg.org/psycopg3/docs/basic/params.html , https://www.psycopg.org/psycopg3/docs/api/errors.html | DB-06, DB-08, DB-16; LDB-01; tooling của topic |
+| pytest 9.2.0 (MIT): fixture (phạm vi, `yield`, `conftest.py`), marker | https://docs.pytest.org/en/stable/how-to/fixtures.html , https://docs.pytest.org/en/stable/how-to/mark.html , https://docs.pytest.org/en/stable/license.html | DB-16; tooling của topic |
+| Pagila `pagila-v4.1.2` (PostgreSQL License), commit `6ea53f8`: README, `LICENSE.txt`, `pagila-schema.sql`, `pagila-data.sql` | https://github.com/devrimgunduz/pagila | DB-13; setup-env; template-casebook |
+| Trang giấy phép Sakila (hai file SQL theo New BSD, tài liệu không theo giấy phép mở) | https://dev.mysql.com/doc/sakila/en/sakila-license.html | DB-13 |
+| Chinook `v1.4.5` (MIT): `LICENSE.md`, README, asset `Chinook_PostgreSql.sql` | https://github.com/lerocha/chinook-database | DB-12, DB-13; setup-env; template-casebook |
+| Ảnh `pgvector/pgvector:1.0.0-pg18` (PostgreSQL 18.7 kèm pgvector 1.0.0), ghim digest | https://hub.docker.com/r/pgvector/pgvector | setup-env; `docker-compose.yml` của code mẫu |
+| pgTAP v1.3.4 (giấy phép kiểu PostgreSQL License), chưa thử | https://github.com/theory/pgtap | tooling của topic (Khuyến nghị); `BACKLOG.md` (chỉ ở kit) |
+| ISTQB CTFL v4.0.1 mục 4.2.1 → 4.2.4; danh sách chứng chỉ (không có chứng chỉ về CSDL) | https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf , https://istqb.org/certifications/ | pipeline của topic bước 2; CK-DB-02; README của topic |
+| ISO/IEC 25012:2008 (chỉ tên, năm; không đọc nội dung chuẩn) | https://webstore.iec.ch/en/publication/11246 | glossary; README của topic |
+| GitHub Docs: PostgreSQL service container (runner Linux, health check; ví dụ không ghim ảnh) | https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers | pipeline của topic mục 12; CI của code mẫu |
+
+- Trích tài liệu PostgreSQL bằng đường `/docs/18/`, không `/docs/current/` (đã trỏ bản 19 từ 2026-11-19); chọn bản 18 vì Pagila cần bản ≥ 18 và bản 18 còn hỗ trợ.
+- Nhận định của hướng dẫn QA v0.2 mục 5 và PM v0.2 mục 2.3 đã sửa theo trang chính thức: giấy phép Pagila (PostgreSQL License từ 4.1.2), trigger `last_updated` không có trên `payment`, Pagila cần extension pgvector và vai `postgres`, Chinook xoá và tạo lại CSDL ở đầu script, tên bảng Chinook viết thường, thêm `40P01` và timeout, nguồn psycopg cho DB-08.
+- Dữ liệu mẫu và ảnh không đi kèm kit hay đồ án: chỉ ghi URL ghim, SHA-256, digest. Không chép mô tả hay sơ đồ từ trang tài liệu Sakila. Nhận định giấy phép là đọc văn bản giấy phép, không phải tư vấn pháp lý.
 
 ## 3. Sổ xung đột đã giải
 
@@ -664,6 +691,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 
 - Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14); commit của W đọc bằng `git log -1` lúc đưa bài học về kit (2026-12-18).
 - Mục 2.11: bản tóm nguồn chính thức của cụm 8b (đọc 2026-12-23) và lần thử môi trường của topic `performance-k6`; mục 6 dòng 37 → 39: kế hoạch cụm 8b mục 9 và ý kiến của project-manager về kế hoạch đó (chỉ ở thư mục làm việc của chủ kit).
+- Mục 2.13: bản tóm nguồn chính thức của cụm 8c (đọc 2026-12-23) và lần thử môi trường của topic `database-sql` (chỉ ở thư mục làm việc của chủ kit).
 - Mục 2.8: danh sách bài học lúc đóng đồ án W (18 mục), `docs/ai-log.md` và biên bản review của đồ án W.
 - Mục 2, 3: hướng dẫn hợp nhất v0.1 (PM mục 2.1, 2.3, 3.7; QA mục 2.4–2.8, 6, 7) và quyết định chủ kit 1–16; file:dòng đã đối chiếu lại trên nguồn ở commit ghi ở mục 1.
 - Mục 4, 5: hướng dẫn PM mục 3.7; danh sách "đã xem nhưng không đề xuất" của đợt đề xuất bổ sung.

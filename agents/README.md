@@ -2,10 +2,10 @@
 
 Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude Code, được copy vào `.claude/agents/` của đồ án theo bảng "Agent tham gia" của pipeline topic.
 
-- **Agent**: 12 (intake, 9 agent theo bước, qa-reviewer, project-manager)
+- **Agent**: 14 (intake, 11 agent theo bước, qa-reviewer, project-manager)
 - **Đích khi copy**: `.claude/agents/<tên>.md`, `intake` luôn copy; README này thành `readme-agents.md`
 - **Chuẩn file agent**: `doc-standard-core.md` mục 10
-- **Tên**: agent gắn công cụ có hậu tố (`-playwright`, `-zap`, `-k6`); agent chung giữ tên
+- **Tên**: agent gắn công cụ có hậu tố (`-playwright`, `-zap`, `-k6`, `-sql`); agent chung giữ tên
 - **Điều phối**: `/qa-orchestrator` (`commands/`); agent không gọi nhau
 
 ## Mục tiêu
@@ -27,6 +27,8 @@ Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude
 | `executor-zap.md` | Bước [4z] của topic `security-web-api`: chạy ZAP trong Docker qua script kiểm đích, RoE, file luật; xác minh từng cảnh báo, ghi `alerts.csv` | Quét thụ động trước bước [4], quét chủ động và xác minh sau bước [4] của feature bảo mật; quét lại khi test lại | như trên | như trên |
 | `script-gen-k6.md` | Bước [3] và vòng sửa [5] của topic `performance-k6`: script hành trình k6, threshold theo tag từ `nfr.csv` đã duyệt, smoke và ca đối chứng nháp | Sau HITL #2; khi `triage.md` có `script-issue` của feature hiệu năng | như trên | như trên |
 | `executor-k6.md` | Bước [4] của topic `performance-k6`: lần chạy chính thức trên môi trường dựng lại, smoke, ca đối chứng, baseline ×3; phân loại theo nhãn của topic | Sau luật trước lần chạy chính thức và cổng pre-flight; test lại | như trên | như trên |
+| `script-gen-sql.md` | Bước [3] và vòng sửa [5] của topic `database-sql`: test pytest + psycopg từ TC, kế hoạch dữ liệu, sổ truy vấn đối soát; fixture giao dịch, đối chứng âm, lần nháp | Sau HITL #2; khi `triage.md` có `script-issue` của feature cơ sở dữ liệu | như trên | như trên |
+| `executor-sql.md` | Bước [4] của topic `database-sql`: lần chạy chính thức bằng `run_tests.py --official` trên CSDL mới từ bản chụp, baseline trước / sau, x/N; phân loại theo nhãn của topic | Sau luật trước lần chạy chính thức; test lại | như trên | như trên |
 | `healer-playwright.md` | Bước [5]: sửa tối thiểu code test của TC `script-issue`, tối đa 2 vòng mỗi TC | `triage.md` có `script-issue` | như trên | như trên |
 | `bug-reporter.md` | Bước [6]: tái hiện độc lập bug đã duyệt, thử biến thể, viết `defects.md` | Sau HITL #3 | như trên | như trên |
 | `qa-reviewer.md` | Soát tĩnh đầu ra của một bước theo checklist `CK-<bước>-nn` (họ chung ở agent, họ riêng ở `checklist-<topic>.md`), chỉ báo cáo | Sau [0a], mỗi bước, mỗi vòng healer, review cuối [8], báo cáo hoàn tất [9] | như trên | như trên |
@@ -101,6 +103,8 @@ flowchart TD
 | healer-playwright | `triage.md` mục script-issue, `run-results/`, `test-cases.csv` | `tests/` (chỉ TC được giao), `healing-log.md` | PW-01, PW-02, PW-03, PW-07, PW-18; CK-HEAL | Có |
 | script-gen-k6 | `nfr.csv` (dòng `approved`), `scenarios.csv`, `workload-model.md`, `test-data.md`, `k6/` | `k6/journeys/`, `k6/lib/`, `k6/data/`, mục "Sửa script" của `triage.md` | PF-01, PF-03, PF-05, PF-08, PF-14, PF-15; CK-PF | Không |
 | executor-k6 | script, `scenarios.csv`, `nfr.csv`, `pre-flight.md` | `run-results/run-<UTC>.json`, `triage.md` | PF-04, PF-07, PF-09, PF-10, PF-12; CK-PF | Không |
+| script-gen-sql | `test-cases.csv`, `data-plan.md`, `casebook.md`, `tests/` | `tests/test_<nhóm>.py`, `db/migrations/`, mục "Sửa code test" của `triage.md` | DB-03, DB-06 → DB-08, DB-16, DB-19; CK-DB | Không |
+| executor-sql | test, `test-cases.csv`, `data-plan.md` | `run-results/run-<UTC>.json`, `triage.md` | DB-06, DB-14, DB-17, DB-20; CK-DB | Không |
 | project-manager | phạm vi do orchestrator giao, tài liệu dự án | `reviews/pm/<yyyymmdd>-<chủ đề>.md` | C-27, C-47, C-48 | Không (không Bash) |
 | bug-reporter | bug đã duyệt trong `triage.md`, `known-issues.md`, `test-cases.csv`, `requirement/`, `q-and-a.md`, `run-results/`, `evidence/` | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | C-16, C-26, C-42, LC-16, LC-19; thẻ bước 6; CK-DEF | Ghép lúc copy |
 | qa-reviewer | đầu ra của bước, mọi tài liệu trước đó, cột "Lần sau soi chỗ nào" của hai file bài học | `reviews/review-<bước>.md` (review hoàn tất của đợt: `reviews/review-completion-<đợt>.md` cấp repo) | C-08, C-14, C-15, C-24, LC-15; họ chung và `checklist-<topic>.md` | Ghép lúc copy |
@@ -121,4 +125,5 @@ flowchart TD
 - Bảng file, bảng đọc / ghi: khối `## Phạm vi sử dụng` của từng agent và bảng vai ở `pipeline-web-api-playwright.md` mục 3, đối chiếu lúc viết README (kit v0.1).
 - Quy ước README và tên khi copy: quyết định chủ kit 22; tên agent: quyết định chủ kit 7.
 - v0.2 (cụm 8b): `script-gen-k6`, `executor-k6` của topic `performance-k6` (quyết định chủ kit 21; hướng dẫn PM v0.2 mục 3.8).
+- v0.2 (cụm 8c): `script-gen-sql`, `executor-sql` của topic `database-sql` (quyết định chủ kit 21; hướng dẫn PM v0.2 mục 2.3 (e), 3.8).
 - v0.2 (cụm 8-0): `intake` (quyết định chủ kit 30), `project-manager` (quyết định chủ kit 26), tách phần Playwright khỏi agent chung (hướng dẫn PM v0.2 mục 3.1, 3.7).

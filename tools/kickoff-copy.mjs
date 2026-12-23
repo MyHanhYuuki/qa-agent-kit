@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copy the kit into a new project for one topic (no dependencies).
 // Usage: node tools/kickoff-copy.mjs --topic=<topic> --to=<project dir> [--name=<package name>] [--dry-run] [--force]
-//   --name     npm package name written into the starter package.json / package-lock.json in place of the placeholder
+//   --name     package name written into the starter package.json / package-lock.json / pyproject.toml in place of the placeholder
 //              <ten-do-an>; default: the project folder name made npm-safe (lowercase, other characters -> "-")
 //   --dry-run  print the plan, write nothing
 //   --force    overwrite files that already exist in the project (default: stop and list them)
@@ -156,8 +156,8 @@ for (const f of mdOf('core')) {
   if (n === 'README.md') put('docs/qa-kit/readme-core.md', { src: f });
   else if (n !== 'template-qa-kit-map-core.md') put(`docs/qa-kit/${n}`, { src: f });
 }
-// package.json / package-lock.json get the package name; every other starter file is copied byte for byte.
-const starterItem = (f) => (/(^|\/)package(-lock)?\.json$/.test(f) && read(f).includes(PKG_PLACEHOLDER) ? { src: f, text: withName(f), named: true } : { src: f });
+// package.json / package-lock.json / pyproject.toml get the package name; every other starter file is copied byte for byte.
+const starterItem = (f) => (/(^|\/)(package(-lock)?\.json|pyproject\.toml)$/.test(f) && read(f).includes(PKG_PLACEHOLDER) ? { src: f, text: withName(f), named: true } : { src: f });
 const starterFiles = (t) => walk(`topics/${t}/starter`).filter((f) => f !== `topics/${t}/starter/README.md`);
 if (BASE) {
   for (const f of mdOf(`topics/${BASE}`)) {
