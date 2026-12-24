@@ -2,7 +2,7 @@
 
 Các sự cố đã xảy ra mà bài học chỉ đúng với kiểm thử hợp đồng bằng Pact và phần chịu lỗi bằng Toxiproxy, mỗi sự cố một mã `LCDC-nn`.
 
-- **Số mục**: 12 (`LCDC-01` → `LCDC-12`), theo ngày xảy ra
+- **Số mục**: 17 (`LCDC-01` → `LCDC-17`), theo ngày xảy ra
 - **Bài học chung**: [lessons-learned-core.md](lessons-learned-core.md) (quy ước, vòng đưa bài học về kit)
 - **Topic nền**: không có
 - **Dùng khi**: qa-reviewer, test-design, script-gen-pact, executor-pact đọc trước khi làm
@@ -12,7 +12,7 @@ Các sự cố đã xảy ra mà bài học chỉ đúng với kiểm thử hợ
 - Cùng quy ước với [lessons-learned-core.md](lessons-learned-core.md) mục "Quy ước"; mã `LCDC-nn` theo ngày xảy ra, cấp lúc đưa bài học về kit (luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9).
 - Dòng **Quy tắc liên quan** trích quy tắc bằng mã (`C-nn`, `CDC-nn` ở [rules-api-contract-pact.md](rules-api-contract-pact.md)); "chưa" là bài học chưa thành quy tắc.
 - Sự cố thật đã có mã ở core hay ở topic khác không cấp mã mới; mục 2 trỏ mã cũ.
-- LCDC-01 → LCDC-08 là sự cố gặp thật trong lần thăm dò của topic, LCDC-09 → LCDC-12 trong lần chạy thử code mẫu (cùng 2026-12-24), trước đồ án thật; đồ án đầu tiên dựng từ topic này thêm bài học từ số 13.
+- LCDC-01 → LCDC-08 là sự cố gặp thật trong lần thăm dò của topic, LCDC-09 → LCDC-12 trong lần chạy thử code mẫu (cùng 2026-12-24), trước đồ án thật; LCDC-13 → LCDC-17 từ đồ án đầu tiên dựng từ topic này (nguồn C, [sources-core.md](sources-core.md) mục 2.16), hiệu lực Khuyến nghị.
 - Bẫy chưa xảy ra không thành bài học, nằm ở quy tắc và ở [pipeline-api-contract-pact.md](pipeline-api-contract-pact.md) mục 6.2.
 
 ## 1. Tổng hợp
@@ -31,6 +31,11 @@ Các sự cố đã xảy ra mà bài học chỉ đúng với kiểm thử hợ
 | LCDC-10 | 2026-12-24 | Dựng broker và PostgreSQL bằng `up --wait` | Healthcheck PostgreSQL bằng `pg_isready` qua socket | Socket trả sẵn sàng trong lúc PostgreSQL còn khởi tạo; broker kết nối sớm và lỗi | Đổi healthcheck sang TCP `pg_isready -h 127.0.0.1` | Healthcheck của CSDL có đi qua TCP không (CDC-04) |
 | LCDC-11 | 2026-12-24 | Publish kết quả verify của gateway lên nhánh `main` | Dùng cùng nhánh cho phiên bản provider và consumer | Gateway vừa là provider (cặp A) vừa là consumer (cặp B): phiên bản provider thành bản mới nhất của nhánh `main` và che pact cặp B | Đặt nhánh provider riêng `petclinic-4.2.0` | Nhánh provider có khác nhánh consumer không (CDC-12) |
 | LCDC-12 | 2026-12-24 | Lần chạy thật với state handler trỏ URL hỏng | Tin rằng Verifier làm đỏ tương tác khi handler lỗi | Verifier vẫn cho tương tác đạt khi handler ném lỗi hay dựng state trả lỗi; chỉ guard của code mẫu bắt được | Bọc `stateHandlers` bằng `guardStates()`, lỗi dựng state thành `run-error`; CC-12 | Provider test có bọc guard không; hồ sơ có `state_error` không (CDC-09) |
+| LCDC-13 | 2026-12-24 | Thêm provider mới cho feature của đồ án | Thêm provider vào `PROVIDER_SERVICE` theo tooling mục 6 | `run_tests.mjs` gọi `record-deployment` cho mọi provider ghim; trên broker sạch, provider mà feature đang chạy không có pact tới trả 404, lần chạy `run-error`; kết quả tùy thứ tự chạy các feature | Dựng lại bộ sạch đúng điều kiện CI trước khi đẩy; đồ án gỡ bộ mẫu | Script chỉ ghi nhận provider có pact trong lần chạy không; đã thử trên broker sạch chưa (CDC-13) |
+| LCDC-14 | 2026-12-24 | Viết RS trên proxy `customers` | Dựa vào chứng minh đường của code mẫu | `routeProof()` chỉ chứng minh `VISITS-SERVICE` đi qua Toxiproxy; RS trên `customers` có thể đỏ như bug thật khi toxic không tác động | Test tự đọc Eureka, `todo` khi app không chỉ dưới tên `toxiproxy`; oracle có ngưỡng dưới | RS trên proxy khác có tự chứng minh đường không (CDC-16) |
+| LCDC-15 | 2026-12-24 | Tương tác "200 không thân" | Chỉ ghim `status: 200` | Pact không so thân khi tương tác không khai báo thân: provider trả `{}` vẫn verify xanh, consumer nhận object rỗng; orchestrator bỏ sót, reviewer thấy bằng thử riêng | Ghim `Content-Length` khớp `^0$`; thân JSON `null` ghi giới hạn | Tương tác không thân có ghim thân rỗng không (CDC-06, CC-13) |
+| LCDC-16 | 2026-12-24 | Job CI tải nguồn ghim | Một lần tải mỗi file | Máy chủ file thô trả 503 cho 3/25 file; job đỏ dù nguồn đúng, chạy lại thì xanh | Chạy lại job; code mẫu thử lại 5xx, 429 và lỗi mạng | Script tải có thử lại lỗi tạm không, có tách lỗi tạm với sai SHA-256 không (CDC-03) |
+| LCDC-17 | 2026-12-24 | Xếp quan sát ngoài phạm vi khi đóng đợt | Ghi lỗi hiển thị của consumer vào "Cải tiến trong tương lai" | Lỗi có thể có (ngày lùi một ngày ở múi giờ âm) đọc như đề xuất; người đọc hiểu là không có vấn đề | Review đóng đợt gọi lại là ứng viên bug của đợt kiểm thử giao diện | Quan sát ngoài phạm vi có ở bảng "Ứng viên bug ngoài phạm vi" không, hay lẫn vào cải tiến |
 
 ## 2. Bài học đã có mã, áp cho topic này
 
@@ -152,7 +157,53 @@ Các sự cố đã xảy ra mà bài học chỉ đúng với kiểm thử hợ
 - **Quy tắc liên quan**: CDC-09
 - **Nguồn**: K lần chạy thử code mẫu của topic 2026-12-24 (vòng sửa sau soát, `reviews/review-kit-v0.3-9a.md` R9A-13, chỉ ở kit)
 
+### LCDC-13. `record-deployment` cho provider ngoài feature làm lần chạy hỏng trên broker sạch
+
+- **Chuyện xảy ra**: đồ án thêm cặp mới tới `customers-service` cho feature của mình, nên thêm provider đó vào `PROVIDER_SERVICE` (tooling mục 6). `run_tests.mjs` gọi `record-deployment` cho mọi provider ghim, kể cả provider mà feature đang chạy không có pact tới.
+- **Phát hiện**: trên broker vừa dựng sạch, lần nháp của bộ mẫu `example` (không có pact tới `customers-service`) thành `run-error` mã 3, `record-deployment` trả HTTP 404; trên broker đã có `customers-service` (sau lần nháp của feature kia) lại `passed`. CI chạy nháp mọi feature theo thứ tự tên trên broker sạch nên sẽ đỏ.
+- **Xử lý**: đồ án gỡ bộ mẫu (tooling mục 6 cho phép). Code mẫu: `recordTargets()` chỉ trả provider ghim có pact trong lần chạy; ca đỏ FG-32.
+- **Bài học**: bước ghi nhận lên broker lấy danh sách từ chính lần chạy, không từ cấu hình toàn đồ án; kết quả phụ thuộc thứ tự chạy là dấu hiệu trạng thái dùng chung bị rò.
+- **Quy tắc liên quan**: CDC-13
+- **Nguồn**: C bài học 1
+
+### LCDC-14. Chứng minh đường của code mẫu chỉ phủ proxy `visits`
+
+- **Chuyện xảy ra**: đồ án viết RS-5 (độ trễ trên proxy `customers`). `stack.mjs routeProof()` và `run_tests.mjs` chỉ chứng minh `VISITS-SERVICE` đi qua Toxiproxy (`RS.app` của `env.mjs` có một app).
+- **Phát hiện**: lúc thiết kế RS-5, `routeVerdict()` của `lib/eureka.mjs` có mặc định `app = 'VISITS-SERVICE'`.
+- **Xử lý**: test của đồ án đọc Eureka, `CUSTOMERS-SERVICE` phải `UP` chỉ dưới tên `toxiproxy`, không thì `todo` (không kết luận); oracle của RS-5 có ngưỡng dưới nên tự chứng minh toxic tác động. Kit: CDC-16 ghi RS trên proxy khác tự chứng minh đường; tổng quát hoá `routeProof()` hoãn ở BL-81 (chỉ ở kit).
+- **Bài học**: một chốt chứng minh đường chỉ đúng cho đường nó kiểm; kịch bản trên đường khác phải tự mang bằng chứng.
+- **Quy tắc liên quan**: CDC-16
+- **Nguồn**: C bài học 3
+
+### LCDC-15. Pact không so thân khi tương tác không khai báo thân
+
+- **Chuyện xảy ra**: tương tác "owner không tồn tại, 200 không thân" chỉ ghim `status: 200`. Bộ mẫu `example` của code mẫu có cùng tương tác IA-02 với cùng lỗ hổng.
+- **Phát hiện**: review bước 1 thử riêng một provider trả `{}`: verify vẫn xanh, trong khi `requireObject({})` của `client.js` không ném và trang hiện owner rỗng.
+- **Xử lý**: ghim header `Content-Length` khớp `regex('^0$', '0')`; thân JSON `null` của cặp B không ghim được, ghi giới hạn và cho handler của state kiểm thân. Code mẫu: IA-02 của bộ mẫu ghim `Content-Length`; luật CC-13 của `check_contract.mjs` (ca đỏ FG-33; chạy trên bộ mẫu trước khi sửa báo đúng IA-02).
+- **Bài học**: "không khai báo" trong Pact nghĩa là "không kiểm", không phải "phải trống"; điều kiện phủ định phải ghim bằng thứ Pact so được.
+- **Quy tắc liên quan**: CDC-06
+- **Nguồn**: C bài học 9
+
+### LCDC-16. Máy chủ file thô trả 503 làm job CI đỏ
+
+- **Chuyện xảy ra**: job dựng bộ của CI cho một commit chỉ đổi tài liệu đỏ ở bước tải nguồn: 3/25 file `HTTP 503` từ máy chủ file thô của GitHub; commit trước xanh với cùng nguồn; chạy lại job thì hết.
+- **Phát hiện**: log CI `không tải được (HTTP 503)` ở ba file.
+- **Xử lý**: code mẫu: `fetch_sources.mjs` thử lại lỗi 5xx, 429 và lỗi mạng, tổng 3 lần, giãn cách tăng dần hay theo `Retry-After`; lỗi 4xx khác và sai SHA-256 không thử lại (lần chạy thử của kit gặp 429 ở một file, lần thử lại đạt); tin nhắn in đủ hai giá trị SHA-256 (ca kiểm âm của bước 0 in hai giá trị cắt 12 ký tự trông giống nhau).
+- **Bài học**: bước tải nguồn ghim chạy mỗi lần CI; lỗi tạm của máy chủ ngoài được thử lại, còn lỗi nội dung (SHA-256) dừng ngay.
+- **Quy tắc liên quan**: CDC-03
+- **Nguồn**: C bài học 8, 4
+
+### LCDC-17. Quan sát ngoài phạm vi bị ghi như cải tiến
+
+- **Chuyện xảy ra**: hàm định dạng ngày của consumer hiển thị lùi một ngày ở múi giờ âm với dữ liệu provider trả; đây là hiển thị, ngoài phạm vi hợp đồng, nhưng báo cáo ghi vào "Cải tiến trong tương lai" như một đề xuất. Một quan sát khác (gateway trả 500 khi customers-service trả 400) cùng dạng.
+- **Phát hiện**: review đóng đợt.
+- **Xử lý**: review và báo cáo gọi lại là ứng viên bug của đợt kiểm thử giao diện. Kit: mục 7 "Ứng viên bug ngoài phạm vi" của khung `contract-plan.md`, mục 10 của khung báo cáo hoàn tất; pipeline bước 1 ghi kiểm tra hiển thị của consumer không vào phần consumer.
+- **Bài học**: phạm vi quyết định đợt có kiểm hay không, không quyết định hành vi có lỗi hay không; lỗi có thể có cần nhãn riêng để người đọc không hiểu là không có vấn đề.
+- **Quy tắc liên quan**: chưa (khung báo cáo, khung kế hoạch hợp đồng)
+- **Nguồn**: C bài học 13, 6
+
 ## Nguồn
 
-- Mục 1, 3: lần thăm dò và lần chạy thử code mẫu của topic 2026-12-24 (K, ý của kit): Spring PetClinic Microservices 4.2.0, Pact JS 17.1.6, pact-cli 19.0.1, Pact Broker 2.125.0, Toxiproxy 2.13.0, Node 26.1.0 và Node 24.
+- Mục 1, 3, LCDC-13 → LCDC-17: bài học đồ án C ([sources-core.md](sources-core.md) mục 2.16).
+- Mục 1, 3, LCDC-01 → LCDC-12: lần thăm dò và lần chạy thử code mẫu của topic 2026-12-24 (K, ý của kit): Spring PetClinic Microservices 4.2.0, Pact JS 17.1.6, pact-cli 19.0.1, Pact Broker 2.125.0, Toxiproxy 2.13.0, Node 26.1.0 và Node 24.
 - Mục 2: [lessons-learned-core.md](lessons-learned-core.md), `lessons-learned-web-api-playwright.md`, `lessons-learned-database-sql.md` của kit.

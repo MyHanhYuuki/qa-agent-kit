@@ -3,11 +3,11 @@
 Tài liệu và code mẫu của topic kiểm thử hợp đồng bằng Pact, kèm phần chịu lỗi bằng Toxiproxy, trên microservice chạy cục bộ.
 
 - **Pipeline**: `[0a]`, `[0]` → `[9]`; HITL #0 → #3, commit / push
-- **Mã**: `CDC-01` → `CDC-20`, `LCDC-01` → `LCDC-12`, `CK-CDC`
+- **Mã**: `CDC-01` → `CDC-20`, `LCDC-01` → `LCDC-17`, `CK-CDC`
 - **Nhóm**: API nâng cao (quyết định chủ kit 46)
 - **Topic nền**: không có (quyết định chủ kit 45)
 - **Đích khi copy**: `docs/qa-kit/`; `starter/` vào gốc repo
-- **Đã kiểm chứng**: lần thăm dò 2026-12-24
+- **Đã kiểm chứng**: thăm dò, đồ án C
 
 ## Mục tiêu
 
@@ -181,13 +181,13 @@ flowchart LR
 |---|---|---|---|---|
 | `pipeline-api-contract-pact.md` | Bước, bảng vai (agent phải copy), 3 sơ đồ (luồng chính, thứ tự lần chính thức, đường đặt Toxiproxy), NC, RS, bảng cổng, nhãn, kết cục, cách báo đạt sai, bảng chạy tiếp, định nghĩa xong | Mở đồ án; mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
 | `rules-api-contract-pact.md` | Quy tắc `CDC-01` → `CDC-20` | Mọi bước | Mọi agent, qa-reviewer | Người giữ kit |
-| `lessons-learned-api-contract-pact.md` | Bài học `LCDC-01` → `LCDC-12` (lần thăm dò, lần chạy thử code mẫu) và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết test | qa-reviewer, test-design, script-gen-pact, executor-pact | Người giữ kit, sau mỗi đồ án |
+| `lessons-learned-api-contract-pact.md` | Bài học `LCDC-01` → `LCDC-17` (lần thăm dò, lần chạy thử code mẫu, đồ án C) và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết test | qa-reviewer, test-design, script-gen-pact, executor-pact | Người giữ kit, sau mỗi đồ án |
 | `checklist-api-contract-pact.md` | Họ checklist `CK-CDC-01` → `CK-CDC-21` của qa-reviewer | Mỗi lượt soát | qa-reviewer | Người giữ kit |
 | `setup-env-api-contract-pact.md` | Phiếu môi trường: hệ thống mẫu, đích, nguồn ghim, cặp, broker, đường chịu lỗi, người quyết | Trước bước 0 | AI mở đồ án | Chủ đồ án điền ở bản copy |
 | `tooling-api-contract-pact.md` | Công nghệ ghim bản, cây thư mục, dựng môi trường, lệnh và hợp đồng script, khuôn file, việc cần chỉnh, bảng công cụ của agent, nâng phiên bản | Bước 0; khi chạy, khi phân tích | Mọi agent, người dựng dự án | Người giữ kit |
 | `template-contract-plan-api-contract-pact.md` | Khung `contract-plan.md`: cặp, tương tác và nguồn từng trường, state, NC, RS | Bước 1, 2, 3 | test-design, test-impl, script-gen-pact, qa-reviewer | Đồ án điền; kit giữ khung |
 | `glossary-api-contract-pact.md` | Thuật ngữ Pact, broker, Toxiproxy, circuit breaker | Gặp thuật ngữ lạ | Mọi người | Người giữ kit |
-| `starter/` | Code mẫu: compose, tải nguồn, dựng bộ, script chạy test, máy kiểm `CC-0` → `CC-12`, RTM, tái hiện, CI, feature mẫu `example` (NC-1, NC-3, NC-5, RS-2, RS-3, RS-NC), test đơn vị (ca đỏ `FG-00` → `FG-31`) | Bước 0 | Người dựng dự án | Người giữ kit; đồ án chỉnh bản copy |
+| `starter/` | Code mẫu: compose, tải nguồn, dựng bộ, script chạy test, máy kiểm `CC-0` → `CC-13`, RTM, tái hiện, CI, feature mẫu `example` (NC-1, NC-3, NC-5, RS-2, RS-3, RS-NC), test đơn vị (ca đỏ `FG-00` → `FG-33`) | Bước 0 | Người dựng dự án | Người giữ kit; đồ án chỉnh bản copy |
 
 ## Thứ tự đọc và file nào dẫn tới file nào
 

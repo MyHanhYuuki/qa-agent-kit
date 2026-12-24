@@ -10,7 +10,7 @@ Test hợp đồng, đối chứng âm, chịu lỗi, script chạy và máy ki�
 ## Mục tiêu
 
 - Pact sinh từ chính code consumer tải theo commit và SHA-256 ghim (cặp A); cặp viết tay ghi `file:dòng` của code Java nó mô phỏng (cặp B).
-- Một lần chạy không thể báo đạt sai: không test nào chạy, pact cũ gộp vào, selector `latest` trơn, state không có handler, verify kế thừa, toxic còn sót, proxy không nằm trên đường, bộ đếm circuit breaker cộng dồn, nhãn cổng "chưa duyệt" đều cho kết cục khác `passed` hay lỗi máy kiểm; mỗi cách có một test đơn vị đỏ (`tests/unit/false-green.test.mjs`, `tests/unit/fix-round.test.mjs`).
+- Một lần chạy không thể báo đạt sai: không test nào chạy, pact cũ gộp vào, selector `latest` trơn, state không có handler, verify kế thừa, toxic còn sót, proxy không nằm trên đường, bộ đếm circuit breaker cộng dồn, nhãn cổng "chưa duyệt" đều cho kết cục khác `passed` hay lỗi máy kiểm; mỗi cách có một test đơn vị đỏ (`tests/unit/*.test.mjs`, bảng "Ca đỏ của máy kiểm").
 - Quy ước link: README này được copy sang `docs/qa-kit/`, còn code mẫu vào gốc repo, nên mọi tên file ghi trong dấu `…`, không làm link.
 
 ## Lệnh
@@ -66,16 +66,17 @@ node scripts/stack.mjs down                             # gỡ bộ (xoá volume
 | CC-4 | Mỗi `given('<state>')` có handler cùng tên trong `stateHandlers` của provider test của đúng provider |
 | CC-5 | `consumerVersionSelectors` không có `latest` trơn (`{ latest: true }` hay chỉ kèm `consumer`) |
 | CC-6 | Không test nào ghi vào `sut/downloads` hay `client.js` |
-| CC-7 | Mỗi test chịu lỗi ghi x/N bằng `xOfN()` |
+| CC-7 | Mỗi test chịu lỗi ghi x/N bằng `xOfN()`, trong thân test hay qua hàm cùng file gọi `xOfN()` |
 | CC-8 | Mỗi tương tác cặp B có chú thích `<File>.java:<dòng>`; dòng có trong file Java đã tải |
 | CC-9 | Tên test có mã `TC-nnn` |
 | CC-10 | Mỗi test đối chứng âm ghi bản ghi bằng `negativeControl()` |
-| CC-11 | `test.only` là lỗi; `skip` là cảnh báo |
+| CC-11 | `test.only`, `only: true` là lỗi; `test.skip` và `skip` trong tùy chọn của `test(...)` là cảnh báo |
 | CC-12 | `stateHandlers` của provider test bọc bằng `guardStates(t, { … })`: lỗi dựng state được ghi lại, lần chạy thành `run-error` (CDC-09) |
+| CC-13 | Response không khai báo `body` ghim thân rỗng bằng header `Content-Length` khớp `regex('^0$', '0')` (trừ 204, 304); không ghim được thì chú thích `// CC-13: <lý do>`, máy hạ thành cảnh báo |
 
-Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): giá trị của biến không được lần theo, nên body dựng trong biến bị báo lỗi chứ không được đọc; matcher `includes()` vẫn được chấp nhận (so một phần chuỗi); khoá viết bằng chuỗi đứng trước dấu `:` của toán tử ba ngôi ngoài matcher có thể bị đọc như khoá.
+Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): giá trị của biến không được lần theo, nên body dựng trong biến bị báo lỗi chứ không được đọc; matcher `includes()` vẫn được chấp nhận (so một phần chuỗi); khoá viết bằng chuỗi đứng trước dấu `:` của toán tử ba ngôi ngoài matcher có thể bị đọc như khoá. Giới hạn của CC-7, CC-11, CC-13 ở `tooling-api-contract-pact.md` mục 4.
 
-## Ca đỏ của máy kiểm (`tests/unit/false-green.test.mjs` FG-00 → FG-26, `tests/unit/fix-round.test.mjs` FG-27 → FG-31)
+## Ca đỏ của máy kiểm (`tests/unit/false-green.test.mjs` FG-00 → FG-26, `tests/unit/fix-round.test.mjs` FG-27 → FG-31, `tests/unit/project-lessons.test.mjs` FG-32, FG-33)
 
 | Mã | Cách báo đạt sai | Máy bắt bằng |
 |---|---|---|
@@ -101,6 +102,8 @@ Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): giá trị củ
 | FG-29 | State handler ném lỗi mà Verifier vẫn cho tương tác đạt (đã thấy ở lần chạy thật) hay đỏ như lỗi hợp đồng | `guardStates`, `lib/record.mjs`; `run-error` |
 | FG-30 | State handler không bọc `guardStates` | CC-12 |
 | FG-31 | `equal()`, mảng literal, spread biến, biến trơn trong response | CC-3 |
+| FG-32 | `record-deployment` cho provider ghim mà feature không có pact tới: broker sạch trả 404, lần chạy `run-error` tùy thứ tự chạy các feature | `run_tests.mjs` `recordTargets` |
+| FG-33 | Tương tác không khai báo thân: Pact không so thân, provider trả `{}` vẫn verify xanh | CC-13 |
 
 ## File
 
@@ -115,11 +118,11 @@ Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): giá trị củ
 | `toxiproxy.json` | Proxy `visits`, `customers` trên đường gọi; `visits-offroute` không nằm trên đường nào (RS-NC) | Toxiproxy khởi động | script-gen-pact | Proxy của đường chịu lỗi mới |
 | `qa-targets.json` | Đích được phép, chỉ `127.0.0.1` | Mọi request | Người dựng dự án ghi; `check_target.mjs` đọc | Đích đã duyệt ở HITL #0 |
 | `sut/sources.json` | URL theo commit, SHA-256 của `client.js`, cấu hình config-server, file Java tham chiếu | `fetch_sources.mjs` | Người dựng dự án | Nguồn của hệ thống mới |
-| `scripts/fetch_sources.mjs` | Tải, kiểm SHA-256 (sai thì xoá file tạm), `--check` chỉ kiểm | Bước 0, trước mọi lần chạy | orchestrator | Không |
+| `scripts/fetch_sources.mjs` | Tải, kiểm SHA-256 (sai thì xoá file tạm, in đủ hai giá trị), thử lại lỗi 5xx, 429 và lỗi mạng, `--check` chỉ kiểm | Bước 0, trước mọi lần chạy | orchestrator | Không |
 | `scripts/stack.mjs` | `up [--via-proxy] [--fresh]`, `down`, `status`: digest, cổng, chờ gateway, chứng minh đường qua proxy | Dựng, gỡ bộ; `run_tests.mjs` gọi | orchestrator, executor-pact | Không |
 | `scripts/run_tests.mjs` | Một lần chạy `--draft` / `--official`: cổng, file đã commit, digest, broker sạch, bốn phần, `can-i-deploy`, dọn toxic; ghi `run-<UTC>.json` + `.log` | Mọi lần chạy | script-gen-pact (nháp), executor-pact (chính thức) | Không |
-| `scripts/check_contract.mjs` | Máy kiểm tĩnh test hợp đồng CC-0 → CC-12 | `run_tests.mjs` gọi, CI | script-gen-pact, qa-reviewer | Không |
-| `scripts/check_docs.mjs` | Máy kiểm tài liệu: LF, link, khuôn `test-cases.csv`, `viewpoint.csv`, mã (viewpoint_id trỏ tới `viewpoint.csv`, trống thì cảnh báo), cổng, riêng tư, mật khẩu trong kết quả, kết luận review, chữ hẹn theo bước | Trước lượt soát, CI | Mọi agent viết tài liệu, qa-reviewer | Không |
+| `scripts/check_contract.mjs` | Máy kiểm tĩnh test hợp đồng CC-0 → CC-13 | `run_tests.mjs` gọi, CI | script-gen-pact, qa-reviewer | Không |
+| `scripts/check_docs.mjs` | Máy kiểm tài liệu: LF, link, khuôn `test-cases.csv`, `viewpoint.csv`, mã (viewpoint_id trỏ tới `viewpoint.csv`, trống thì cảnh báo), cổng, riêng tư, mật khẩu trong kết quả, kết luận review, chữ hẹn theo bước, độ dài phần mở đầu của `README.md` và `docs/` (luật 12) | Trước lượt soát, CI | Mọi agent viết tài liệu, qa-reviewer | Không |
 | `scripts/check_target.mjs` | Máy kiểm đích, chỉ nhận `127.0.0.1` | Trước mọi công cụ khác gửi request | Mọi agent | Không |
 | `scripts/compare_draft.mjs` | So lần nháp với lần chính thức hợp lệ mới nhất từng test | CI, trước khi đẩy | Máy, script-gen-pact | Không |
 | `scripts/build_rtm.mjs` | RTM `qa-runs/<feature>/rtm.md` từ lần chạy chính thức hợp lệ, cột Bug từ `defects.md` | Sau lần chạy chính thức | orchestrator, bug-reporter | Không |
@@ -145,6 +148,7 @@ Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): giá trị củ
 | `tests/resilience/example/visits-route.rs.test.mjs` | TC-009 RS-2, TC-010 RS-3, TC-011 RS-NC, x/N, circuit breaker trước / sau | Như trên | script-gen-pact | Như trên |
 | `tests/unit/false-green.test.mjs` | Ca đỏ FG-00 → FG-26 (bảng trên) | `npm test` | Máy | Không |
 | `tests/unit/fix-round.test.mjs` | Ca đỏ FG-27 → FG-31 của vòng sửa sau soát topic; `compare_draft` thiếu phần; `check_docs` viewpoint_id | `npm test` | Máy | Không |
+| `tests/unit/project-lessons.test.mjs` | Ca đỏ FG-32, FG-33 của bài học đồ án đầu tiên; CC-7 theo hàm cùng file, CC-11 khoá `skip`, `fetch_sources` thử lại và in đủ SHA-256, `check_docs` luật 12 | `npm test` | Máy | Không |
 | `tests/unit/gates.test.mjs` | Nhãn cổng các dạng, bảng Cổng ủy quyền, file chưa commit | `npm test` | Máy | Không |
 | `tests/unit/checkers.test.mjs` | `check_contract` (CC-0, CC-8, CC-9, CC-11, matcher lồng), `check_target`, `check_docs` | `npm test` | Máy | Không |
 | `tests/unit/records.test.mjs` | `compare_draft`, `build_rtm` (cột Bug), đọc báo cáo | `npm test` | Máy | Không |

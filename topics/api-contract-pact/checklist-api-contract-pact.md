@@ -32,7 +32,7 @@ Họ checklist `CK-CDC` mà qa-reviewer đọc sau họ chung khi soát một fe
 - [ ] **CK-CDC-05** Cặp viết tay (cặp B): mỗi tương tác có `file:dòng` của code consumer ở commit ghim; giới hạn "hợp đồng mô tả, không do code consumer sinh" ghi ở `contract-plan.md` và README đồ án (CDC-08)
 - [ ] **CK-CDC-06** NC-1 → NC-5 có trong `contract-plan.md`, mỗi ca ghi tương tác và đường mismatch phải đỏ; NC-5 đổi nội dung pact; NC-2, NC-4 (proxy đột biến) do đồ án viết, code mẫu không có (CDC-14)
 - [ ] **CK-CDC-07** Mỗi RS có oracle trỏ file nguồn và giá trị ở commit ghim hay câu trả lời `Qn`, N định trước; có RS-NC; ngưỡng không có nguồn là câu hỏi, không là oracle; RS-1, RS-4 → RS-6 do đồ án viết, code mẫu chỉ có RS-2, RS-3, RS-NC (CDC-15, CDC-16)
-- [ ] **CK-CDC-08** Matcher theo kiểu cho trường chỉ cần kiểu; `regex`, giá trị cố định có lý do ở cột nguồn (consumer phụ thuộc định dạng hay giá trị); soát tay phần CC-3 không bắt (giá trị qua biến, `includes()`) (CDC-06)
+- [ ] **CK-CDC-08** Matcher theo kiểu cho trường chỉ cần kiểu; `regex`, giá trị cố định có lý do ở cột nguồn (consumer phụ thuộc định dạng hay giá trị); soát tay phần CC-3 không bắt (giá trị qua biến, `includes()`); tương tác không thân ghim thân rỗng, lý do `// CC-13:` của thân không ghim được là thật (CDC-06)
 - [ ] **CK-CDC-13** Kế hoạch state handler dựng dữ liệu qua API công khai; dữ liệu seed chỉ khi tên state nói "seed"; không bước nào sửa provider (CDC-10)
 
 ## 3. Đích, môi trường, nguồn (bước `[0a]`, `[0]`)

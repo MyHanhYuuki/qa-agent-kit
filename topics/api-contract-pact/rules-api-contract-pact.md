@@ -15,7 +15,7 @@ Quy tắc riêng của kiểm thử hợp đồng bằng Pact và phần chịu 
 - Topic chưa có đồ án thật (quyết định chủ kit 45: topic viết trước đồ án): phần lấy từ quyết định 45 và C-47 là Bắt buộc; phần từ nguồn O và lần thăm dò là Khuyến nghị tới khi đồ án dùng thật.
 - Không lặp quy tắc core: chỗ đã có (C-02 test phải fail được, C-04 đối chiếu số test, C-09 oracle từ yêu cầu, C-47 đích được phép, C-48 không nới oracle, C-49 kết quả không tất định) thì khối ở đây trỏ mã và chỉ thêm phần riêng của kiểm thử hợp đồng.
 - Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9; tiền tố `CDC` (consumer-driven contract) chọn vì `CT-` trùng tên chứng chỉ ISTQB và tiền tố topic dài 2–3 chữ.
-- Lệnh, tên file của code mẫu theo [tooling-api-contract-pact.md](tooling-api-contract-pact.md) mục 2, 4, 5; luật `CC-0` → `CC-12` của `check_contract.mjs` và quy tắc mỗi luật gác ở tooling mục 4; cách một lần chạy có thể báo đạt sai và máy bắt từng cách: [pipeline-api-contract-pact.md](pipeline-api-contract-pact.md) mục 6.2.
+- Lệnh, tên file của code mẫu theo [tooling-api-contract-pact.md](tooling-api-contract-pact.md) mục 2, 4, 5; luật `CC-0` → `CC-13` của `check_contract.mjs` và quy tắc mỗi luật gác ở tooling mục 4; cách một lần chạy có thể báo đạt sai và máy bắt từng cách: [pipeline-api-contract-pact.md](pipeline-api-contract-pact.md) mục 6.2.
 
 ## 2. Đích, môi trường và nguồn
 
@@ -77,8 +77,9 @@ Quy tắc riêng của kiểm thử hợp đồng bằng Pact và phần chịu 
   - Mỗi trường của response có nguồn ở code consumer (file, dòng nơi đọc trường, vd template của trang); trường consumer không đọc thì không đưa vào hợp đồng.
   - Trường chỉ cần kiểu dùng matcher kiểu (`like`, `eachLike`, `integer`); `regex` chỉ khi consumer phụ thuộc định dạng; giá trị cố định chỉ khi giá trị đổi hành vi của consumer.
   - Mỗi tương tác một mô tả và một state; một test một tương tác.
+  - Response không có thân vẫn ghim thân rỗng (header `Content-Length` khớp `regex('^0$', '0')`): Pact không so thân mà tương tác không khai báo, nên provider trả `{}` vẫn verify xanh. Thân không ghim được bằng matcher (JSON `null`) ghi lý do ở test và ở mục "Giới hạn đã biết" của `contract-plan.md`. (Khuyến nghị; C bài học 9, LCDC-15)
 - **Vì sao**: hợp đồng chặt hơn cách consumer dùng làm đỏ giả khi provider đổi thứ consumer không đọc; lỏng hơn thì không bắt được đổi phá consumer.
-- **Kiểm bằng**: máy: `check_contract.mjs` CC-3 (chuỗi, số, `true` / `false` / `null` ngoài matcher, `equal()`, mảng literal, biến trơn, spread biến là lỗi). Giới hạn của máy kiểm tĩnh: không lần theo giá trị của biến; `includes()` vẫn được nhận; chuỗi đứng ngay trước dấu `:` của toán tử ba ngôi có thể bị đọc như khoá. Phần còn lại do qa-reviewer CK-CDC-01, CK-CDC-08.
+- **Kiểm bằng**: máy: `check_contract.mjs` CC-13 (thân rỗng), CC-3 (chuỗi, số, `true` / `false` / `null` ngoài matcher, `equal()`, mảng literal, biến trơn, spread biến là lỗi). Giới hạn của máy kiểm tĩnh: không lần theo giá trị của biến; `includes()` vẫn được nhận; chuỗi đứng ngay trước dấu `:` của toán tử ba ngôi có thể bị đọc như khoá. Phần còn lại do qa-reviewer CK-CDC-01, CK-CDC-08.
 - **Hiệu lực**: Khuyến nghị
 - **Nguồn**: O tài liệu Pact "Consumer Tests" (chỉ đưa dữ liệu consumer dùng; matcher vừa đủ chặt)
 
@@ -148,10 +149,11 @@ Quy tắc riêng của kiểm thử hợp đồng bằng Pact và phần chịu 
 ### CDC-13. Chỉ lần chính thức ghi kết quả verify; `record-deployment` trước `can-i-deploy`; `can-i-deploy` là kết luận
 - **Quy tắc**:
   - Kết quả verify ghi vào broker (`publishVerificationResult`) ở lần chính thức; lần nháp không làm bẩn broker của lần chính thức (lần chính thức dựng broker sạch, CDC-04).
-  - Provider được ghi là đang chạy ở môi trường (`record-deployment`) trước khi hỏi `can-i-deploy` cho consumer; chưa ghi thì `can-i-deploy` trả "No deployable version found", mã thoát 1.
+  - Provider được ghi là đang chạy ở môi trường (`record-deployment`) trước khi hỏi `can-i-deploy` cho consumer; chưa ghi thì `can-i-deploy` trả "No deployable version found", mã thoát 1. Chỉ ghi provider có pact trong lần chạy: broker sạch chưa biết provider mà feature không có pact tới, `record-deployment` của nó trả 404 (Khuyến nghị; C bài học 1, LCDC-13).
   - Script gọi publish, `record-deployment`, `can-i-deploy` qua API HTTP của broker (`scripts/lib/broker.mjs`); pact-cli ghim trong `package.json` chỉ để tra tay (`npx pact broker <lệnh>`).
   - Mọi provider mà pact của lần chạy khai báo phải được ghim (có trong bộ) và có dòng ma trận đã verify trong chính lần chạy; provider không ghim được báo trước khi publish. Thiếu một trong hai, hay đạt nhờ kết quả kế thừa từ lần khác, là `run-error` (LCDC-08).
   - Consumer test đỏ: kết cục `failed`, không publish, không verify, không `can-i-deploy`, không chạy phần negative; provider verify đỏ: không `record-deployment`, không `can-i-deploy`, không chạy phần negative. Bước bỏ qua ghi ở `steps.skipped`.
+  - Provider đỏ vì bug đã duyệt ở HITL #3 thì NC của lần chạy đó là "không kết luận"; cách xử lý ở định nghĩa xong ([pipeline-api-contract-pact.md](pipeline-api-contract-pact.md) mục 11). (Khuyến nghị; C bài học 5)
   - `can-i-deploy` nói không với bản chính thức (mà không có lỗi trên) thì lần chạy `failed`.
 - **Vì sao**: `can-i-deploy` đọc ma trận phiên bản × kết quả verify × môi trường; thiếu một phần thì kết luận sai hay không có kết luận.
 - **Kiểm bằng**: máy: thứ tự và các kiểm của `run_tests.mjs` ([tooling-api-contract-pact.md](tooling-api-contract-pact.md) mục 4); qa-reviewer CK-CDC-12, CK-CDC-18.
@@ -187,6 +189,7 @@ Quy tắc riêng của kiểm thử hợp đồng bằng Pact và phần chịu 
 ### CDC-16. Toxic chỉ tính khi proxy nằm trên đường gọi; gỡ mọi toxic ở cuối lần chạy
 - **Quy tắc**:
   - Trước RS, script chứng minh gateway thật sự đi qua proxy (độ trễ thử có tác động), không chỉ chờ đăng ký ở Eureka; gateway giữ danh sách instance cũ một lúc sau khi đổi đường (LCDC-07).
+  - Chứng minh đường của code mẫu (`stack.mjs routeProof()`) chỉ phủ proxy `visits`; RS trên proxy khác (vd `customers`) tự chứng minh đường trong test: app chỉ `UP` dưới tên `toxiproxy` ở Eureka (`routeVerdict` của `lib/eureka.mjs` với tham số `app`), không thì `todo` (không kết luận), hay oracle có ngưỡng chỉ đạt khi toxic tác động. (Khuyến nghị; C bài học 3, LCDC-14)
   - Feature có RS-NC: cùng toxic khi proxy không trên đường phải cho kết quả như nền.
   - Cuối lần chạy, kể cả khi lỗi, script gỡ mọi toxic và bật lại mọi proxy (API `POST /reset` của Toxiproxy); toxic còn sót làm lần chạy `invalid-env`.
 - **Vì sao**: proxy không trên đường thì toxic không tác động và RS "đạt" vô nghĩa; toxic sót làm lần chạy sau đo trên đường đã bị phá.

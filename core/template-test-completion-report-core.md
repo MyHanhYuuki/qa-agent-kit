@@ -18,6 +18,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 7. Viết theo giọng văn ở [doc-standard-core.md](doc-standard-core.md) mục 15: báo cáo nêu kết quả và căn cứ, không kể lại diễn biến các bước; sửa sau khi phát hành báo cáo ghi ở mục "Change history". (Khuyến nghị; W bài học 15)
 8. Dòng nào của bảng "Cổng ủy quyền" ở `q-and-a.md` chưa có ngày xác nhận của chủ đồ án thì tiêu chí kết thúc nhóm 1 chưa đạt ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3). (Khuyến nghị; W bài học 18)
 9. Mục 9 "Cải tiến trong tương lai" ghi phần đồ án chưa làm, xếp theo rủi ro; mỗi dòng nêu điều kiện cần có trước khi làm để người đọc biết vì sao chưa làm. Mục 8 dòng "Đợt sau" trỏ các hạng mục của mục 9. (Khuyến nghị; S bài học 23)
+10. Mục 10 "Ứng viên bug ngoài phạm vi" ghi hành vi lệch mong đợi đã quan sát nhưng nằm ngoài phạm vi của đợt (vd lỗi hiển thị trong đợt kiểm thử hợp đồng): quan sát, vì sao ngoài phạm vi, đợt hay topic nên nhận. Không ghi các quan sát này ở mục 9: mục 9 là việc chưa làm, mục 10 là lỗi có thể có. Không có ứng viên thì ghi "Không có". (Khuyến nghị; C bài học 13)
 
 ## Khung
 
@@ -105,6 +106,13 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 |---|---|---|---|
 | <feature, kỹ thuật hay môi trường chưa phủ> | <…> | <quyền, công cụ, môi trường, dữ liệu> | <S / M / L> |
 
+## 10. Ứng viên bug ngoài phạm vi (Out-of-scope defect candidates)
+<hành vi lệch mong đợi đã quan sát, ngoài phạm vi đợt này; hay "Không có">
+
+| Quan sát | Vì sao ngoài phạm vi | Đợt / topic nên nhận |
+|---|---|---|
+| <mã quan sát, hành vi, cách tái hiện ngắn> | <…> | <…> |
+
 ## Phụ lục cho đội AI agent
 - Commit SHA của lần chạy làm căn cứ: <sha7>
 - Test dùng mock, test đang cách ly, TC chờ câu trả lời (nếu đồ án dùng các nhãn này): <danh sách>
@@ -135,6 +143,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 | Bài học liên quan tới việc test | mục 7 |
 
 - Mục 9 "Cải tiến trong tương lai" thêm ngoài danh sách 5.3.2: cho người đọc thấy phạm vi chưa phủ và điều kiện để phủ (Khuyến nghị; S bài học 23).
+- Mục 10 "Ứng viên bug ngoài phạm vi" thêm ngoài danh sách 5.3.2: lỗi có thể có mà đợt này không kiểm, tách khỏi cải tiến để người đọc không hiểu là không có vấn đề (Khuyến nghị; C bài học 13).
 - Ô "Mục tiêu / Thực tế / Đạt" cho từng tiêu chí kết thúc (Khuyến nghị; K).
 - Đặt kết luận, bug chưa sửa, rủi ro còn lại và phần chưa kiểm lên đầu báo cáo, số liệu sau (Khuyến nghị; K).
 
@@ -152,3 +161,4 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 - Thêm theo kết luận soát QA (AGT-01 bản sửa): người lập khác người soát, số liệu sinh bằng script; cột Blocked / Not run và tách pass lần đầu với flaky (TPL-01); phụ lục cho đội AI agent.
 - Bài học đồ án W ([sources-core.md](sources-core.md) mục 2.8): hai dòng bản công khai và môi trường chạy test ở mục 2 (bài học 16); tiêu chí cổng ủy quyền đã xác nhận, cách dùng ý 8 (bài học 18); mục "Change history", cách dùng ý 7 (bài học 15). Dòng **Nguồn** của mở đầu ghi K thay cho mã nguồn đã gỡ.
 - Bài học đồ án S ([sources-core.md](sources-core.md) mục 2.10): mục 9 "Cải tiến trong tương lai", dòng "Đợt sau" của mục 8, cách dùng ý 9 (bài học 23).
+- Bài học đồ án C ([sources-core.md](sources-core.md) mục 2.16): mục 10 "Ứng viên bug ngoài phạm vi", cách dùng ý 10 (bài học 13).

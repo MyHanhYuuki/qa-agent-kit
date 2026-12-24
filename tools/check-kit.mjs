@@ -1106,10 +1106,18 @@ if (PROJECT) {
     for (const t of topics) {
       const copiedAgents = [...ALWAYS_COPIED, ...TOPIC[t].agents];
       const expected = ALL.map((f) => [f, copyDest(f, t)]).filter(([f, d]) => d && (!f.startsWith('agents/') || f === 'agents/README.md' || copiedAgents.includes(path.posix.basename(f, '.md'))));
+      // Sample set of the starter (feature folder example/ or a file *_example.<ext>, unit-test fixtures excluded):
+      // tooling-<topic>.md section 6 lets a project remove it as a whole when not needed. Wholly absent: not reported
+      // (info); partly absent: each missing file is an error, as any other file of the copy table.
+      const isSample = (d) => /(^|\/)example\/|_example\.[a-z]+$/.test(d) && !d.startsWith('docs/') && !d.startsWith('tests/unit/');
+      const sample = expected.filter(([, d]) => isSample(d));
+      const sampleGone = sample.length > 0 && sample.every(([, d]) => !has.has(d));
+      if (sampleGone) info('K21', `bộ mẫu của code mẫu đã gỡ trọn (${sample.length} file; tooling-${t}.md mục 6)`);
       for (const [f, d] of expected) {
-        if (!has.has(d)) { err('K21', d, `thiếu (bảng copy: ${f})`); continue; }
+        if (!has.has(d)) { if (!(sampleGone && isSample(d))) err('K21', d, `thiếu (bảng copy: ${f})`); continue; }
         // Kit docs must stay as copied (decision: do not edit the kit inside a project); starter code is adjusted at step 0.
-        if (d.startsWith('docs/qa-kit/') && d !== 'docs/qa-kit/README.md' && raw.has(f) && fs.readFileSync(path.join(PROJECT, d), 'utf8').replace(/\r/g, '') !== raw.get(f).replace(/\r/g, '')) warn('K21', d, `khác bản ${f} của kit (sửa tài liệu kit trong đồ án?)`);
+        // The setup-env form is filled in the copy (CK-KICKOFF-02), so it is expected to differ.
+        if (d.startsWith('docs/qa-kit/') && d !== 'docs/qa-kit/README.md' && !/^docs\/qa-kit\/setup-env-[^/]+\.md$/.test(d) && raw.has(f) && fs.readFileSync(path.join(PROJECT, d), 'utf8').replace(/\r/g, '') !== raw.get(f).replace(/\r/g, '')) warn('K21', d, `khác bản ${f} của kit (sửa tài liệu kit trong đồ án?)`);
       }
       for (const x of pAll.filter((y) => /^\.claude\/agents\/[^/]+\.md$/.test(y))) if (!copiedAgents.includes(path.posix.basename(x, '.md'))) err('K21', x, 'agent ngoài danh sách "Agent tham gia" của topic');
       // tools: of each copied agent = kit tools + topic tool layer for shared agents (CK-KICKOFF-21).

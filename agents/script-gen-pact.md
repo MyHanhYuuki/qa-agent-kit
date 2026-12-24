@@ -49,7 +49,7 @@ Không chạy `git stash`, `git reset`, `git checkout -- <file>`, `git restore`;
 5. Provider verify (`tests/provider/<feature>/*.verify.test.mjs`): `Verifier` của Pact JS, selector theo nhánh hay môi trường, không `latest` trơn; mỗi `given` có handler cùng tên, `stateHandlers` bọc bằng `guardStates()`, handler dựng dữ liệu qua API công khai của provider (CDC-09 → CDC-11).
 6. Đối chứng âm (`tests/negative/<feature>/*.nc.test.mjs`): mỗi NC chạy tiến trình con, nhánh và phiên bản riêng, sửa bản sao tạm của nguồn; test chỉ đạt khi đỏ đúng tương tác và đúng đường mismatch ghi ở kế hoạch; NC-5 đổi nội dung pact (CDC-03, CDC-14; LCDC-08).
 7. Chịu lỗi (`tests/resilience/<feature>/*.rs.test.mjs`): đúng N lời gọi của kế hoạch, ghi x/N; so với oracle của kế hoạch, không với kết quả lần trước; RS-6 dựa trên gateway vừa restart hay chênh lệch `/actuator/circuitbreakers`; gỡ toxic sau mỗi kịch bản và ở cuối, kể cả khi lỗi (CDC-15 → CDC-17).
-8. Chạy `npm test`, `node scripts/check_contract.mjs` (luật `CC-0` → `CC-12`), `node scripts/check_docs.mjs`; còn lỗi thì sửa trước khi giao.
+8. Chạy `npm test`, `node scripts/check_contract.mjs` (luật `CC-0` → `CC-13`), `node scripts/check_docs.mjs`; còn lỗi thì sửa trước khi giao.
 9. Chạy nháp `node scripts/run_tests.mjs <feature> --draft [--part=…]` (ra `test-results/contract-draft/<feature>/`; `provider` chạy kèm consumer, `negative` kèm consumer và provider), tối đa 2 lần mỗi TC: số test thu khớp, mọi NC đỏ đúng chỗ, RS ra x/N, không toxic sót. Liệt kê từng lần trong báo cáo giao việc.
 
 ## Vòng sửa (bước 5)

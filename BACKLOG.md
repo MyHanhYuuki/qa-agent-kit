@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.2.0
-- **Số mục**: 80 (`BL-01` → `BL-80`)
+- **Số mục**: 86 (`BL-01` → `BL-86`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -113,6 +113,12 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-78 | Kế hoạch đồ án hợp đồng mục 1.6 | Chạy riêng RS chờ lâu (RS-2, RS-5, RS-6) ngoài CI, và cache ảnh Docker để giảm khoảng 4 phút kéo ảnh mỗi lần | Hoãn | CI của code mẫu chạy lần nháp đủ bốn phần của mọi feature, gồm RS chờ 10 s trở lên mỗi lời gọi; chưa có cờ chỉ chạy RS nhanh, chưa cache ảnh | Lần thăm dò, lần chạy thử code mẫu 2026-12-24 | Đồ án thật đo được thời gian job CI |
 | BL-79 | Quyết định chủ kit 46 | Topic `api-fuzzing-schemathesis` (nhóm API nâng cao): fuzz API và kiểm thử dựa trên thuộc tính bằng Schemathesis, Hypothesis | Hoãn | Viết sau `api-contract-pact` theo vòng đời kit (template trước, đồ án sau); chưa có kế hoạch cụm | Quyết định chủ kit 46 | Topic `api-contract-pact` xong lượt soát và chạy thử kickoff |
 | BL-80 | R9A-01 | Proxy đột biến dựng sẵn trong code mẫu của `api-contract-pact` (đổi tên, bỏ trường, đổi kiểu theo luật khai báo) và test NC-2, NC-4 mẫu, cổng sẵn trong `qa-targets.json` | Hoãn | Vòng sửa của cụm 9a chỉ ghi cảnh báo phạm vi ở README, tooling mục 6; viết proxy cần thử thật trên provider | `reviews/review-kit-v0.3-9a.md` | Đồ án hợp đồng đầu tiên viết proxy đột biến; mang về làm code mẫu |
+| BL-81 | C bài học 3; CDC-16 | `routeProof()` của code mẫu `api-contract-pact` nhận danh sách app (vd `VISITS-SERVICE`, `CUSTOMERS-SERVICE`) và `run_tests.mjs` chứng minh đường cho mọi proxy mà RS của feature dùng | Hoãn | Bộ mẫu chỉ có RS trên `visits`; chứng minh đường theo app cần độ trễ thử trên từng proxy và chạy thật trên proxy thứ hai; CDC-16 đã ghi RS trên proxy khác tự chứng minh đường | Đồ án C | Đồ án thứ hai có RS trên proxy khác `visits`, hay code mẫu thêm RS trên `customers` |
+| BL-82 | C bài học 7 | Lệnh điều phối ghi cách gộp review được phép (soát intake trong phiên khi không có câu hỏi chặn; review bước 1 + 2 một lượt khi cổng ủy quyền) kèm giới hạn phải ghi ở review | Hoãn | Một đồ án; gộp review đổi luật độc lập của người soát ở core (`pipeline-principles-core.md` mục 4), cần quyết định chủ kit; đồ án C đã ghi cách gộp ở ai-log | Đồ án C | Lặp ở đồ án thứ hai, hay chủ kit chốt luật gộp review |
+| BL-83 | C bài học 12 | Review khởi động của project-manager bắt buộc khi cổng được ủy quyền (vai soát quyết định ủy quyền trước lần chính thức), hay ghi rõ được bỏ và báo cáo đóng đợt nêu việc bỏ | Hoãn | Một đồ án; luật chung cho mọi topic (core, lệnh điều phối); đồ án D có review khởi động nên chưa rõ đây là lỗ hổng của kit hay của một đồ án | Đồ án C | Lặp ở đồ án thứ hai có cổng ủy quyền |
+| BL-84 | C bài học 8, 11 | Code mẫu topic khác nhận hai chốt của `api-contract-pact`: thử lại lỗi 5xx, lỗi mạng khi tải nguồn ghim (vd `db/load_snapshot.py`); đo phần mở đầu `README.md` (luật 12 của `check_docs.mjs`); rút gọn nhãn mở đầu của khung báo cáo hoàn tất (đồ án C: 108 từ) | Hoãn | Một đồ án, một topic; mỗi code mẫu cần test đỏ và chạy thử riêng; luật 12 hiện chỉ cảnh báo cho `docs/` vì khung báo cáo dài theo thiết kế | Đồ án C | Đồ án của topic khác gặp lỗi tạm khi tải, hay review ghi số từ khác máy |
+| BL-85 | C bài học 6 | Thêm phần `consumer-unit` (kiểm hiển thị, xử lý dữ liệu của consumer ngoài tương tác) không chặn các phần sau của `run_tests.mjs` | Bác | Hiển thị của consumer thuộc topic web, không thuộc hợp đồng; thêm phần làm mờ ranh giới phạm vi; pipeline bước 1 và mục "Ứng viên bug ngoài phạm vi" đã ghi cách xử lý | Đồ án C | Không nhận lại; quan sát hiển thị đưa sang đợt của topic `web-api-playwright` |
+| BL-86 | C bài học 5; CDC-13 | Chạy đối chứng âm không cần verify đạt (NC-1, NC-3) khi provider verify đỏ | Bác | `lib/nc.mjs` đòi đỏ đúng tương tác và đúng số tương tác đỏ: provider đã đỏ ở tương tác có bug thì NC-3 đỏ ở nhiều tương tác và bị chấm sai; NC-5 cần `record-deployment`. Định nghĩa xong ghi NC "không kết luận" kèm mã bug (pipeline của topic mục 11) | Đồ án C | Không nhận lại trừ khi NC có cách loại tương tác của bug đã duyệt |
 
 ## Nguồn
 
@@ -136,3 +142,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - v0.2 (quyết định chủ kit 43): BL-74 mới, topic `mobile-appium` dời sang bản tương lai.
 - v0.2 (quyết định chủ kit 44): BL-11 bác, BL-21 cập nhật; không làm topic `ai-chatbot-llm`.
 - v0.3 (cụm 9a, topic `api-contract-pact`; quyết định chủ kit 45, 46): BL-75 → BL-79 mới (lần thăm dò của topic, kế hoạch đồ án hợp đồng); BL-80 mới, BL-78 sửa lý do ở vòng sửa sau soát (`reviews/review-kit-v0.3-9a.md`).
+- v0.3 (bài học đồ án C, `core/sources-core.md` mục 1, 2.16): BL-81 → BL-84 Hoãn, BL-85, BL-86 Bác.

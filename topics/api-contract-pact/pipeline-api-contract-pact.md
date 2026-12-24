@@ -238,6 +238,8 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (PetClinic); đ�
 
 - Hành vi quan sát lệch kế hoạch là quan sát `O-xx` và câu hỏi, không phải bug, cho tới khi người duyệt trả lời (C-09; CDC-07).
 - Bảng phủ: tương tác × loại kiểm (trường, đường lỗi, trạng thái provider, tương thích phiên bản, chịu lỗi); ô ngoài phạm vi ghi lý do (quyết định chủ kit 36; CK-CDC-03).
+- Cách consumer hiển thị hay xử lý dữ liệu ngoài tương tác (định dạng ngày theo múi giờ, mã lỗi consumer không rẽ nhánh) không thuộc hợp đồng: không thêm test vào phần consumer, vì consumer test đỏ chặn mọi phần sau. (Khuyến nghị; C bài học 6)
+- Quan sát lệch hành vi mong đợi nhưng ngoài phạm vi ghi vào mục "Ứng viên bug ngoài phạm vi" của `contract-plan.md` (quan sát, vì sao ngoài phạm vi, đợt hay topic nên nhận), không ghi là cải tiến. (Khuyến nghị; C bài học 13; LCDC-17)
 
 ### Bước 2: test-impl → HITL #2
 
@@ -251,6 +253,7 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (PetClinic); đ�
 | Xong khi | `contract-plan.md` có `Chốt HITL #2`; mọi TC có `status` = `approved` |
 
 - Matcher theo kiểu cho trường consumer chỉ cần kiểu; giá trị cố định chỉ khi consumer rẽ nhánh theo giá trị (CDC-06).
+- Tương tác không thân ghim thân rỗng (CDC-06, CC-13): Pact không so thân mà tương tác không khai báo (LCDC-15).
 - Oracle RS đọc từ code đã ghim và câu trả lời của người duyệt, không từ kết quả lần thăm dò (CDC-15).
 
 ### Bước 3: script-gen-pact → luật trước lần chạy chính thức
@@ -298,7 +301,7 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (PetClinic); đ�
 - RTM bằng `node scripts/build_rtm.mjs <feature>` ra `rtm.md`: AC → TC → tương tác / NC / RS → lần chạy chính thức hợp lệ → kết quả → bug.
 - TC chỉ "đạt" khi đạt ở lần chạy chính thức hợp lệ của code hiện tại; TC của tương tác chỉ "đạt" khi NC liên quan đã đỏ đúng chỗ ở cùng lần chạy; TC không có lần chạy hợp lệ ghi "Chưa chạy" (C-05, C-15).
 - Review cuối thêm họ `CK-CDC`; cổng commit: không file nguồn tải về, `pacts/` chỉ của lần chính thức, kết quả đã che.
-- Hoàn tất: báo cáo mở đầu bằng bảng môi trường (ảnh và digest, phiên bản Pact, broker, Toxiproxy, SHA-256 nguồn), bảng phủ tương tác × loại kiểm, kết quả `can-i-deploy`, NC, RS, mục "Cải tiến trong tương lai" ([template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9).
+- Hoàn tất: báo cáo mở đầu bằng bảng môi trường (ảnh và digest, phiên bản Pact, broker, Toxiproxy, SHA-256 nguồn), bảng phủ tương tác × loại kiểm, kết quả `can-i-deploy`, NC, RS, mục "Cải tiến trong tương lai" ([template-test-completion-report-core.md](template-test-completion-report-core.md) mục 9) và mục "Ứng viên bug ngoài phạm vi" (mục 10 của khung, lấy từ mục 7 của `contract-plan.md`).
 
 ### Đối chứng âm NC-1 → NC-5
 
@@ -333,6 +336,7 @@ Oracle đọc từ code nguồn ở commit ghim và câu trả lời của ngư�
 - Thời gian dưới 2 s của RS-1 và hành vi của RS-5 là câu hỏi cho người duyệt, không phải ngưỡng có sẵn (C-09).
 - RS-6: restart gateway trước kịch bản hay đọc `/actuator/circuitbreakers` trước và sau; báo bộ đếm (`bufferedCalls`, `failedCalls`, `notPermittedCalls`, `state`) và x/N từ số liệu đó (CDC-17). Số lời gọi tới lúc mở với gateway vừa restart chưa đo ở lần thăm dò. (Khuyến nghị; K lần thăm dò 2026-12-24)
 - Không chạy tải; mỗi kịch bản một số lời gọi định trước ở `contract-plan.md`.
+- RS trên proxy khác `visits` (vd RS-5 trên `customers`) tự chứng minh đường trong test: chứng minh đường của `run_tests.mjs` chỉ phủ `visits` (CDC-16, LCDC-14).
 
 ## 5. Điểm duyệt của người (HITL)
 
@@ -389,7 +393,7 @@ Kết cục của một lần chạy (`run_tests.mjs`, ghi ở `run-<UTC>.json`)
 | `incomplete` | Có test skipped / todo, RS "không kết luận" | 1 | Có |
 | `passed` | Mọi thứ đạt, đối chứng âm đỏ đúng chỗ | 0 | Có |
 
-- Consumer test đỏ: không publish, không verify, không `can-i-deploy`, không chạy phần negative. Provider verify đỏ: không `record-deployment`, không `can-i-deploy`, không chạy phần negative (CDC-13).
+- Consumer test đỏ: không publish, không verify, không `can-i-deploy`, không chạy phần negative. Provider verify đỏ: không `record-deployment`, không `can-i-deploy`, không chạy phần negative (CDC-13); NC của lần chạy đó không có kết quả, xử lý ở mục 11.
 - Mã 2: đầu vào sai hay cổng chưa mở (thiếu `qa-runs/<feature>/`, `check_contract.mjs` lỗi, đích ngoài `qa-targets.json`, nguồn sai SHA-256); không chạy test nào.
 - RTM chỉ tính lần chính thức hợp lệ (`passed`, `failed`, `incomplete`).
 
@@ -414,6 +418,7 @@ Mỗi dòng là một cách lần chạy ra "đạt" mà không chứng minh gì
 | NC sửa file nguồn đã tải | Lần chạy sau dùng `client.js` đã bị phá | `check_contract.mjs` CC-6; `fetch_sources.mjs --check` kiểm SHA-256 (CDC-03) |
 | Đối chứng âm xanh, hay đỏ vì lý do khác, đỏ nhiều tương tác | Gác không bắt được thay đổi phá hợp đồng | `lib/nc.mjs`; kết cục `failed` (CDC-14) |
 | Biến móc đột biến của NC lọt vào phần thường | Phần thường chạy trên consumer đã bị phá | `run_tests.mjs` gỡ biến móc khỏi phần thường (CDC-14) |
+| Tương tác không khai báo thân (LCDC-15) | Provider trả `{}` hay thân bất kỳ vẫn verify xanh; consumer nhận object rỗng thay vì "không có" | `check_contract.mjs` CC-13 đòi ghim thân rỗng hay lý do `// CC-13:` (CDC-06) |
 | Lần chạy chính thức khi cổng chưa chốt | Kết quả trên hợp đồng, TC chưa duyệt | `run_tests.mjs --official` dừng, mã 2 (CDC-18) |
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
@@ -484,6 +489,9 @@ Mỗi dòng là một cách lần chạy ra "đạt" mà không chứng minh gì
 - [ ] Mọi tương tác trong phạm vi có nguồn ở code consumer, có TC, có pact sinh từ consumer test; cặp B ghi giới hạn.
 - [ ] Verify chạy trên ảnh ghim digest, kết quả ghi vào broker; `can-i-deploy` của bản chính thức có kết quả và mã thoát.
 - [ ] NC-1 → NC-5 đỏ đúng chỗ ở lần chính thức; RS-1 → RS-6 có x/N hay "không kết luận" kèm lý do; toxic đã gỡ.
+- [ ] Ngoại lệ của dòng trên: provider verify đỏ vì bug đã duyệt ở HITL #3 thì phần negative không chạy (CDC-13); NC ghi "không kết luận" kèm mã bug ở `triage.md` và báo cáo hoàn tất, TC của NC là "Chưa chạy" ở RTM. (Khuyến nghị; C bài học 5)
+  - Feature xong với bug mở; NC chạy lại ở lần chính thức của lần test lại (mục 9); hệ thống mẫu không có bản sửa thì NC giữ "không kết luận" và báo cáo nêu rõ.
+  - Không gỡ tương tác có bug khỏi hợp đồng để lấy NC.
 - [ ] Một lần chạy chính thức hợp lệ; số test thu khớp số TC tự động hoá; RTM không còn TC "đạt" không có lần chạy hợp lệ.
 - [ ] Quét riêng tư sạch; cổng ủy quyền (nếu có) đã có ngày xác nhận.
 

@@ -27,7 +27,7 @@ Cặp, tương tác, state, đối chứng âm và kịch bản chịu lỗi c�
 
 - **State**: owner 9999 does not exist
 - **Request**: `GET /api/gateway/owners/9999`
-- **Trạng thái mong đợi**: 200 không thân (Q1)
+- **Trạng thái mong đợi**: 200 không thân (Q1); thân rỗng ghim bằng header `Content-Length` khớp `regex` `^0$` (Pact không so thân khi tương tác không khai báo thân; provider trả `{}` thì `requireObject({})` không ném; CC-13)
 - **Consumer xử lý**: `request()` trả `null`, `requireObject` ném `ApiError` có `status` null
 
 ### IB-01. a request for the visits of pets 7 and 8

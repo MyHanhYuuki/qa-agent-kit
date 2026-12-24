@@ -2,10 +2,10 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B, W, S, H, D (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W, S, H, D, C (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
-- **Quyết định, mã soát**: quyết định chủ kit (mục 6), mã soát và đề xuất (mục 7)
+- **Quyết định, mã soát**: mục 6, mục 7
 - **Mốc**: kit v0.1, bản gom `ccf6531` (2026-12-11)
 
 ## 1. Mã nguồn
@@ -20,6 +20,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
 | `H` | qa-performance-k6-by-template: đồ án hiệu năng đầu tiên dựng từ kit (topic `performance-k6`, một hành trình ghi dữ liệu có token trên hệ thống mẫu chạy cục bộ; repo riêng, không link); chữ H (hiệu năng) vì P đã là nguồn gốc của kit | `2abcda5` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 14 lần chạy chính thức (smoke, 5 ca đối chứng, baseline ×3, stress, spike ×3, soak), bảng SLO, review cuối; bài học đánh số 1–18 (18 thêm sau khi đóng đồ án) | Trích `H ai-log #n`, `H bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.12 |
 | `D` | qa-database-sql-by-template: đồ án cơ sở dữ liệu đầu tiên dựng từ kit (topic `database-sql`, một feature thuê và thanh toán trên bộ dữ liệu mẫu nạp vào PostgreSQL cục bộ; repo riêng, không link); chữ D (database) | `68504f9` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 25 TC, lần chạy chính thức, 7 bug (4 sản phẩm, 3 chất lượng dữ liệu), RTM, CI xanh, review cuối; bài học đánh số 1–17 | Trích `D bài học n`; viết gọn, bỏ số đo riêng của dữ liệu mẫu khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.14 |
+| `C` | qa-contract-testing-pact: đồ án kiểm thử hợp đồng đầu tiên dựng từ kit (topic `api-contract-pact`, một feature trang chi tiết chủ nuôi trên hệ thống mẫu vi dịch vụ chạy cục bộ; repo riêng, không link); chữ C (contract) | `d192739` (lúc đưa bài học về kit, 2026-12-24) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 21 TC, lần chạy chính thức, 5 đối chứng âm, 7 kịch bản chịu lỗi, không bug, RTM, CI xanh, review đóng đợt; bài học đánh số 1–13 | Trích `C bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.16 |
 | `B` | [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing): đồ án chatbot dùng LLM của chủ kit (repo riêng) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -384,6 +385,26 @@ Mục có đích ở topic hoặc agent:
 - Code nguồn PetClinic đọc ở commit ghim của tag (`client.js`, `ApiGatewayApplication.java`, `ApiGatewayController.java`, `CustomersServiceClient.java`, `VisitsServiceClient.java`, `FallbackController.java`, `application.yml`); kit chỉ ghi tên file và giá trị dùng làm oracle, không chép code.
 - Hành vi kế thừa kết quả verify khi nội dung pact giống nhau là quan sát của lần thăm dò trên broker 2.125.0 (LCDC-08); trang "Can I Deploy" không nói tới điều này.
 - Ảnh, code nguồn không đi kèm kit hay đồ án: chỉ ghi URL theo commit, SHA-256, digest. Nhận định giấy phép là đọc văn bản giấy phép, không phải tư vấn pháp lý.
+
+### 2.16 Bài học của đồ án C (đồ án kiểm thử hợp đồng đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | `record-deployment` cho mọi provider ghim làm lần chạy hỏng trên broker sạch khi feature không có pact tới provider mới | Code mẫu: `recordTargets()` của `run_tests.mjs`, FG-32; CDC-13; tooling của topic mục 4; LCDC-13 |
+| 2 | CC-7 không lần theo hàm trợ giúp; CC-11 bắt nhầm khoá `skip` của object | Code mẫu: `check_contract.mjs` CC-7 lần theo hàm cùng file, CC-11 chỉ đọc tùy chọn của `test(...)`; tooling mục 4 (giới hạn) |
+| 3 | Chứng minh đường của code mẫu chỉ phủ proxy `visits` | CDC-16; pipeline của topic mục 4 (RS); LCDC-14. Tổng quát hoá `routeProof()` hoãn ở BL-81 (chỉ ở kit) |
+| 4 | Tin nhắn sai SHA-256 cắt 12 ký tự làm hai giá trị trông giống nhau | Code mẫu: `fetch_sources.mjs` in đủ hai giá trị; tooling mục 4 |
+| 5 | Provider verify đỏ vì bug thật làm mất phần negative, trái định nghĩa xong | Pipeline của topic mục 6.1, 11 (NC "không kết luận" kèm mã bug); CDC-13. Code giữ nguyên: chạy NC khi provider đỏ bị bác ở BL-86 (chỉ ở kit) |
+| 6 | Kiểm tra hiển thị của consumer ngoài tương tác không có chỗ trong bốn phần | Pipeline của topic bước 1 (ngoài phạm vi, ghi ở "Ứng viên bug ngoài phạm vi"); LCDC-17. Phần `consumer-unit` không chặn bị bác ở BL-85 (chỉ ở kit) |
+| 7 | qa-reviewer sau mỗi bước bằng agent con riêng tốn kém; đồ án gộp review | Hoãn ở BL-82 (chỉ ở kit) |
+| 8 | `fetch_sources.mjs` không thử lại khi máy chủ file thô trả 503 | Code mẫu: thử lại 5xx, 429 và lỗi mạng, không thử lại 4xx khác, sai SHA-256; tooling mục 4; LCDC-16. Code mẫu topic khác hoãn ở BL-84 (chỉ ở kit) |
+| 9 | Pact không so thân khi tương tác không khai báo thân; bộ mẫu có cùng lỗ hổng | Code mẫu: IA-02 của bộ mẫu ghim `Content-Length`, luật CC-13, FG-33; CDC-06; pipeline bước 2, mục 6.2; khung kế hoạch hợp đồng; LCDC-15 |
+| 10 | K21 báo lỗi khi bộ mẫu đã gỡ trọn đúng luật; cảnh báo phiếu setup-env đã điền | `tools/check-kit.mjs` K21 (chỉ ở kit): bộ mẫu vắng trọn thì chỉ ghi thông tin, vắng một phần vẫn là Lỗi; phiếu `setup-env-` không so với kit |
+| 11 | Số từ phần mở đầu README trong review khác `wc -w` | Code mẫu: `check_docs.mjs` luật 12. Luật tương tự cho máy kiểm tài liệu của topic khác hoãn ở BL-84 (chỉ ở kit) |
+| 12 | Đóng đợt không có review khởi động của project-manager để đối chiếu | Hoãn ở BL-83 (chỉ ở kit) |
+| 13 | Quan sát ngoài hợp đồng ghi như cải tiến | Khung báo cáo hoàn tất mục 10 ([template-test-completion-report-core.md](template-test-completion-report-core.md)); khung kế hoạch hợp đồng mục 7; pipeline của topic bước 1, 7–9; LCDC-17 |
+
+- Mọi phần thêm từ nguồn C có hiệu lực Khuyến nghị; bài học 1 → 6, 8, 9, 11 riêng topic `api-contract-pact`; bài học 10 sửa máy kiểm của kit; bài học 13 thêm một mục vào khung báo cáo chung; 7, 12 hoãn. Số đo của hệ thống mẫu ở lại đồ án.
 
 ## 3. Sổ xung đột đã giải
 

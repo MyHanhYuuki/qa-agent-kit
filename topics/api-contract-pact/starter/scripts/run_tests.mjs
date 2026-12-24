@@ -13,8 +13,8 @@
 //   publish    every pact, consumer version (official: commit SHA; draft: <sha7>-draft.<run id>), branch
 //              (official: current git branch; draft: draft)
 //   provider   restart api-gateway (fresh breaker counters and instance cache), node --test tests/provider/<feature>/
-//              with publication of the verification results; record-deployment of the providers; can-i-deploy of
-//              every consumer version of the run, which must rest on a verification published by this run
+//              with publication of the verification results; record-deployment of the providers the run has a pact for;
+//              can-i-deploy of every consumer version of the run, which must rest on a verification published by this run
 //   negative   node --test tests/negative/<feature>/ (each case a child process, own branch or no publication)
 //   resilience gateway through Toxiproxy (switched when needed), route proof, node --test tests/resilience/<feature>/
 //   always     toxics and disabled proxies left by the tests make the run invalid-env; then every proxy is reset
@@ -208,7 +208,7 @@ export async function main(argv = process.argv.slice(2), root = ROOT) {
       if (pr.exit === 0) {
         providerOk = true;
         steps.record_deployment = [];
-        for (const p of PROVIDERS) {
+        for (const p of recordTargets(declaredByConsumer(root, a.feature), PROVIDERS)) {
           await broker.recordDeployment({ pacticipant: p, version: providerVersions[p], environment: DEPLOY_ENV });
           steps.record_deployment.push({ pacticipant: p, version: providerVersions[p], environment: DEPLOY_ENV });
         }
@@ -313,6 +313,16 @@ export function deployIssues({ consumer, declaredProviders, rows, since, provide
   }
   if (Object.keys(known).length) issues.push(...verifiedThisRun((rows ?? []).filter((r) => r.consumer?.name === consumer), { since, providerVersions: known }).problems);
   return issues;
+}
+
+/**
+ * Providers recorded as deployed: only the pinned providers the run has a pact for. A pinned provider without a pact of
+ * this feature is unknown to a fresh broker, and record-deployment of it answers 404 (a run error that depends on which
+ * feature ran first on the broker). A declared provider that is not pinned is reported by deployIssues.
+ */
+export function recordTargets(declared, pinned) {
+  const want = new Set(Object.values(declared).flat());
+  return pinned.filter((p) => want.has(p));
 }
 
 /** Consumers of the run (pacticipants that publish pacts), from the consumer tests. */

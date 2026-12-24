@@ -96,10 +96,11 @@ Mã thoát:
 
 | Script | Mã thoát |
 |---|---|
-| `fetch_sources.mjs` | 0 xong; 1 sai SHA-256 (xoá file tạm) |
+| `fetch_sources.mjs` | 0 xong; 1 sai SHA-256 (xoá file tạm, in đủ hai giá trị 64 ký tự) hay không tải được; lỗi 5xx, 429 và lỗi mạng thử lại, tổng 3 lần, giãn cách tăng dần hay theo `Retry-After` (tối đa 30 s); lỗi 4xx khác và sai SHA-256 không thử lại (LCDC-16) |
 | `stack.mjs up` | 0 / 1 / 2; `up` kiểm digest từng container, cổng chỉ `127.0.0.1`, chờ healthy; với `--via-proxy` chờ Eureka và chứng minh gateway đi qua proxy bằng độ trễ thử |
 | `check_target.mjs` | 0 mọi URL trong `qa-targets.json`; 1 có URL ngoài danh sách; 2 thiếu tham số, danh sách sai dạng |
 | `check_contract.mjs` | 1 khi có lỗi |
+| `check_docs.mjs` | 1 khi có lỗi; luật 12 đo phần mở đầu như `wc -w`: `README.md` trên 85 từ là lỗi, trên 80 là cảnh báo; `docs/*.md` (trừ `docs/qa-kit/`) trên 85 là cảnh báo |
 | `compare_draft.mjs` | 0 khớp; 1 khác; 2 đầu vào sai. Chưa có lần chính thức: lần nháp phải đủ bốn phần (không `--part`) và `passed` |
 | `run_tests.mjs` | Theo bảng kết cục ở [pipeline-api-contract-pact.md](pipeline-api-contract-pact.md) mục 6.1; 2 khi đầu vào sai hay cổng chưa mở |
 
@@ -107,7 +108,7 @@ Mã thoát:
 
 - Đúng một trong `--draft` / `--official`. Mã 2 khi thiếu `qa-runs/<feature>/`, `check_contract.mjs` lỗi, đích ngoài `qa-targets.json`, nguồn sai SHA-256.
 - `--official` thêm: nhãn cổng `Chốt HITL #0`, `#1`, `#2` đã điền; file quyết định đã commit; consumer version = SHA commit trên cây sạch; dựng lại bộ sạch (`stack.mjs up --fresh --via-proxy`), kiểm container đúng digest và broker chưa có pacticipant nào.
-- Thứ tự: thư mục pact riêng của lần chạy → consumer (glob, kiểm số test > 0) → publish (có nhánh) → restart gateway, provider verify với `publishVerificationResult` → `record-deployment` provider → `can-i-deploy` → negative → resilience.
+- Thứ tự: thư mục pact riêng của lần chạy → consumer (glob, kiểm số test > 0) → publish (có nhánh) → restart gateway, provider verify với `publishVerificationResult` → `record-deployment` các provider có pact trong lần chạy → `can-i-deploy` → negative → resilience.
   - Negative: từng ca, nhánh riêng, không làm bẩn nhánh của lần chạy.
   - Resilience: đọc `/actuator/circuitbreakers` trước và sau, gỡ mọi toxic ở cuối, kể cả khi lỗi.
   - Lần chính thức chép pact của lần chạy vào `pacts/`.
@@ -115,12 +116,13 @@ Mã thoát:
 - Phiên bản consumer: lần chính thức là SHA commit, nhánh là nhánh git hiện tại; lần nháp là `<sha7>-draft.<UTC>`, nhánh `draft`.
 - Phiên bản provider: `4.2.0@<8 ký tự digest>` đọc từ `docker-compose.yml`, nhánh `petclinic-4.2.0` (`QA_PROVIDER_BRANCH`). api-gateway vừa là provider (cặp A) vừa là consumer (cặp B); phiên bản provider trên nhánh của consumer sẽ thành bản mới nhất của nhánh đó và che pact cặp B (LCDC-11).
 - Consumer test đỏ: kết cục `failed` (mã 1), không publish, không verify, không `can-i-deploy`, không phần negative; provider verify đỏ: không `record-deployment`, không `can-i-deploy`, không phần negative; bước bỏ qua ghi ở `steps.skipped`.
+- `record-deployment` chỉ cho provider ghim có pact trong lần chạy (`recordTargets`): provider ghim mà feature không có pact tới thì broker sạch chưa biết, `record-deployment` trả 404 và lần chạy `run-error` tùy thứ tự chạy các feature (LCDC-13).
 - `can-i-deploy`: mọi provider mà pact của lần chạy khai báo phải được ghim và có dòng ma trận verify trong chính lần chạy; provider không ghim báo trước khi publish; thiếu là `run-error`, như verify kế thừa. `can-i-deploy` chỉ nói không thì `failed`.
 - State handler bọc `guardStates()` (`lib/contract.mjs`): lỗi dựng state ghi `state_error`, lần chạy `run-error`.
 - `--part=provider` chạy kèm consumer; `--part=negative` chạy kèm consumer và provider (NC-5 cần pact đã verify); `--part=resilience` chạy riêng.
 - Lần nháp ghi hồ sơ ở `test-results/contract-draft/<feature>/`, không ghi `run-results/` hay `pacts/`.
 
-**`check_contract.mjs`** (máy kiểm tĩnh; luật `CC-0` → `CC-12`, ca đỏ `FG-00` → `FG-31` ở `tests/unit/`):
+**`check_contract.mjs`** (máy kiểm tĩnh; luật `CC-0` → `CC-13`, ca đỏ `FG-00` → `FG-33` ở `tests/unit/`):
 
 | Luật | Kiểm | Quy tắc |
 |---|---|---|
@@ -131,14 +133,19 @@ Mã thoát:
 | CC-4 | Mỗi `given(...)` có handler cùng tên ở provider test của đúng provider | CDC-09 |
 | CC-5 | Không selector `latest` trơn | CDC-11 |
 | CC-6 | Không test nào ghi vào `sut/downloads/` | CDC-03 |
-| CC-7 | Test chịu lỗi ghi x/N | CDC-15 |
+| CC-7 | Test chịu lỗi ghi x/N bằng `xOfN()`, trong thân test hay qua hàm cùng file gọi `xOfN()` | CDC-15 |
 | CC-8 | Tương tác cặp B có `<File>.java:<dòng>`, dòng có trong file Java đã tải | CDC-08 |
 | CC-9 | Tên test có mã `TC-nnn` | CDC-19 |
 | CC-10 | Test đối chứng âm ghi bản ghi | CDC-14 |
-| CC-11 | `test.only` là lỗi; `skip` là cảnh báo | CDC-19 |
+| CC-11 | `test.only`, `only: true` là lỗi; `test.skip` và `skip` trong tùy chọn của `test(...)` là cảnh báo | CDC-19 |
 | CC-12 | `stateHandlers` bọc bằng `guardStates()` | CDC-09 |
+| CC-13 | Response không khai báo `body` phải ghim thân rỗng bằng header `Content-Length` khớp `regex('^0$', '0')` (trừ 204, 304); thân không ghim được thì chú thích `// CC-13: <lý do>` trong test, máy hạ thành cảnh báo | CDC-06 |
 
 - Giới hạn của CC-3 (máy kiểm tĩnh, không chạy code): không lần theo giá trị của biến (body dựng trong biến bị báo lỗi, không được đọc); `includes()` vẫn được nhận; chuỗi đứng ngay trước dấu `:` của toán tử ba ngôi ngoài matcher có thể bị đọc như khoá. Phần này qa-reviewer soát tay (CK-CDC-08).
+- Giới hạn của CC-7, CC-11: CC-7 lần theo hàm định nghĩa trong cùng file (khai báo `function` hay gán cho `const`), không đọc hàm import từ file khác; CC-11 chỉ đọc `skip` trong đối số tùy chọn của `test(...)`, nên khoá `skip` của object khác (vd giá trị hàm trợ giúp trả về) không bị báo, còn `t.skip()` trong thân test không được máy bắt (kết cục `incomplete` của lần chạy vẫn bắt).
+- Giới hạn của CC-13:
+  - Chỉ nhận cách ghim bằng `Content-Length`; provider trả thân rỗng kiểu chunked (không có `Content-Length`) thì cách ghim này đỏ trên provider đúng, dùng lý do `// CC-13:`.
+  - Thân JSON `null` (4 byte) không ghim được bằng matcher của Pact: test ghi `// CC-13: <lý do>`, `contract-plan.md` ghi ở mục "Giới hạn đã biết", handler của state kiểm thân trước tương tác; qa-reviewer soát lý do (CK-CDC-08).
 
 **Hồ sơ lần chạy** (`run-results/run-<UTC>.json`, ghi qua `scripts/lib/record.mjs`): kết cục, mã thoát, commit, consumer version, provider version, digest từng container, SHA-256 nguồn, kết quả từng test theo phần, số test thu và số báo, kết quả `can-i-deploy`, kết quả từng NC, x/N từng RS, bộ đếm circuit breaker trước / sau, toxic còn lại sau dọn. Khoá chính xác ở code mẫu.
 

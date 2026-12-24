@@ -54,7 +54,9 @@ test('TC-002 IA-02 owner details: unknown owner -> 200 without body -> requireOb
     .given('owner 9999 does not exist')
     .uponReceiving('a request for a missing owner')
     .withRequest({ method: 'GET', path: '/api/gateway/owners/9999' })
-    .willRespondWith({ status: 200 });
+    // Content-Length 0 pins the empty body: Pact does not compare a body the interaction does not declare, so a provider
+    // answering {} would verify green while requireObject({}) does not throw (CDC-06, CC-13, LCDC-15).
+    .willRespondWith({ status: 200, headers: { 'Content-Length': regex('^0$', '0') } });
   await pact.executeTest(async (mock) => {
     const payload = await request(mock.url + '/api/gateway/owners/9999');
     assert.equal(payload, null);

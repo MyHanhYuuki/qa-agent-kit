@@ -14,6 +14,7 @@ Khung `qa-runs/<feature>/contract-plan.md`: cặp consumer → provider, tương
 - Mã trạng thái, định dạng, thời gian chờ chưa có trong requirement thì trỏ câu hỏi `Qn`; tương tác chỉ chốt khi `Qn` đã có câu trả lời (CDC-07).
 - Cặp viết tay ghi giới hạn ở mục 1 và `file:dòng` của code consumer ở từng tương tác (CDC-08).
 - Oracle RS trỏ file và giá trị ở commit ghim hay câu trả lời `Qn`, không trỏ kết quả chạy (CDC-15).
+- Mục 7 tách quan sát ngoài phạm vi khỏi phần cải tiến của báo cáo hoàn tất: báo cáo chép bảng này vào mục 10 của [template-test-completion-report-core.md](template-test-completion-report-core.md) (pipeline của topic bước 1; Khuyến nghị; C bài học 6, 13).
 - Sửa sau HITL #2 thì ghi lý do ở mục "Lịch sử thay đổi" và mở HITL #2 thu nhỏ ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3.1).
 
 ## Khung
@@ -70,7 +71,13 @@ Cặp, tương tác, state, đối chứng âm và kịch bản chịu lỗi c�
 
 ## 6. Giới hạn đã biết
 
-- <giới hạn của cặp viết tay, phần chưa phủ, câu hỏi còn mở>
+- <giới hạn của cặp viết tay, phần chưa phủ, câu hỏi còn mở; thân không ghim được (CC-13)>
+
+## 7. Ứng viên bug ngoài phạm vi
+
+| Quan sát | Vì sao ngoài phạm vi | Đợt / topic nên nhận |
+|---|---|---|
+| <O-xx: hành vi lệch mong đợi của consumer hay provider ngoài tương tác của hợp đồng> | <consumer không rẽ nhánh theo giá trị này; thuộc hiển thị …> | <đợt kiểm thử giao diện, topic `web-api-playwright` …> |
 
 ## Lịch sử thay đổi
 
@@ -88,10 +95,11 @@ Trích một tương tác của lần thăm dò để minh họa cách điền; 
 | `$.pets[].birthDate` | `regex` ngày giờ ISO UTC | `"2010-09-07T00:00:00.000Z"` | như trên | Định dạng là câu hỏi requirement (LCDC-01) |
 | `$.pets[].visits[].date` | `regex` ngày | `"2013-01-01"` | như trên | Chỉ có ngày |
 
-- Tương tác "owner không tồn tại" của lần thăm dò: trạng thái 200, không thân; `requireObject` của `client.js` ném `ApiError` có `status` = `null`. Đồ án hỏi lại trước khi chốt (CDC-07).
+- Tương tác "owner không tồn tại" của lần thăm dò: trạng thái 200, không thân; `requireObject` của `client.js` ném `ApiError` có `status` = `null`. Đồ án hỏi lại trước khi chốt (CDC-07); thân rỗng ghim bằng header `Content-Length` (CDC-06, CC-13).
 
 ## Nguồn
 
 - Khung theo `template-casebook-database-sql.md` của kit (một file mỗi feature, nhãn cổng máy đọc).
 - Mục tương tác, state: O tài liệu Pact "Consumer Tests", "Provider states" ([sources-core.md](sources-core.md) mục 2.15).
 - NC, RS, ví dụ: lần thăm dò của topic 2026-12-24 (K); quyết định chủ kit 45.
+- Mục 7, ghim thân rỗng ở ví dụ: bài học đồ án C ([sources-core.md](sources-core.md) mục 2.16; bài học 6, 9, 13).

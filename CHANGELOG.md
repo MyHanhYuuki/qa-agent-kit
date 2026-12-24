@@ -42,7 +42,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 | Họ checklist theo topic database-sql | 1 | không đổi |
 | Sơ đồ theo topic database-sql | 7 | không đổi |
 | Quy tắc topic api-contract-pact | 20 | `CDC-01` → `CDC-20` (cụm 9a) |
-| Bài học topic api-contract-pact | 12 | `LCDC-01` → `LCDC-08` sự cố của lần thăm dò, `LCDC-09` → `LCDC-12` của lần chạy thử code mẫu và vòng sửa (cụm 9a) |
+| Bài học topic api-contract-pact | 17 | `LCDC-01` → `LCDC-08` sự cố của lần thăm dò, `LCDC-09` → `LCDC-12` của lần chạy thử code mẫu và vòng sửa (cụm 9a); `LCDC-13` → `LCDC-17` của đồ án C (cụm 9a-L) |
 | Agent theo topic api-contract-pact | 7 | nhãn **Agent tham gia**, gồm `script-gen-pact`, `executor-pact` |
 | Họ checklist theo topic api-contract-pact | 1 | `CK-CDC` |
 | Sơ đồ theo topic api-contract-pact | 6 | 3 ở README (agent, vận hành, thứ tự đọc), 3 ở pipeline |
@@ -54,7 +54,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 | Agent | 16 | +2 (`script-gen-pact`, `executor-pact`) |
 | Lệnh điều phối | 5 | +1 (`qa-orchestrator-api-contract-pact.md`) |
 | Sơ đồ Mermaid | 47 | +6 (topic `api-contract-pact`) |
-| File trong kit | 316 | +77: 9 file tài liệu topic, 2 agent, 1 lệnh, 64 file code mẫu, biên bản soát `reviews/review-kit-v0.3-9a.md` |
+| File trong kit | 318 | +77 ở cụm 9a: 9 file tài liệu topic, 2 agent, 1 lệnh, 64 file code mẫu, biên bản soát `reviews/review-kit-v0.3-9a.md`; +2 ở cụm 9a-L: `tests/unit/project-lessons.test.mjs`, biên bản `reviews/review-kit-v0.3-lessons-9a.md` |
 
 **Thêm**
 
@@ -71,6 +71,35 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 **Sửa**
 
 - `tools/check-kit.mjs` K22: test đơn vị import máy kiểm đích từ JS (`check_target`) cũng được nhận là test của máy kiểm đích. K25: import vào thư mục mà `.gitignore` của code mẫu ghi dạng `/<thư mục>/` (file tải lúc chạy theo URL và SHA-256 ghim, vd `sut/downloads/`) không tính là thiếu file; import vào `<thư mục>/downloads/` phải có trong `<thư mục>/sources.json` (vòng sửa R9A-16). Cả hai đã chứng minh đỏ trên bản kit hỏng dựng tạm; `tools/README.md` ghi lại.
+
+### Cụm 9a-L: bài học đồ án qa-contract-testing-pact (2026-12-24)
+
+Đưa về kit bài học của đồ án kiểm thử hợp đồng đầu tiên dựng từ kit (nguồn C mới, `core/sources-core.md` mục 1, 2.16; đồ án `qa-contract-testing-pact`, kit `v0.3.0-dev+bb80cc4`, chạy `[0a]` → `[9]` một feature trên PetClinic Microservices 4.2.0: 21 TC, 5 NC, 7 RS, không bug). Quyết định từng bài học: 11 nhận (1 → 6, 8 → 11, 13), 2 hoãn (7, 12); phần còn lại và hai cách làm bị bác ở BL-81 → BL-86. Phần thêm có hiệu lực Khuyến nghị. Lượt soát và vòng sửa duy nhất: `reviews/review-kit-v0.3-lessons-9a.md`.
+
+- **Số liệu** (`node tools/check-kit.mjs --stats`): bài học topic api-contract-pact 17 (+5, `LCDC-13` → `LCDC-17`); file trong kit 318 (+2); quy tắc topic 20, `CK-CDC` 21, sơ đồ Mermaid 47 không đổi; BACKLOG 86 mục (+6: BL-81 → BL-86)
+- **Chạy thử**: test đỏ viết trước (7 ca, `tests/unit/project-lessons.test.mjs`); code mẫu 75 test đơn vị pass (cụm 9a: 68). Bản copy mới `kickoff-copy.mjs --topic=api-contract-pact`, `npm ci`, `fetch_sources.mjs`, `stack.mjs up --via-proxy --fresh`: nháp `example` `passed` 11/11 (IA-02 ghim thân rỗng xanh trên gateway thật). Thêm `customers-service` vào `PROVIDER_SERVICE` của bản copy, broker sạch: code mới `passed`, `record-deployment` đúng hai provider có pact; `run_tests.mjs` của `bb80cc4` cùng điều kiện: `run-error`, HTTP 404 (tái hiện bài học 1). Bộ đã gỡ (`stack.mjs down`), ảnh giữ
+- **Máy kiểm**: `check-kit` 0 Lỗi, 0 Cảnh báo; K21 mới chứng minh trên bản copy hỏng dựng tạm (gỡ trọn bộ mẫu, điền phiếu setup-env: 12 Lỗi, 1 Cảnh báo → 0; gỡ một phần vẫn Lỗi), đã xoá
+- **Vòng sửa** (`reviews/review-kit-v0.3-lessons-9a.md`, `RL9A-01` → `RL9A-07`, Lớn 2, Nhỏ 5, 7/7 đã xử lý): dải `CC-0` → `CC-13` ở agent `script-gen-pact` và quy tắc (RL9A-01); CK-CDC-08 soát thân rỗng và lý do `// CC-13:` (RL9A-02); `fetch_sources.mjs` thử lại 429 theo `Retry-After` (trần 30 s), vì lần chạy thử gặp HTTP 429 ở một file cả hai lần tải, sau sửa 12/12 (RL9A-03); giới hạn chunked của CC-13 (RL9A-04); dòng tóm tắt `sources-core.md` mục 2.16 (RL9A-05); CC-13 nhận thân khai báo trong móc NC (RL9A-06); dòng này (RL9A-07). 75 test đơn vị pass
+
+**Thêm**
+
+- Code mẫu `api-contract-pact`:
+  - `run_tests.mjs` `recordTargets()`: `record-deployment` chỉ cho provider ghim có pact trong lần chạy (bài học 1; FG-32; LCDC-13).
+  - `check_contract.mjs` CC-13: response không khai báo thân phải ghim thân rỗng bằng `Content-Length` khớp `^0$` (trừ 204, 304); thân không ghim được thì chú thích `// CC-13: <lý do>`, máy hạ thành cảnh báo. IA-02 của bộ mẫu có cùng lỗ hổng, đã sửa; CC-13 chạy trên bộ mẫu trước khi sửa báo đúng IA-02 (bài học 9; FG-33; LCDC-15).
+  - `check_docs.mjs` luật 12: phần mở đầu đếm như `wc -w`; `README.md` trên 85 từ là Lỗi, trên 80 là Cảnh báo; `docs/*.md` (trừ `docs/qa-kit/`) trên 85 là Cảnh báo (bài học 11). Đo trên đồ án C: README trước khi sửa 93 từ, sau 83.
+  - `tests/unit/project-lessons.test.mjs`: FG-32, FG-33 và ca của CC-7, CC-11, `fetch_sources`, `check_docs` luật 12.
+- `topics/api-contract-pact/`: bài học `LCDC-13` → `LCDC-17`; khung `contract-plan.md` mục 7 "Ứng viên bug ngoài phạm vi" (bài học 6, 13).
+- `core/template-test-completion-report-core.md` mục 10 "Ứng viên bug ngoài phạm vi", cách dùng ý 10 (bài học 13; LCDC-17).
+- `core/sources-core.md`: nguồn C (mục 1), mục 2.16 đích từng bài học.
+- BL-81 → BL-84 (Hoãn), BL-85, BL-86 (Bác).
+
+**Sửa**
+
+- Code mẫu: `check_contract.mjs` CC-7 lần theo hàm cùng file gọi `xOfN()`; CC-11 chỉ đọc `skip` trong tùy chọn của `test(...)` (bài học 2). `fetch_sources.mjs` thử lại lỗi 5xx, 429 và lỗi mạng (tổng 3 lần, giãn cách tăng dần hay theo `Retry-After`), không thử lại lỗi 4xx khác và sai SHA-256; tin nhắn sai SHA-256 in đủ hai giá trị (bài học 4, 8; LCDC-16).
+- CDC-06 (thân rỗng), CDC-13 (`record-deployment` theo pact của lần chạy; provider đỏ thì NC "không kết luận"), CDC-16 (RS trên proxy khác tự chứng minh đường; bài học 3; LCDC-14).
+- Pipeline của topic: bước 1 (hiển thị của consumer ngoài tương tác không vào phần consumer; quan sát ngoài phạm vi), bước 2 (thân rỗng), RS, mục 6.1, 6.2 (dòng thân không khai báo), bước 7 → 9 (mục 10 của báo cáo), mục 11 (ngoại lệ NC khi provider đỏ vì bug đã duyệt; bài học 5: code giữ nguyên, tài liệu theo code).
+- Tooling của topic mục 4 (mã thoát `fetch_sources.mjs`, `check_docs.mjs`; CC-13; giới hạn CC-7, CC-11, CC-13; `recordTargets`); README topic và code mẫu (dải `CC-0` → `CC-13`, `FG-00` → `FG-33`, `LCDC-01` → `LCDC-17`).
+- `tools/check-kit.mjs` K21: bộ mẫu của code mẫu vắng trọn thì chỉ ghi thông tin, vắng một phần vẫn Lỗi; phiếu `docs/qa-kit/setup-env-<topic>.md` không so với kit (CK-KICKOFF-02). Trên đồ án C: 12 Lỗi → 0 (bài học 10); `tools/README.md` ghi lại.
 
 ## Sau v0.2.0
 

@@ -17,6 +17,9 @@
 //      reviews/review-intake.md / review-test-design.md / review-test-impl.md is missing
 //   11 body layout (warning): a placeholder bound to a pipeline step outside "## Lịch sử thay đổi"; headings and files
 //      under reviews/ are skipped (doc-standard-core.md section 15; same expression as the kit checker)
+//   12 opening length, counted like wc -w over the paragraph after the title and the list right under it: README.md over
+//      85 words is an error, over 80 a warning (doc-standard-core.md section 1 rule 3: ~80 words, tolerance 85), so the
+//      number comes from the checker, not from a review; docs/*.md over 85 is a warning (docs/qa-kit/ skipped: kit files)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +34,7 @@ const LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const PASSWORD = /\w+:\/\/[^/\s:@"]+:[^@\s"]+@|"(?:password|passwd|pwd)"\s*:/i;
 const VERDICT = /^\**(Đạt|Cần sửa|Phải làm lại)\**\.?\s*$/;
 const VERDICT_LABEL = /^- \*\*Kết luận(?: lượt \d+)?\*\*:/;
+export const OPENING_WARN = 80, OPENING_MAX = 85;
 const GATE_REVIEWS = { 'Chốt HITL #0': 'review-intake.md', 'Chốt HITL #1': 'review-test-design.md', 'Chốt HITL #2': 'review-test-impl.md' };
 
 // The 16 columns of the shared test case frame, then part, pair, contract_ref of the contract topic.
@@ -40,6 +44,22 @@ export const TC_PARTS = ['consumer', 'provider', 'negative', 'resilience', 'manu
 const CONTRACT_REF = /^(IA-\d{2}|IB-\d{2}|NC-\d+|RS-\d+|RS-NC)$/;
 export const VP_HEADER = ["viewpoint_id", "axis", "description", "priority", "linked_ac", "scope", "source", "screen", "pair"];
 export const VP_AXES = ["interaction", "field", "provider-state", "error-path", "deploy", "negative-control", "resilience"];
+
+/** Words of the opening of a Markdown text: the paragraph after the # title and the list right under it (wc -w). */
+export function openingWords(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  let i = 0;
+  if (lines[0] === '---') i = lines.indexOf('---', 1) + 1;
+  while (i < lines.length && !lines[i].trim()) i++;
+  if (!/^# /.test(lines[i] ?? '')) return null;
+  i++;
+  const take = [];
+  while (i < lines.length && !lines[i].trim()) i++;
+  while (i < lines.length && lines[i].trim() && !/^(#|```|~~~|\|)/.test(lines[i])) take.push(lines[i++]);
+  while (i < lines.length && !lines[i].trim()) i++;
+  if (!/^\s*- /.test(take[0] ?? '')) while (i < lines.length && /^\s*- /.test(lines[i])) take.push(lines[i++]);
+  return take.join(' ').split(/\s+/).filter(Boolean).length;
+}
 
 function filesOf(root, rel) {
   const p = path.join(root, rel);
@@ -91,6 +111,14 @@ export function check(root, feature) {
       }
       if (!history && !reviewDoc && !line.trimStart().startsWith('#') && STEP_PLACEHOLDER.test(plain)) warns.push(`11 ${f}:${i + 1}: chữ hẹn theo bước (ghi trạng thái hiện tại, doc-standard-core.md mục 15)`);
     });
+  }
+  if (!feature) {
+    for (const f of files.filter((x) => (x === 'README.md' || (x.startsWith('docs/') && !x.startsWith('docs/qa-kit/'))) && x.endsWith('.md'))) {
+      const n = openingWords(fs.readFileSync(path.join(root, f), 'utf8'));
+      if (n === null) continue;
+      if (f === 'README.md' && n > OPENING_MAX) errors.push(`12 ${f}: phần mở đầu ${n} từ (đếm như wc -w; chuẩn ~${OPENING_WARN}, dung sai ${OPENING_MAX}; doc-standard-core.md mục 1)`);
+      else if (n > (f === 'README.md' ? OPENING_WARN : OPENING_MAX)) warns.push(`12 ${f}: phần mở đầu ${n} từ (chuẩn ~${OPENING_WARN}, dung sai ${OPENING_MAX})`);
+    }
   }
   for (const ft of features) {
     const r = checkFeature(root, ft);
