@@ -1,0 +1,17 @@
+// pair: B
+import { test } from 'node:test';
+import { PactV3, MatchersV3 } from '@pact-foundation/pact';
+import { pactDir } from '../../../scripts/lib/contract.mjs';
+
+const { eachLike, integer } = MatchersV3;
+const pact = new PactV3({ consumer: 'api-gateway', provider: 'visits-service', dir: pactDir() });
+
+test('TC-003 visits of pets', async () => {
+  // VisitsServiceClient.java:45 GET pets/visits?petId={petId}
+  pact
+    .given('pets 7 and 8 have visits')
+    .uponReceiving('a request for visits')
+    .withRequest({ method: 'GET', path: '/pets/visits', query: { petId: '7,8' } })
+    .willRespondWith({ status: 200, body: { items: eachLike({ id: integer(1) }) } });
+  await pact.executeTest(async (mock) => { await fetch(mock.url + '/pets/visits?petId=7,8'); });
+});

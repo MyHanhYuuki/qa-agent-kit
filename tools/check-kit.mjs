@@ -949,9 +949,10 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
     // Not target defaults: lockfiles (package registry URLs) and unit tests of a target guard, which must name
     // off-list hosts to prove they are blocked. A unit test counts as a target-guard test only when it imports the
-    // guard (a module named check-target, check_target or target-guard) or calls assertTarget / assert_target (BL-52);
+    // guard (a module named check-target, check_target or target-guard, imported from JS or Python) or calls assertTarget /
+    // assert_target (BL-52);
     // other unit tests are checked. A pinned download (sample data: URL and its SHA-256 on the same line) is not a target.
-    const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|target-guard)[^'"]*['"]|\bassertTarget\s*\(|^\s*(?:import\s+check_target|from\s+check_target\s+import)\b|\bassert_target\s*\(/m;
+    const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|check_target|target-guard)[^'"]*['"]|\bassertTarget\s*\(|^\s*(?:import\s+check_target|from\s+check_target\s+import)\b|\bassert_target\s*\(/m;
     const LOCKFILE = /\/(package-lock\.json|requirements[^/]*\.txt|uv\.lock|poetry\.lock)$/;
     const PINNED_DOWNLOAD = /sha256["']?\s*[:=]\s*["']?[0-9a-f]{64}\b/i;
     const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md') && !LOCKFILE.test(f)
@@ -1025,7 +1026,9 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
 // starter code or config (README excepted: it may explain the history). Typechecking itself is too heavy for this script.
 // Python starter: pyproject.toml comes with a lockfile (requirements*.txt with hashes, uv.lock or poetry.lock), and every
 // import of a local module (a top-level name found in the starter root, scripts/, db/ or the file's folder: the pytest
-// pythonpath of the starter) points to a module file or a package of the starter.
+// pythonpath of the starter) points to a module file or a package of the starter. An import into a folder that the
+// starter's .gitignore lists as "/<dir>/" (files fetched at run time, e.g. sut/downloads/ of api-contract-pact) is skipped;
+// when the folder is <dir>/downloads/ and <dir>/sources.json exists, the file must be a "path" that manifest fetches.
 {
   for (const t of TOPICS) {
     const dirs = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
@@ -1052,6 +1055,10 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
       }
     }
     const inStarter = (rel) => dirs.some((d) => ALL.includes(d + rel));
+    // Folders the starter's .gitignore keeps out of git (a line "/<dir>/"), such as sut/downloads/: files fetched at run
+    // time by a script of the starter (pinned URL + SHA-256), so an import into them is not a missing starter file.
+    const fetchManifest = (rel) => { for (const d of dirs) { if (!raw.has(d + rel)) continue; try { return (JSON.parse(raw.get(d + rel)).files ?? []).map((x) => x.path); } catch { return []; } } return null; };
+    const ignoredDirs = dirs.flatMap((d) => (raw.get(`${d}.gitignore`) ?? '').split('\n').map((l) => l.trim()).filter((l) => /^\/[\w.-]+(\/[\w.-]+)*\/$/.test(l)).map((l) => l.slice(1)));
     const EXT = ['', '.ts', '.mts', '.js', '.mjs', '.json', '/index.ts', '/index.js'];
     for (const f of files.filter((x) => /\.(ts|mts|js|mjs)$/.test(x) && raw.has(x))) {
       const base = dirs.find((d) => f.startsWith(d));
@@ -1059,6 +1066,14 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
       linesOf(f).forEach((l, i) => {
         for (const m of l.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"](\.{1,2}\/[^'"]+)['"]/g)) {
           const rel = path.posix.normalize(path.posix.join(relDir, m[1]));
+          const ig = ignoredDirs.find((x) => rel.startsWith(x));
+          if (ig) {
+            // A download folder with a fetch manifest next to it (<dir>/downloads/ + <dir>/sources.json): the imported
+            // file must be one the manifest fetches ("path" relative to downloads/), else step 0 breaks after the copy.
+            const manifest = ig.endsWith('downloads/') ? fetchManifest(`${ig.slice(0, -'downloads/'.length)}sources.json`) : null;
+            if (manifest && !manifest.includes(rel.slice(ig.length))) err('K25', loc(f, i), `import "${m[1]}" trỏ vào ${ig} nhưng ${ig.slice(0, -'downloads/'.length)}sources.json không tải file đó`);
+            continue;
+          }
           if (!EXT.some((e) => inStarter(rel + e))) err('K25', loc(f, i), `import "${m[1]}" trỏ tới file không có trong code mẫu`);
         }
       });

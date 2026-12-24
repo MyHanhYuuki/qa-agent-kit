@@ -168,6 +168,7 @@ Kiểm:
 | Mục checklist | `CK-<bước>-nn` | `CK-KICKOFF-03` (mở đồ án), `CK-CLOSE-02` (đóng đồ án) | theo thứ tự trong checklist |
 | Lời dặn | "lời dặn 1–12" | lời dặn 4 | bộ đóng 12 mục, giữ số gốc |
 | Quy tắc, bài học của topic v0.2 | `SEC-` / `LSEC-` (`security-web-api`), `PF-` / `LPF-` (`performance-k6`), `DB-` / `LDB-` (`database-sql`), `MOB-` / `LMOB-` (`mobile-appium`), `AI-` / `LAI-` (giữ chỗ, không dùng: quyết định chủ kit 44); ghi ở nhãn **Mã topic** của pipeline | `SEC-03`, `LPF-01` | như quy tắc, bài học core; mỗi topic bắt đầu từ `-01` |
+| Quy tắc, bài học của topic v0.3 | `CDC-` / `LCDC-` (`api-contract-pact`; consumer-driven contract; `CT-` không dùng vì trùng tên chứng chỉ ISTQB như CT-AI); họ checklist `CK-CDC` | `CDC-05`, `LCDC-01` | như trên |
 | Topic sau | mã viết tắt 2–3 chữ ghi trong pipeline của topic; bài học thêm chữ `L` phía trước | `XY-nn`, `LXY-nn` | |
 
 - **Luật số** (nơi duy nhất; file khác trỏ về đây; Bắt buộc, quyết định chủ kit 33):

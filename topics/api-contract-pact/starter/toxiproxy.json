@@ -1,0 +1,5 @@
+[
+  { "name": "visits", "listen": "0.0.0.0:8082", "upstream": "visits-service:8082", "enabled": true },
+  { "name": "customers", "listen": "0.0.0.0:8081", "upstream": "customers-service:8081", "enabled": true },
+  { "name": "visits-offroute", "listen": "0.0.0.0:18082", "upstream": "visits-service:8082", "enabled": true }
+]

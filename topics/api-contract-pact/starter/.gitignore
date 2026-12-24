@@ -1,0 +1,17 @@
+# Project made from the kit starter (tooling-api-contract-pact.md section 6). Not committed: packages, draft runs, files of
+# the system under test fetched at pinned commits.
+node_modules/
+/test-results/
+
+# Fetched by scripts/fetch_sources.mjs (pinned URL + SHA-256), never committed: Apache-2.0 files stay with their source.
+/sut/downloads/
+
+# Secrets only in environment variables or .env (C-39); .env.example holds variable names only
+.env
+.env.*
+!.env.example
+
+# Machine or session only
+.claude/settings.local.json
+CLAUDE.local.md
+qa-runs/**/.qa-state.json

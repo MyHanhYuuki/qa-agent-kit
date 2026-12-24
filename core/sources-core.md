@@ -14,7 +14,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 |---|---|---|---|---|
 | `P` | playwright-ai-qa-portfolio (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit) | `867d71c` | Đã chạy thật: 5 feature, 231 TC, 57 bug riêng (64 bug report) | Nguyên văn tối đa; ưu tiên 1 |
 | `L` | learn-ai-automation-test (repo công khai của chủ kit; URL ở `CHANGELOG.md` mục "Nguồn bài học", chỉ ở kit): `CLAUDE.md`, `MyHanhThem/`, `.claude/`, `kb/`, `README.md` | `bfdb6e8` | Đồ án học trước P; P phát triển tiếp từ đây | Được trích nguyên văn cả thư mục gốc (quyết định chủ kit 3); ưu tiên 2 |
-| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; nguồn của từng topic v0.2: mục 2.9 (`security-web-api`), 2.11 (`performance-k6`), 2.13 (`database-sql`) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
+| `O` | Tài liệu chính thức: ISTQB CTFL v4.0.1 (https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), playwright.dev, OWASP API Security Top 10 2023, GitHub Docs; nguồn của từng topic v0.2: mục 2.9 (`security-web-api`), 2.11, 2.13, 2.15 (topic v0.2, v0.3) | (bản web lúc đọc, 2026-12) | Đã đọc nguồn trong đợt soát; cách áp vào kit chưa chạy thật | Diễn giải, ghi mục; hiệu lực Khuyến nghị; ưu tiên 3 |
 | `K` | Quyết định của chủ kit (2026-12-11 → 2026-12-14; mục 6), hướng dẫn hợp nhất v0.1 của PM, QA, hướng dẫn v0.2 và các lượt soát kit (mục 7) | | Quyết định đã chốt: Bắt buộc; đề xuất soát chưa chốt và ý của kit chưa chạy thật (đề xuất ADD, TPL, AGT đã nhận, phần kit tự viết): Khuyến nghị | Ghi số quyết định (vd "quyết định chủ kit 8"), mã phát hiện (vd "F-18", "SQ-A01"), mã đề xuất (vd "ADD-04") hoặc "K (ý của kit)" |
 | `W` | qa-web-api-playwright-by-template: đồ án đầu tiên dựng từ kit (topic `web-api-playwright`, một feature web đăng nhập trên hệ thống mẫu chạy cục bộ; repo riêng, không link) | `8c4979d` (lúc đưa bài học về kit, 2026-12-18) | Đã chạy hết pipeline của feature đầu: 19 TC, 4 bug, lần chạy chính thức, review cuối; bài học lúc đóng đồ án đánh số 1–18 | Trích `W ai-log #n`, `W review script-gen <mã>`, `W bài học n`; viết gọn, bỏ tên hệ thống, tên feature và địa chỉ cục bộ; hiệu lực Khuyến nghị (bài học mới ở một đồ án, [lessons-learned-core.md](lessons-learned-core.md) mục 3.3); đích từng bài học ở mục 2.8 |
 | `S` | qa-security-zap-playwright-by-template: đồ án bảo mật đầu tiên dựng từ kit (topic `security-web-api`, một feature phân quyền qua API trên ứng dụng huấn luyện chạy cục bộ; repo riêng, không link) | `b71faa7` (lúc đưa bài học về kit, 2026-12-20) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức, quét thụ động, bug đã duyệt, RTM, review cuối; bài học đánh số 1–23 (23 thêm sau khi đóng đồ án) | Trích `S ai-log #n`, `S review <bước> <mã>`, `S bài học n`; viết gọn, bỏ tên feature, endpoint và chi tiết lỗ hổng của hệ thống được test; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.10 |
@@ -365,6 +365,26 @@ Mục có đích ở topic hoặc agent:
 
 - Mọi phần thêm từ nguồn D có hiệu lực Khuyến nghị; bài học 1 → 15 riêng topic `database-sql`; 16, 17 đổi agent chung bằng một câu, máy kiểm chung hoãn; số đo của dữ liệu mẫu ở lại đồ án. Dữ liệu Pagila, Chinook không đi kèm kit.
 
+### 2.15 Nguồn O của topic `api-contract-pact` (đọc 2026-12-24)
+
+| Nguồn | Trang | Dùng ở |
+|---|---|---|
+| Tài liệu Pact "Consumer Tests": chạy code consumer thật, chỉ đưa dữ liệu consumer dùng, matcher vừa đủ chặt, `given` rõ ràng, mô tả duy nhất | https://docs.pact.io/consumer | CDC-05, CDC-06, CDC-09; template của topic |
+| Tài liệu Pact "Provider verification": verify provider chạy cục bộ, ghi kết quả vào broker, `can-i-deploy` | https://docs.pact.io/provider | CDC-10, CDC-13 |
+| Tài liệu Pact "Provider states": tên state do consumer đặt, provider dựng bằng handler cùng tên, mỗi tương tác độc lập | https://docs.pact.io/getting_started/provider_states | CDC-09, CDC-10; glossary |
+| Tài liệu Pact "Consumer Version Selectors": `mainBranch`, `branch`, `deployedOrReleased` được khuyến nghị; `latest` trơn không khuyến nghị vì tranh chấp giữa các nhánh | https://docs.pact.io/pact_broker/advanced_topics/consumer_version_selectors | CDC-11; LCDC-03 |
+| Tài liệu Pact "Versioning in the Pact Broker": phiên bản là hay chứa commit, duy nhất | https://docs.pact.io/getting_started/versioning_in_the_pact_broker | CDC-12 |
+| Tài liệu Pact "Can I Deploy" (ma trận, mã thoát 0 / 1), "Recording deployments and releases" (`record-deployment`, `--to-environment`) | https://docs.pact.io/pact_broker/can_i_deploy , https://docs.pact.io/pact_broker/recording_deployments_and_releases | CDC-13; glossary |
+| Pact JS 17.1.6, pact-cli 19.0.1 (MIT): `engines.node >=22`, nền tảng hỗ trợ | https://registry.npmjs.org/@pact-foundation/pact/latest , https://registry.npmjs.org/@pact-foundation/pact-cli/latest , https://github.com/pact-foundation/pact-js | tooling của topic |
+| Pact Broker Docker v3.3.1 (pact_broker 2.125.0, MIT) | https://github.com/pact-foundation/pact-broker-docker | CDC-04; tooling của topic |
+| Toxiproxy 2.13.0 (MIT): README (toxic `latency`, `timeout`, `reset_peer`, tắt proxy bằng `enabled`, `POST /reset` bật mọi proxy và gỡ mọi toxic) | https://github.com/Shopify/toxiproxy | CDC-16; glossary |
+| Resilience4j "CircuitBreaker": giá trị mặc định (ngưỡng 50 %, cửa sổ đếm 100, tối thiểu 100, mở 60 000 ms) | https://resilience4j.readme.io/docs/circuitbreaker | CDC-15, CDC-17; pipeline của topic |
+| Spring PetClinic Microservices tag `v4.2.0` (Apache-2.0), repo cấu hình (Apache-2.0) | https://github.com/spring-petclinic/spring-petclinic-microservices , https://github.com/spring-petclinic/spring-petclinic-microservices-config | setup-env, tooling của topic; oracle RS |
+
+- Code nguồn PetClinic đọc ở commit ghim của tag (`client.js`, `ApiGatewayApplication.java`, `ApiGatewayController.java`, `CustomersServiceClient.java`, `VisitsServiceClient.java`, `FallbackController.java`, `application.yml`); kit chỉ ghi tên file và giá trị dùng làm oracle, không chép code.
+- Hành vi kế thừa kết quả verify khi nội dung pact giống nhau là quan sát của lần thăm dò trên broker 2.125.0 (LCDC-08); trang "Can I Deploy" không nói tới điều này.
+- Ảnh, code nguồn không đi kèm kit hay đồ án: chỉ ghi URL theo commit, SHA-256, digest. Nhận định giấy phép là đọc văn bản giấy phép, không phải tư vấn pháp lý.
+
 ## 3. Sổ xung đột đã giải
 
 Mỗi dòng: chủ đề, hai bên kèm file:dòng của nguồn, bên được chọn, lý do. Thứ tự ưu tiên P → L → O; quyết định chủ kit (K) thắng cả hai; quy tắc topic thắng quy tắc core.
@@ -445,6 +465,7 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 - **35, 36**: chủ kit chốt ngày 2026-12-22 khi đóng đồ án bảo mật, trước topic performance; bảng dưới là bản đầy đủ.
 - **37 → 39**: chủ kit chốt ngày 2026-12-23 cho topic performance, theo ý kiến của project-manager về kế hoạch cụm 8b; bảng dưới là bản đầy đủ.
 - **40 → 42**: chủ kit duyệt ngày 2026-12-23 cho topic database-sql, theo đề xuất của project-manager ở kế hoạch cụm 8c; bảng dưới là bản đầy đủ.
+- **45, 46**: chủ kit duyệt ngày 2026-12-24 cho kit v0.3 (nhóm API nâng cao), theo kế hoạch các đồ án tiếp theo; bảng dưới là bản đầy đủ.
 
 | # | Nội dung | Tác động lên kit | File chịu ảnh hưởng |
 |---|---|---|---|
@@ -492,6 +513,8 @@ Kit trích bằng "quyết định chủ kit n" (hoặc "K quyết định n"); 
 | 42 | CI của đồ án CSDL chạy test thật trên service PostgreSQL của GitHub Actions, ảnh ghim digest | CI nạp bản chụp, chạy test đơn vị có gác CSDL và lần nháp; lần chính thức vẫn chạy ở máy sau HITL #2 | `starter/.github/workflows/checks.yml`; `tooling-database-sql.md` mục 3 |
 | 43 | Topic `mobile-appium` dời khỏi v0.2 sang bản tương lai; v0.2 còn 4 topic (quyết định 44 rút còn 3); phần chuẩn bị đã làm ghi ở BL-74 | Ưu tiên đóng v0.2 gọn; topic mobile cần dựng emulator và CI có emulator, tốn công nhất | `README.md`, `topics/README.md`, `AGENTS.md`; `BACKLOG.md` (chỉ ở kit) BL-74 |
 | 44 | Không làm topic `ai-chatbot-llm` trong kit; kiểm thử chatbot dùng LLM đã chạy ở dự án ai-chatbot-testing (nguồn B), README của kit link tới dự án; v0.2 gồm 3 topic; agent `red-teamer-llm`, `script-gen-llm`, `executor-llm` của quyết định 26 không viết; nội dung chung đã lấy từ B giữ nguyên | Dự án B đã đi trọn quy trình riêng; viết lại thành topic tốn công mà không thêm đồ án mới | `README.md`, `topics/README.md`, `AGENTS.md`; `BACKLOG.md` (chỉ ở kit) BL-11, BL-21 |
+| 45 | Topic `api-contract-pact` viết trước đồ án `qa-contract-testing-pact`; kit v0.3. SUT PetClinic Microservices 4.2.0 qua ảnh Docker; Pact Broker OSS (cục bộ, tạm trong CI); runner `node:test`; cặp B viết tay, ghi giới hạn; chịu lỗi bằng Toxiproxy. Duyệt 2026-12-24 | Phần này của quy tắc `CDC-nn` là Bắt buộc dù chưa có đồ án; phần còn lại Khuyến nghị tới khi đồ án dùng | `topics/api-contract-pact/`; `agents/script-gen-pact.md`, `agents/executor-pact.md`; `commands/qa-orchestrator-api-contract-pact.md` |
+| 46 | Đổi tên `contract-pact` → `api-contract-pact`; nhóm "API nâng cao" sau web và API: contract testing (kỹ thuật kiểm thử tích hợp), fuzzing, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động); không ngang hàng bảo mật, hiệu năng. Topic `api-fuzzing-schemathesis` sau, v0.3. Duyệt 2026-12-24 | Tên topic của nhóm bắt đầu bằng `api-`; v0.3 là "API nâng cao: contract testing và fuzzing"; tên agent giữ hậu tố công cụ (`-pact`) | `README.md`, `topics/README.md`, `AGENTS.md`, `core/kickoff-checklist-core.md`; `BACKLOG.md` (chỉ ở kit) |
 
 ## 7. Mã soát và đề xuất
 
@@ -722,6 +745,7 @@ Nơi sửa của từng mã: `reviews/response-kit-v0.1.md` (chỉ ở kit).
 
 - Mục 1: commit đọc bằng `git log -1` ở từng repo lúc hợp nhất (2026-12-11); commit của B đọc bằng `git rev-parse --short HEAD` lúc trích (2026-12-14); commit của W đọc bằng `git log -1` lúc đưa bài học về kit (2026-12-18).
 - Mục 2.11: bản tóm nguồn chính thức của cụm 8b (đọc 2026-12-23) và lần thử môi trường của topic `performance-k6`; mục 6 dòng 37 → 39: kế hoạch cụm 8b mục 9 và ý kiến của project-manager về kế hoạch đó (chỉ ở thư mục làm việc của chủ kit).
+- Mục 2.15: trang chính thức đọc 2026-12-24 và lần thăm dò môi trường của topic `api-contract-pact`; mục 6 dòng 45, 46: kế hoạch các đồ án tiếp theo và quyết định của chủ kit cùng ngày (chỉ ở thư mục làm việc của chủ kit).
 - Mục 2.13: bản tóm nguồn chính thức của cụm 8c (đọc 2026-12-23) và lần thử môi trường của topic `database-sql` (chỉ ở thư mục làm việc của chủ kit).
 - Mục 2.8: danh sách bài học lúc đóng đồ án W (18 mục), `docs/ai-log.md` và biên bản review của đồ án W.
 - Mục 2, 3: hướng dẫn hợp nhất v0.1 (PM mục 2.1, 2.3, 3.7; QA mục 2.4–2.8, 6, 7) và quyết định chủ kit 1–16; file:dòng đã đối chiếu lại trên nguồn ở commit ghi ở mục 1.

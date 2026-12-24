@@ -2,7 +2,7 @@
 
 Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản lưu tài liệu của đợt hợp nhất.
 
-- **Nội dung**: soát theo phiên bản và vai; bản lưu của v0.1 và v0.2
+- **Nội dung**: soát theo phiên bản và vai (v0.1 → v0.3); bản lưu của v0.1 và v0.2
 - **Chỉ ở kit**: không copy sang đồ án
 - **Khuôn**: mở đầu và mức phát hiện theo `core/doc-standard-core.md` mục 4 (dòng `reviews/review-*.md`)
 - **Kết luận**: Đạt, Cần sửa, Phải làm lại (qa-reviewer); Đi tiếp, Đi tiếp sau khi sửa, Dừng để sửa (PM)
@@ -45,6 +45,7 @@ Biên bản soát kit, bảng xử lý phát hiện, lần thử copy và bản 
 | `review-kit-v0.2-lessons-h.md` | Lượt soát duy nhất (project-manager và qa-reviewer, một lượt) của đợt đưa bài học đồ án H về kit, mã `RH-01` → `RH-07`, đối chiếu bài học H1 → H18 và lần chạy k6 thật (smoke nháp, soak nháp 45 s); bảng "Xử lý sau review" của vòng sửa duy nhất ở cuối | Tra lý do của đọc log ứng dụng theo luồng, câu hỏi HITL #3 cho kết cục quan sát của stress, spike (`--decide` của `build-slo`), kiểm gộp lượt 2 | Người giữ kit, người soát | project-manager, qa-reviewer (bản gốc); người giữ kit (bảng xử lý) |
 | `review-kit-v0.2-8c.md` | Lượt soát duy nhất (project-manager và qa-reviewer, một lượt) của cụm 8c, topic `database-sql`, mã `R8C-01` → `R8C-14`; bảng "Xử lý sau review" của vòng sửa duy nhất ở cuối | Tra lý do của RTM gộp mọi test và mọi lần chạy, đối chứng âm đọc `casebook.md`, môi trường của pytest không có mật khẩu quản trị, dấu vân tay danh mục, lệnh khám phá | Người giữ kit, người soát | project-manager, qa-reviewer (bản gốc); người giữ kit (bảng xử lý) |
 | `review-kit-v0.2-8c-d.md` | Lượt soát duy nhất (project-manager và qa-reviewer, một lượt) của đợt bài học đồ án D, topic `database-sql`, mã `RD-01` → `RD-12`; bảng "Xử lý sau review" của vòng sửa duy nhất ở cuối | Tra lý do của đối chứng trên dữ liệu sửa tạm luôn đỏ, lệnh psql của `repro.sql`, bảng Cổng ủy quyền, chỗ hỏng của `compare_draft.py` | Người giữ kit, người soát | project-manager, qa-reviewer (bản gốc); người giữ kit (bảng xử lý) |
+| `review-kit-v0.3-9a.md` | Lượt soát duy nhất (project-manager và qa-reviewer, một lượt) của cụm 9a, topic `api-contract-pact`, mã `R9A-01` → `R9A-16`; bảng "Xử lý sau review" của vòng sửa duy nhất ở cuối | Tra lý do của kết cục khi consumer đỏ, gác `can-i-deploy` theo pact đã khai báo, cảnh báo phạm vi code mẫu, đích chỉ loopback | Người giữ kit, người soát | project-manager, qa-reviewer (bản gốc); người giữ kit (bảng xử lý) |
 
 - Tên biên bản soát: `review-kit-<phiên bản>-<vai>.md`, vai là `qa` hoặc `pm`, vd `review-kit-v0.1-qa.md`; lượt 2 thêm `-r2` (`review-kit-v0.1-qa-r2.md`, `trial-kickoff-v0.1-r2.md`); soát chung hai vai của một cụm: `review-kit-<phiên bản>-<cụm>.md`, chạy thử của cụm: `trial-kickoff-<phiên bản>-<cụm>.md`; bảng xử lý: `response-kit-<phiên bản>.md`; bản lưu: `<loại>-<phiên bản>.md`.
 

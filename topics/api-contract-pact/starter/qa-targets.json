@@ -1,0 +1,11 @@
+{
+  "targets": [
+    { "origin": "http://127.0.0.1:8080", "role": "api-gateway (provider of pair A, routes of the resilience cases)" },
+    { "origin": "http://127.0.0.1:8081", "role": "customers-service (black-box provider state checks)" },
+    { "origin": "http://127.0.0.1:8082", "role": "visits-service (provider of pair B)" },
+    { "origin": "http://127.0.0.1:8761", "role": "Eureka registry, read only (route of the gateway)" },
+    { "origin": "http://127.0.0.1:8474", "role": "Toxiproxy API (toxics of the resilience cases)" },
+    { "origin": "http://127.0.0.1:9292", "role": "local Pact Broker" }
+  ],
+  "loopbackAliases": true
+}

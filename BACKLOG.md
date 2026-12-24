@@ -3,7 +3,7 @@
 Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa đưa vào kit, mỗi mục ghi lý do, nguồn và điều kiện để nhận.
 
 - **Phiên bản kit**: v0.2.0
-- **Số mục**: 74 (`BL-01` → `BL-74`)
+- **Số mục**: 80 (`BL-01` → `BL-80`)
 - **Trạng thái**: Hoãn (xét lại khi đủ điều kiện) hoặc Bác (không làm, ghi lý do để không đề xuất lại)
 - **Chỉ ở kit**: file này không copy sang đồ án
 
@@ -107,6 +107,12 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 | BL-72 | D bài học 16 | Máy kiểm chung cho dòng `Kết luận` của biên bản soát ở mọi topic (chỉ Đạt, Cần sửa, Phải làm lại) | Hoãn | Topic `database-sql` đã kiểm ở `check_docs.py` luật 9; ba topic còn lại cần sửa máy kiểm tài liệu riêng của từng code mẫu | Đồ án D | Lặp ở đồ án của topic khác |
 | BL-73 | D bài học 17 | Máy kiểm báo khi priority của mọi bug chép theo severity (bảng ánh xạ một-một) | Hoãn | Một đồ án; dấu hiệu chưa chắc là lỗi (bảng tiêu chí có thể trùng thật); agent `bug-reporter` đã đòi lý do trỏ dòng của bảng | Đồ án D | Lặp ở đồ án thứ hai, hay review chấm Lớn lần nữa |
 | BL-74 | Quyết định chủ kit 43; BL-21 | Topic `mobile-appium`: Android trên emulator (ảnh Android 14 API 34 `google_apis;x86_64`), Appium 4.1.0 + UiAutomator2 10.9.1 + WebdriverIO 10.1.0 (npm), app mẫu WebdriverIO native-demo-app v2.2.0 (MIT); feature quyền ứng dụng và dữ liệu qua vòng đời app; CI chạy test trên emulator | Hoãn | Dời khỏi v0.2; mới xong bước kiểm nguồn và kế hoạch (cụm 8d-1, chưa thử môi trường); bản ghim cần kiểm lại khi làm | Kế hoạch cụm 8d | Chủ kit mở lại topic mobile |
+| BL-75 | Quyết định chủ kit 45; kế hoạch đồ án hợp đồng mục 1.4 | Cách dự phòng đặt Toxiproxy trên đường gọi khi không dùng được Eureka (tắt Eureka ở gateway, simple discovery trỏ về proxy) | Hoãn | Lần thăm dò của topic `api-contract-pact` nối được qua đăng ký Eureka; cách dự phòng chỉ ghi ở tooling mục 6, chưa xây, chưa thử | Lần thăm dò 2026-12-24 | Hệ thống được test không có Eureka hay đổi đăng ký không được |
+| BL-76 | Kế hoạch đồ án hợp đồng mục 1.4 (tùy chọn) | Verify cùng pact với ảnh provider đời trước (PetClinic 4.1.2, 3.4.1) để xem trôi hợp đồng giữa các bản, ghi là quan sát | Hoãn | Ngoài phạm vi một feature; cần ghim thêm ảnh và digest | Lần thăm dò 2026-12-24 | Đồ án hợp đồng còn giờ sau lần chính thức |
+| BL-77 | Quyết định chủ kit 45 (cặp B viết tay) | Sinh pact cặp B từ chính code Java của consumer (Pact JVM, cần JDK) thay cho viết tay | Hoãn | Máy test không có JDK; CDC-08 ghi giới hạn và chú thích `file:dòng` | Quyết định chủ kit 45 | Máy hay CI có JDK và đồ án cần độ tin cậy của cặp B |
+| BL-78 | Kế hoạch đồ án hợp đồng mục 1.6 | Chạy riêng RS chờ lâu (RS-2, RS-5, RS-6) ngoài CI, và cache ảnh Docker để giảm khoảng 4 phút kéo ảnh mỗi lần | Hoãn | CI của code mẫu chạy lần nháp đủ bốn phần của mọi feature, gồm RS chờ 10 s trở lên mỗi lời gọi; chưa có cờ chỉ chạy RS nhanh, chưa cache ảnh | Lần thăm dò, lần chạy thử code mẫu 2026-12-24 | Đồ án thật đo được thời gian job CI |
+| BL-79 | Quyết định chủ kit 46 | Topic `api-fuzzing-schemathesis` (nhóm API nâng cao): fuzz API và kiểm thử dựa trên thuộc tính bằng Schemathesis, Hypothesis | Hoãn | Viết sau `api-contract-pact` theo vòng đời kit (template trước, đồ án sau); chưa có kế hoạch cụm | Quyết định chủ kit 46 | Topic `api-contract-pact` xong lượt soát và chạy thử kickoff |
+| BL-80 | R9A-01 | Proxy đột biến dựng sẵn trong code mẫu của `api-contract-pact` (đổi tên, bỏ trường, đổi kiểu theo luật khai báo) và test NC-2, NC-4 mẫu, cổng sẵn trong `qa-targets.json` | Hoãn | Vòng sửa của cụm 9a chỉ ghi cảnh báo phạm vi ở README, tooling mục 6; viết proxy cần thử thật trên provider | `reviews/review-kit-v0.3-9a.md` | Đồ án hợp đồng đầu tiên viết proxy đột biến; mang về làm code mẫu |
 
 ## Nguồn
 
@@ -129,3 +135,4 @@ Danh sách đề xuất, agent, script và việc đã cân nhắc nhưng chưa 
 - v0.2 (bài học đồ án D, `core/sources-core.md` mục 1, 2.14): BL-70 → BL-73 mới.
 - v0.2 (quyết định chủ kit 43): BL-74 mới, topic `mobile-appium` dời sang bản tương lai.
 - v0.2 (quyết định chủ kit 44): BL-11 bác, BL-21 cập nhật; không làm topic `ai-chatbot-llm`.
+- v0.3 (cụm 9a, topic `api-contract-pact`; quyết định chủ kit 45, 46): BL-75 → BL-79 mới (lần thăm dò của topic, kế hoạch đồ án hợp đồng); BL-80 mới, BL-78 sửa lý do ở vòng sửa sau soát (`reviews/review-kit-v0.3-9a.md`).

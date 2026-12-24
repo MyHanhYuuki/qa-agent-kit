@@ -1,0 +1,85 @@
+# Stack of the contract topic: minimal Spring PetClinic Microservices 4.2.0 (config, discovery, customers, visits,
+# api-gateway), Toxiproxy on the gateway -> visits / customers paths, Pact Broker on PostgreSQL. Every image is pinned
+# by digest; every published port binds 127.0.0.1 only. Start and stop it with scripts/stack.mjs (it sets the variables
+# below); `docker --context default compose` works too when the variables are set by hand.
+#   QA_BROKER_DB_PASSWORD  password of the broker database (required; typed on the command line or set by CI, never in a file)
+#   QA_EUREKA_PREFER_IP, QA_VISITS_HOST, QA_CUSTOMERS_HOST  resilience mode: "false", "toxiproxy", "toxiproxy" register
+#                          the services in Eureka under the name of the proxy, so the gateway goes through Toxiproxy
+# config-server runs the "native" profile on the config files fetched at a pinned commit (scripts/fetch_sources.mjs):
+# no clone from the network at start, same configuration on every run.
+name: qa-contract
+x-petclinic: &petclinic
+  deploy: { resources: { limits: { memory: 512M } } }
+  restart: "no"
+services:
+  config-server:
+    <<: *petclinic
+    image: springcommunity/spring-petclinic-config-server@sha256:63d14a47978ef804cf46d67e46a425d7eb022a2991e2a44aadb5939ae951d6f0
+    environment:
+      SPRING_PROFILES_ACTIVE: native
+      GIT_REPO: /config
+    volumes: [ "./sut/downloads/cfg:/config:ro" ]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8888/application/docker"], interval: 3s, timeout: 3s, retries: 40, start_period: 10s }
+    ports: [ "127.0.0.1:8888:8888" ]
+  discovery-server:
+    <<: *petclinic
+    image: springcommunity/spring-petclinic-discovery-server@sha256:b91c005b563c4c67aa66c5ff5f42bd7ed1a96d6b201e36ef1fe3e332c047b29a
+    depends_on: { config-server: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"], interval: 3s, timeout: 3s, retries: 60, start_period: 10s }
+    ports: [ "127.0.0.1:8761:8761" ]
+  customers-service:
+    <<: *petclinic
+    image: springcommunity/spring-petclinic-customers-service@sha256:ea4071abbc15d7aa2ecd0753b860220647d0742957afb7ee24db3c3422f42d55
+    environment:
+      EUREKA_INSTANCE_PREFERIPADDRESS: "${QA_EUREKA_PREFER_IP:-true}"
+      EUREKA_INSTANCE_HOSTNAME: "${QA_CUSTOMERS_HOST:-customers-service}"
+    depends_on: { discovery-server: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"], interval: 3s, timeout: 3s, retries: 60, start_period: 10s }
+    ports: [ "127.0.0.1:8081:8081" ]
+  visits-service:
+    <<: *petclinic
+    image: springcommunity/spring-petclinic-visits-service@sha256:a23330bd7f868739bafa960532b5471733d80bd9dfca9c0935454b682107cf26
+    environment:
+      EUREKA_INSTANCE_PREFERIPADDRESS: "${QA_EUREKA_PREFER_IP:-true}"
+      EUREKA_INSTANCE_HOSTNAME: "${QA_VISITS_HOST:-visits-service}"
+    depends_on: { discovery-server: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"], interval: 3s, timeout: 3s, retries: 60, start_period: 10s }
+    ports: [ "127.0.0.1:8082:8082" ]
+  api-gateway:
+    <<: *petclinic
+    image: springcommunity/spring-petclinic-api-gateway@sha256:f33b7363c66538ef9bea970c42a2464fcf410bdccc315fa5f42911402421fc8a
+    environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0"
+    depends_on: { discovery-server: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"], interval: 3s, timeout: 3s, retries: 60, start_period: 10s }
+    ports: [ "127.0.0.1:8080:8080" ]
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa
+    command: ["-host=0.0.0.0", "-config=/tp/toxiproxy.json"]
+    volumes: [ "./toxiproxy.json:/tp/toxiproxy.json:ro" ]
+    ports: [ "127.0.0.1:8474:8474" ]
+  broker-db:
+    image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_DB: pact
+      POSTGRES_PASSWORD: "${QA_BROKER_DB_PASSWORD:?QA_BROKER_DB_PASSWORD is required}"
+    # over TCP: during the first start the image runs a temporary server on the Unix socket only, and a socket check
+    # would let the broker start against it and fail with "connection refused"
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pact", "-d", "pact"], interval: 2s, timeout: 3s, retries: 30 }
+  pact-broker:
+    image: pactfoundation/pact-broker@sha256:ed3a285d1e54559d5883cec9300f9e7b710cd695827c7de6afbaea040887ce5b
+    depends_on: { broker-db: { condition: service_healthy } }
+    environment:
+      PACT_BROKER_DATABASE_ADAPTER: postgres
+      PACT_BROKER_DATABASE_HOST: broker-db
+      PACT_BROKER_DATABASE_NAME: pact
+      PACT_BROKER_DATABASE_USERNAME: pact
+      PACT_BROKER_DATABASE_PASSWORD: "${QA_BROKER_DB_PASSWORD:?QA_BROKER_DB_PASSWORD is required}"
+      PACT_BROKER_PORT: "9292"
+      PACT_BROKER_LOG_LEVEL: WARN
+      # no Example App / Example API seed data: an official run starts on a broker without any pacticipant
+      PACT_BROKER_SEED_EXAMPLE_DATA: "false"
+    # 127.0.0.1, not localhost: localhost resolves to ::1 in the container while the broker listens on IPv4 only
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9292/diagnostic/status/heartbeat"], interval: 3s, timeout: 3s, retries: 40 }
+    ports: [ "127.0.0.1:9292:9292" ]

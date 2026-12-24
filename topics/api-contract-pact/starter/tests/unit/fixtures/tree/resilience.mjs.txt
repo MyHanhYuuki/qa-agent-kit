@@ -1,0 +1,6 @@
+import { test } from 'node:test';
+import { xOfN } from '../../../scripts/lib/contract.mjs';
+
+test('TC-009 RS-2 slow visits', async (t) => {
+  xOfN(t, 2, 2, 'visits rỗng');
+});

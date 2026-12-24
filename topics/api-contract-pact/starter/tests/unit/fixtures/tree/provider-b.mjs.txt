@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import { Verifier } from '@pact-foundation/pact';
+import { guardStates } from '../../../scripts/lib/contract.mjs';
+
+test('TC-005 visits-service honours pacts', async (t) => {
+  await new Verifier({
+    provider: 'visits-service',
+    providerBaseUrl: 'http://127.0.0.1:8082',
+    consumerVersionSelectors: [{ branch: process.env.QA_CONSUMER_BRANCH, latest: true }],
+    stateHandlers: guardStates(t, {
+      'pets 7 and 8 have visits': async () => {},
+    }),
+  }).verifyProvider();
+});

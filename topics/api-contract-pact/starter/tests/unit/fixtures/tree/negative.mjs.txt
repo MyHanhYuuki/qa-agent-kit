@@ -1,0 +1,6 @@
+import { test } from 'node:test';
+import { negativeControl } from '../../../scripts/lib/contract.mjs';
+
+test('TC-006 NC-1 wrong path', async (t) => {
+  negativeControl(t, { case: 'NC-1', red: true, where: 'x' });
+});

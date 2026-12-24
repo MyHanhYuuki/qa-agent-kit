@@ -1,0 +1,146 @@
+# Checks of a contract project (tooling-api-contract-pact.md section 4):
+#  - checks: unit tests of the scripts, check_contract, check_docs (no system under test)
+#  - stack: the pinned stack on the runner (images by digest, ports on 127.0.0.1, empty broker with a random password),
+#    a draft run of every feature of qa-runs/, compared with its newest valid official run (compare_draft.mjs), and the
+#    RTM of every feature with official runs built again and compared with the committed rtm.md
+#  - secrets: Gitleaks (image pinned by digest) on the files of the commit
+# Official runs need the human gates and a clean local tree: CI never makes one, so a CI run never enters the RTM.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - id: unit
+        name: Test đơn vị
+        run: npm test
+      - id: contract
+        if: always() && steps.unit.conclusion != 'skipped'
+        name: check_contract
+        run: node scripts/check_contract.mjs
+      - id: docs
+        if: always() && steps.unit.conclusion != 'skipped'
+        name: check_docs
+        run: node scripts/check_docs.mjs
+      - name: Tóm tắt
+        if: always()
+        run: |
+          {
+            echo "| Kiểm | Kết quả |"
+            echo "|---|---|"
+            echo "| test đơn vị | ${{ steps.unit.outcome }} |"
+            echo "| check_contract | ${{ steps.contract.outcome }} |"
+            echo "| check_docs | ${{ steps.docs.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      QA_DOCKER_CONTEXT: default
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - id: features
+        name: Feature của qa-runs/
+        # No feature yet (qa-runs/ empty or missing, sample removed): the stack is not started and the job passes.
+        run: |
+          shopt -s nullglob
+          features=(qa-runs/*/)
+          echo "count=${#features[@]}" >> "$GITHUB_OUTPUT"
+          if [ ${#features[@]} -eq 0 ]; then echo "Chưa có feature ở qa-runs/: không dựng bộ, không có lần nháp"; fi
+      - if: steps.features.outputs.count != '0'
+        run: npm ci
+      - if: steps.features.outputs.count != '0'
+        name: Tải nguồn ghim (URL theo commit, SHA-256)
+        run: node scripts/fetch_sources.mjs
+      - if: steps.features.outputs.count != '0'
+        name: Mật khẩu ngẫu nhiên của CSDL broker
+        run: |
+          pw="$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          echo "QA_BROKER_DB_PASSWORD=$pw" >> "$GITHUB_ENV"
+      - if: steps.features.outputs.count != '0'
+        name: Kéo ảnh ghim digest
+        run: docker --context default compose pull --quiet
+      - id: up
+        if: steps.features.outputs.count != '0'
+        name: Dựng bộ, gateway qua Toxiproxy
+        run: node scripts/stack.mjs up --via-proxy --fresh
+      - id: draft
+        if: steps.up.conclusion == 'success'
+        name: Lần nháp của mọi feature, so với lần chính thức
+        # A feature with official runs: the draft must reproduce the newest valid official run test by test
+        # (compare_draft.mjs), so open bugs keep their red tests without keeping CI red, while a new failure, a test that
+        # now passes, a lost negative control or an invalid draft still fails. Without official runs the draft must pass.
+        # Exit 2 of run_tests.mjs (stopped before any work: checker, target, sources) always fails.
+        run: |
+          shopt -s nullglob
+          rc=0
+          for d in qa-runs/*/; do
+            f="$(basename "$d")"
+            code=0; node scripts/run_tests.mjs "$f" --draft || code=$?
+            if [ "$code" -eq 2 ]; then
+              rc=1
+            elif [ -d "$d/run-results" ]; then
+              node scripts/compare_draft.mjs "$f" || rc=1
+            elif [ "$code" -ne 0 ]; then
+              rc=1
+            fi
+          done
+          exit $rc
+      - id: rtm
+        if: always() && steps.features.outputs.count != '0'
+        name: RTM sinh lại bằng bản đã commit
+        run: |
+          shopt -s nullglob
+          for d in qa-runs/*/; do
+            if [ -d "$d/run-results" ]; then node scripts/build_rtm.mjs "$(basename "$d")"; fi
+          done
+          git status --porcelain -- qa-runs
+          test -z "$(git status --porcelain -- qa-runs)"
+      - name: Gỡ bộ
+        if: always() && steps.features.outputs.count != '0'
+        run: node scripts/stack.mjs down
+      - name: Tóm tắt
+        if: always()
+        run: |
+          {
+            echo "| Kiểm | Kết quả |"
+            echo "|---|---|"
+            echo "| feature | ${{ steps.features.outputs.count }} |"
+            echo "| dựng bộ qua Toxiproxy | ${{ steps.up.outcome }} |"
+            echo "| lần nháp mọi feature (so lần chính thức) | ${{ steps.draft.outcome }} |"
+            echo "| RTM khớp bản commit | ${{ steps.rtm.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: draft-run
+          path: test-results/contract-draft/
+          if-no-files-found: ignore
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Gitleaks (ảnh ghim digest, v8.30.1)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir /repo --redact --no-banner --exit-code 1

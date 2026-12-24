@@ -7,6 +7,71 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 - **Số liệu**: đếm bằng `node tools/check-kit.mjs --stats` (K8 so bảng)
 - **Việc để sau**: [BACKLOG.md](BACKLOG.md)
 
+## v0.3.0 (đang làm)
+
+Đợt v0.3: nhóm API nâng cao, contract testing và fuzzing (quyết định chủ kit 45, 46). Topic `api-contract-pact` trước, `api-fuzzing-schemathesis` sau (dự kiến v0.3, BL-79).
+
+### Cụm 9a: topic api-contract-pact (2026-12-24)
+
+- **Quyết định áp**: 45 (topic viết trước đồ án `qa-contract-testing-pact`; PetClinic Microservices 4.2.0 qua ảnh Docker; Pact Broker OSS; `node:test`; cặp B viết tay; chịu lỗi bằng Toxiproxy), 46 (tên `api-contract-pact`, nhóm API nâng cao)
+- **Nguồn mới**: O mục 2.15 của `core/sources-core.md` (tài liệu Pact, README Toxiproxy, tài liệu Resilience4j, repo PetClinic); lần thăm dò môi trường của topic 2026-12-24 (K)
+- **Trạng thái**: tài liệu và code mẫu viết song song; code mẫu đã chạy thử trên bản copy: lần nháp, lần chính thức và 9 ca đỏ trên bộ thật (móc NC lọt vào phần thường, handler đổi tên, selector `latest`, toxic sót, đường thẳng, thiếu file RS, sai digest, cổng chưa chốt kèm cây bẩn, verify không publish); soát PM + QA ở `reviews/review-kit-v0.3-9a.md`
+
+| Mục | Số | Dải mã, ghi chú |
+|---|---|---|
+| Quy tắc core | 50 | `C-01` → `C-50`, không đổi |
+| Bài học core | 26 | không đổi |
+| Quy tắc topic web-api-playwright | 42 | không đổi |
+| Bài học topic web-api-playwright | 23 | không đổi |
+| Agent theo topic web-api-playwright | 7 | không đổi |
+| Họ checklist theo topic web-api-playwright | 4 | không đổi |
+| Sơ đồ theo topic web-api-playwright | 11 | không đổi |
+| Quy tắc topic security-web-api | 15 | không đổi |
+| Bài học topic security-web-api | 3 | không đổi |
+| Agent theo topic security-web-api | 8 | không đổi |
+| Họ checklist theo topic security-web-api | 1 | không đổi |
+| Sơ đồ theo topic security-web-api | 6 | không đổi |
+| Quy tắc topic performance-k6 | 16 | không đổi |
+| Bài học topic performance-k6 | 5 | không đổi |
+| Agent theo topic performance-k6 | 7 | không đổi |
+| Họ checklist theo topic performance-k6 | 1 | không đổi |
+| Sơ đồ theo topic performance-k6 | 7 | không đổi |
+| Quy tắc topic database-sql | 21 | không đổi |
+| Bài học topic database-sql | 7 | không đổi |
+| Agent theo topic database-sql | 7 | không đổi |
+| Họ checklist theo topic database-sql | 1 | không đổi |
+| Sơ đồ theo topic database-sql | 7 | không đổi |
+| Quy tắc topic api-contract-pact | 20 | `CDC-01` → `CDC-20` (cụm 9a) |
+| Bài học topic api-contract-pact | 12 | `LCDC-01` → `LCDC-08` sự cố của lần thăm dò, `LCDC-09` → `LCDC-12` của lần chạy thử code mẫu và vòng sửa (cụm 9a) |
+| Agent theo topic api-contract-pact | 7 | nhãn **Agent tham gia**, gồm `script-gen-pact`, `executor-pact` |
+| Họ checklist theo topic api-contract-pact | 1 | `CK-CDC` |
+| Sơ đồ theo topic api-contract-pact | 6 | 3 ở README (agent, vận hành, thứ tự đọc), 3 ở pipeline |
+| Mục checklist mở và đóng đồ án | 29 | không đổi |
+| Mục checklist họ `CK-INT` | 7 | không đổi |
+| Mục checklist của qa-reviewer | 173 | +21 `CK-CDC` |
+| Họ mã checklist của qa-reviewer | 19 | +1 (`CK-CDC`) |
+| Dòng sổ xung đột | 36 | không đổi |
+| Agent | 16 | +2 (`script-gen-pact`, `executor-pact`) |
+| Lệnh điều phối | 5 | +1 (`qa-orchestrator-api-contract-pact.md`) |
+| Sơ đồ Mermaid | 47 | +6 (topic `api-contract-pact`) |
+| File trong kit | 316 | +77: 9 file tài liệu topic, 2 agent, 1 lệnh, 64 file code mẫu, biên bản soát `reviews/review-kit-v0.3-9a.md` |
+
+**Thêm**
+
+- `topics/api-contract-pact/`: README (cách dùng, sơ đồ agent, vận hành, thứ tự đọc), pipeline (thứ tự lần chính thức, đường đặt Toxiproxy, NC-1 → NC-5 với NC-5 đổi nội dung pact, RS-1 → RS-6 và RS-NC với oracle đọc từ code ghim, bảng kết cục, 15 cách báo đạt sai), quy tắc `CDC-01` → `CDC-20`, bài học `LCDC-01` → `LCDC-12`, checklist `CK-CDC-01` → `CK-CDC-21`, phiếu setup-env, tooling (luật `CC-0` → `CC-12` của `check_contract.mjs` gắn với `CDC-nn`), thuật ngữ, khung `contract-plan.md`.
+- `topics/api-contract-pact/starter/`: compose ghim digest (broker không dữ liệu mẫu, healthcheck CSDL qua TCP, proxy `visits-offroute` cho RS-NC), `fetch_sources.mjs`, `stack.mjs`, `run_tests.mjs` (publish, `record-deployment`, `can-i-deploy` qua API HTTP của broker; nhánh provider `petclinic-4.2.0`), `check_contract.mjs`, `check_docs.mjs`, `check_target.mjs`, `compare_draft.mjs`, `build_rtm.mjs`, `repro.mjs`, 13 file `lib/`, feature mẫu `example` (NC-1, NC-3, NC-5, RS-2, RS-3, RS-NC), test đơn vị với ca đỏ `FG-00` → `FG-31`, CI `checks.yml`.
+- Agent `script-gen-pact`, `executor-pact`; lệnh `commands/qa-orchestrator-api-contract-pact.md`.
+- `core/sources-core.md` mục 2.15 (nguồn O của topic), quyết định chủ kit 45, 46; `core/doc-standard-core.md` mục 9 tiền tố `CDC-` / `LCDC-` (không dùng `CT-` vì trùng tên chứng chỉ ISTQB).
+- Nhóm "API nâng cao" ở bảng topic của `README.md`, `topics/README.md`; dòng chọn topic ở `AGENTS.md`, `core/kickoff-checklist-core.md`.
+- BL-75 → BL-79; BL-80 ở vòng sửa.
+- Soát PM + QA một lượt: `reviews/review-kit-v0.3-9a.md`, mã `R9A-01` → `R9A-16` (Lớn 3, Nhỏ 13); vòng sửa duy nhất, 16/16 đã xử lý (quyết định chủ kit 23):
+  - Code mẫu: consumer hay provider đỏ cho `failed`, bước sau ghi `steps.skipped` (R9A-02); `can-i-deploy` kiểm mọi provider pact khai báo (R9A-03); `guardStates()` và luật CC-12 cho lỗi dựng state (R9A-13, LCDC-12); CC-3 chặt hơn, giới hạn ghi ở CDC-06 (R9A-14); `compare_draft.mjs` đòi nháp đủ bốn phần (R9A-15); `viewpoint_id` của bộ mẫu (R9A-11); ca đỏ FG-27 → FG-31.
+  - Tài liệu: cảnh báo phạm vi code mẫu và BL-80 (R9A-01); đích chỉ loopback (R9A-04); bước sửa của NC chưa đỏ (R9A-06); BL-78 (R9A-07); bản dịch "consumer-driven" (R9A-09); `AGENTS.md` 5 topic (R9A-10); mật khẩu broker chỉ là biến môi trường (R9A-12).
+
+**Sửa**
+
+- `tools/check-kit.mjs` K22: test đơn vị import máy kiểm đích từ JS (`check_target`) cũng được nhận là test của máy kiểm đích. K25: import vào thư mục mà `.gitignore` của code mẫu ghi dạng `/<thư mục>/` (file tải lúc chạy theo URL và SHA-256 ghim, vd `sut/downloads/`) không tính là thiếu file; import vào `<thư mục>/downloads/` phải có trong `<thư mục>/sources.json` (vòng sửa R9A-16). Cả hai đã chứng minh đỏ trên bản kit hỏng dựng tạm; `tools/README.md` ghi lại.
+
 ## Sau v0.2.0
 
 - README: sửa phiên bản và danh sách topic ở phần đầu; thêm mục Summary (English) sau khối mở đầu (2026-12-24).

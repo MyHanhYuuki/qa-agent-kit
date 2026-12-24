@@ -1,0 +1,21 @@
+{
+  "name": "<ten-do-an>",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "fetch": "node scripts/fetch_sources.mjs",
+    "stack": "node scripts/stack.mjs",
+    "check:contract": "node scripts/check_contract.mjs",
+    "check:docs": "node scripts/check_docs.mjs",
+    "check:target": "node scripts/check_target.mjs"
+  },
+  "dependencies": {
+    "@pact-foundation/pact": "17.1.6",
+    "@pact-foundation/pact-cli": "19.0.1"
+  }
+}

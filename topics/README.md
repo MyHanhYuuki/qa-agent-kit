@@ -2,9 +2,9 @@
 
 Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của một kiểu test với một công cụ, đọc cùng tài liệu core.
 
-- **Topic có sẵn**: 4 (`web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`)
+- **Topic có sẵn**: 5 (`web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`, `api-contract-pact`)
 - **Chatbot**: không làm topic, xem bảng mục tiêu
-- **Topic tương lai**: `mobile-appium` (quyết định chủ kit 43)
+- **Topic tương lai**: `api-fuzzing-schemathesis` (v0.3), `mobile-appium`
 - **Quy ước tên**: `<đối tượng>-<công cụ>`; tên file `<loại>-<topic>.<đuôi>`
 - **Chỉ ở kit**: README này không copy sang đồ án; README của từng topic thì có (`readme-<topic>.md`)
 
@@ -18,24 +18,28 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 | File | Là gì | Dùng khi nào | Ai đọc | Ai ghi |
 |---|---|---|---|---|
 | `web-api-playwright/` | Topic test web (màn hình, luồng người dùng) và REST API bằng Playwright + TypeScript; pipeline [0] → [9], quy tắc `PW-nn`, bài học `LPW-nn`, code mẫu | Người dùng cần test web hay API bằng Playwright | AI mở đồ án; agent sau khi copy | Người giữ kit |
+| `api-contract-pact/` | Topic nhóm API nâng cao: kiểm thử hợp đồng do phía gọi API (consumer) dẫn dắt, bằng Pact JS, Pact Broker, kèm phần chịu lỗi bằng Toxiproxy, trên microservice chạy cục bộ, tự đủ (không có topic nền); quy tắc `CDC-nn`, bài học `LCDC-nn`, khung kế hoạch hợp đồng, đối chứng âm NC, kịch bản RS, code mẫu | Người dùng cần kiểm thử tương tác HTTP giữa các dịch vụ (consumer → provider), tương thích phiên bản, chịu lỗi của một đường gọi | AI mở đồ án; agent sau khi copy | Người giữ kit |
 | `security-web-api/` | Topic kiểm thử bảo mật động web và REST API chạy cục bộ, Playwright + ZAP trong Docker, topic nền `web-api-playwright`; pipeline có `[4z]`, quy tắc `SEC-nn`, bài học `LSEC-nn`, khung RoE, code mẫu | Người dùng cần kiểm thử bảo mật web hay API | AI mở đồ án; agent sau khi copy | Người giữ kit |
 | `performance-k6/` | Topic kiểm thử hiệu năng phía máy chủ qua HTTP bằng k6 trong Docker, tự đủ (không có topic nền); pipeline có cổng pre-flight, quy tắc `PF-nn`, bài học `LPF-nn`, khung mô hình tải, code mẫu | Người dùng cần đo hiệu năng API hay trang web trên hệ thống cục bộ | AI mở đồ án; agent sau khi copy | Người giữ kit |
 | `database-sql/` | Topic kiểm thử cơ sở dữ liệu quan hệ bằng SQL, pytest, psycopg trên PostgreSQL cục bộ, tự đủ (không có topic nền); pipeline có bản chụp ghim checksum và kiểm "không để lại dấu", quy tắc `DB-nn`, bài học `LDB-nn`, khung sổ truy vấn đối soát, code mẫu | Người dùng cần kiểm thử schema, ràng buộc, logic trong CSDL, giao dịch, migration hay đối soát dữ liệu | AI mở đồ án; agent sau khi copy | Người giữ kit |
 
 ## Lộ trình
 
-| Topic | Đối tượng, công cụ | Phiên bản dự kiến |
-|---|---|---|
-| `web-api-playwright` | Web và REST API, Playwright + TypeScript | v0.1 (có sẵn) |
-| `security-web-api` | Bảo mật web và API (OWASP), Playwright + ZAP | v0.2 (có sẵn) |
-| `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 | v0.2 (có sẵn) |
-| `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg | v0.2 (có sẵn) |
-| `mobile-appium` | Ứng dụng di động, Appium | Tương lai |
-| `ai-chatbot-llm` | Chatbot dùng LLM | Không làm; xem [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) |
+| Nhóm | Topic | Đối tượng, công cụ | Phiên bản dự kiến |
+|---|---|---|---|
+| Web và API | `web-api-playwright` | Web và REST API, Playwright + TypeScript | v0.1 (có sẵn) |
+| API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ, Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | v0.3 (đang làm) |
+| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API, kiểm thử dựa trên thuộc tính, Schemathesis | Dự kiến v0.3, sau `api-contract-pact` |
+| Bảo mật | `security-web-api` | Bảo mật web và API (OWASP), Playwright + ZAP | v0.2 (có sẵn) |
+| Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 | v0.2 (có sẵn) |
+| Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg | v0.2 (có sẵn) |
+| Di động | `mobile-appium` | Ứng dụng di động, Appium | Tương lai |
+| Chatbot | `ai-chatbot-llm` | Chatbot dùng LLM | Không làm; xem [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) |
 
 - Thứ tự nguồn khi viết topic mới (quyết định chủ kit 19): topic `web-api-playwright` đã soát (khuôn, cấu trúc file) → đồ án của chủ kit → tài liệu tham khảo cùng chủ đề (chỉ lấy ý, viết lại bằng lời của kit, không trích dẫn) → nguồn uy tín (OWASP, tài liệu chính thức của công cụ, ISTQB đã kiểm).
 - Topic viết như bình thường, không gắn nhãn nháp; hiệu lực của từng quy tắc vẫn theo nguồn (Bắt buộc / Khuyến nghị).
-- Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline (`XX-nn` quy tắc, `LXX-nn` bài học).
+- Nhóm API nâng cao (v0.3, quyết định chủ kit 46) gồm kỹ thuật áp lên API: contract testing là kỹ thuật kiểm thử tích hợp, fuzzing và kiểm thử dựa trên thuộc tính là sinh dữ liệu test tự động; không phải kiểu test ngang hàng bảo mật, hiệu năng. Tên topic của nhóm bắt đầu bằng `api-`.
+- Mã của topic: tiền tố đã chốt cho v0.2 (`SEC-`, `PF-`, `DB-`, `MOB-`, `AI-`) và v0.3 (`CDC-`; bài học thêm `L`) và luật đặt tên họ checklist ở [doc-standard-core.md](../core/doc-standard-core.md) mục 9; ghi ở nhãn **Mã topic** của pipeline (`XX-nn` quy tắc, `LXX-nn` bài học).
 - Topic tấn công hay tạo tải ghi nhãn `- **Tác động lên đích**: có` ở pipeline: URL đích mặc định trong code mẫu và phiếu setup-env là `localhost`, `127.0.0.1` hay tên dịch vụ Docker, code mẫu có script `check-target` (C-47; K22 của `tools/check-kit.mjs`).
 
 ## Khuôn file của một topic
@@ -76,4 +80,5 @@ Ngoài thư mục topic, mỗi topic có: lệnh `commands/qa-orchestrator-<topi
 ## Nguồn
 
 - Tên và lộ trình topic: quyết định chủ kit 17, 18, 19 (nguồn K); khuôn file: bản gom `AGENTS.md` mục 2 (pipeline, rules, lessons, setup-env, tooling) và các file của topic `web-api-playwright`.
+- v0.3 (cụm 9a): topic `api-contract-pact`, nhóm API nâng cao (quyết định chủ kit 45, 46).
 - v0.2 (cụm 8-0): `checklist-<topic>.md`, lệnh theo topic, topic nền, `template-<loại>-<topic>.md` theo hướng dẫn PM v0.2 mục 1.1, 1.5, 3.2 và quyết định chủ kit 24; tiền tố và họ checklist theo G-01, G-13.

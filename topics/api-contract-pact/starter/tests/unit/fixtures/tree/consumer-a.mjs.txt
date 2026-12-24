@@ -1,0 +1,17 @@
+// pair: A
+import { test } from 'node:test';
+import { PactV3, MatchersV3 } from '@pact-foundation/pact';
+import { request } from '../../../sut/downloads/vendor/client.js';
+import { pactDir } from '../../../scripts/lib/contract.mjs';
+
+const { like, integer } = MatchersV3;
+const pact = new PactV3({ consumer: 'petclinic-web', provider: 'api-gateway', dir: pactDir() });
+
+test('TC-001 owner details', async () => {
+  pact
+    .given('owner 1 exists')
+    .uponReceiving('a request for owner 1')
+    .withRequest({ method: 'GET', path: '/api/gateway/owners/1' })
+    .willRespondWith({ status: 200, body: { id: integer(1), firstName: like('George') } });
+  await pact.executeTest(async (mock) => { await request(mock.url + '/api/gateway/owners/1'); });
+});

@@ -1,0 +1,8 @@
+viewpoint_id,axis,description,priority,linked_ac,scope,source,screen,pair
+VP-01,interaction,"Chi tiết owner có pet và lượt khám đúng trường giao diện đọc",high,AC-1,in,requirement,,A
+VP-02,error-path,"Owner không tồn tại: consumer báo không tìm thấy",high,AC-2,in,Q1,,A
+VP-03,interaction,"Gateway lấy lượt khám của nhiều pet trong một lời gọi",high,AC-3,in,requirement,,B
+VP-04,deploy,"Phiên bản consumer chỉ deploy khi đúng nội dung pact đã verify",medium,AC-4,in,requirement,,A
+VP-05,negative-control,"Đối chứng âm đỏ đúng tương tác, đúng đường mismatch",medium,AC-1;AC-4,in,requirement,,A
+VP-06,resilience,"visits-service chậm hay tắt: chi tiết owner vẫn trả, lượt khám rỗng",high,AC-5,in,Q2,,
+VP-07,resilience,"customers-service chậm: đường owner không có giới hạn thời gian",medium,AC-5,out,requirement,,
