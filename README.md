@@ -8,6 +8,15 @@ Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, đ
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
+## Summary (English)
+
+- **What it is**: a knowledge kit for a team of AI testing agents: rules, standards, agent definitions, pipelines and lessons learned from real projects, so that a new test project only needs to provide the test environment
+- **Topics (v0.2.0)**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; `mobile-appium` left for the future
+- **Agents**: 14, with the `/qa-orchestrator` command per topic; used with Claude Code
+- **Life cycle**: template first → real project → lessons learned, template fixed; **Mandatory** rules cover only what a real project has used, practices from external sources carry the **Recommended** label until a project uses them
+- **How to use**: section [Mở một đồ án mới](#mở-một-đồ-án-mới) (in Vietnamese): intake, copy with `node tools/kickoff-copy.mjs`, approve the test plan, run `/qa-orchestrator <feature>` per feature
+- **Documents**: [AGENTS.md](AGENTS.md), [topics/README.md](topics/README.md), [CHANGELOG.md](CHANGELOG.md)
+
 ## Kit là gì
 
 - Kit là bộ khung mà mỗi đồ án test copy vào: agent, lệnh điều phối, quy tắc, pipeline, bài học, khung mẫu, code mẫu. Đồ án copy xong thì tự chứa đủ, không phụ thuộc kit.
