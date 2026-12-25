@@ -3,7 +3,7 @@
 Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, copy đúng file sang đồ án mới, rồi làm theo pipeline của topic.
 
 - **Kit gồm**: agent, lệnh `/qa-orchestrator` theo topic, tài liệu core và topic
-- **Topic có sẵn**: `web-api-playwright` (web, API), `security-web-api` (bảo mật), `performance-k6` (hiệu năng), `database-sql` (CSDL), `api-contract-pact` (v0.3)
+- **Topic có sẵn**: `web-api-playwright` (web, API), `security-web-api` (bảo mật), `performance-k6` (hiệu năng), `database-sql` (CSDL), `api-contract-pact`, `api-fuzzing-schemathesis` (v0.3)
 - **Người dùng đưa**: yêu cầu test, URL, tài liệu, lưu ý
 - **Phiên bản**: v0.2.0
 - **Chỉ ở kit**: file này không copy sang đồ án
@@ -40,7 +40,7 @@ Cửa vào cho AI ở repo kit: tiếp nhận yêu cầu test, chọn topic, cop
 |---|---|
 | Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
 | Hợp đồng HTTP/JSON giữa các dịch vụ (consumer → provider), tương thích phiên bản, chịu lỗi của đường gọi, bằng Pact và Toxiproxy trên hệ thống cục bộ | `api-contract-pact` (v0.3, đang làm; nhóm API nâng cao; không có topic nền) |
-| Fuzz API, kiểm thử dựa trên thuộc tính | `api-fuzzing-schemathesis` (dự kiến v0.3, chưa có); báo người dùng, không tự chế pipeline |
+| Fuzz REST API theo đặc tả OpenAPI, kiểm thử dựa trên thuộc tính (dữ liệu sinh tự động), bằng Schemathesis và Hypothesis trên hệ thống cục bộ | `api-fuzzing-schemathesis` (v0.3, đang làm; nhóm API nâng cao; không có topic nền) |
 | Bảo mật web và REST API (OWASP) trên hệ thống chạy cục bộ, Playwright + ZAP | `security-web-api` (có sẵn; topic nền `web-api-playwright`) |
 | Hiệu năng phía máy chủ của API, trang web qua HTTP trên hệ thống chạy cục bộ, k6 trong Docker | `performance-k6` (có sẵn; không có topic nền) |
 | Cơ sở dữ liệu quan hệ (schema, ràng buộc, logic trong CSDL, giao dịch, migration, đối soát) bằng SQL, pytest, psycopg trên PostgreSQL cục bộ | `database-sql` (có sẵn; không có topic nền) |
@@ -138,7 +138,7 @@ Trước khi copy đã có `intake.md` chốt ở HITL #0 và danh sách đích 
 - Tên theo quy ước `<đối tượng>-<công cụ>`; danh sách file bắt buộc và tùy chọn của một topic, lộ trình topic: [topics/README.md](topics/README.md).
 - Mỗi topic có thêm ngoài thư mục topic: lệnh `commands/qa-orchestrator-<topic>.md` (giao thức chung ở [core/pipeline-principles-core.md](core/pipeline-principles-core.md) mục 12) và `checklist-<topic>.md` trong thư mục topic.
 - Agent mới của topic vào kho chung `agents/`; agent gắn công cụ mang hậu tố công cụ (quyết định chủ kit 7, 21).
-- Một đợt topic tăng số phụ của kit: v0.2 gồm 3 topic, mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>`, tag `kit-v0.2.0` khi đủ 3 topic (quyết định chủ kit 28, 43, 44); v0.3 là nhóm API nâng cao: `api-contract-pact` rồi `api-fuzzing-schemathesis` (quyết định chủ kit 45, 46); chạy `node tools/check-kit.mjs` (K9, K16, K17 kiểm pipeline, README, đích copy của topic mới).
+- Một đợt topic tăng số phụ của kit: v0.2 gồm 3 topic, mỗi topic xong có tag chú thích `kit-v0.2.0-<topic>`, tag `kit-v0.2.0` khi đủ 3 topic (quyết định chủ kit 28, 43, 44); v0.3 là nhóm API nâng cao: `api-contract-pact` rồi `api-fuzzing-schemathesis` (quyết định chủ kit 45, 46, 47); chạy `node tools/check-kit.mjs` (K9, K16, K17 kiểm pipeline, README, đích copy của topic mới).
 
 ## 6. Cuối đồ án: đưa bài học về kit
 

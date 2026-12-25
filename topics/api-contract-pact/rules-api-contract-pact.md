@@ -246,7 +246,7 @@ Chưa có quy tắc bỏ.
 
 ## Nguồn
 
-- Quyết định chủ kit 45 (topic viết trước đồ án `qa-contract-testing-pact`; SUT PetClinic Microservices 4.2.0 qua ảnh Docker; Pact Broker OSS; `node:test`; cặp B viết tay; chịu lỗi bằng Toxiproxy).
+- Quyết định chủ kit 45 (topic viết trước đồ án `qa-api-contract-testing-pact`; SUT PetClinic Microservices 4.2.0 qua ảnh Docker; Pact Broker OSS; `node:test`; cặp B viết tay; chịu lỗi bằng Toxiproxy).
 - Tài liệu Pact, README Toxiproxy, tài liệu Resilience4j, repo PetClinic: nguồn O đọc 2026-12-24 ([sources-core.md](sources-core.md) mục 2.15).
 - Hành vi của hệ thống mẫu, bẫy của Pact JS trên Node 26, Toxiproxy qua Eureka: lần thăm dò của topic 2026-12-24 (K, ý của kit).
 - Hiệu lực: CDC-01 theo C-47; phần Bắt buộc của CDC-04, CDC-05, CDC-08 theo quyết định chủ kit 45; phần chung của CDC-14 theo C-02; còn lại Khuyến nghị tới khi đồ án thật dùng.

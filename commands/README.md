@@ -2,7 +2,7 @@
 
 Lệnh slash điều phối pipeline QA: mỗi topic một lệnh mỏng gọi agent theo thẻ bước và qa-reviewer, dừng ở cổng của người, chạy tiếp từ file kết quả.
 
-- **Lệnh**: 5 lệnh `qa-orchestrator-<topic>.md`, mỗi topic một lệnh; người dùng gõ `/qa-orchestrator`
+- **Lệnh**: 6 lệnh `qa-orchestrator-<topic>.md`, mỗi topic một lệnh; người dùng gõ `/qa-orchestrator`
 - **Đích khi copy**: lệnh của topic thành `.claude/commands/qa-orchestrator.md`; README này thành `docs/qa-kit/readme-commands.md`
 - **Giao thức chung**: `pipeline-principles-core.md` mục 12; lệnh chỉ giữ phần riêng của topic (mục 12.7)
 - **Luật chung**: lệch với pipeline thì sửa cả hai cùng commit (C-31)
@@ -22,6 +22,7 @@ Lệnh slash điều phối pipeline QA: mỗi topic một lệnh mỏng gọi a
 | `qa-orchestrator-performance-k6.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic performance-k6: bảng bước, cổng pre-flight, kiểm đích trước mỗi bước gửi request, ca đối chứng trước baseline, khuôn trạng thái, lệnh chạy và bảng SLO | Người dùng đưa yêu cầu đo hiệu năng; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-performance-k6.md` cùng commit (C-31) |
 | `qa-orchestrator-database-sql.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic database-sql: bảng bước, kiểm đích trước mọi kết nối, ba nhãn cổng do `run_tests.py --official` kiểm, baseline lệch thì tạm dừng, khuôn trạng thái, lệnh nạp bản chụp, chạy, RTM | Người dùng đưa yêu cầu kiểm thử cơ sở dữ liệu; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-database-sql.md` cùng commit (C-31) |
 | `qa-orchestrator-api-contract-pact.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic api-contract-pact: bảng bước, kiểm đích trước mọi request và lệnh Toxiproxy, ba nhãn cổng do `run_tests.mjs --official` kiểm, `run-error` / `invalid-env` thì tạm dừng, khuôn trạng thái, lệnh dựng bộ, chạy, RTM | Người dùng đưa yêu cầu kiểm thử hợp đồng giữa các dịch vụ; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-api-contract-pact.md` cùng commit (C-31) |
+| `qa-orchestrator-api-fuzzing-schemathesis.md` | Lệnh `/qa-orchestrator <feature> [--from=<bước>]` của topic api-fuzzing-schemathesis: bảng bước, kiểm đích, ba nhãn cổng do `run_tests.py --official` kiểm, review khởi động của PM khi cổng ủy quyền, tạm dừng khi `run-error` / `invalid-env`, lệnh dựng, chạy, so hai bản, RTM | Người dùng đưa yêu cầu fuzz API hay kiểm thử dựa trên thuộc tính; bắt đầu hay chạy tiếp một feature | Claude Code (phiên chính) khi người dùng gõ lệnh | Người giữ kit; đổi thì cập nhật `pipeline-api-fuzzing-schemathesis.md` cùng commit (C-31) |
 
 ## Liên hệ với thư mục khác
 

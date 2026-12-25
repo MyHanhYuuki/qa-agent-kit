@@ -84,7 +84,7 @@ flowchart TD
 | Web (màn hình, luồng người dùng), REST API bằng Playwright | `web-api-playwright` (có sẵn) |
 | Bảo mật web và API, hiệu năng, cơ sở dữ liệu | `security-web-api`, `performance-k6`, `database-sql` |
 | Hợp đồng giữa các dịch vụ (Pact), chịu lỗi của đường gọi (Toxiproxy) | `api-contract-pact` (nhóm API nâng cao, v0.3) |
-| Fuzz API, kiểm thử dựa trên thuộc tính | `api-fuzzing-schemathesis` (dự kiến v0.3, chưa có, viết topic trước) |
+| Fuzz API theo đặc tả OpenAPI (Schemathesis), kiểm thử dựa trên thuộc tính (Hypothesis) | `api-fuzzing-schemathesis` (nhóm API nâng cao, v0.3) |
 | Ứng dụng di động | `mobile-appium` (tương lai, chưa có, viết topic trước) |
 | Chatbot dùng LLM | Không có topic; tham khảo dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) |
 

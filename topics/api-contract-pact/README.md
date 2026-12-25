@@ -244,7 +244,7 @@ Thứ tự đọc dạng danh sách:
 - `agents/`: `intake`, 5 agent của bảng vai (gồm `script-gen-pact`, `executor-pact`, agent mới của topic), `qa-reviewer`, `project-manager`; bảng công cụ của agent ở tooling mục 7 (topic không có file `mcp-`).
 - `commands/`: `qa-orchestrator-api-contract-pact.md` (copy thành `/qa-orchestrator`).
 - `topics/database-sql/`: không phải topic nền; cách làm nguồn ghim checksum, nhãn cổng máy đọc, lần chính thức do script kiểm theo topic đó, viết lại trong khối của topic này.
-- Đồ án thật dựng từ topic: `qa-contract-testing-pact` (làm sau topic, bài học về kit theo vòng đời; quyết định chủ kit 45).
+- Đồ án thật dựng từ topic: `qa-api-contract-testing-pact` (làm sau topic, bài học về kit theo vòng đời; quyết định chủ kit 45).
 
 ## Nguồn
 

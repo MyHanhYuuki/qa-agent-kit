@@ -9,7 +9,7 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 
 ## v0.3.0 (đang làm)
 
-Đợt v0.3: nhóm API nâng cao, contract testing và fuzzing (quyết định chủ kit 45, 46). Topic `api-contract-pact` trước, `api-fuzzing-schemathesis` sau (dự kiến v0.3, BL-79).
+Đợt v0.3: nhóm API nâng cao, contract testing và fuzzing (quyết định chủ kit 45, 46). Topic `api-contract-pact` trước (cụm 9a, 9a-L), `api-fuzzing-schemathesis` sau (cụm 9b, quyết định chủ kit 47). Bảng số liệu của cụm 9a là bảng của cả đợt, cập nhật ở mỗi cụm.
 
 ### Cụm 9a: topic api-contract-pact (2026-12-24)
 
@@ -46,15 +46,20 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 | Agent theo topic api-contract-pact | 7 | nhãn **Agent tham gia**, gồm `script-gen-pact`, `executor-pact` |
 | Họ checklist theo topic api-contract-pact | 1 | `CK-CDC` |
 | Sơ đồ theo topic api-contract-pact | 6 | 3 ở README (agent, vận hành, thứ tự đọc), 3 ở pipeline |
+| Quy tắc topic api-fuzzing-schemathesis | 18 | `FZ-01` → `FZ-18` (cụm 9b) |
+| Bài học topic api-fuzzing-schemathesis | 12 | `LFZ-01` → `LFZ-12` sự cố của lần thăm dò (cụm 9b) |
+| Agent theo topic api-fuzzing-schemathesis | 7 | nhãn **Agent tham gia**, gồm `script-gen-schemathesis`, `executor-schemathesis` |
+| Họ checklist theo topic api-fuzzing-schemathesis | 1 | `CK-FZ` |
+| Sơ đồ theo topic api-fuzzing-schemathesis | 6 | 3 ở README (agent, vận hành, thứ tự đọc), 3 ở pipeline (luồng chính, thứ tự lần chính thức, hai bản) |
 | Mục checklist mở và đóng đồ án | 29 | không đổi |
 | Mục checklist họ `CK-INT` | 7 | không đổi |
-| Mục checklist của qa-reviewer | 173 | +21 `CK-CDC` |
-| Họ mã checklist của qa-reviewer | 19 | +1 (`CK-CDC`) |
+| Mục checklist của qa-reviewer | 194 | +21 `CK-CDC` (cụm 9a); +21 `CK-FZ` (cụm 9b) |
+| Họ mã checklist của qa-reviewer | 20 | +1 (`CK-CDC`); +1 (`CK-FZ`) |
 | Dòng sổ xung đột | 36 | không đổi |
-| Agent | 16 | +2 (`script-gen-pact`, `executor-pact`) |
-| Lệnh điều phối | 5 | +1 (`qa-orchestrator-api-contract-pact.md`) |
-| Sơ đồ Mermaid | 47 | +6 (topic `api-contract-pact`) |
-| File trong kit | 318 | +77 ở cụm 9a: 9 file tài liệu topic, 2 agent, 1 lệnh, 64 file code mẫu, biên bản soát `reviews/review-kit-v0.3-9a.md`; +2 ở cụm 9a-L: `tests/unit/project-lessons.test.mjs`, biên bản `reviews/review-kit-v0.3-lessons-9a.md` |
+| Agent | 18 | +2 (`script-gen-pact`, `executor-pact`); +2 (`script-gen-schemathesis`, `executor-schemathesis`) |
+| Lệnh điều phối | 6 | +1 (`qa-orchestrator-api-contract-pact.md`); +1 (`qa-orchestrator-api-fuzzing-schemathesis.md`) |
+| Sơ đồ Mermaid | 53 | +6 (topic `api-contract-pact`); +6 (topic `api-fuzzing-schemathesis`) |
+| File trong kit | 388 | +77 ở cụm 9a (9 file tài liệu topic, 2 agent, 1 lệnh, 64 file code mẫu, biên bản soát); +2 ở cụm 9a-L (`tests/unit/project-lessons.test.mjs`, biên bản soát); +70 ở cụm 9b (10 file tài liệu topic, 2 agent, 1 lệnh, 56 file code mẫu, biên bản soát) |
 
 **Thêm**
 
@@ -100,6 +105,35 @@ Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm b�
 - Pipeline của topic: bước 1 (hiển thị của consumer ngoài tương tác không vào phần consumer; quan sát ngoài phạm vi), bước 2 (thân rỗng), RS, mục 6.1, 6.2 (dòng thân không khai báo), bước 7 → 9 (mục 10 của báo cáo), mục 11 (ngoại lệ NC khi provider đỏ vì bug đã duyệt; bài học 5: code giữ nguyên, tài liệu theo code).
 - Tooling của topic mục 4 (mã thoát `fetch_sources.mjs`, `check_docs.mjs`; CC-13; giới hạn CC-7, CC-11, CC-13; `recordTargets`); README topic và code mẫu (dải `CC-0` → `CC-13`, `FG-00` → `FG-33`, `LCDC-01` → `LCDC-17`).
 - `tools/check-kit.mjs` K21: bộ mẫu của code mẫu vắng trọn thì chỉ ghi thông tin, vắng một phần vẫn Lỗi; phiếu `docs/qa-kit/setup-env-<topic>.md` không so với kit (CK-KICKOFF-02). Trên đồ án C: 12 Lỗi → 0 (bài học 10); `tools/README.md` ghi lại.
+
+### Cụm 9b: topic api-fuzzing-schemathesis (2026-12-25)
+
+Topic fuzz API theo đặc tả OpenAPI bằng Schemathesis 4.36.5 (ảnh ghim digest), kèm kiểm thử dựa trên thuộc tính bằng Hypothesis 6.178.0, hệ thống mẫu Toolshop release 2.5 hai bản (`sprint5-with-bugs`, `sprint5`) chạy cục bộ; topic tự đủ, không có topic nền, code mẫu Python. Tài liệu và code mẫu viết song song theo một hợp đồng chung (thư mục, lệnh, kết cục, mã thoát, loại triage, FG-01 → FG-17, nhãn cổng) rút từ lần thăm dò môi trường của topic.
+
+- **Quyết định áp**: 47 (phạm vi tách hai bản; script Python cho code mẫu, công cụ của kit giữ Node; bản ghim; hook làm mới token; báo cáo JSON làm nguồn máy kiểm; che token; CI cùng `-n`; không `--baseline`), 46 (nhóm API nâng cao)
+- **Nguồn mới**: O mục 2.17 của `core/sources-core.md` (tài liệu Schemathesis, Hypothesis, uv; văn bản giấy phép Toolshop), đọc 2026-12-25; lần thăm dò môi trường của topic 2026-12-24 (K)
+- **Số liệu** (`node tools/check-kit.mjs --stats`): quy tắc topic 18 (`FZ-01` → `FZ-18`), bài học topic 12 (`LFZ-01` → `LFZ-12`), `CK-FZ` 21, agent theo topic 7, sơ đồ theo topic 6; agent 18 (+2), lệnh điều phối 6 (+1), sơ đồ Mermaid 53 (+6), mục checklist của qa-reviewer 194 (+21), file trong kit 388 (+70); BACKLOG 92 mục (+6: BL-87 → BL-92)
+- **Trạng thái**: tài liệu và code mẫu (56 file) xong; code mẫu đã chạy thật trên bản copy của kickoff (lần nháp, lần chính thức, `compare_draft.py`, `build_rtm.py`, `diff_versions.py`, `repro.py`, các ca phá có chủ đích); tài liệu topic đã đối chiếu với code mẫu; lượt soát PM + QA và vòng sửa duy nhất xong (quyết định chủ kit 23; `reviews/review-kit-v0.3-9b.md`); QA9B-01 → 06, QA9B-10 chờ lần chạy thật trên bản copy
+
+**Thêm**
+
+- `topics/api-fuzzing-schemathesis/`: README (cách dùng, cảnh báo phạm vi topic và code mẫu, sơ đồ agent, vận hành, thứ tự đọc), pipeline (luồng chính, thứ tự lần chính thức, hai bản; câu hỏi requirement gồm hai câu hỏi giỏ hàng; thuộc tính `PR-n` kèm oracle (bộ mẫu PR-1, PR-2, PR-5; PR-3, PR-4, PR-6 là ví dụ đồ án thêm); NC-1 → NC-4 kèm chỗ phải đỏ; kết cục và mã thoát; triage năm loại theo chữ ký; 17 cách báo đạt sai FG-01 → FG-17; so hai bản là bằng chứng phụ; CI cùng seed và `-n`), quy tắc `FZ-01` → `FZ-18`, bài học `LFZ-01` → `LFZ-12`, checklist `CK-FZ-01` → `CK-FZ-21`, phiếu setup-env, tooling (bản ghim, khuôn `fuzz/scope.json`, `viewpoint.csv`, `test-cases.csv`, luật `CF-n` của `check_fuzz.py` gắn với `FZ-nn`), thuật ngữ, khung `fuzz-plan.md`, khung `triage.md`.
+- `topics/api-fuzzing-schemathesis/starter/`: code mẫu Python (phần code của cụm; bảng file ở README của code mẫu).
+- Agent `script-gen-schemathesis`, `executor-schemathesis`; lệnh `commands/qa-orchestrator-api-fuzzing-schemathesis.md`.
+- `core/sources-core.md` mục 2.17 (nguồn O của topic), quyết định chủ kit 47; `core/doc-standard-core.md` mục 9 tiền tố `FZ-` / `LFZ-`, họ `CK-FZ`, luật máy kiểm `CC-n`, `CF-n` không phải mã quy tắc.
+- Nhóm "API nâng cao" ở bảng topic của `README.md`, `topics/README.md`: `api-fuzzing-schemathesis` hết "dự kiến"; dòng chọn topic ở `AGENTS.md`, `core/kickoff-checklist-core.md`; `agents/README.md`, `commands/README.md`.
+- BL-87 → BL-89 (Hoãn), BL-90 (Bác); BL-91, BL-92 (Hoãn) ở vòng sửa sau soát.
+- `reviews/review-kit-v0.3-9b.md`: lượt soát duy nhất, mã QA9B-01 → QA9B-13, PM9B-01 → PM9B-13, bảng "Xử lý sau review".
+
+**Sửa**
+
+- `tools/check-kit.mjs` cho code mẫu Python: K2, K5 quét thêm `.in`, `.lock`, `.conf`, `.ini`, `.python-version`; K5 bắt token JWT dài như token thật; K22 bỏ qua chú thích cuối dòng, docstring Python và `requirements*.lock`; K25 đòi file khoá có hash cho `requirements.in`, import Python giải được theo `pythonpath` của pytest và `sys.path.insert`. Đã chứng minh đỏ trên bản kit hỏng dựng tạm; `tools/README.md` ghi lại.
+- Tài liệu topic `api-fuzzing-schemathesis` theo code mẫu đã xong: biến môi trường, luật CF-0 → CF-11 (CF-0, CF-7, CF-11 gắn C-04), cách gộp kết cục, đường dẫn hồ sơ, phạm vi feature ở `features.<feature>` của `fuzz/scope.json` (không có `tests/fuzz/<feature>/`), `repro.py` tìm bug theo chữ ký, cassette công bố chỉ giữ ca JUnit nêu, CI ba job.
+- Repo đồ án `qa-contract-testing-pact` đổi tên thành `qa-api-contract-testing-pact` (2026-12-25): sửa dòng nguồn C và quyết định chủ kit 45 ở `core/sources-core.md`; mục lịch sử cũ giữ tên cũ.
+- BL-79 đã nhận ở v0.3.0; BL-83 giữ Hoãn: topic áp review khởi động của project-manager khi cổng ủy quyền dạng Khuyến nghị ở FZ-18 (C bài học 12), chờ chủ kit quyết Bắt buộc.
+- Vòng sửa sau soát (`reviews/review-kit-v0.3-9b.md`), tài liệu: phạm vi thuộc tính theo quyết định chủ kit 47 và bộ mẫu (PR-1, PR-2 chỉ with-bugs; sprint5 chạy PR-5, khảo sát giỏ hàng, lần chạy `reference`); phạm vi triage chỉ gồm lần chạy vai `triage`, chữ ký `reference` và khảo sát là bằng chứng đối chiếu; FZ-03 hạ về Khuyến nghị (BL-91), FZ-18 "nên có"; CK-FZ-19 soát ở lượt bước 1, CK-FZ-20, 21 ở `review-defects.md`; thẻ bước 0 ghi biến tài khoản bắt buộc; tooling mục 6 thêm `lib/env.py`, `diff_versions.py`, đủ bốn phần bộ mẫu; đường dẫn báo cáo, ví dụ triage, số đo FG-15.
+- Vòng sửa sau soát, code mẫu (QA9B-01 → 13): công bố `schemathesis-report/` chỉ khi lần chính thức hợp lệ, kèm `RUN_ID`; che token cả đầu ra phần pytest, còn token là `run-error`; `command` so đủ cờ với `scope.json`; vai `reference` `incomplete` khi `missing_auth` hay không có ca được nhận; dòng triage `*` chỉ cho `noise`; `check_docs.py` mã 2 khi feature không có, báo BOM; `compare_draft.py` so chữ ký khảo sát; K22 của `tools/check-kit.mjs` theo dõi chuỗi ba nháy trên mọi dòng; test đơn vị 113. Tài liệu topic ghi theo.
+- Chạy thật lần hai trên bản copy mới (hai lần nháp, hai lần chính thức, một lần sai mật khẩu) xác nhận các sửa trên; lần chạy này tìm thêm JWT trong body `"$base64"` của luồng ndjson thô mà `redact.py` chưa thấy (Gitleaks 90 chỗ). `count_jwts`, `redact_text` giải mã body `"$base64"`, che rồi mã hóa lại; test đơn vị 114; Gitleaks 0 sau sửa.
 
 ## Sau v0.2.0
 

@@ -3,16 +3,16 @@
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
 - **Phiên bản**: v0.2.0, v0.3 đang làm
-- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`, `api-contract-pact`; `mobile-appium` sau
-- **Agent**: 16, cùng lệnh điều phối `/qa-orchestrator` theo topic
+- **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`, `api-contract-pact`, `api-fuzzing-schemathesis`
+- **Agent**: 18, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
 - **Dùng với**: Claude Code (`.claude/agents/`, `.claude/commands/`)
 
 ## Summary (English)
 
 - **What it is**: a knowledge kit for a team of AI testing agents: rules, standards, agent definitions, pipelines and lessons learned from real projects, so that a new test project only needs to provide the test environment
-- **Topics (v0.2.0)**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; v0.3 in progress (advanced API: contract testing and fuzzing): `api-contract-pact`; `mobile-appium` left for the future
-- **Agents**: 16, with the `/qa-orchestrator` command per topic; used with Claude Code
+- **Topics (v0.2.0)**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; v0.3 in progress (advanced API: contract testing and fuzzing): `api-contract-pact`, `api-fuzzing-schemathesis`; `mobile-appium` left for the future
+- **Agents**: 18, with the `/qa-orchestrator` command per topic; used with Claude Code
 - **Life cycle**: template first → real project → lessons learned, template fixed; **Mandatory** rules cover only what a real project has used, practices from external sources carry the **Recommended** label until a project uses them
 - **How to use**: section [Mở một đồ án mới](#mở-một-đồ-án-mới) (in Vietnamese): intake, copy with `node tools/kickoff-copy.mjs`, approve the test plan, run `/qa-orchestrator <feature>` per feature
 - **Documents**: [AGENTS.md](AGENTS.md), [topics/README.md](topics/README.md), [CHANGELOG.md](CHANGELOG.md)
@@ -34,7 +34,7 @@ flowchart LR
     TO[/"topics/topic/<br/>pipeline, rules, lessons, setup-env"/]
     ST[/"topics/topic/starter/<br/>code mẫu"/]
     CM["commands/<br/>qa-orchestrator"]
-    AS["agents/<br/>13 agent theo bước"]
+    AS["agents/<br/>15 agent theo bước"]
     CK(["tools/check-kit.mjs"])
     RV[/"reviews/<br/>biên bản soát kit"/]
     LOG[/"CHANGELOG.md, BACKLOG.md"/]
@@ -68,12 +68,13 @@ flowchart LR
 | Thư mục, file | Nội dung | README |
 |---|---|---|
 | `AGENTS.md` | Cửa vào cho AI: thứ tự đọc, chọn topic, bảng copy, thêm topic, đưa bài học về kit | |
-| `agents/` | Kho agent: intake (tiếp nhận), 13 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
+| `agents/` | Kho agent: intake (tiếp nhận), 15 agent theo bước, qa-reviewer, project-manager | [agents/README.md](agents/README.md) |
 | `commands/` | Mỗi topic một lệnh điều phối, copy thành `/qa-orchestrator` | [commands/README.md](commands/README.md) |
 | `core/` | Quy tắc `C-nn`, nguyên tắc pipeline, bài học `LC-nn`, chuẩn tài liệu, thuật ngữ, nguồn, danh sách kiểm mở / đóng đồ án, khung mẫu | [core/README.md](core/README.md) |
 | `topics/` | Mỗi thư mục con một topic | [topics/README.md](topics/README.md) |
 | `topics/web-api-playwright/` | Pipeline `[0a]`, `[0]` → `[9]`, checklist riêng của qa-reviewer, quy tắc `PW-nn`, bài học `LPW-nn`, phiếu môi trường, tooling, hướng dẫn, MCP, code mẫu | [topics/web-api-playwright/README.md](topics/web-api-playwright/README.md) |
 | `topics/api-contract-pact/` | Kiểm thử hợp đồng do phía gọi API (consumer) dẫn dắt, bằng Pact JS, Pact Broker, kèm phần chịu lỗi bằng Toxiproxy, trên microservice chạy cục bộ; nhóm API nâng cao, topic tự đủ: quy tắc `CDC-nn`, checklist `CK-CDC`, khung kế hoạch hợp đồng, đối chứng âm NC, kịch bản RS | [topics/api-contract-pact/README.md](topics/api-contract-pact/README.md) |
+| `topics/api-fuzzing-schemathesis/` | Fuzz API theo đặc tả OpenAPI bằng Schemathesis, kèm kiểm thử dựa trên thuộc tính bằng Hypothesis, trên hệ thống cục bộ; nhóm API nâng cao, tự đủ, code mẫu Python: quy tắc `FZ-nn`, checklist `CK-FZ`, khung kế hoạch fuzz, triage theo chữ ký, NC | [topics/api-fuzzing-schemathesis/README.md](topics/api-fuzzing-schemathesis/README.md) |
 | `topics/security-web-api/` | Kiểm thử bảo mật web và API trên hệ thống cục bộ, topic nền `web-api-playwright`: pipeline có `[4z]`, quy tắc `SEC-nn`, checklist `CK-SEC`, khung RoE, máy kiểm đích, script ZAP trong Docker | [topics/security-web-api/README.md](topics/security-web-api/README.md) |
 | `topics/performance-k6/` | Kiểm thử hiệu năng phía máy chủ qua HTTP bằng k6 trong Docker trên hệ thống cục bộ, topic tự đủ: quy tắc `PF-nn`, checklist `CK-PF`, khung mô hình tải, cổng pre-flight, bảng SLO sinh bằng script | [topics/performance-k6/README.md](topics/performance-k6/README.md) |
 | `topics/database-sql/` | Kiểm thử cơ sở dữ liệu quan hệ bằng SQL, pytest, psycopg trên PostgreSQL cục bộ, topic tự đủ: quy tắc `DB-nn`, checklist `CK-DB`, bản chụp ghim checksum, sổ truy vấn đối soát, kiểm "không để lại dấu" | [topics/database-sql/README.md](topics/database-sql/README.md) |
@@ -87,7 +88,7 @@ flowchart LR
 |---|---|---|---|
 | Web và API | `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
 | API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ (kỹ thuật kiểm thử tích hợp), Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | Có ở v0.3 (đang làm) |
-| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động), Schemathesis | Dự kiến v0.3, viết sau `api-contract-pact` (quyết định chủ kit 46) |
+| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động), Schemathesis + Hypothesis | Có ở v0.3 (đang làm; quyết định chủ kit 46, 47) |
 | Bảo mật | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
 | Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
 | Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |

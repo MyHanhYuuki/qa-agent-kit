@@ -88,9 +88,11 @@ const warn = (k, where, msg) => out[k].warn.push(`${where}: ${msg}`);
 const info = (k, msg) => out[k].info.push(msg);
 
 // ---------- files ----------
-// .py, .toml, .sql: Python starter (database-sql); .csv: frames and data of the starters.
-const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt', '.py', '.toml', '.sql', '.csv']);
-const TEXT_NAMES = new Set(['.gitignore', '.gitattributes', '.env.example']);
+// .py, .toml, .sql: Python starter (database-sql); .csv: frames and data of the starters; .in, .lock, .python-version:
+// requirements.in / requirements.lock of a uv-locked Python starter, .ini its pytest.ini (api-fuzzing-schemathesis); .conf: hand-written
+// server configs of a starter (nginx), checked for line endings, privacy and target defaults like code.
+const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.ts', '.json', '.yml', '.yaml', '.txt', '.py', '.toml', '.sql', '.csv', '.in', '.lock', '.conf', '.ini']);
+const TEXT_NAMES = new Set(['.gitignore', '.gitattributes', '.env.example', '.python-version']);
 function walk(dir, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === '.git' || e.name === 'node_modules') continue;
@@ -336,6 +338,10 @@ const PRIV = [
   // (Gitleaks generic-api-key). Build such values at run time in tests (e.g. 'f'.repeat(16)), never as a literal.
   [/\b(?:token|secret|api[_-]?key|passw(?:or)?d)\b["']?\s*[:=]\s*["'`][A-Za-z0-9+/_.-]{16,}["'`]/i, 'giá trị giống khoá gán cho tên bí mật (dữ liệu test dựng lúc chạy)'],
   [/\b(?:Token|Bearer) [A-Za-z0-9]{16,}\b/, 'header xác thực có giá trị giống khoá (dữ liệu test dựng lúc chạy)'],
+  // A JSON Web Token (header.payload.signature, base64url, header and payload starting {"…) with the length of a real one
+  // (payload and signature of 20+ characters): a cassette or report of a fuzz run that kept the Authorization header of an
+  // error page, or a token pasted into a fixture. Short shaped samples of masking tests (evidence.unit.ts) stay allowed.
+  [/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, 'token JWT (báo cáo chưa che, hay token dán vào dữ liệu test)'],
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EMAIL_OK = /(@users\.noreply\.github\.com|@example\.(com|org|net))$/i;
@@ -944,7 +950,7 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
 {
   const LOCAL = (h) => /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[?::1\]?|host\.docker\.internal)$/i.test(h) || !h.includes('.') || /[<>{}$]/.test(h)
     || /\.(localhost|local|internal|test|example)$/i.test(h) || /^example\.(com|org|net)$/i.test(h);
-  const hostsIn = (s) => [...s.matchAll(/\bhttps?:\/\/([^/\s'"`)\]>,]+)/gi)].map((m) => m[1].replace(/:\d+$/, '').replace(/^[^@]*@/, ''));
+  const hostsIn = (s) => [...s.matchAll(/\bhttps?:\/\/([^/\s'"`)\]>,;]+)/gi)].map((m) => m[1].replace(/:\d+$/, '').replace(/^[^@]*@/, ''));
   for (const t of TOPICS.filter((x) => TOPIC[x].impact)) {
     const starters = [t, TOPIC[t].base].filter(Boolean).map((x) => `topics/${x}/starter/`);
     // Not target defaults: lockfiles (package registry URLs) and unit tests of a target guard, which must name
@@ -953,16 +959,32 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
     // assert_target (BL-52);
     // other unit tests are checked. A pinned download (sample data: URL and its SHA-256 on the same line) is not a target.
     const GUARD_TEST = /\bfrom\s+['"][^'"]*(?:check-target|check_target|target-guard)[^'"]*['"]|\bassertTarget\s*\(|^\s*(?:import\s+check_target|from\s+check_target\s+import)\b|\bassert_target\s*\(/m;
-    const LOCKFILE = /\/(package-lock\.json|requirements[^/]*\.txt|uv\.lock|poetry\.lock)$/;
+    const LOCKFILE = /\/(package-lock\.json|requirements[^/]*\.(txt|lock)|uv\.lock|poetry\.lock)$/;
     const PINNED_DOWNLOAD = /sha256["']?\s*[:=]\s*["']?[0-9a-f]{64}\b/i;
     const code = TEXT.filter((f) => starters.some((p) => f.startsWith(p)) && !f.endsWith('/README.md') && !LOCKFILE.test(f)
       && !(/\/tests\/unit\/([^/]+\.(unit\.ts|test\.mjs)|test_[^/]+\.py)$/.test(f) && GUARD_TEST.test(raw.get(f) ?? '')));
     if (!ALL.some((f) => starters.some((p) => f.startsWith(p)) && /^check[-_]target\./.test(path.posix.basename(f)))) err('K22', `topics/${t}/starter`, 'thiếu script check-target (kiểm đích trước khi chạy)');
-    for (const f of code) linesOf(f).forEach((l, i) => {
-      if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs
-      if (PINNED_DOWNLOAD.test(l)) return;
-      for (const h of hostsIn(l.replace(/\s\/\/\s.*$/, ''))) if (!LOCAL(h)) err('K22', loc(f, i), `URL mặc định tới host công khai ${h} (topic ${t} tác động lên đích)`);
-    });
+    // Python and config files (# comments): a trailing "  # see https://…" is a comment, and the lines of a docstring
+    // (a statement starting with triple quotes, up to the closing triple quotes) are documentation, not target defaults.
+    // Triple quotes are counted on every line: a string opened mid-line (SQL = """) is code, its lines are checked and
+    // its closing quotes do not open a docstring.
+    const HASH_COMMENT = /\.(py|ya?ml|toml|conf|in|gitignore)$/;
+    for (const f of code) {
+      let str = null; // null | 'doc' (docstring, skipped) | 'code' (multi-line string of code, checked)
+      linesOf(f).forEach((l, i) => {
+        if (f.endsWith('.py')) {
+          const odd = (l.match(/"""|'''/g) ?? []).length % 2 === 1;
+          if (str === 'doc') { if (odd) str = null; return; }
+          if (str === 'code') { if (odd) str = null; }
+          else if (/^\s*[rubfRUBF]{0,2}("""|''')/.test(l)) { if (odd) str = 'doc'; return; }
+          else if (odd) str = 'code';
+        }
+        if (/^\s*(\/\/|#|\*|\/\*)/.test(l)) return; // comments may cite documentation URLs
+        if (PINNED_DOWNLOAD.test(l)) return;
+        const body = HASH_COMMENT.test(f) ? l.replace(/\s#\s.*$/, '') : l.replace(/\s\/\/\s.*$/, '');
+        for (const h of hostsIn(body)) if (!LOCAL(h)) err('K22', loc(f, i), `URL mặc định tới host công khai ${h} (topic ${t} tác động lên đích)`);
+      });
+    }
     const sf = `topics/${t}/setup-env-${t}.md`;
     if (raw.has(sf)) for (const tb of tables(sf)) for (const r of tb.rows) {
       if (!/URL|đích|host/i.test(r.cells[0])) continue;
@@ -1024,9 +1046,13 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
 // package.json comes with package-lock.json; every relative import of the starter (and base starter) points to a file of
 // the starter; no name of the old sample system (label **Tên hệ thống cũ** of tooling-<topic>.md section 6) stays in
 // starter code or config (README excepted: it may explain the history). Typechecking itself is too heavy for this script.
-// Python starter: pyproject.toml comes with a lockfile (requirements*.txt with hashes, uv.lock or poetry.lock), and every
-// import of a local module (a top-level name found in the starter root, scripts/, db/ or the file's folder: the pytest
-// pythonpath of the starter) points to a module file or a package of the starter. An import into a folder that the
+// Python starter: pyproject.toml or requirements.in comes with a lockfile (requirements*.txt or requirements*.lock, uv.lock
+// or poetry.lock), and a requirements lock pins every package with == and --hash=sha256: (pip --require-hashes refuses
+// anything else). Every import resolves: a local module (a top-level name found in the starter root, scripts/, db/, the
+// file's folder, a folder of the pythonpath of pytest.ini / pyproject.toml, or a folder the file puts on sys.path with
+// sys.path.insert(…, Path(__file__)…parent / "<dir>")) must be a module file or a package of the starter, and a folder
+// without any .py file (sut/ holding sources.json) is not a package; any other name must be a module of the Python 3.12
+// standard library or a package of the lockfile (distribution name with - read as _, a few known import names). An import into a folder that the
 // starter's .gitignore lists as "/<dir>/" (files fetched at run time, e.g. sut/downloads/ of api-contract-pact) is skipped;
 // when the folder is <dir>/downloads/ and <dir>/sources.json exists, the file must be a "path" that manifest fetches.
 {
@@ -1036,21 +1062,66 @@ const stepPromise = (ln) => ln.replace(/`[^`]*`/g, '``').match(STEP_PLACEHOLDER)
     if (!files.length) continue;
     const own = `topics/${t}/starter/`;
     if (raw.has(`${own}package.json`) && !ALL.includes(`${own}package-lock.json`)) err('K25', `${own}package.json`, 'thiếu package-lock.json (npm ci của bước 0 cần lockfile)');
-    if (raw.has(`${own}pyproject.toml`) && !ALL.some((f) => f.startsWith(own) && /^(requirements[^/]*\.txt|uv\.lock|poetry\.lock)$/.test(f.slice(own.length)))) err('K25', `${own}pyproject.toml`, 'thiếu file khoá (requirements-lock.txt có hash, uv.lock hay poetry.lock) cho lần cài của bước 0');
+    const PY_LOCK = /^(requirements[^/]*\.(txt|lock)|uv\.lock|poetry\.lock)$/;
+    const locks = dirs.flatMap((d) => ALL.filter((f) => f.startsWith(d) && !f.slice(d.length).includes('/') && PY_LOCK.test(f.slice(d.length))));
+    for (const manifest of ['pyproject.toml', 'requirements.in']) {
+      if (raw.has(`${own}${manifest}`) && !ALL.some((f) => f.startsWith(own) && PY_LOCK.test(f.slice(own.length)))) err('K25', `${own}${manifest}`, 'thiếu file khoá (requirements-lock.txt hay requirements.lock có hash, uv.lock, poetry.lock) cho lần cài của bước 0');
+    }
+    // A requirements lock (uv.lock and poetry.lock have their own format): every requirement line pins "name==version" and
+    // carries --hash=sha256: on its line or its continuation lines, else pip install --require-hashes stops at step 0.
+    for (const lf of locks.filter((f) => /\/requirements[^/]*\.(txt|lock)$/.test(f) && raw.has(f))) {
+      const ls = linesOf(lf);
+      ls.forEach((l, i) => {
+        if (!/^[A-Za-z0-9][\w.-]*(\[[\w,.-]+\])?\s*[=<>~!]/.test(l)) return;
+        if (!/==/.test(l.split(';')[0])) err('K25', loc(lf, i), 'gói không ghim bằng == (file khoá phải ghim đúng bản)');
+        let j = i, hashed = /--hash=sha256:[0-9a-f]{64}/.test(l);
+        while (!hashed && /\\\s*$/.test(ls[j] ?? '') && j + 1 < ls.length) { j++; hashed = /--hash=sha256:[0-9a-f]{64}/.test(ls[j]); }
+        if (!hashed) err('K25', loc(lf, i), 'gói thiếu --hash=sha256: (pip --require-hashes; uv pip compile --generate-hashes)');
+      });
+    }
     {
-      const PY_ROOTS = ['', 'scripts/', 'db/'];
+      // Distribution names of the lockfiles as import names; a few distributions import under another name.
+      const IMPORT_NAMES = { pyyaml: 'yaml', 'python-dateutil': 'dateutil', attrs: 'attr', 'typing-extensions': 'typing_extensions', beautifulsoup4: 'bs4', pillow: 'PIL' };
+      const locked = new Set(locks.filter((f) => raw.has(f)).flatMap((f) => [...raw.get(f).matchAll(/^([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?\s*==/gm)].map((m) => m[1].toLowerCase()))
+        .flatMap((n) => [n.replace(/[-.]/g, '_'), (IMPORT_NAMES[n] ?? n).replace(/[-.]/g, '_').toLowerCase()]));
+      // Top-level modules of the Python 3.12 standard library (sys.stdlib_module_names without the private _names).
+      const STDLIB = new Set(('__future__ abc aifc argparse array ast asyncio atexit audioop base64 bdb binascii bisect builtins bz2 cProfile calendar '
+        + 'cgi cgitb chunk cmath cmd code codecs codeop collections colorsys compileall concurrent configparser contextlib contextvars copy copyreg crypt '
+        + 'csv ctypes curses dataclasses datetime dbm decimal difflib dis doctest email encodings ensurepip enum errno faulthandler fcntl filecmp fileinput '
+        + 'fnmatch fractions ftplib functools gc genericpath getopt getpass gettext glob graphlib grp gzip hashlib heapq hmac html http idlelib imaplib '
+        + 'imghdr importlib inspect io ipaddress itertools json keyword lib2to3 linecache locale logging lzma mailbox mailcap marshal math mimetypes mmap '
+        + 'modulefinder msilib msvcrt multiprocessing netrc nis nntplib nt ntpath nturl2path numbers opcode operator optparse os ossaudiodev pathlib pdb '
+        + 'pickle pickletools pipes pkgutil platform plistlib poplib posix posixpath pprint profile pstats pty pwd py_compile pyclbr pydoc pydoc_data '
+        + 'pyexpat queue quopri random re readline reprlib resource rlcompleter runpy sched secrets select selectors shelve shlex shutil signal site '
+        + 'smtplib sndhdr socket socketserver spwd sqlite3 sre_compile sre_constants sre_parse ssl stat statistics string stringprep struct subprocess '
+        + 'sunau symtable sys sysconfig syslog tabnanny tarfile telnetlib tempfile termios textwrap threading time timeit tkinter token tokenize tomllib '
+        + 'trace traceback tracemalloc tty turtle types typing unicodedata unittest urllib uu uuid venv warnings wave weakref webbrowser winreg winsound '
+        + 'wsgiref xdrlib xml xmlrpc zipapp zipfile zipimport zlib zoneinfo').split(' '));
+      // pythonpath of pytest ("pythonpath = a b" of pytest.ini, "pythonpath = ["a", "b"]" of pyproject.toml) of each starter.
+      const testPaths = dirs.flatMap((d) => [`${d}pytest.ini`, `${d}pyproject.toml`].filter((f) => raw.has(f)).flatMap((f) => {
+        const m = raw.get(f).match(/^pythonpath\s*=\s*(\[[^\]]*\]|.*)$/m);
+        return m ? [...m[1].matchAll(/[\w./-]+/g)].map((x) => x[0].replace(/\/$/, '')) : [];
+      }));
+      const PY_ROOTS = [...new Set(['', 'scripts', 'db', ...testPaths])];
       const pyHas = (dir, mod) => { const p = (dir ? dir + '/' : '') + mod.split('.').join('/'); return dirs.some((d) => ALL.includes(`${d}${p}.py`) || ALL.includes(`${d}${p}/__init__.py`)); };
-      const pyTop = (dir, top) => pyHas(dir, top) || dirs.some((d) => ALL.some((f) => f.startsWith(`${d}${dir ? dir + '/' : ''}${top}/`)));
+      const pyTop = (dir, top) => pyHas(dir, top) || dirs.some((d) => ALL.some((f) => f.startsWith(`${d}${dir ? dir + '/' : ''}${top}/`) && f.endsWith('.py')));
       for (const f of files.filter((x) => x.endsWith('.py') && raw.has(x))) {
         const base = dirs.find((d) => f.startsWith(d));
         const here = path.posix.dirname(f.slice(base.length)).replace(/^\.$/, '');
+        // sys.path.insert(0, str(Path(__file__).resolve().parent / "lib")): the folder of the file plus the literal parts.
+        const inserted = [...raw.get(f).matchAll(/sys\.path\.insert\([^\n]*?Path\(__file__\)[^\n]*?\.parent((?:\s*\/\s*["'][\w.-]+["'])*)\s*\)/g)]
+          .map((m) => [here, ...[...m[1].matchAll(/["']([\w.-]+)["']/g)].map((x) => x[1])].filter(Boolean).join('/'));
+        const roots = [...new Set([here, ...PY_ROOTS, ...inserted])];
         linesOf(f).forEach((l, i) => {
           const m = l.match(/^\s*(?:from\s+([\w.]+)\s+import\b|import\s+([\w.]+))/);
           if (!m) return;
           const mod = m[1] ?? m[2], top = mod.split('.')[0];
-          const roots = [here, ...PY_ROOTS.map((r) => r.replace(/\/$/, ''))];
           const local = roots.filter((r) => pyTop(r, top));
-          if (local.length && !local.some((r) => pyHas(r, mod))) err('K25', loc(f, i), `import "${mod}" trỏ tới module không có trong code mẫu`);
+          if (local.length) {
+            if (!local.some((r) => pyHas(r, mod))) err('K25', loc(f, i), `import "${mod}" trỏ tới module không có trong code mẫu`);
+          } else if (locks.length && !STDLIB.has(top) && !locked.has(top.toLowerCase())) {
+            err('K25', loc(f, i), `import "${mod}": không phải module của code mẫu, thư viện chuẩn Python hay gói của file khoá`);
+          }
         });
       }
     }

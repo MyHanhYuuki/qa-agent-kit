@@ -2,10 +2,10 @@
 
 Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude Code, được copy vào `.claude/agents/` của đồ án theo bảng "Agent tham gia" của pipeline topic.
 
-- **Agent**: 16 (intake, 13 agent theo bước, qa-reviewer, project-manager)
+- **Agent**: 18 (intake, 15 agent theo bước, qa-reviewer, project-manager)
 - **Đích khi copy**: `.claude/agents/<tên>.md`, `intake` luôn copy; README này thành `readme-agents.md`
 - **Chuẩn file agent**: `doc-standard-core.md` mục 10
-- **Tên**: agent gắn công cụ có hậu tố (`-playwright`, `-zap`, `-k6`, `-sql`, `-pact`); agent chung giữ tên
+- **Tên**: agent gắn công cụ có hậu tố (vd `-pact`, `-schemathesis`); agent chung giữ tên
 - **Điều phối**: `/qa-orchestrator` (`commands/`); agent không gọi nhau
 
 ## Mục tiêu
@@ -31,6 +31,8 @@ Kho agent chung của kit: mỗi file định nghĩa một subagent của Claude
 | `executor-sql.md` | Bước [4] của topic `database-sql`: lần chạy chính thức bằng `run_tests.py --official` trên CSDL mới từ bản chụp, baseline trước / sau, x/N; phân loại theo nhãn của topic | Sau luật trước lần chạy chính thức; test lại | như trên | như trên |
 | `script-gen-pact.md` | Bước [3] và vòng sửa [5] của topic `api-contract-pact`: consumer test Pact JS chạy code consumer thật hay viết tay có `file:dòng`, provider verify với state handler hộp đen, đối chứng âm NC, kịch bản chịu lỗi RS qua Toxiproxy, lần nháp | Sau HITL #2; khi `triage.md` có `script-issue` của feature hợp đồng | như trên | như trên |
 | `executor-pact.md` | Bước [4] của topic `api-contract-pact`: lần chạy chính thức bằng `run_tests.mjs --official` trên broker dựng sạch (consumer, verify, `can-i-deploy`, NC, RS), x/N; phân loại theo nhãn của topic | Sau luật trước lần chạy chính thức; test lại | như trên | như trên |
+| `script-gen-schemathesis.md` | Bước [3] và vòng sửa [5] của topic `api-fuzzing-schemathesis`: thuộc tính Hypothesis (gồm state machine), lần chạy Schemathesis dựng từ `fuzz/scope.json`, đối chứng âm NC, hook xác thực, lần nháp và triage nháp | Sau HITL #2; khi `triage.md` có `test-issue` của feature fuzz | như trên | như trên |
+| `executor-schemathesis.md` | Bước [4] của topic `api-fuzzing-schemathesis`: lần chạy chính thức bằng `run_tests.py --official` trên hai bản vừa seed (thuộc tính, Schemathesis, NC), so hai bản, ghi chữ ký mới vào triage | Sau luật trước lần chạy chính thức; test lại | như trên | như trên |
 | `healer-playwright.md` | Bước [5]: sửa tối thiểu code test của TC `script-issue`, tối đa 2 vòng mỗi TC | `triage.md` có `script-issue` | như trên | như trên |
 | `bug-reporter.md` | Bước [6]: tái hiện độc lập bug đã duyệt, thử biến thể, viết `defects.md` | Sau HITL #3 | như trên | như trên |
 | `qa-reviewer.md` | Soát tĩnh đầu ra của một bước theo checklist `CK-<bước>-nn` (họ chung ở agent, họ riêng ở `checklist-<topic>.md`), chỉ báo cáo | Sau [0a], mỗi bước, mỗi vòng healer, review cuối [8], báo cáo hoàn tất [9] | như trên | như trên |
@@ -109,6 +111,8 @@ flowchart TD
 | executor-sql | test, `test-cases.csv`, `data-plan.md` | `run-results/run-<UTC>.json`, `triage.md` | DB-06, DB-14, DB-17, DB-20; CK-DB | Không |
 | script-gen-pact | `test-cases.csv`, `contract-plan.md`, `sut/downloads/`, `tests/` | `tests/consumer/`, `tests/provider/`, `tests/negative/`, `tests/resilience/`, mục "Sửa code test" của `triage.md` | CDC-03, CDC-05 → CDC-11, CDC-14 → CDC-17; CK-CDC | Không |
 | executor-pact | test, `test-cases.csv`, `contract-plan.md` | `run-results/run-<UTC>.json`, `pacts/`, `triage.md` | CDC-01, CDC-04, CDC-12, CDC-13, CDC-15, CDC-18; CK-CDC | Không |
+| script-gen-schemathesis | `test-cases.csv`, `fuzz-plan.md`, `fuzz/scope.json`, `sut/downloads/`, `tests/` | `tests/properties/`, `tests/negative-controls/`, `fuzz/hooks.py`, triage nháp, mục "Sửa testware" của `triage.md` | FZ-05 → FZ-07, FZ-10 → FZ-14; CK-FZ | Không |
+| executor-schemathesis | test, `test-cases.csv`, `fuzz-plan.md`, `fuzz/scope.json` | `run-results/run-<UTC>.json`, `schemathesis-report/`, `triage.md` | FZ-01, FZ-04, FZ-15, FZ-16, FZ-18; CK-FZ | Không |
 | project-manager | phạm vi do orchestrator giao, tài liệu dự án | `reviews/pm/<yyyymmdd>-<chủ đề>.md` | C-27, C-47, C-48 | Không (không Bash) |
 | bug-reporter | bug đã duyệt trong `triage.md`, `known-issues.md`, `test-cases.csv`, `requirement/`, `q-and-a.md`, `run-results/`, `evidence/` | `defects.md`, `evidence/bugs/*/manual/`, `tests/repro/<feature>.repro.ts` | C-16, C-26, C-42, LC-16, LC-19; thẻ bước 6; CK-DEF | Ghép lúc copy |
 | qa-reviewer | đầu ra của bước, mọi tài liệu trước đó, cột "Lần sau soi chỗ nào" của hai file bài học | `reviews/review-<bước>.md` (review hoàn tất của đợt: `reviews/review-completion-<đợt>.md` cấp repo) | C-08, C-14, C-15, C-24, LC-15; họ chung và `checklist-<topic>.md` | Ghép lúc copy |
@@ -131,4 +135,5 @@ flowchart TD
 - v0.2 (cụm 8b): `script-gen-k6`, `executor-k6` của topic `performance-k6` (quyết định chủ kit 21; hướng dẫn PM v0.2 mục 3.8).
 - v0.2 (cụm 8c): `script-gen-sql`, `executor-sql` của topic `database-sql` (quyết định chủ kit 21; hướng dẫn PM v0.2 mục 2.3 (e), 3.8).
 - v0.3 (cụm 9a): `script-gen-pact`, `executor-pact` của topic `api-contract-pact` (quyết định chủ kit 21, 45).
+- v0.3 (cụm 9b): `script-gen-schemathesis`, `executor-schemathesis` của topic `api-fuzzing-schemathesis` (quyết định chủ kit 21, 47).
 - v0.2 (cụm 8-0): `intake` (quyết định chủ kit 30), `project-manager` (quyết định chủ kit 26), tách phần Playwright khỏi agent chung (hướng dẫn PM v0.2 mục 3.1, 3.7).
