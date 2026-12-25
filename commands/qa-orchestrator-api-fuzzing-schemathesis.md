@@ -90,7 +90,7 @@ Mỗi bước: đọc thẻ bước ở `pipeline-api-fuzzing-schemathesis.md` m
 | Chạy nháp | `python scripts/run_tests.py <feature> --draft [--part=…] [--version=…]` (ra `test-results/fuzz-draft/<feature>/run-<UTC>.json`; `--part`, `--version` chỉ cho nháp) | script-gen-schemathesis, qa-reviewer |
 | So hai bản | `python scripts/diff_versions.py <feature>` | executor-schemathesis |
 | RTM | `python scripts/build_rtm.py <feature>` | orchestrator |
-| Tái hiện bug | `python scripts/repro.py <feature> <BUG-nn\|id ca> [--times=N]` | bug-reporter |
+| Tái hiện bug | `python scripts/repro.py <feature> <BUG-nn\|id ca> [--times=N] [--case=<id ca>]` | bug-reporter |
 | Dọn môi trường sau đợt | `python scripts/stack.py down` | orchestrator |
 
 - Lệnh Python chạy bằng Python của `.venv` (`docs/qa-kit/tooling-api-fuzzing-schemathesis.md` mục 3).

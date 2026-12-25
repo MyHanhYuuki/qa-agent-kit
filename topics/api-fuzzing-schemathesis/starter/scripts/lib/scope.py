@@ -101,8 +101,8 @@ def _run_issues(where, run):
 
 def validate(data):
     """Problems of a scope document (empty list = valid)."""
-    if not isinstance(data, dict) or not isinstance(data.get("features"), dict) or not data["features"]:
-        return ["features phải là object không rỗng"]
+    if not isinstance(data, dict) or not isinstance(data.get("features"), dict):
+        return ["features phải là object (rỗng khi chưa có feature: bộ mẫu đã gỡ, feature đầu tiên chưa thêm)"]
     out = []
     for name, f in data["features"].items():
         if not isinstance(f, dict):

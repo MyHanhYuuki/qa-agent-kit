@@ -246,7 +246,12 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (Toolshop); đ�
 - `POST /brands` với slug trùng trả 409 mà thân khớp nhiều nhánh `oneOf` của đặc tả: đặc tả sai hay phản hồi sai?
 - Đặc tả sprint5 (OpenAPI 3.2.0) khai 7 operation `QUERY` mà ứng dụng không có route, mọi lần đều 500 hay 415: lệch đặc tả của bản sạch, có loại khỏi phạm vi không?
 - `TRACE` và method không khai báo trả 405 không có header `Allow`: requirement có đòi `Allow` không; không đòi thì gộp thành `noise` và có loại `unsupported_method` không (mục 6.3)?
-- Tìm kiếm (khi đồ án thêm PR-6): so từ khoá không phân biệt hoa thường, theo tên hay cả mô tả?
+- Tìm kiếm (khi đồ án thêm PR-6), một bộ câu, mỗi câu một quy tắc riêng (Khuyến nghị; F bài học 2; LFZ-13):
+  - Chiều "chỉ trả đúng" (mọi kết quả khớp từ khoá) và chiều "không bỏ sót" (mọi bản ghi khớp đều có trong kết quả) là hai quy tắc, hai câu trả lời.
+  - Đơn vị khớp: chuỗi con, đầu từ hay cả từ; định nghĩa từ (ranh giới ở `-`, `(`, khoảng trắng); phân biệt hoa thường.
+  - Độ dài tối thiểu của từ khoá; từ nối bị bỏ qua.
+  - Phạm vi dữ liệu: chỉ tên hay cả mô tả; gồm sản phẩm ẩn, sản phẩm cho thuê không.
+  - Câu đề xuất trùng hành vi quan sát thì ghi rõ điểm trùng để người duyệt xác nhận bằng lý do nghiệp vụ; hành vi không tự thành oracle.
 
 - Hành vi quan sát lệch đặc tả hay requirement là quan sát `O-xx` và câu hỏi, không phải bug, cho tới khi người duyệt trả lời (C-09; FZ-14).
 - Bảng phủ: operation × loại kiểm (5xx, mã trạng thái, schema phản hồi, dữ liệu sai bị từ chối, dữ liệu đúng được nhận, xác thực, thuộc tính); ô ngoài phạm vi ghi lý do (quyết định chủ kit 36; CK-FZ-03).
@@ -272,7 +277,7 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (Toolshop); đ�
 | PR-3 | Phân trang: hợp các trang bằng toàn bộ, không trùng, tổng khớp `total` | Requirement mô phỏng | ví dụ đồ án thêm; bản chốt ở HITL #2 |
 | PR-4 | `GET` lặp lại trên CSDL không đổi cho cùng kết quả | Bất biến đọc | ví dụ đồ án thêm; bản chốt ở HITL #2 |
 | PR-5 | Giỏ hàng (state machine): thêm, đổi số lượng, xoá theo chuỗi sinh; số lượng và tổng tiền luôn khớp mô hình tham chiếu | Câu trả lời hai câu hỏi giỏ hàng ở bước 1 | chỉ sprint5 (bộ mẫu) |
-| PR-6 | Tìm kiếm: mọi kết quả chứa từ khoá | Câu trả lời câu hỏi tìm kiếm | ví dụ đồ án thêm; bản chốt ở HITL #2 |
+| PR-6 | Tìm kiếm: chiều "chỉ trả đúng" và chiều "không bỏ sót" | Oracle hai chiều theo bộ câu hỏi tìm kiếm của bước 1 | ví dụ đồ án thêm; bản chốt ở HITL #2 |
 
 - Oracle của thuộc tính lấy từ requirement và câu trả lời, không từ kết quả lần thăm dò hay lần nháp (FZ-10; C-09).
 - Không gian đầu vào nhỏ (ví dụ (Toolshop): 7 brand × 6 trang cho PR-2) thì `max_examples` gần như vét hết: ghi điều này ở `fuzz-plan.md`, không gọi là "đã thử hàng trăm ca". (Khuyến nghị; K lần thăm dò)
@@ -314,9 +319,11 @@ Câu hỏi requirement có sẵn từ lần thăm dò (Ví dụ (Toolshop); đ�
 
 ### Bước 6: bug-reporter
 
-- Tái hiện độc lập: lệnh `curl` do `python scripts/repro.py <feature> <BUG-nn|id ca> [--times=N]` dựng từ cassette VCR (host đổi về `127.0.0.1`, token qua biến `$TS_TOKEN`), trên bản vừa seed, ≥ 2 lần; không dùng `st replay` vì crash file nằm trong container đã gỡ (FZ-17; LFZ-06).
+- Tái hiện độc lập: lệnh `curl` do `python scripts/repro.py <feature> <BUG-nn|id ca> [--times=N] [--case=<id ca>]` dựng từ cassette VCR (host đổi về `127.0.0.1`, token qua biến `$TS_TOKEN`), trên bản vừa seed, ≥ 2 lần; không dùng `st replay` vì crash file nằm trong container đã gỡ (FZ-17; LFZ-06).
   - Id ca đổi mỗi lần chạy nên `repro.py` tìm bug theo chữ ký: dòng triage → chữ ký → id ca của lần chạy đã công bố.
   - Script chỉ so mã trạng thái, không so thân phản hồi; bug phụ thuộc dữ liệu do fuzz tạo cần ghi thêm bước dựng dữ liệu.
+  - Một chữ ký có thể gồm nhiều loại lỗi (vd ca 409 của `spec-drift` và ca 201 của bug cùng `ST108 POST /brands`): id ca của bug ghi đứng đầu cột "Id ca" của dòng triage, hay chọn bằng `--case=<id ca>`; `repro.py` in các ca còn lại của chữ ký (Khuyến nghị; F bài học 8; LFZ-16).
+- Cột "Bản" của bug: gửi lệnh `curl` của bug tới bản kia (id thật của bản kia khi operation có id) rồi mới ghi `cả hai` hay `chỉ <bản>`; chưa gửi được thì ghi `không so được`. Hạng mục của `diff_versions.py` là của chữ ký, không phải của bug: operation "không so được", `Stateful tests` và method ngoài đặc tả (`TRACE`) không cho biết bản kia có lỗi hay không (Khuyến nghị; F bài học 10; LFZ-18).
 - Thuộc tính đỏ: bug ghi ví dụ thu nhỏ của Hypothesis (id đã chuẩn hoá theo chỉ số danh mục) và chuỗi request tương ứng.
 - Bug ghi chữ ký, id ca VCR, bản (with-bugs, sprint5, cả hai), digest ảnh, SHA-256 đặc tả, seed, vài dòng thân phản hồi đã che token.
 - Lệch đặc tả khi chưa có câu trả lời là `spec-drift`, không phải bug (FZ-14).
@@ -392,6 +399,9 @@ Tài khoản, seed, -n: [vai | tên biến môi trường | seed | -n]
 
 - Như [pipeline-principles-core.md](pipeline-principles-core.md) mục 4.3, thay `qa-runs/` và lệnh chạy thử bằng `run-results/` và `--draft`; thêm: `check_fuzz.py` 0 lỗi, mỗi NC đã đỏ đúng chỗ ở lần nháp, mọi chữ ký trong phạm vi triage của lần nháp có dòng triage (mục 6.1), ảnh ghim digest, đặc tả khớp SHA-256.
 - Mọi thay đổi code đã xong và đã commit (test, `scripts/`, `fuzz/`, `docker-compose.yml`, `sut/sources.json`); lần chính thức ghi SHA commit trên cây sạch (FZ-16).
+- Câu trả lời ủy quyền đổi oracle của thuộc tính hay NC (câu hỏi của HITL #1) mà chủ đồ án chưa xác nhận: lần chính thức vẫn được chạy; kế hoạch test ghi rủi ro làm lại, báo cáo đưa câu đó vào "Cần người dùng quyết". (Khuyến nghị; F bài học 5)
+  - Chủ đồ án đảo câu trả lời sau đó thì sửa testware (bước 5) và chạy lần chính thức mới; lần cũ hết hiệu lực theo `code_hash` (C-05).
+  - `run_tests.py --official` không cảnh báo theo câu trả lời (hoãn ở BL-94, chỉ ở kit).
 - Có cổng nào ghi dạng ủy quyền thì `reviews/pm/<yyyymmdd>-kickoff.md` của project-manager nên có và đã soát quyết định ủy quyền trước lần chính thức; không có thì orchestrator báo người duyệt và ghi lý do bỏ (FZ-18). `run_tests.py` không kiểm file này; orchestrator kiểm bằng tay trước khi giao lần chính thức. (Khuyến nghị; C bài học 12)
 
 ## 6. Phân loại kết quả
@@ -413,6 +423,9 @@ Kết cục của một lần chạy (`run_tests.py`, lần chính thức ghi �
 - Chữ ký của lần chạy vai `reference` (hồ sơ lần chạy, khoá `signatures`) và của operation khảo sát (khoá `survey.findings`) không cần dòng triage; `diff_versions.py` dùng chúng cho cột "Bản", báo cáo hoàn tất liệt kê chúng là bằng chứng đối chiếu hay khảo sát.
 - Lần chạy vai `reference` và operation ở `survey_operations` không làm lần chạy `incomplete` vì một operation thiếu ca được nhận (FG-06); nhưng lần chạy vai `reference` thì `incomplete` khi có cảnh báo `missing_auth` cho operation ngoài khảo sát hay khi không operation nào ngoài khảo sát có ca được nhận (FG-03, FG-06; `scripts/lib/report.py`).
 - Bản with-bugs luôn có lỗi thật nên Schemathesis luôn thoát 1; mã thoát của Schemathesis không là kết cục. Lỗi thật đã triage là `passed` của lần chạy (testware đúng), còn bug vào `defects.md` (FZ-16).
+- Bug tìm bằng thuộc tính thì khác: PR-n đỏ luôn là `failed`, kể cả khi bug đã duyệt ở HITL #3, vì chưa có chỗ khai "PR đỏ đã duyệt" như dòng triage của chữ ký. (Khuyến nghị; F bài học 6; cơ chế khai hoãn ở BL-93, chỉ ở kit)
+  - Feature như vậy không bao giờ `passed`; lần chính thức `failed` vẫn hợp lệ và vào RTM; báo cáo nêu PR nào đỏ vì bug đã duyệt.
+  - CI dựa vào `compare_draft.py`: so theo test id nên vẫn xanh khi PR đỏ giống lần chính thức.
 - Nhiều điều kiện cùng đúng: mỗi phần (`properties`, `fuzz`, `negative`) của mỗi bản cho bốn danh sách lý do; kết cục của cả lần chạy là danh sách đầu tiên khác rỗng theo thứ tự `run-error` → `invalid-env` → `failed` → `incomplete`, cả bốn rỗng là `passed` (`scripts/lib/record.py`).
 - RTM chỉ tính lần chính thức hợp lệ (`passed`, `failed`, `incomplete`).
 
@@ -473,12 +486,15 @@ Mỗi dòng là một cách lần chạy ra "đạt" mà không chứng minh gì
 
 Luật khác của `check_fuzz.py`: test thuộc tính gọi API qua đích của `qa-targets.json`; mỗi `@given` và state machine của lần chính thức chạy dưới profile `official`; NC không sửa file nguồn đã tải; mỗi PR-n có dòng trong `test-cases.csv` và RTM; proxy NC-2 không mở cổng ra máy.
 
-Luật tĩnh CF-0 → CF-11 của máy kiểm: [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 4; ca đỏ: `tests/unit/test_false_green.py`, luật kết cục: `tests/unit/test_outcomes.py`.
+Luật tĩnh CF-0 → CF-12 của máy kiểm: [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 4; ca đỏ: `tests/unit/test_false_green.py`, luật kết cục: `tests/unit/test_outcomes.py`.
 
 ## 7. Bắt đầu feature mới, đặt tên, đánh số
 
 - Tên feature `<hệ thống>-<luồng>` (vd `toolshop-catalog-cart`); test ở `tests/<phần>/<feature>/`, báo cáo chính thức ở `schemathesis-report/<feature>/`.
 - Feature đầu tiên của đồ án fuzz (Ví dụ (Toolshop)): danh mục sản phẩm và giỏ hàng, phạm vi tách hai bản như mục 4 (quyết định chủ kit 47).
+- Bộ mẫu `example` đã phủ phạm vi tối thiểu của feature này (20 operation, PR-1, PR-2, PR-5, NC-1 → NC-4); phiếu setup-env mục 4 ghi phần feature thật thêm. (Khuyến nghị; F bài học 1)
+  - Feature thật thêm thuộc tính ngoài PR-1, PR-2, PR-5 (PR-3, PR-4, PR-6 hay thuộc tính rút từ khám phá) cùng AC, câu hỏi `Qn` của riêng đồ án.
+  - Triage, `defects.md` của bộ mẫu không chép sang: chữ ký giống nhau vẫn triage lại từ lần chạy của đồ án.
 - Mã của feature: `AC-n`, `PR-n` (thuộc tính), `NC-n`, `TC-xxx`, chữ ký `ST<mã> METHOD /path`, id ca VCR, cùng `Qn`, `O-xx`, `TD-xx`, `BUG-xx` như core; `Qn`, `BUG-xx` chạy tiếp số khi thêm feature.
 - Requirement viết AC dạng `- **AC-n**: …` ở `qa-runs/<feature>/requirement/requirement.md`; hệ thống mẫu không có requirement nên đồ án viết ticket mô phỏng, oracle của thuộc tính là AC và câu trả lời `Qn`.
 - Operation ghi đúng dạng `METHOD /path` của đặc tả (tham số trong `{}` giữ tên của đặc tả, vd `{productId}`); chữ ký so bằng chuỗi này.
@@ -557,6 +573,10 @@ Luật tĩnh CF-0 → CF-11 của máy kiểm: [tooling-api-fuzzing-schemathesis
 - Code mẫu có workflow CI `.github/workflows/checks.yml`: Python 3.12 + Docker trên runner amd64, không cần Node; ba job `checks`, `stack`, `secrets`; secret của repo `TS_EMAIL`, `TS_PASSWORD`.
   - Job `checks`: test đơn vị của script (ca đỏ FG-nn), `check_fuzz.py`, `check_docs.py`; không hệ thống được test.
   - Job `stack`: hai bản thật trên runner (ảnh ghim digest, nginx chính thức thay ảnh web arm64, mật khẩu ngẫu nhiên): lần nháp mọi feature của `qa-runs/` với **cùng seed, cùng `-n`, cùng settings** của lần chính thức, so với lần chính thức hợp lệ mới nhất, RTM sinh lại so bản commit.
+  - Ảnh Schemathesis chạy bằng người dùng riêng không phải root: trên runner Linux container đó không ghi được thư mục báo cáo do `run_tests.py` tạo, và máy không che được file container tạo. (Khuyến nghị; F bài học 13; LFZ-20)
+  - Bước nháp của job `stack` chạy `run_tests.py` bằng root (`sudo --preserve-env=…`, `umask 0000` đặt bên trong `sudo`), trả quyền sở hữu `test-results/` sau đó, in 25 dòng cuối của mỗi `stderr.txt` của `st` khi lần nháp lỗi; cách này đã chạy xanh trên runner.
+  - Ngoài CI, người chạy trên Linux không dùng `sudo`: `lib/sut.py` chạy container bằng uid:gid của máy (`docker run --user`; không thêm khi chạy bằng root hay trên Windows). Ảnh ghim chạy được với uid lạ, nhưng cách này chưa chứng minh trên runner.
+  - Thiếu báo cáo JSON thì thông điệp `run-error` mang vài dòng đầu của stderr của `st`.
   - Job `secrets`: Gitleaks ghim digest (bắt JWT nếu báo cáo chưa che).
 - CI không bao giờ tạo lần chính thức (cần cổng của người và cây sạch ở máy), nên lần chạy của CI không vào RTM.
 - CI xanh nghĩa là lần nháp tái hiện lần chính thức: `python scripts/compare_draft.py <feature>` so theo chữ ký (gồm chữ ký của operation khảo sát, in riêng) và theo test id; khác cấu hình (seed, `-n`, digest, SHA-256 đặc tả) là mã 2 (FZ-07). Không dùng `-n` nhỏ hơn cho CI: khác `-n` là khác chữ ký.

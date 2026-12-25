@@ -15,7 +15,8 @@ Checks (❌ error, exit 1; ⚠️ warning; a feature given without qa-runs/<feat
      links Qn (lib/report.py parse_triage, the same reader as run_tests.py)
    6 gates: a feature with an official run record needs Chốt HITL #0 (intake.md), #1 (q-and-a.md), #2 (fuzz-plan.md)
      filled (lib/gates.py, the same check as run_tests.py --official)
-   7 privacy: e-mail addresses outside reserved test domains, machine paths of a user folder
+   7 privacy: e-mail addresses outside reserved test domains, machine paths of a user folder (also with the doubled
+     backslash of a JSON file, e.g. a shrunk example in a run record)
    8 run records under run-results/: JSON readable, mode official, no password, no token (JWT)
    9 reviews/*.md: the label Kết luận (and Kết luận lượt n) holds exactly Đạt, Cần sửa or Phải làm lại
   10 gate written before the review of its step (warning): Chốt HITL #0 / #1 / #2 written while
@@ -41,7 +42,8 @@ STEP_PLACEHOLDER = r"/(?<!\p{L})(?:(?:chờ|đợi|đọc|bổ sung|quan sát|đ
 STEP_RE = re.compile(STEP_PLACEHOLDER[1:STEP_PLACEHOLDER.rindex("/")].replace(r"\p{L}", r"[^\W\d_]"), re.I)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RESERVED = re.compile(r"@([a-z0-9-]+\.)*(example\.(com|net|org)|test|invalid|example|localhost)$|@users\.noreply\.github\.com$", re.I)
-MACHINE_PATH = re.compile(r"\b[A-Za-z]:[\\/](Users|Documents and Settings)[\\/][^\\/\s]+|/(home|Users)/[a-z][\w.-]*/")
+# A separator may be doubled: a JSON file escapes every backslash (a shrunk example in a run record).
+MACHINE_PATH = re.compile(r"\b[A-Za-z]:[\\/]{1,2}(Users|Documents and Settings)[\\/]{1,2}[^\\/\s]+|/(home|Users)/[a-z][\w.-]*/")
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 PASSWORD = re.compile(r"\w+://[^/\s:@\"]+:[^@\s\"]+@|\"(?:password|passwd|pwd)\"\s*:", re.I)
 VERDICT = re.compile(r"^\**(Đạt|Cần sửa|Phải làm lại)\**\.?\s*$")

@@ -2,7 +2,7 @@
 
 Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, quyết định chủ kit và mã soát được trích.
 
-- **Mã nguồn**: P, L, O, K, B, W, S, H, D, C (mục 1)
+- **Mã nguồn**: P, L, O, K, B, W, S, H, D, C, F (mục 1)
 - **Đối chiếu**: R1–R31, lời dặn, ai-log #1–#24, L1–L21, đề xuất bổ sung (mục 2)
 - **Sổ xung đột**: 36 dòng (mục 3)
 - **Quyết định, mã soát**: mục 6, mục 7
@@ -21,6 +21,7 @@ Mã nguồn, nơi mỗi mục nguồn đã tới trong kit, sổ xung đột, qu
 | `H` | qa-performance-k6-by-template: đồ án hiệu năng đầu tiên dựng từ kit (topic `performance-k6`, một hành trình ghi dữ liệu có token trên hệ thống mẫu chạy cục bộ; repo riêng, không link); chữ H (hiệu năng) vì P đã là nguồn gốc của kit | `2abcda5` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 14 lần chạy chính thức (smoke, 5 ca đối chứng, baseline ×3, stress, spike ×3, soak), bảng SLO, review cuối; bài học đánh số 1–18 (18 thêm sau khi đóng đồ án) | Trích `H ai-log #n`, `H bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.12 |
 | `D` | qa-database-sql-by-template: đồ án cơ sở dữ liệu đầu tiên dựng từ kit (topic `database-sql`, một feature thuê và thanh toán trên bộ dữ liệu mẫu nạp vào PostgreSQL cục bộ; repo riêng, không link); chữ D (database) | `68504f9` (lúc đưa bài học về kit, 2026-12-23) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 25 TC, lần chạy chính thức, 7 bug (4 sản phẩm, 3 chất lượng dữ liệu), RTM, CI xanh, review cuối; bài học đánh số 1–17 | Trích `D bài học n`; viết gọn, bỏ số đo riêng của dữ liệu mẫu khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.14 |
 | `C` | qa-api-contract-testing-pact (tên cũ `qa-contract-testing-pact`, đổi 2026-12-25): đồ án kiểm thử hợp đồng đầu tiên dựng từ kit (topic `api-contract-pact`, một feature trang chi tiết chủ nuôi trên hệ thống mẫu vi dịch vụ chạy cục bộ; repo riêng, không link); chữ C (contract) | `d192739` (lúc đưa bài học về kit, 2026-12-24) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: 21 TC, lần chạy chính thức, 5 đối chứng âm, 7 kịch bản chịu lỗi, không bug, RTM, CI xanh, review đóng đợt; bài học đánh số 1–13 | Trích `C bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.16 |
+| `F` | qa-api-fuzzing-schemathesis: đồ án fuzz API đầu tiên dựng từ kit (topic `api-fuzzing-schemathesis`, một feature danh mục sản phẩm và giỏ hàng trên hệ thống mẫu hai bản chạy cục bộ; repo công khai, không link); chữ F (fuzz) | `d3441a5` (lúc đưa bài học về kit, 2026-12-25) | Đã chạy hết pipeline `[0a]` → `[9]` của một feature: lần chạy chính thức hai bản, 4 đối chứng âm, 11 bug, RTM, review đóng đợt; lần chạy CI đầu tiên trên GitHub cho thêm một bài học; bài học đánh số 1–13 | Trích `F bài học n`; viết gọn, bỏ số đo riêng của hệ thống được test khi không cần cho bài học; hiệu lực Khuyến nghị (mới gặp ở một đồ án, `lessons-learned-core.md` mục 3.3); đích từng bài học ở mục 2.18 |
 | `B` | [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing): đồ án chatbot dùng LLM của chủ kit (repo riêng) | `bbdc77a` (lúc trích, 2026-12-14) | Đang chạy, chưa đóng (chưa qua CK-CLOSE); có hồ sơ cổng ở `approvals/`, `reviews/` | Trích nguyên văn như P (ghi `B <file>` hay `B ai-log #n`); hiệu lực theo quyết định chủ kit 25 ([doc-standard-core.md](doc-standard-core.md) mục 8); trái P hay L thì ghi sổ xung đột, hỏi chủ kit |
 
 - Cách ghi nguồn và mã trong từng file: [doc-standard-core.md](doc-standard-core.md) mục 8, 9.
@@ -420,6 +421,26 @@ Mục có đích ở topic hoặc agent:
 - Đặc tả OpenAPI của hai bản đọc ở commit ghim của release (đếm operation, so hai bản); kit chỉ ghi đường dẫn, SHA-256 và số đếm, không chép đặc tả hay mã của hệ thống mẫu.
 - Giấy phép của hệ thống mẫu không phải giấy phép mở: đồ án chỉ chạy cục bộ, chỉ công bố test và kết quả. Nhận định giấy phép là đọc văn bản giấy phép, không phải tư vấn pháp lý.
 - Hành vi gộp HOẶC của các `--include-*` khác loại, ảnh hưởng của `--baseline` lên đường khám phá, `st replay` cần crash file trong container là quan sát của lần thăm dò trên bản 4.36.5 (LFZ-04 → LFZ-06), không lấy từ trang tài liệu.
+
+### 2.18 Bài học của đồ án F (đồ án fuzz API đầu tiên dựng từ kit)
+
+| Bài học | Nội dung | Đích trong kit |
+|---|---|---|
+| 1 | Bộ mẫu `example` trùng gần hết feature đầu tiên mà kit gợi ý; kit không nói feature thật khác mẫu ở đâu | Pipeline của topic mục 7; phiếu setup-env mục 4 (phần feature thật thêm, không chép triage, `defects.md` của bộ mẫu) |
+| 2 | Câu hỏi tìm kiếm quá hẹp, dễ dẫn tới oracle lấy từ hành vi | Pipeline của topic bước 1 (bộ câu tìm kiếm), bảng PR (oracle hai chiều); LFZ-13 |
+| 3 | Gỡ bộ mẫu đúng luật làm đỏ test đơn vị | Code mẫu: `PROPERTY_GUARDS` của `tests/unit/test_checkers.py`; tooling của topic mục 6; LFZ-14 |
+| 4 | Không có trạng thái "chưa có feature" hợp lệ (CF-1 từ chối `features` rỗng) | Code mẫu: `scope.validate` nhận `{}`, CF-1 đòi mục của mỗi `qa-runs/<feature>/`; tooling mục 4, 6; LFZ-14 |
+| 5 | Cổng ủy quyền cho chạy chính thức trước khi chủ đồ án xác nhận câu trả lời oracle | Pipeline của topic mục 5.2 (lần chính thức được chạy, hệ quả khi đảo câu trả lời). Cảnh báo ở `run_tests.py --official` hoãn ở BL-94 (chỉ ở kit) |
+| 6 | Bug tìm bằng thuộc tính làm mọi lần chạy `failed` | Pipeline của topic mục 6.1; README code mẫu. Khai "PR đỏ đã duyệt" hoãn ở BL-93 (chỉ ở kit) |
+| 7 | RTM ghi AC "Đạt" khi còn bug Critical mở; bug gắn vào mọi AC của TC | Code mẫu: `build_rtm.py` (bug theo cột AC, AC có bug mở), bộ mẫu `defects.md` theo thang C-16; tooling mục 4; CK-FZ-21; LFZ-15 |
+| 8 | `repro.py` lấy ca đầu tiên của chữ ký | Code mẫu: `repro.py` (`cases_of`, cột "Id ca", `--case`); pipeline bước 6; tooling mục 4; LFZ-16 |
+| 9 | Đường dẫn máy lọt vào hồ sơ qua khối "Explanation" của Hypothesis; luật riêng tư không đọc JSON escape | Code mẫu: `nc.falsifying()` (`scripts/lib/nc.py`), luật 7 của `check_docs.py`; tooling mục 4; LFZ-17 |
+| 10 | Cột "Bản" của bug suy từ `diff_versions.py` sai | Code mẫu: `diff_versions.py` liệt kê `Stateful tests`, method ngoài đặc tả; pipeline bước 6; tooling mục 4; LFZ-18. `repro.py --version` hoãn ở BL-95 (chỉ ở kit) |
+| 11 | Năm nhãn của khung báo cáo hoàn tất khó nằm trong 85 từ | Khung báo cáo hoàn tất cách dùng ý 11, nhãn Source ([template-test-completion-report-core.md](template-test-completion-report-core.md)). Ngưỡng riêng của luật 12 bị bác ở BL-96 (chỉ ở kit) |
+| 12 | Cassette công bố chứa mã nguồn của hệ thống được test (trang lỗi debug) | Code mẫu: `run_tests.py` gỡ thân HTML dài khi công bố, CF-12, `tools/strip_debug_pages.py` ngoài `CODE_PATHS`; FZ-03; CK-FZ-21; tooling mục 4, 6; LFZ-19 |
+| 13 | Container Schemathesis không ghi được báo cáo trên runner Linux; `run-error` không cho thấy nguyên nhân | Code mẫu: workflow chạy lần nháp bằng root (đã xanh trên runner), in stderr của `st`; `lib/sut.py` `user_args()`; `report.stderr_head()`; pipeline mục 12; phiếu setup-env; tooling mục 2, 6; LFZ-20. Bỏ `sudo` ở CI hoãn ở BL-97 (chỉ ở kit) |
+
+- Mọi phần thêm từ nguồn F có hiệu lực Khuyến nghị; bài học 1 → 10, 12, 13 riêng topic `api-fuzzing-schemathesis` (5, 6 phần tài liệu, phần code hoãn); bài học 11 sửa khung báo cáo chung; không bài học nào bác trọn. Bài học 13: cách chạy bằng root của workflow đã xanh trên runner; `--user` của `lib/sut.py` chưa chứng minh trên runner. Số đo của hệ thống mẫu ở lại đồ án.
 
 ## 3. Sổ xung đột đã giải
 

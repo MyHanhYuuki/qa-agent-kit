@@ -113,7 +113,7 @@ def test_diff_versions_categories():
     other = {("ST108", "GET /brands"), ("ST204", "GET /brands/{brandId}")}
     acc_b = {"GET /brands": 3, "GET /brands/{brandId}": 4, "PUT /brands/{brandId}": 2}
     acc_o = {"GET /brands": 3, "GET /brands/{brandId}": 1, "PUT /brands/{brandId}": 0}
-    cat = diff_versions.classify(base, other, acc_b, acc_o, shared)
+    cat = diff_versions.classify(base, other, acc_b, acc_o, shared, shared + ["GET /x-only-base"], shared)
     assert cat[("ST108", "GET /brands")] == "cả hai"
     assert cat[("ST204", "GET /brands/{brandId}")] == "chỉ sprint5"
     assert cat[("ST101", "PUT /brands/{brandId}")] == "không so được"

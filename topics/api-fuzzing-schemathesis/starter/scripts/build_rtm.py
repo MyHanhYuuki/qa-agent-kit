@@ -2,8 +2,9 @@
 """Requirement traceability matrix: python scripts/build_rtm.py <feature>  ->  qa-runs/<feature>/rtm.md (never edited by hand)
 
 Reads requirement/requirement.md (AC-n), test-cases.csv, run-results/run-*.json and, when present, the first table of
-defects.md whose header has Bug (or Mã), TC and Trạng thái (optional column AC): every bug is listed with its status on
-the rows of its TCs and of their ACs; a bug without TC goes on the row of its AC and is a warning.
+defects.md whose header has Bug (or Mã), TC and Trạng thái (optional columns AC and Severity or Mức độ): every bug is
+listed with its status on the rows of its TCs; on the rows of the ACs, a bug with a value in the column AC goes on
+those ACs only, a bug without one on every AC of its TCs; a bug without TC goes on the row of its AC and is a warning.
 A result counts only from a VALID OFFICIAL run (passed, failed, incomplete; never run-error, invalid-env, a draft).
 The tests of a run record are the property and negative-control tests (TC from @pytest.mark.tc) and one entry per
 Schemathesis run (TC from the tc list of fuzz/scope.json; outcome passed when every finding is triaged and every
@@ -11,7 +12,9 @@ in-scope operation has an accepted case, failed with an untriaged finding, incom
 Status of a TC: every test carrying its id in every valid official run of the current code_hash counts, the worst
 wins (Failed > Lỗi chạy > Chưa đủ bằng chứng > Skipped > Passed); several runs of the same code are listed under
 "chạy lại cùng code". Only results of another code_hash: Hết hiệu lực (C-05). No valid official run: Chưa chạy.
-An AC is "Đạt" only when it has TCs and every one is Passed. Exit 0; 1 when the feature folder or the CSV is missing, or the CSV has no tc_id column."""
+An AC is "Đạt" only when it has TCs, every one is Passed and no open bug (status other than Closed, Rejected, Đóng,
+Bác) is on its row; with an open bug: "Không đạt" when one is Critical or High (C-16), "Đạt, có bug mở" when all are
+Medium or Low, "Cần xem lại" when a severity is missing. Exit 0; 1 when the feature folder or the CSV is missing, or the CSV has no tc_id column."""
 import json
 import re
 import sys
@@ -27,6 +30,9 @@ STATUS = {"passed": "Passed", "failed": "Failed", "xpassed": "Failed", "skipped"
           "incomplete": "Chưa đủ bằng chứng", "error": "Lỗi chạy"}
 ORDER = ("Failed", "Lỗi chạy", "Chưa đủ bằng chứng", "Skipped", "Passed")
 BUG = re.compile(r"\bBUG-\d+\b")
+CLOSED = ("closed", "rejected", "đóng", "đã đóng", "bác")
+BLOCKING = ("critical", "high")
+MINOR = ("medium", "low")
 TC_ID = re.compile(r"\bTC-\d{3}\b")
 AC_ID = re.compile(r"\bAC-\d+\b")
 
@@ -61,7 +67,8 @@ def results_by_tc(runs, code_hash):
 
 
 def defects(path):
-    """[(bug, [TC], status, [AC])] of the first table of defects.md with columns Bug (or Mã), TC, Trạng thái."""
+    """[(bug, [TC], status, [AC], severity, open)] of the first table of defects.md with columns Bug (or Mã), TC,
+    Trạng thái; AC and Severity (or Mức độ) optional."""
     if not Path(path).is_file():
         return None
     out, cols = [], None
@@ -76,15 +83,19 @@ def defects(path):
             names = [c.strip("* ") for c in cells]
             bug = next((i for i, c in enumerate(names) if c in ("Bug", "Mã")), None)
             if bug is not None and "TC" in names and "Trạng thái" in names:
-                cols = (bug, names.index("TC"), names.index("Trạng thái"), names.index("AC") if "AC" in names else None)
+                sev = next((names.index(c) for c in ("Severity", "Mức độ") if c in names), None)
+                cols = (bug, names.index("TC"), names.index("Trạng thái"), names.index("AC") if "AC" in names else None, sev)
             continue
         if len(cells) <= max(c for c in cols if c is not None) or set(cells[0]) <= set("-: "):
             continue
         m = BUG.search(cells[cols[0]])
         if m:
             status = (cells[cols[2]].split() or ["?"])[0].strip("`*")
+            full = cells[cols[2]].strip("`* ").lower()
+            sev = (cells[cols[4]].strip("`* ").lower().split() or [""])[0] if cols[4] is not None else ""
             out.append((m.group(0), TC_ID.findall(cells[cols[1]]), status,
-                        AC_ID.findall(cells[cols[3]]) if cols[3] is not None else []))
+                        AC_ID.findall(cells[cols[3]]) if cols[3] is not None else [], sev,
+                        not full.startswith(CLOSED)))
     return out
 
 
@@ -111,14 +122,17 @@ def build(root, feature):
     ids = {r["tc_id"] for r in rows}
     warns = [f"{tc} có kết quả nhưng không có trong test-cases.csv" for tc in res if tc not in ids]
     bugs = defects(fdir / "defects.md")
-    bugs_of, bugs_of_ac = {}, {}
-    for bug, tcs, status, bacs in bugs or []:
+    bugs_of, bugs_of_ac, open_of_ac = {}, {}, {}
+    acs_of_tc = {r["tc_id"]: split(r.get("linked_ac")) for r in rows}
+    for bug, tcs, status, bacs, sev, is_open in bugs or []:
         for tc in tcs:
             bugs_of.setdefault(tc, []).append(f"{bug} ({status})")
         warns += [f"{bug} ở defects.md trỏ {tc} không có trong test-cases.csv" for tc in tcs if tc not in ids]
+        for ac in dict.fromkeys(bacs or [a for tc in tcs for a in acs_of_tc.get(tc, [])]):
+            bugs_of_ac.setdefault(ac, []).append(f"{bug} ({status})")
+            if is_open:
+                open_of_ac.setdefault(ac, []).append(sev)
         if not tcs:
-            for ac in bacs:
-                bugs_of_ac.setdefault(ac, []).append(f"{bug} ({status})")
             warns.append(f"{bug} ở defects.md không trỏ TC nào: " + (f"gắn vào dòng {', '.join(bacs)}" if bacs else "không vào dòng nào của RTM"))
     valid = sorted([r for r in runs if r.get("mode") == "official" and r.get("valid")], key=lambda r: r.get("run_id", ""))
     last = valid[-1] if valid else None
@@ -128,13 +142,18 @@ def build(root, feature):
              f"- **Lần chạy chính thức mới nhất**: " + (f"{last['run_id']}, commit {last.get('commit') or '–'}, kết cục {last.get('outcome')}" if last else "chưa có"),
              f"- **Bug**: {f'{len(bugs)} ở defects.md' if bugs is not None else 'chưa có defects.md'}",
              f"- **AC**: {len(acs)}; TC {len(rows)}",
-             "- **Luật**: mọi test của TC trong mọi lần chạy chính thức hợp lệ của code hiện tại, xấu nhất thắng",
+             "- **Luật**: mọi test của TC trong mọi lần chạy chính thức hợp lệ của code hiện tại, xấu nhất thắng; "
+             "AC có bug mở Critical, High là Không đạt, chỉ Medium, Low là Đạt, có bug mở",
              "", "## Theo AC", "", "| AC | TC | Kết quả TC | Kết luận AC | Bug |", "|---|---|---|---|---|"]
     for ac in acs:
         tcs = [r["tc_id"] for r in rows if ac in split(r.get("linked_ac"))]
         st = [res.get(tc, {}).get("status", "Chưa chạy") for tc in tcs]
         verdict = "Đạt" if tcs and all(s == "Passed" for s in st) else "Không đạt" if "Failed" in st else "Cần xem lại"
-        b = list(dict.fromkeys([x for tc in tcs for x in bugs_of.get(tc, [])] + bugs_of_ac.get(ac, [])))
+        sevs = open_of_ac.get(ac, [])
+        if verdict == "Đạt" and sevs:
+            verdict = ("Không đạt" if any(x in BLOCKING for x in sevs) else
+                       "Đạt, có bug mở" if all(x in MINOR for x in sevs) else "Cần xem lại")
+        b = bugs_of_ac.get(ac, [])
         lines.append(f"| {ac} | {', '.join(tcs) or '–'} | {', '.join(st) or '–'} | {verdict} | {'; '.join(b) or '–'} |")
     lines += ["", "## Chi tiết", "",
               "| TC | Tiêu đề | Phần | Bản | Tham chiếu | Kết quả | Test đạt | Lần chạy | Bug | Ghi chú |",

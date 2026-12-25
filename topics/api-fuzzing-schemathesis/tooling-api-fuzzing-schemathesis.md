@@ -57,7 +57,9 @@ tests/
   properties/<feature>/test_pr*.py        Hypothesis + pytest + httpx; marker tc, version
   negative-controls/<feature>/            nc1_spec.py, nc2_proxy.py, test_nc*.py: mỗi NC chạy tiến trình con, chỉ đạt khi đỏ đúng chỗ
   unit/                                   test đơn vị của script (ca đỏ FG-nn)
-schemathesis-report/<feature>/<bản>/      báo cáo lần chính thức hợp lệ: report.json, junit.xml (LF), vcr-failures.yaml đã che, RUN_ID; không HAR, ndjson
+tools/
+  strip_debug_pages.py                    gỡ trang HTML của hệ thống được test khỏi cassette đã công bố; ngoài CODE_PATHS (mục 6)
+schemathesis-report/<feature>/<bản>/      báo cáo lần chính thức hợp lệ: report.json, junit.xml (LF), vcr-failures.yaml đã che, không thân HTML dài, RUN_ID; không HAR, ndjson
 test-results/fuzz-draft/<feature>/        hồ sơ lần nháp run-<UTC>.json (không commit)
 test-results/fuzz-<mode>/<feature>/run-<UTC>/   đầu ra thô của mọi lần chạy (không commit)
 .github/workflows/checks.yml              CI: job checks (test đơn vị, máy kiểm), stack (hai bản, lần nháp, so chính thức), secrets (Gitleaks)
@@ -68,6 +70,9 @@ qa-runs/<feature>/
 
 - Không có thư mục `tests/fuzz/<feature>/`: phạm vi và cấu hình Schemathesis của mỗi feature là mục `features.<feature>` của `fuzz/scope.json` (mục 5).
 - Feature mẫu `example` có PR-1, PR-2 (with-bugs), PR-5 (sprint5), một lần chạy Schemathesis mỗi bản (FR-01, FR-02) và NC-1 → NC-4; PR-3, PR-4, PR-6 là ví dụ thuộc tính đồ án có thể thêm (pipeline mục 4, bước 2); đồ án thêm feature của mình. Bảng file đầy đủ (gồm `.gitignore`, `pytest.ini`, test đơn vị) ở README của code mẫu, sau khi copy nằm ở `docs/qa-kit/` của đồ án.
+- Ảnh Schemathesis chạy bằng người dùng riêng không phải root; trên Linux container phải ghi được `test-results/` và máy phải che được file container tạo (F bài học 13; LFZ-20):
+  - CI: bước nháp chạy bằng root với `umask 0000` bên trong `sudo`, trả quyền sở hữu sau đó (workflow của code mẫu, đã xanh trên runner);
+  - máy Linux không dùng `sudo`: `lib/sut.py` chạy container bằng uid:gid của máy (`docker run --user`; không thêm khi chạy bằng root hay trên Windows), chưa chứng minh trên runner.
 - Docker Desktop trên Windows báo `I/O error` khi bind mount thư mục sâu khoảng 16 cấp: code mẫu chỉ mount gốc đồ án (chỉ đọc) và `test-results/` (ghi) vào container Schemathesis; giữ đường dẫn đồ án nông. (Khuyến nghị; K lần chạy thật của code mẫu 2026-12-25)
 
 ## 3. Dựng môi trường
@@ -105,7 +110,8 @@ Ví dụ (Toolshop) đo ở lần thăm dò: `up --wait` mỗi bản 12 giây kh
 | So nháp với chính thức | `python scripts/compare_draft.py <feature>` | CI; script-gen-schemathesis trước khi đẩy |
 | So hai bản | `python scripts/diff_versions.py <feature>` | executor-schemathesis, sau lần chính thức |
 | RTM | `python scripts/build_rtm.py <feature>` | orchestrator, sau lần chính thức |
-| Tái hiện bug | `python scripts/repro.py <feature> <BUG-nn\|id ca> [--times=N]` | bug-reporter |
+| Tái hiện bug | `python scripts/repro.py <feature> <BUG-nn\|id ca> [--times=N] [--case=<id ca>]` | bug-reporter |
+| Gỡ trang HTML khỏi cassette đã công bố | `python tools/strip_debug_pages.py [<file>…]` | orchestrator, khi CF-12 báo |
 | Che token | `python scripts/redact.py <report-dir>` | `run_tests.py` tự gọi; người làm trước khi commit báo cáo |
 
 Mã thoát:
@@ -136,15 +142,16 @@ Mã thoát:
   - kết quả: số operation chọn / thử, số ca, chữ ký, kết quả pytest theo test id, kết quả từng NC, kết cục từng phần, thời điểm seed. Khoá chính xác ở code mẫu.
 - Gộp kết cục (`scripts/lib/record.py`): mỗi phần của mỗi bản cho bốn danh sách lý do `run_error`, `invalid_env`, `failed`, `incomplete`; danh sách đầu tiên khác rỗng theo thứ tự đó quyết kết cục của cả lần chạy; cả bốn rỗng là `passed`.
 - Lần chính thức dựng báo cáo đã che ở `test-results/fuzz-official/<feature>/run-<UTC>/<bản>/publish/` (cassette chỉ giữ các id ca mà JUnit nêu cho mỗi chữ ký; file `RUN_ID` ghi mã lần chạy), rồi chỉ khi lần chạy hợp lệ mới thay `schemathesis-report/<feature>/<bản>/`.
-- Báo cáo không đọc được (thiếu hay thừa báo cáo JSON) hay còn token sau khi che, ở báo cáo sẽ công bố hay ở đầu ra của phần pytest (gồm cassette NC-1, NC-2): lần chạy `run-error`, báo cáo cũ giữ nguyên.
+- Cassette công bố không giữ thân HTML dài hơn 1 000 ký tự: trang lỗi debug của hệ thống được test (Laravel ở chế độ debug, khoảng 0,9 MB một trang) nhúng mã nguồn và đường dẫn tệp; thân đó thay bằng một dòng ghi kích thước, mã trạng thái và header giữ nguyên nên `repro.py` vẫn chạy (FZ-03; F bài học 12; LFZ-19).
+- Báo cáo không đọc được (thiếu hay thừa báo cáo JSON) hay còn token sau khi che, ở báo cáo sẽ công bố hay ở đầu ra của phần pytest (gồm cassette NC-1, NC-2): lần chạy `run-error`, báo cáo cũ giữ nguyên. Thiếu báo cáo JSON thì thông điệp mang vài dòng đầu của `stderr.txt` (đã che token), vì CI không tải file đó lên (F bài học 13; LFZ-20).
 - Id ca của Schemathesis đổi mỗi lần chạy; chữ ký và số ca thì tất định với cùng seed, `-n` và CSDL vừa seed. Vì vậy nháp so với chính thức theo chữ ký, không theo id ca.
 
-**`check_fuzz.py`**: đọc báo cáo JSON (nguồn chính), JUnit và cassette của lần chạy để bắt FG-01 → FG-17 ([pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 6.4); không tham số thì chạy phần tĩnh trên cây đồ án với luật `CF-n`. Luật tĩnh CF-0 → CF-11:
+**`check_fuzz.py`**: đọc báo cáo JSON (nguồn chính), JUnit và cassette của lần chạy để bắt FG-01 → FG-17 ([pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 6.4); không tham số thì chạy phần tĩnh trên cây đồ án với luật `CF-n`. Luật tĩnh CF-0 → CF-12:
 
 | Luật | Kiểm | Quy tắc |
 |---|---|---|
 | CF-0 | File test của `tests/properties/`, `tests/negative-controls/` nằm trong thư mục `<feature>/` có `qa-runs/<feature>/` | C-04 |
-| CF-1 | `fuzz/scope.json` đúng khuôn (mục 5): một loại bộ lọc, danh sách operation, đủ bốn pha, `checks` là `all`, loại trừ có quyết định, không khoá `baseline`, `max_time` | FZ-06, FZ-07 |
+| CF-1 | `fuzz/scope.json` đúng khuôn (mục 5): một loại bộ lọc, danh sách operation, đủ bốn pha, `checks` là `all`, loại trừ có quyết định, không khoá `baseline`, `max_time`; `"features": {}` hợp lệ khi chưa có feature; mỗi thư mục `qa-runs/<feature>/` có mục `features.<feature>` | FZ-06, FZ-07 |
 | CF-2 | Không có `--baseline` ở `tests/` (trừ test đơn vị), `fuzz/`, `.github/` | FZ-08 |
 | CF-3 | Mỗi test thuộc tính, NC có `@pytest.mark.tc` và `@pytest.mark.version`; không `settings(derandomize=…, database=…)`; profile chỉ đăng ký, nạp ở `tests/conftest.py` | FZ-11 |
 | CF-4 | Test thuộc tính không viết cứng URL; gọi API qua fixture `api` | FZ-01, FZ-11 |
@@ -155,6 +162,7 @@ Mã thoát:
 | CF-9 | Không còn token JWT ở `schemathesis-report/`, `qa-runs/*/run-results/` | FZ-05 |
 | CF-10 | `pytest.mark.skip`, `skipif`, `pytest.skip` trong test thuộc tính, NC: Cảnh báo (lần chạy vẫn `incomplete`) | FZ-12 |
 | CF-11 | Mã TC khai ở `fuzz/scope.json` (`runs`, `properties`, `negative`) có trong `test-cases.csv` | C-04 |
+| CF-12 | Cassette ở `schemathesis-report/` không có thân HTML dài hơn 1 000 ký tự (trang lỗi debug chứa mã của hệ thống được test) | FZ-03 |
 
 - Giới hạn: CF-3 đọc marker ở decorator, ở `pytestmark` của module và ở phép gán `test_x = pytest.mark…(Machine.TestCase)`; CF-4, CF-5, CF-6 so theo dòng, chuỗi ghép từ biến không được lần theo.
 
@@ -162,7 +170,20 @@ Mã thoát:
 
 **`diff_versions.py`**: chỉ trên giao operation của hai đặc tả; chữ ký xếp `chỉ with-bugs`, `chỉ sprint5`, `cả hai`, `không so được`; ghi vào cột "Bản" của triage, không đổi kết cục (FZ-15). Bản vai `reference` (sprint5 của bộ mẫu) chỉ ghi chữ ký và độ phủ; operation có tham số id không có ca được nhận ở bản đó nên ghi "không so được".
 
+- Chữ ký không thuộc operation nào của hai đặc tả (`Stateful tests`, method không khai như `TRACE`) cũng có dòng: `cả hai` khi hai bản cùng có, không thì `không so được`.
+- Hạng mục là của chữ ký; cột "Bản" của một bug lấy từ lệnh `curl` của bug gửi tới bản kia (pipeline mục 4, bước 6; LFZ-18).
+
 **`repro.py`**: `<BUG-nn>` đi từ dòng triage sang chữ ký rồi sang id ca của lần chạy đã công bố (id ca ghi ở lần trước không dùng lại được); dựng `curl` nhắm `127.0.0.1`, gửi lại N ≥ 2 lần và chỉ so mã trạng thái với lúc ghi, không so thân. Bug phụ thuộc dữ liệu do chính fuzz tạo (vd BUG-08 của bộ mẫu cần brand tên `"0"`) cần thêm bước dựng dữ liệu.
+
+- Một chữ ký, nhiều loại lỗi: id ca ghi ở cột "Id ca" của dòng triage và có trong lần chạy đọc được đứng trước, theo thứ tự ghi; còn lại theo thứ tự JUnit; `--case=<id ca>` chọn một ca, đầu ra liệt kê các ca khác của chữ ký (LFZ-16).
+- Giới hạn: gửi lại request tạo dữ liệu (vd `POST` có slug) lần thứ hai thường trùng dữ liệu của lần đầu, nên mã trạng thái khác dù bug tái hiện được; khi đó ghi lệnh tái hiện tay ở `evidence/bugs/<BUG>/`. Chưa đổi được đích sang bản kia (`--version`) vì id của bản kia khác (hoãn ở BL-95, chỉ ở kit).
+
+**`check_docs.py`** luật 7 (riêng tư) nhận cả đường dẫn máy có dấu `\` nhân đôi của file JSON (vd ví dụ thu nhỏ trong hồ sơ lần chạy). Ví dụ thu nhỏ của NC-3, NC-4 lấy bằng `nc.falsifying()` của `scripts/lib/nc.py`, cắt khối `Explanation:` của Hypothesis vì khối đó ghi đường dẫn tuyệt đối của file test (F bài học 9; LFZ-17).
+
+**`build_rtm.py`**: bug có giá trị ở cột AC của `defects.md` chỉ gắn vào AC đó; không có thì gắn vào mọi AC của TC.
+
+- AC có TC đều Passed mà còn bug mở (trạng thái khác Closed, Rejected, Đóng, Bác) gắn vào: có bug Critical, High thì "Không đạt"; chỉ Medium, Low thì "Đạt, có bug mở"; thiếu cột Severity (hay "Mức độ") thì "Cần xem lại" (C-16; F bài học 7; LFZ-15).
+- Cột "AC met" của báo cáo hoàn tất chỉ đếm AC có kết luận "Đạt"; AC "Đạt, có bug mở" nêu riêng ở mục bug của báo cáo.
 
 ## 5. Khuôn file
 
@@ -225,12 +246,14 @@ TC-001,VP-01,"PR-2 sắp xếp theo giá","CSDL vừa seed","1. pytest PR-2, pro
 | `scripts/diff_versions.py` (`BASE`, `OTHER`) | Tên hai bản được so | So hai bản trên giao operation (FZ-15) |
 | Lệnh seed ở `scripts/lib/sut.py` (hàm `seed`: `migrate:fresh --seed --force` rồi `cache:clear`) | Cách đưa CSDL và cache về trạng thái biết trước | FZ-04 |
 | `tests/properties/<feature>/`, `tests/negative-controls/<feature>/` | Test của feature | Feature mới |
-| Feature mẫu `example` của code mẫu: `tests/properties/example/`, `tests/negative-controls/example/`, `qa-runs/example/`, mục `features.example` của `fuzz/scope.json` | Giữ làm smoke của bước 0; khi không cần thì gỡ cả bốn phần trong một commit (gỡ thiếu một phần thì `check_fuzz.py` CF-0, CF-11 và job CI `stack` báo lỗi, `check-kit.mjs --project` K21 báo Lỗi từng file thiếu) | Bộ mẫu chứng minh môi trường và gác |
-| Workflow CI | Nhánh chính khi khác `main` | CI chạy nháp mọi feature, so với lần chính thức |
+| Feature mẫu `example` của code mẫu: `tests/properties/example/`, `tests/negative-controls/example/`, `qa-runs/example/`, mục `features.example` của `fuzz/scope.json` | Giữ làm smoke của bước 0; khi không cần thì gỡ cả bốn phần trong một commit (gỡ thiếu một phần thì `check_fuzz.py` CF-0, CF-1, CF-11, job CI `stack` và `check-kit.mjs --project` K21 báo lỗi); gỡ trọn mà chưa có feature thật thì cây vẫn xanh (ghi chú dưới bảng) | Bộ mẫu chứng minh môi trường và gác |
+| Workflow CI | Nhánh chính khi khác `main`; giữ cách chạy bước nháp bằng root (`sudo --preserve-env`, `umask 0000`, trả quyền sở hữu, in stderr của `st` khi lỗi; LFZ-20) | CI chạy nháp mọi feature, so với lần chính thức |
 | Còn lại (`run_tests.py`, `check_fuzz.py`, `check_docs.py`, `compare_draft.py`, `build_rtm.py`, `repro.py`, `redact.py`, các file khác của `lib/`, test đơn vị) | Không chỉnh | Máy kiểm của quy tắc |
 
 - Hệ thống chỉ có một bản: bỏ phần so hai bản (`diff_versions.py` không có đầu vào), cột "Bản" của triage ghi tên bản duy nhất; ghi giới hạn ở kế hoạch test.
 - Hệ thống không có lệnh seed: dựng lại container và volume trước mỗi lần chạy thay cho seed; thời gian mỗi lần dài hơn, ghi ở kế hoạch test. (Khuyến nghị; K ý của kit, chưa thử)
+- Gỡ trọn bộ mẫu mà chưa có feature thật (`"features": {}`): test đơn vị skip có lý do test chặn dữ liệu rỗng của bộ mẫu (`PROPERTY_GUARDS` của `tests/unit/test_checkers.py`), job `stack` không dựng bộ; đồ án thêm test chặn dữ liệu rỗng của mình vào `PROPERTY_GUARDS` (F bài học 3, 4; LFZ-14).
+- Công cụ đồ án thêm sau lần chính thức (vd sửa báo cáo đã công bố) đặt ở `tools/`, ngoài `CODE_PATHS` của `scripts/lib/record.py`: đặt ở `scripts/` làm đổi `code_hash`, `compare_draft.py` từ chối lần chính thức ("chạy trên code khác code hiện tại") và CI đỏ. `tools/strip_debug_pages.py` của code mẫu theo luật này (F bài học 12).
 - Phải tự tạo cho mỗi feature: `qa-runs/<feature>/intake.md`, `q-and-a.md`, `requirement/requirement.md`, `fuzz-plan.md`, `viewpoint.csv`, `test-cases.csv`, mục của feature trong `fuzz/scope.json`.
 
 ## 7. Bảng công cụ của agent

@@ -54,7 +54,7 @@ Họ checklist `CK-FZ` mà qa-reviewer đọc sau họ chung khi soát một fea
 - [ ] **CK-FZ-16** Lần chính thức: nhãn cổng đủ, cây sạch (SHA commit ghi lại), digest đúng, CSDL vừa seed, báo cáo mới; thứ tự cố định; một lần, không chạy lại để lấy lần đẹp; kết cục đọc từ hồ sơ, không từ mã thoát của Schemathesis (FZ-04, FZ-16)
 - [ ] **CK-FZ-17** `triage.md` đủ cột bắt buộc; loại đúng dấu hiệu; `spec-drift` có câu hỏi; `noise` có quyết định HITL #3; `duplicate` trỏ chữ ký đại diện; cột "bản" từ `diff_versions.py` và được gọi là bằng chứng phụ (FZ-14, FZ-15)
 - [ ] **CK-FZ-18** Có cổng ủy quyền thì review khởi động của project-manager có mặt, có ngày trước lần chính thức và đã soát quyết định ủy quyền, hay lý do bỏ đã ghi; quy tắc Khuyến nghị nên thiếu là Nhỏ (FZ-18)
-- [ ] **CK-FZ-21** RTM sinh bằng `build_rtm.py`; TC chỉ "đạt" ở lần chính thức hợp lệ của code hiện tại, TC của operation cần NC liên quan đã đỏ ở cùng lần; `schemathesis-report/` commit chỉ của lần chính thức (C-05, C-15)
+- [ ] **CK-FZ-21** RTM sinh bằng `build_rtm.py`; TC chỉ "đạt" ở lần chính thức hợp lệ của code hiện tại, TC của operation cần NC liên quan đã đỏ ở cùng lần; `schemathesis-report/` commit chỉ của lần chính thức, cassette không chứa trang lỗi debug có mã của hệ thống được test (CF-12); AC có bug mở không ghi "Đạt" (C-05, C-15, FZ-03)
 
 ## 6. Bug (bước `[6]`)
 

@@ -97,12 +97,25 @@ jobs:
         # test by test (compare_draft.py), so open bugs keep their findings without keeping CI red, while a new finding,
         # a lost one, a negative control red elsewhere or an invalid draft fails. Without official runs the draft must
         # pass. Exit 2 of run_tests.py (stopped before any work: checker, target, sources, credentials) always fails.
+        # The Schemathesis image and the NC-2 proxy run as the image's own non-root user (Config.User): on the runner
+        # their report folders must be writable by any uid (or st exits 2 with no report), and run_tests.py must be able
+        # to rewrite the files the container wrote (redaction). So the draft runs as root with umask 0000 set inside
+        # sudo (sudo applies umask 022; sudo -E is ignored on the runner, hence --preserve-env), ownership is handed
+        # back after, and on failure the end of each stderr.txt of st is printed (the log shows the cause).
+        # Running as root, scripts/lib/sut.py adds no --user (user_args), so the image keeps its own user.
         run: |
           shopt -s nullglob
+          umask 0000
+          mkdir -p test-results && chmod -R a+rwX test-results
           rc=0
           for d in qa-runs/*/; do
             f="$(basename "$d")"
-            code=0; python scripts/run_tests.py "$f" --draft || code=$?
+            code=0; sudo --preserve-env=TS_EMAIL,TS_PASSWORD,QA_DOCKER_CONTEXT,PYTHONDONTWRITEBYTECODE env "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" \
+              sh -c 'umask 0000; exec python scripts/run_tests.py "$1" --draft' _ "$f" || code=$?
+            if [ "$code" -ne 0 ]; then
+              for e in test-results/fuzz-draft/"$f"/run-*/*/st/stderr.txt; do echo "::group::$e"; sudo tail -n 25 "$e"; echo "::endgroup::"; done
+            fi
+            sudo chown -R "$(id -u):$(id -g)" test-results
             if [ "$code" -eq 2 ]; then
               rc=1
             elif [ -d "$d/run-results" ]; then

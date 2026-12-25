@@ -23,7 +23,7 @@ Phiếu người dùng điền trước khi mở đồ án fuzz API và kiểm t
 | Bản trong bộ, ảnh và digest | | Có | API with-bugs, API sprint5 `2.5`, nginx `1.30.9-alpine` thay ảnh web chỉ có arm64, MariaDB `10.6.11`, Schemathesis `4.36.5` ([tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 1); không cần ảnh giao diện, không cần `cron` | `docker-compose.yml`, `run-results/` (FZ-02) |
 | Danh sách đích được phép: mỗi đích, vai trò | | Có | `http://127.0.0.1:8091` (with-bugs), `http://127.0.0.1:8092` (sprint5) | `qa-targets.json` (có commit); `scripts/check_target.py` |
 | Cổng chỉ mở trên `127.0.0.1`; tên biến bí mật | | Có | Mọi cổng compose trên `127.0.0.1`, MariaDB không mở cổng; `TS_DB_USER`, `TS_DB_PASSWORD`, `TS_DB_ROOT_PASSWORD` (CSDL), `TS_EMAIL`, `TS_PASSWORD` (tài khoản fuzz), `TS_TOKEN` (chỉ khi tái hiện) | Biến môi trường gõ ở dòng lệnh (CI đặt); không ghi vào file nào (FZ-05) |
-| Shell, hệ điều hành, Python, uv | | Có | Windows, Docker Desktop (VM 7,5 GiB), Git Bash; Python 3.12, uv 0.12.3; không cần Node cho đồ án | [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 3 |
+| Shell, hệ điều hành, Python, uv | | Có | Windows, Docker Desktop (VM 7,5 GiB), Git Bash; Python 3.12, uv 0.12.3; không cần Node cho đồ án. Trên Linux, container Schemathesis không chạy bằng root: CI chạy lần nháp bằng `sudo` (workflow làm sẵn), máy không `sudo` dùng uid của máy (`lib/sut.py`; LFZ-20) | [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 3, 6 |
 | RAM, đĩa | | Không | Hai bản cùng lúc khoảng 430 MiB sau khởi động, 650 MiB sau fuzz; ảnh tải mới khoảng 340 MB nén | kế hoạch test, rủi ro |
 
 ## 2. Nguồn ghim
@@ -51,6 +51,7 @@ Phiếu người dùng điền trước khi mở đồ án fuzz API và kiểm t
 | Ô | Giá trị | Bắt buộc | Ví dụ (Toolshop) | Dùng ở đâu |
 |---|---|---|---|---|
 | Feature đầu tiên → tên `<hệ thống>-<luồng>`; luồng trong phạm vi | | Có | `toolshop-catalog-cart`: danh mục sản phẩm (products, brands, categories) và giỏ hàng | [pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 7 |
+| Phần feature thật thêm ngoài bộ mẫu `example` | | Có | Bộ mẫu đã phủ phạm vi tối thiểu (20 operation, PR-1, PR-2, PR-5, NC-1 → NC-4): feature thật thêm thuộc tính khác (PR-3, PR-4, PR-6 hay thuộc tính rút từ khám phá) và AC, câu hỏi riêng; triage, `defects.md` của bộ mẫu không chép sang (F bài học 1) | [pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 7; kế hoạch test |
 | Ngoài phạm vi và lý do | | Có | Người dùng, hoá đơn, thanh toán, yêu thích, giao diện; route ngoài đặc tả (`/logs/laravel.log`: ứng viên bug ngoài phạm vi); tải | bảng phủ, báo cáo hoàn tất |
 | Người trả lời câu hỏi requirement (vai PM) | | Có | Chủ đồ án đóng vai PM; câu trả lời ghi ở `q-and-a.md` | HITL #1 |
 | Chủ đồ án; người duyệt HITL #0 → #3, commit / push; cổng ủy quyền (nếu có) | | Có | Chủ đồ án; có ủy quyền thì nên có review khởi động của project-manager (FZ-18) | [pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 5 |

@@ -4,8 +4,10 @@
 Secondary evidence, never an oracle (fuzz-env-probe section 3.4): most differences come from operations present in one
 spec only and from ids (integers on with-bugs, random ULIDs on sprint5), not from planted bugs. Only the operations of
 BOTH runs count (shared operations), and a signature is compared only when its operation got an accepted case on both
-versions; otherwise it is "không so được". Categories: chỉ with-bugs, chỉ sprint5, cả hai, không so được; they fill the
-column Bản of triage.md by hand. Reads the newest valid official run (else the newest draft) and writes
+versions; otherwise it is "không so được". Signatures of no operation of either spec (Stateful tests, TRACE) are
+listed too: "cả hai" when both versions have them, else "không so được". Categories: chỉ with-bugs, chỉ sprint5,
+cả hai, không so được; they fill the column Bản of triage.md by hand; the Bản of a bug comes from its curl sent to
+the other version (pipeline section 4 step 6). Reads the newest valid official run (else the newest draft) and writes
 qa-runs/<feature>/diff-versions.md (generated, never edited by hand).
 Exit 0 always when the input is readable (the outcome of the run does not change); 2 wrong input."""
 import json
@@ -19,12 +21,18 @@ ROOT = env.ROOT
 BASE, OTHER = "with-bugs", "sprint5"
 
 
-def classify(base, other, acc_base, acc_other, shared):
-    """{signature: category} over the shared operations."""
+def classify(base, other, acc_base, acc_other, shared, ops_base=(), ops_other=()):
+    """{signature: category} over the shared operations, plus the signatures of no operation of either spec (Stateful
+    tests, a method the spec does not declare such as TRACE): "cả hai" when both versions have it, else "không so
+    được" (no accepted-case count to tell a planted bug from a different exploration). An operation of one spec only
+    is left out."""
     out = {}
+    one_spec = (set(ops_base) | set(ops_other)) - set(shared)
     for sig in sorted(set(base) | set(other)):
         op = sig[1]
         if op not in shared:
+            if op not in one_spec:
+                out[sig] = "cả hai" if sig in base and sig in other else "không so được"
             continue
         if not acc_base.get(op) or not acc_other.get(op):
             out[sig] = "không so được"
@@ -67,7 +75,8 @@ def main(argv=None, root=ROOT):
     fb, fo = run["fuzz"][BASE], run["fuzz"][OTHER]
     shared = sorted(set(run["config"][BASE]["operations"]) & set(run["config"][OTHER]["operations"]))
     cat = classify({tuple(s) for s in fb["signatures"]}, {tuple(s) for s in fo["signatures"]},
-                   fb.get("accepted") or {}, fo.get("accepted") or {}, set(shared))
+                   fb.get("accepted") or {}, fo.get("accepted") or {}, set(shared),
+                   run["config"][BASE]["operations"], run["config"][OTHER]["operations"])
     counts = {}
     for c in cat.values():
         counts[c] = counts.get(c, 0) + 1

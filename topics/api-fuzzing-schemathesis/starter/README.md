@@ -53,20 +53,22 @@ python scripts/stack.py down                       # gỡ bộ (xoá volume, gi�
 - Lần nháp và lần chính thức dùng cùng profile Hypothesis (khác tên, cùng settings) và cùng seed, `-n` của `scope.json`, nên CI so được lần nháp với lần chính thức.
 - Kết cục, mã thoát: `passed` 0; `failed`, `incomplete` 1; đầu vào sai, cổng chưa mở 2; `run-error`, `invalid-env` 3.
 - Hồ sơ: lần chính thức `qa-runs/<feature>/run-results/run-<UTC>.json`, lần nháp `test-results/fuzz-draft/<feature>/run-<UTC>.json`.
-- Báo cáo công bố: chỉ lần chính thức hợp lệ (`passed`, `failed`, `incomplete`) thay `schemathesis-report/<feature>/<bản>/` bằng `report.json`, `junit.xml` LF, `vcr-failures.yaml` (chỉ các ca JUnit nêu cho mỗi chữ ký) và `RUN_ID`, đã che token; mọi bản được dựng trước ở `test-results/` rồi mới thay.
+- Báo cáo công bố: chỉ lần chính thức hợp lệ (`passed`, `failed`, `incomplete`) thay `schemathesis-report/<feature>/<bản>/` bằng `report.json`, `junit.xml` LF, `vcr-failures.yaml` (chỉ các ca JUnit nêu cho mỗi chữ ký, thân HTML dài hơn 1 000 ký tự thay bằng dòng ghi kích thước) và `RUN_ID`, đã che token; mọi bản được dựng trước ở `test-results/` rồi mới thay.
 - Báo cáo không đọc được hay còn token sau khi che làm lần chạy thành `run-error` và giữ báo cáo đã công bố trước đó.
 - Đầu ra thô của mọi lần chạy ở `test-results/fuzz-<mode>/<feature>/run-<UTC>/` (không commit); `run_tests.py` che token trong cả thư mục của phần pytest, gồm cassette của NC-1, NC-2.
 - Id ca của Schemathesis đổi mỗi lần chạy (chữ ký, số ca thì tất định với cùng seed, `-n`, CSDL vừa seed): `repro.py <BUG-nn>` đi từ dòng triage sang chữ ký rồi sang id ca của lần chạy đã công bố; `repro.py` so mã trạng thái với lúc ghi, không so thân, nên bug phụ thuộc dữ liệu do fuzz tạo (vd BUG-08 cần brand tên `"0"`) cần thêm bước dựng dữ liệu.
 - Docker Desktop trên Windows báo `I/O error` khi bind mount một thư mục sâu khoảng 16 cấp: `lib/sut.py` chỉ mount gốc đồ án (chỉ đọc, `/work`) và `test-results/` (ghi); đường dẫn đồ án nên nông.
 - Bộ mẫu có PR-1, PR-2, PR-5, một lần chạy Schemathesis mỗi bản và NC-1 → NC-4. Đồ án thêm PR-3, PR-4, PR-6 và feature của mình; phạm vi và cấu hình fuzz của mỗi feature là mục `features.<feature>` của `fuzz/scope.json`, không có thư mục test fuzz riêng.
-- Thuộc tính đúng một cách rỗng khi API trả danh sách rỗng: mỗi file thuộc tính PR-1, PR-2 của bộ mẫu có thêm một test chặn dữ liệu cùng mã TC (PR-1: khoảng giá 0–200 có sản phẩm; PR-2: danh sách sắp xếp có ít nhất hai trang).
+- Thuộc tính đúng một cách rỗng khi API trả danh sách rỗng: mỗi file thuộc tính PR-1, PR-2 của bộ mẫu có thêm một test chặn dữ liệu cùng mã TC (PR-1: khoảng giá 0–200 có sản phẩm; PR-2: danh sách sắp xếp có ít nhất hai trang). Test đơn vị kiểm các test chặn ở `PROPERTY_GUARDS` của `tests/unit/test_checkers.py`; gỡ bộ mẫu thì test đó skip có lý do, đồ án thêm test chặn của mình vào danh sách.
+- Bug tìm bằng thuộc tính làm mọi lần chạy của feature `failed` (PR đỏ chưa khai được là bug đã duyệt), kể cả lần chính thức; CI dựa vào `compare_draft.py` (pipeline mục 6.1).
+- Công cụ thêm sau lần chính thức đặt ở `tools/`, ngoài `CODE_PATHS` của `lib/record.py` (tooling mục 6); `tools/strip_debug_pages.py` gỡ trang HTML của hệ thống được test khỏi cassette đã công bố.
 
 ## Máy kiểm `check_fuzz.py`
 
 | Luật | Kiểm | Quy tắc |
 |---|---|---|
 | CF-0 | File test của `tests/properties/` và `tests/negative-controls/` nằm trong thư mục `<feature>/` có `qa-runs/<feature>/` | C-04 |
-| CF-1 | `fuzz/scope.json` đúng khuôn: một loại bộ lọc, danh sách operation, đủ bốn pha, `checks` là `all`, loại trừ có quyết định, không khoá `baseline`, `max_time` | FZ-06, FZ-07 |
+| CF-1 | `fuzz/scope.json` đúng khuôn: một loại bộ lọc, danh sách operation, đủ bốn pha, `checks` là `all`, loại trừ có quyết định, không khoá `baseline`, `max_time`; `"features": {}` hợp lệ khi chưa có feature; mỗi `qa-runs/<feature>/` có mục `features.<feature>` | FZ-06, FZ-07 |
 | CF-2 | Không có `--baseline` ở `tests/` (trừ test đơn vị), `fuzz/`, `.github/` | FZ-08 |
 | CF-3 | Mỗi test thuộc tính, NC có `@pytest.mark.tc` và `@pytest.mark.version`; không `settings(derandomize=…, database=…)`; profile chỉ đăng ký, nạp ở `tests/conftest.py` | FZ-11 |
 | CF-4 | Test thuộc tính không viết cứng URL; gọi API qua fixture `api` | FZ-01, FZ-11 |
@@ -77,6 +79,7 @@ python scripts/stack.py down                       # gỡ bộ (xoá volume, gi�
 | CF-9 | Không còn token JWT ở `schemathesis-report/`, `qa-runs/*/run-results/` | FZ-05 |
 | CF-10 | `pytest.mark.skip`, `skipif`, `pytest.skip` trong test thuộc tính, NC: Cảnh báo (lần chạy vẫn `incomplete`) | FZ-12 |
 | CF-11 | Mã TC khai ở `fuzz/scope.json` (runs, properties, negative) có trong `test-cases.csv` | C-04 |
+| CF-12 | Cassette ở `schemathesis-report/` không có thân HTML dài hơn 1 000 ký tự (trang lỗi debug có mã của hệ thống được test) | FZ-03 |
 
 Giới hạn: CF-3 đọc marker ở decorator, ở `pytestmark` của module và ở phép gán `test_x = pytest.mark…(Machine.TestCase)`; marker gắn cách khác không được thấy. CF-4, CF-5, CF-6 so theo dòng; chuỗi ghép từ biến không được lần theo.
 
@@ -110,7 +113,7 @@ Giới hạn: CF-3 đọc marker ở decorator, ở `pytestmark` của module v�
 | `.gitattributes` | Lưu văn bản LF ở mọi máy | Copy cùng code mẫu, trước commit đầu | Người dựng dự án | Không |
 | `.gitignore` | Không commit `.venv/`, bộ nhớ đệm, `test-results/`, `sut/downloads/`, `.env` | Trước commit đầu | Người dựng dự án | Thêm dòng cho thư mục riêng |
 | `.python-version` | Python 3.12 cho uv và trình cài | `uv venv` | uv | Không |
-| `.github/workflows/checks.yml` | CI: test đơn vị và máy kiểm; hai bản Toolshop trên runner, lần nháp mọi feature so với lần chính thức, RTM sinh lại so bản commit; Gitleaks ghim digest; action ghim SHA; không bao giờ chạy lần chính thức; cần secret `TS_EMAIL`, `TS_PASSWORD` | Mỗi push lên `main`, mỗi pull request | Người dựng dự án | Nhánh chính khác `main` |
+| `.github/workflows/checks.yml` | CI: test đơn vị và máy kiểm; hai bản Toolshop trên runner, lần nháp mọi feature so với lần chính thức (chạy bằng root, in stderr của `st` khi lỗi), RTM sinh lại so bản commit; Gitleaks ghim digest; action ghim SHA; không bao giờ chạy lần chính thức; cần secret `TS_EMAIL`, `TS_PASSWORD` | Mỗi push lên `main`, mỗi pull request | Người dựng dự án | Nhánh chính khác `main` |
 | `pytest.ini` | `pythonpath` (`scripts`, `scripts/lib`), `testpaths` là test đơn vị, marker `tc`, `version` | Mọi lần chạy pytest | pytest | Không |
 | `requirements.in` | Gói trực tiếp ghim đúng bản (Hypothesis, pytest, httpx, Schemathesis) | Đổi gói | Người dựng dự án | Gói thêm |
 | `requirements.lock` | Mọi gói có hash, `uv pip compile --universal --generate-hashes` (chạy cả Windows và Linux) | Cài đặt | uv, pip | Sinh lại khi đổi `requirements.in` |
@@ -123,24 +126,25 @@ Giới hạn: CF-3 đọc marker ở decorator, ở `pytestmark` của module v�
 | `scripts/fetch_sources.py` | Tải, kiểm SHA-256, `--check` | Bước 0, trước mọi lần chạy | orchestrator | Không |
 | `scripts/stack.py` | `up`, `seed`, `down`, `status` | Dựng, gỡ bộ | orchestrator, executor-schemathesis | Không |
 | `scripts/run_tests.py` | Một lần chạy `--draft` / `--official` | Mọi lần chạy | script-gen-schemathesis (nháp), executor-schemathesis (chính thức) | Không |
-| `scripts/check_fuzz.py` | Máy kiểm tĩnh CF-0 → CF-11; kiểm lại thư mục của một lần chạy | `run_tests.py` gọi, CI | script-gen-schemathesis, qa-reviewer | Không |
+| `scripts/check_fuzz.py` | Máy kiểm tĩnh CF-0 → CF-12; kiểm lại thư mục của một lần chạy | `run_tests.py` gọi, CI | script-gen-schemathesis, qa-reviewer | Không |
 | `scripts/check_docs.py` | Máy kiểm tài liệu: LF, không BOM, link, khuôn CSV, mã, `triage.md`, cổng, riêng tư, mật khẩu và token trong hồ sơ, kết luận review, chữ hẹn theo bước, độ dài phần mở đầu (luật 12) | Trước lượt soát, CI | Mọi agent viết tài liệu, qa-reviewer | Không |
 | `scripts/check_target.py` | Máy kiểm đích, chỉ nhận `127.0.0.1` | Trước mọi công cụ khác gửi request | Mọi agent | Không |
 | `scripts/compare_draft.py` | So lần nháp với lần chính thức: cấu hình, chữ ký (cả chữ ký khảo sát), test, NC | CI, trước khi đẩy | Máy, script-gen-schemathesis | Không |
-| `scripts/build_rtm.py` | RTM `qa-runs/<feature>/rtm.md`, cột Bug từ `defects.md` | Sau lần chính thức | orchestrator, bug-reporter | Không |
-| `scripts/diff_versions.py` | Chữ ký hai bản trên operation chung, sinh `diff-versions.md` | Sau lần chính thức | executor-schemathesis | Tên hai bản |
-| `scripts/repro.py` | Lệnh `curl` từ cassette nhắm `127.0.0.1`, gửi lại N ≥ 2 lần, so mã trạng thái | Bước bug | bug-reporter | Không |
+| `scripts/build_rtm.py` | RTM `qa-runs/<feature>/rtm.md`, cột Bug từ `defects.md` (bug gắn vào AC của nó; AC có bug mở không "Đạt") | Sau lần chính thức | orchestrator, bug-reporter | Không |
+| `scripts/diff_versions.py` | Chữ ký hai bản trên operation chung, cả `Stateful tests` và method ngoài đặc tả, sinh `diff-versions.md` | Sau lần chính thức | executor-schemathesis | Tên hai bản |
+| `scripts/repro.py` | Lệnh `curl` từ cassette nhắm `127.0.0.1`, gửi lại N ≥ 2 lần, so mã trạng thái; ca theo cột Id ca của triage hay `--case` | Bước bug | bug-reporter | Không |
 | `scripts/redact.py` | Che JWT trong mọi file văn bản của thư mục báo cáo | `run_tests.py` gọi; trước khi commit báo cáo | Máy, người làm | Không |
 | `scripts/lib/env.py` | Hai bản, cổng, tên project, Docker context, tài khoản, máy kiểm đích | Mọi script, test | Script | Bản, cổng của hệ thống mới |
 | `scripts/lib/gates.py` | Nhãn cổng HITL #0 → #2 (có ngày, gộp, ủy quyền), file chưa commit, HEAD | `run_tests.py`, `check_docs.py` | Script | Không |
 | `scripts/lib/scope.py` | Đọc, kiểm `fuzz/scope.json`, dựng tham số `st run` | `run_tests.py`, `check_fuzz.py` | Script | Không |
-| `scripts/lib/report.py` | Đọc báo cáo JSON, JUnit, cassette, stderr; luật FG; `triage.md`; che token | `run_tests.py`, `check_fuzz.py`, `repro.py` | Script | Không |
+| `scripts/lib/report.py` | Đọc báo cáo JSON, JUnit, cassette, stderr; luật FG; `triage.md`; che token; gỡ thân HTML dài của cassette công bố | `run_tests.py`, `check_fuzz.py`, `repro.py` | Script | Không |
 | `scripts/lib/record.py` | Kết cục, mã thoát, đọc bản ghi pytest, `code_hash` | `run_tests.py`, `build_rtm.py`, `compare_draft.py` | Script | Không |
-| `scripts/lib/nc.py` | Phán quyết đối chứng âm, chuẩn hoá id của ví dụ thu nhỏ | Test NC, `compare_draft.py` | Script | Không |
+| `scripts/lib/nc.py` | Phán quyết đối chứng âm, lấy ví dụ thu nhỏ (cắt khối `Explanation:`), chuẩn hoá id | Test NC, `compare_draft.py` | Script | Không |
 | `scripts/lib/sources.py` | Tải có thử lại (5xx, 429, lỗi mạng), SHA-256 đủ 64 ký tự, ảnh ghim | `fetch_sources.py`, `run_tests.py`, `stack.py` | Script | Không |
-| `scripts/lib/sut.py` | Docker: compose mỗi bản, seed, kiểm container, `GET /docs`, chạy Schemathesis, proxy NC-2 | `stack.py`, `run_tests.py`, test NC | Script | Lệnh seed của hệ thống mới |
+| `scripts/lib/sut.py` | Docker: compose mỗi bản, seed, kiểm container, `GET /docs`, chạy Schemathesis và proxy NC-2 bằng uid của máy (trừ root, Windows) | `stack.py`, `run_tests.py`, test NC | Script | Lệnh seed của hệ thống mới |
 | `scripts/lib/csvutil.py` | Khuôn `test-cases.csv`, `viewpoint.csv`, đọc CSV | `check_docs.py`, `build_rtm.py`, `check_fuzz.py` | Script | Không |
 | `scripts/lib/pytest_record.py` | Plugin pytest: chọn test theo bản, ghi kết quả, settings Hypothesis | `run_tests.py`, test NC | Script | Không |
+| `tools/strip_debug_pages.py` | Gỡ thân HTML dài (trang lỗi debug) khỏi cassette đã công bố; ngoài `CODE_PATHS` | Khi CF-12 báo | orchestrator | Không |
 | `tests/conftest.py` | Profile Hypothesis `official`, `draft`; fixture `base_url` (qua máy kiểm đích), `api` | Test thuộc tính, NC | script-gen-schemathesis | Không |
 | `tests/properties/example/test_pr1_price_range.py` | TC-002 PR-1: lọc theo khoảng giá; test chặn dữ liệu rỗng | Bước 0, CI | script-gen-schemathesis | Gỡ cùng bộ mẫu (tooling mục 6) |
 | `tests/properties/example/test_pr2_sort.py` | TC-001 PR-2: sắp xếp theo giá qua các trang; móc NC-3; test chặn dữ liệu rỗng | Như trên | script-gen-schemathesis | Như trên |
@@ -153,6 +157,7 @@ Giới hạn: CF-3 đọc marker ở decorator, ở `pytestmark` của module v�
 | `tests/unit/test_outcomes.py` | Bảng kết cục, mã thoát, triage (dòng `*`, cột Bản), nhãn cổng các dạng (gồm Cổng ủy quyền) | `python -m pytest` | Máy | Không |
 | `tests/unit/test_checkers.py` | `check_docs` (khuôn, luật 12, triage, token, BOM, feature sai), `check_target`, `check_fuzz` CF-n, test chặn dữ liệu rỗng của thuộc tính, `build_rtm` thiếu cột | `python -m pytest` | Máy | Không |
 | `tests/unit/test_records.py` | `compare_draft` (cả chữ ký khảo sát), `build_rtm` (cột Bug), `diff_versions` | `python -m pytest` | Máy | Không |
+| `tests/unit/test_project_lessons.py` | Ca của bài học đồ án: `repro` một chữ ký nhiều ca, `nc.falsifying`, luật 7 với JSON, `scope.json` rỗng, RTM bug mở, `diff_versions` ngoài operation, cassette công bố, stderr khi thiếu báo cáo, `--user` của container | `python -m pytest` | Máy | Không |
 | `tests/unit/test_tools.py` | `fetch_sources` (thử lại, SHA-256), `redact`, `repro`, đọc JUnit, cờ `run_tests.py`, công bố báo cáo của lần chính thức, che đầu ra của phần pytest, `scope.json` | `python -m pytest` | Máy | Không |
 | `qa-runs/example/intake.md` | Phiếu tiếp nhận mẫu; `Chốt HITL #0` để trống nên lần chính thức bị chặn | Bước 0 | orchestrator | Gỡ cùng bộ mẫu (tooling mục 6) |
 | `qa-runs/example/q-and-a.md` | Câu hỏi oracle mẫu Q1 → Q8; `Chốt HITL #1` để trống | Bước 0 | orchestrator | Như trên |

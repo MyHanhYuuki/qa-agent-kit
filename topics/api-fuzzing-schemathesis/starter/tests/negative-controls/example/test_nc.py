@@ -56,19 +56,8 @@ def child_pytest(test_file, case, version):
 
 
 def falsifying(output):
-    """Shrunk example printed by Hypothesis ("Falsifying example: …" for @given, "Failing test case: <state machine>"
-    for a state machine), as the lines that follow the marker in the failure report of pytest."""
-    lines = output.splitlines()
-    for i, line in enumerate(lines):
-        body = re.sub(r"^E\s{0,3}", "", line)
-        if body.startswith(("Falsifying example", "Failing test case")):
-            out = [body]
-            for nxt in lines[i + 1:]:
-                if not nxt.startswith("E ") and not nxt.startswith("    "):
-                    break
-                out.append(re.sub(r"^E\s{0,3}", "", nxt))
-            return "\n".join(out).strip()
-    return ""
+    """Shrunk example of the child pytest, without the "Explanation:" block of Hypothesis (lib/nc.py falsifying)."""
+    return nc.falsifying(output)
 
 
 @pytest.mark.tc("TC-006")

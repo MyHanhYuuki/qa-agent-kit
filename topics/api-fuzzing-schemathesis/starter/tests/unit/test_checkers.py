@@ -208,12 +208,34 @@ class _Api:
         return R()
 
 
+# Data guards checked here, as (file under tests/, function): the sample guards; a project adds its own (same shape of
+# answer: {"data": [...], "total", "last_page"}) when it adds a property. A file that is gone (sample removed,
+# tooling section 6) is left out, so removing the sample keeps the unit tests green.
+PROPERTY_GUARDS = (("properties/example/test_pr1_price_range.py", "test_pr1_range_has_products"),
+                   ("properties/example/test_pr2_sort.py", "test_pr2_sorted_list_spans_pages"))
+
+
+def guard_targets(tests_dir):
+    from pathlib import Path
+    return [(rel, name) for rel, name in PROPERTY_GUARDS if (Path(tests_dir) / rel).is_file()]
+
+
+def test_guard_targets_leave_out_removed_files(tmp_path):
+    # L9B-03: removing the sample (tooling section 6) made this file fail with FileNotFoundError.
+    assert guard_targets(tmp_path) == []
+    fakes.write(tmp_path, PROPERTY_GUARDS[0][0], "")
+    assert guard_targets(tmp_path) == [PROPERTY_GUARDS[0]]
+
+
 def test_property_guards_fail_on_empty_data():
     import pytest as _pytest
+    from pathlib import Path
+    targets = guard_targets(Path(__file__).resolve().parents[1])
+    if not targets:
+        _pytest.skip("không còn test chặn dữ liệu rỗng nào ở PROPERTY_GUARDS (bộ mẫu đã gỡ): thêm test của feature")
     empty = {"data": [], "total": 0, "last_page": 1}
     full = {"data": [{"price": "5.0"}, {"price": "9.5"}], "total": 30, "last_page": 3}
-    for rel, name in (("properties/example/test_pr1_price_range.py", "test_pr1_range_has_products"),
-                      ("properties/example/test_pr2_sort.py", "test_pr2_sorted_list_spans_pages")):
+    for rel, name in targets:
         guard = getattr(_load(rel), name)
         with _pytest.raises(AssertionError):
             guard(_Api(empty))

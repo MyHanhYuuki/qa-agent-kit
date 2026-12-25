@@ -19,6 +19,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 8. Dòng nào của bảng "Cổng ủy quyền" ở `q-and-a.md` chưa có ngày xác nhận của chủ đồ án thì tiêu chí kết thúc nhóm 1 chưa đạt ([pipeline-principles-core.md](pipeline-principles-core.md) mục 3). (Khuyến nghị; W bài học 18)
 9. Mục 9 "Cải tiến trong tương lai" ghi phần đồ án chưa làm, xếp theo rủi ro; mỗi dòng nêu điều kiện cần có trước khi làm để người đọc biết vì sao chưa làm. Mục 8 dòng "Đợt sau" trỏ các hạng mục của mục 9. (Khuyến nghị; S bài học 23)
 10. Mục 10 "Ứng viên bug ngoài phạm vi" ghi hành vi lệch mong đợi đã quan sát nhưng nằm ngoài phạm vi của đợt (vd lỗi hiển thị trong đợt kiểm thử hợp đồng): quan sát, vì sao ngoài phạm vi, đợt hay topic nên nhận. Không ghi các quan sát này ở mục 9: mục 9 là việc chưa làm, mục 10 là lỗi có thể có. Không có ứng viên thì ghi "Không có". (Khuyến nghị; C bài học 13)
+11. Phần mở đầu (câu mở đầu và năm nhãn) giữ trong khoảng 80 từ, tối đa 85 ([doc-standard-core.md](doc-standard-core.md) mục 1): nhãn chỉ ghi con số và tên; tên người soát ghi bằng vai, số bug theo từng severity, priority và danh sách file nguồn để ở mục 3, mục 4 và "Notes". Topic có máy kiểm độ dài phần mở đầu (luật 12 của `check_docs`) đo cả báo cáo này. (Khuyến nghị; F bài học 11)
 
 ## Khung
 
@@ -31,7 +32,7 @@ Khung trống của báo cáo hoàn tất kiểm thử (test completion report) 
 - **Scope (Phạm vi)**: <hệ thống, số feature>
 - **Results (Kết quả)**: <n TC · Passed a · known-bug fail b · c unexpected / d flaky>
 - **Defects (Bug)**: <n reports, trạng thái (Critical · High · Medium · Low; P1 · P2 · P3)>
-- **Source (Nguồn số liệu)**: <RTM, defects, test-cases, lần chạy chính thức; commit SHA của lần chạy làm căn cứ>
+- **Source (Nguồn số liệu)**: <tên lần chạy chính thức, commit SHA; RTM, defects, test-cases kể ở mục Notes>
 
 ## Tóm tắt và khuyến nghị (Summary and recommendation)
 <đặt lên đầu: kết luận phát hành / không phát hành; bug chưa sửa quan trọng nhất; rủi ro còn lại; phần chưa kiểm>

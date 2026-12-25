@@ -19,6 +19,7 @@ import scope as scope_mod
 OPERATION = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|QUERY|HEAD|OPTIONS|TRACE) (/[^\s'\",\]]*)")
 JWT = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")
 REDACTED = "[REDACTED-JWT]"
+STDERR_LINES = 3
 STATEFUL = "Stateful tests"
 REFRESH_S = 240  # refresh_interval of fuzz/hooks.py (FG-04)
 INVALID_ENV_WARNINGS = ("not_served", "base_url_mismatch", "unmatched_filter")
@@ -72,13 +73,27 @@ def redact_text(text):
 
 
 # ---------- reading a run folder ----------
+def stderr_head(folder, n=STDERR_LINES):
+    """"; stderr của st: <first lines>" of stderr.txt (tokens redacted), or "": st wrote no report, and the log of a CI
+    job shows the message but not the file (a container that cannot write its report folder answers PermissionError)."""
+    f = Path(folder) / "stderr.txt"
+    text = f.read_text(encoding="utf-8", errors="replace") if f.is_file() else ""
+    lines = [x.strip() for x in redact_text(text)[0].splitlines() if x.strip()]
+    if not lines:
+        return ""
+    hint = [x for x in lines if re.search(r"Error|denied|No such file|cannot|failed", x, re.I)]
+    head = list(dict.fromkeys(lines[:n] + hint[:n]))
+    return "; stderr của st: " + " | ".join(x[:200] for x in head)
+
+
+
 def load_run_dir(folder):
     """{"report", "junit", "stderr", "meta"} of a run folder; exactly one json report (FG-17)."""
     d = Path(folder)
     found = sorted(d.glob("json-*.json")) + ([d / "report.json"] if (d / "report.json").is_file() else [])
     if len(found) != 1:
         raise ReportError(f"{d.as_posix()}: cần đúng một báo cáo JSON (json-*.json hay report.json), có {len(found)}: "
-                          "thư mục báo cáo phải mới và rỗng cho mỗi lần chạy")
+                          "thư mục báo cáo phải mới và rỗng cho mỗi lần chạy" + (stderr_head(d) if not found else ""))
     try:
         rep = json.loads(found[0].read_text(encoding="utf-8"))
     except ValueError as e:
@@ -327,6 +342,28 @@ def vcr_failures(text, keep_ids=None):
     keep = [b for b in blocks if re.search(r"(?m)^  status: 'FAILURE'", b)
             and (keep_ids is None or re.match(r"- id: '([^']*)'", b) and re.match(r"- id: '([^']*)'", b).group(1) in keep_ids)]
     return head + sep + "".join(keep)
+
+
+HTML_BODY = re.compile(r'^(\s+string: )"(?:<!DOCTYPE html|<html)', re.I)
+HTML_KEEP = 1000  # characters: a short HTML answer (an nginx error page) stays; a debug page of the API is 0.9 MB
+
+
+def html_bodies(text, limit=HTML_KEEP):
+    """Lines of a cassette holding an HTML response body longer than limit: the debug error page of the system under
+    test (Laravel in debug mode) embeds its source code and file paths; Toolshop is "all rights reserved" (FZ-03)."""
+    return [i for i, line in enumerate((text or "").split("\n"), 1) if len(line) > limit and HTML_BODY.match(line)]
+
+
+def strip_html_bodies(text, limit=HTML_KEEP):
+    """(text, n): every HTML body of html_bodies() replaced by a one-line note with its size; request, status code and
+    headers stay, so repro.py (status only) still works. Used when an official run publishes its cassette."""
+    lines = (text or "").split("\n")
+    hits = html_bodies(text, limit)
+    for i in hits:
+        m = HTML_BODY.match(lines[i - 1])
+        size = len(lines[i - 1]) - len(m.group(1)) - 2
+        lines[i - 1] = f'{m.group(1)}"[trang HTML của hệ thống được test đã gỡ: {size} ký tự (mã nguồn, đường dẫn tệp)]"'
+    return "\n".join(lines), len(hits)
 
 
 # ---------- triage ----------

@@ -3,7 +3,8 @@
 NC-1 and NC-2 run Schemathesis twice with the same seed on a freshly seeded database: the control on the real target,
 the break on the broken one (spec copy, mutation proxy). The control passes only when the signatures added by the
 break are EXACTLY the expected set and none disappeared: a wider proxy regex, a green break or a different run all
-fail. NC-3 and NC-4 pass only when the child pytest failed with the shrunk example printed."""
+fail. NC-3 and NC-4 pass only when the child pytest failed with the shrunk example printed; falsifying() takes that
+example out of the output of the child pytest for the run record."""
 import re
 
 ULID = re.compile(r"\b[0-9a-hjkmnp-tv-zA-HJKMNP-TV-Z]{26}\b")
@@ -22,6 +23,27 @@ def nc_verdict(control, broken, expected):
     if added != expected:
         return False, f"lần phá đỏ {sorted(added)}, mong đợi đúng {sorted(expected)} (đỏ sai chỗ hay rộng hơn)"
     return True, f"đỏ đúng chỗ: {sorted(added)}"
+
+
+def falsifying(output):
+    """Shrunk example printed by Hypothesis ("Falsifying example: …" for @given, "Failing test case: <state machine>"
+    for a state machine), as the lines that follow the marker in the failure report of pytest. The "Explanation:" block
+    Hypothesis may print after it is cut: it names the absolute path of the test file on the machine, which must not
+    reach the run record (committed, published)."""
+    lines = (output or "").splitlines()
+    for i, line in enumerate(lines):
+        body = re.sub(r"^E\s{0,3}", "", line)
+        if body.startswith(("Falsifying example", "Failing test case")):
+            out = [body]
+            for nxt in lines[i + 1:]:
+                if not nxt.startswith("E ") and not nxt.startswith("    "):
+                    break
+                nxt = re.sub(r"^E\s{0,3}", "", nxt)
+                if nxt.startswith("Explanation:"):
+                    break
+                out.append(nxt)
+            return "\n".join(out).strip()
+    return ""
 
 
 def shrunk(output, needles):

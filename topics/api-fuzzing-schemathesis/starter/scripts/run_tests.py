@@ -182,8 +182,8 @@ def run_fuzz(root, feature, version, run, run_dir, mode, triage_rows):
 
 
 def stage_reports(st_dir, stage, rid):
-    """Official run: report.json, junit.xml, the cassette cut to the failed cases and RUN_ID, redacted, built in stage
-    (under test-results/) first. Returns the problems; schemathesis-report/ is replaced only when there are none."""
+    """Official run: report.json, junit.xml, the cassette cut to the failed cases (HTML debug pages of the system under
+    test stripped, FZ-03) and RUN_ID, redacted, built in stage (under test-results/) first. Returns the problems; schemathesis-report/ is replaced only when there are none."""
     try:
         loaded = report.load_run_dir(st_dir)
     except report.ReportError as e:
@@ -201,8 +201,8 @@ def stage_reports(st_dir, stage, rid):
     vcr = sorted(st_dir.glob("vcr-*.yaml"))
     if vcr:
         ids = {i for v in report.case_ids(loaded["junit"]).values() for i in v}
-        (stage / "vcr-failures.yaml").write_text(report.vcr_failures(vcr[0].read_text(encoding="utf-8"), keep_ids=ids),
-                                                 encoding="utf-8", newline="\n")
+        cut = report.vcr_failures(vcr[0].read_text(encoding="utf-8"), keep_ids=ids)
+        (stage / "vcr-failures.yaml").write_text(report.strip_html_bodies(cut)[0], encoding="utf-8", newline="\n")
     (stage / "RUN_ID").write_text(f"{rid}\n", encoding="utf-8", newline="\n")
     _, left = redact_dir(stage)
     return [f"còn {left} token trong báo cáo sẽ công bố sau khi che (redact.py)"] if left else []

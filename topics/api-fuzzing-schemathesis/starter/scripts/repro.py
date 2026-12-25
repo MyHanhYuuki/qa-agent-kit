@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Reproduces one Schemathesis case: python scripts/repro.py <feature> <BUG-nn | case id> [--times=N]   (N >= 2, default 2)
+"""Reproduces one Schemathesis case: python scripts/repro.py <feature> <BUG-nn | case id> [--times=N] [--case=<id>]
+(N >= 2, default 2)
 
 `st replay` reads a crash file kept inside the container, lost with `docker run --rm`; this script reads the cassette
 instead: schemathesis-report/<feature>/<version>/vcr-failures.yaml (official run, redacted) or the cassette of the
 newest draft under test-results/fuzz-draft/<feature>/. Case ids are random per run: a BUG-nn is looked up in triage.md
 (row whose Liên kết names it gives the signature and Bản), then in the JUnit report of each run for that run's case id;
-a case id is looked up directly in the cassettes of both versions.
+a case id is looked up directly in the cassettes of both versions. One signature can hold several kinds of failure
+(cases_of): the case ids written in the column Id ca of the triage row come first, --case=<id> picks one, and the
+output lists the other cases of the signature.
 It prints a curl command aimed at 127.0.0.1 (the host of the cassette is http://web, inside the compose network) with
 the token as $TS_TOKEN, then sends the request N times through the target guard and compares the status code with the
 recorded one. The token comes from TS_TOKEN, or a login with TS_EMAIL / TS_PASSWORD when the case was authenticated;
@@ -77,28 +80,41 @@ def runs_of(root, feature, version):
     return [(j.read_text(encoding="utf-8") if j.is_file() else None, v) for j, v in out]
 
 
-def locate(root, feature, key):
-    """(version, case) for a BUG-nn or a case id. Case ids are random per run, so a BUG-nn goes through its signature:
-    the triage row that links it gives (code, operation), and the JUnit report of each run gives that run's case id."""
+def cases_of(root, feature, key):
+    """(version, [case, ...]) for a BUG-nn or a case id, from the first run that holds a case of it. Case ids are random
+    per run, so a BUG-nn goes through its signature: the triage row that links it gives (code, operation), and the
+    JUnit report of each run gives that run's case ids. One signature can hold several kinds of failure (a 409 of a
+    spec drift and a 201 of a bug under ST108 POST /brands): the ids written in the column Id ca of the row come first,
+    in their order, then the other cases of the signature in the order of the JUnit report."""
     versions = list(env.VERSIONS)
-    sig = None
+    sig, named = None, []
     if re.fullmatch(r"BUG-\d{2,3}", key):
         rows, _ = report.parse_triage(Path(root) / "qa-runs" / feature / "triage.md")
         row = next((r for r in rows if re.search(rf"\b{key}\b", r["link"])), None)
         if row is None:
-            return None, None
+            return None, []
         sig = (row["code"], row["op"])
+        named = re.findall(r"[A-Za-z0-9_-]+", row["case"])
         if "sprint5" in row["version"] and "with-bugs" not in row["version"]:
             versions = ["sprint5"]
     for v in versions:
         for junit, vcr in runs_of(root, feature, v):
             ids = report.case_ids(junit).get(sig, []) if sig else [key]
+            ids = [i for i in named if i in ids] + [i for i in dict.fromkeys(ids) if i not in named]
             text = vcr.read_text(encoding="utf-8")
-            for cid in ids:
-                case = find_case(text, cid)
-                if case:
-                    return v, case
-    return None, None
+            found = [c for c in (find_case(text, cid) for cid in ids) if c]
+            if found:
+                return v, found
+    return None, []
+
+
+def locate(root, feature, key, prefer=None):
+    """(version, case) for a BUG-nn or a case id: the case given by prefer (option --case) when the signature holds it,
+    else the first case of cases_of()."""
+    version, found = cases_of(root, feature, key)
+    if not found:
+        return None, None
+    return version, next((c for c in found if c["id"] == prefer), found[0])
 
 
 def token(case):
@@ -115,21 +131,28 @@ def main(argv=None, root=ROOT):
     argv = sys.argv[1:] if argv is None else argv
     pos = [a for a in argv if not a.startswith("--")]
     flags = [a for a in argv if a.startswith("--")]
-    times = 2
+    times, prefer = 2, None
     try:
         for f in flags:
-            if not f.startswith("--times="):
+            if f.startswith("--times="):
+                times = int(f.split("=", 1)[1])
+            elif f.startswith("--case=") and f.split("=", 1)[1]:
+                prefer = f.split("=", 1)[1]
+            else:
                 raise ValueError(f)
-            times = int(f.split("=", 1)[1])
     except ValueError:
         times = 0
     if len(pos) != 2 or times < 2 or not (Path(root) / "qa-runs" / pos[0]).is_dir():
-        print("Dùng: python scripts/repro.py <feature> <BUG-nn | id ca> [--times=N]")
+        print("Dùng: python scripts/repro.py <feature> <BUG-nn | id ca> [--times=N] [--case=<id ca>]")
         return 2
     feature, key = pos
-    version, case = locate(root, feature, key)
+    version, found = cases_of(root, feature, key)
+    case = next((c for c in found if c["id"] == prefer), found[0] if found else None)
     if case is None:
         print(f"Không thấy {key} trong triage.md / cassette của {feature}")
+        return 2
+    if prefer and case["id"] != prefer:
+        print(f"Chữ ký của {key} không có ca {prefer} ở lần chạy đọc được; các ca: {', '.join(c['id'] for c in found)}")
         return 2
     origin = env.origin(version)
     try:
@@ -148,6 +171,10 @@ def main(argv=None, root=ROOT):
             return 2
     lines = [f"# {key}: ca {case['id']} ({version}), {case['method']} → HTTP {case['status']} lúc ghi",
              curl(case, origin)]
+    others = [f"{c['id']} (HTTP {c['status']})" for c in found if c is not case]
+    if others:
+        lines.append(f"# chữ ký còn ca khác: {', '.join(others)}; chọn ca bằng --case=<id ca> hay ghi id ca của bug "
+                     "đứng đầu cột Id ca của triage.md")
     ok = 0
     for i in range(1, times + 1):
         headers = dict(case["headers"]) | ({"Authorization": f"Bearer {tok}"} if tok else {})

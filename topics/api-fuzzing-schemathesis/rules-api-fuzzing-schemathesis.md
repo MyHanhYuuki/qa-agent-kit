@@ -14,7 +14,7 @@ Quy tắc riêng của fuzz API theo đặc tả bằng Schemathesis và thuộc
 - Mã nguồn P, L, O, K ở [sources-core.md](sources-core.md) mục 1; trang chính thức của nguồn O (tài liệu Schemathesis, Hypothesis, uv, repo Toolshop) và ngày đọc ở [sources-core.md](sources-core.md) mục 2.17. "K lần thăm dò" là lần thử môi trường của topic ngày 2026-12-24.
 - Topic chưa có đồ án thật (topic viết trước đồ án theo vòng đời kit, quyết định chủ kit 17, 47): phần lấy từ quyết định 47 và C-47 là Bắt buộc; phần từ nguồn O và lần thăm dò là Khuyến nghị tới khi đồ án dùng thật.
 - Không lặp quy tắc core: chỗ đã có (C-02 test phải fail được, C-04 đối chiếu số test, C-09 oracle từ yêu cầu, C-47 đích được phép, C-48 không nới oracle, C-49 kết quả không tất định) thì khối ở đây trỏ mã và chỉ thêm phần riêng của fuzz.
-- Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9; tiền tố `FZ` (fuzzing) dài 2 chữ; luật của máy kiểm `check_fuzz.py` mang mã `CF-n` (như `CC-n` của topic `api-contract-pact`), CF-0 → CF-11, bảng CF → quy tắc ở [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 4; `FG-nn` là mã của cách báo đạt sai ([pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 6.4), không phải quy tắc.
+- Mã theo luật số ở [doc-standard-core.md](doc-standard-core.md) mục 9; tiền tố `FZ` (fuzzing) dài 2 chữ; luật của máy kiểm `check_fuzz.py` mang mã `CF-n` (như `CC-n` của topic `api-contract-pact`), CF-0 → CF-12, bảng CF → quy tắc ở [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 4; `FG-nn` là mã của cách báo đạt sai ([pipeline-api-fuzzing-schemathesis.md](pipeline-api-fuzzing-schemathesis.md) mục 6.4), không phải quy tắc.
 - Lệnh, tên file của code mẫu theo [tooling-api-fuzzing-schemathesis.md](tooling-api-fuzzing-schemathesis.md) mục 2, 4, 5; kết cục và mã thoát ở pipeline mục 6.1.
 
 ## 2. Đích, môi trường và nguồn
@@ -46,8 +46,9 @@ Quy tắc riêng của fuzz API theo đặc tả bằng Schemathesis và thuộc
   - `stack.py up` so SHA-256 của `GET /docs` của bản đang chạy với giá trị đã ghim; khác là `invalid-env` (đặc tả không mô tả bản đang chạy).
   - File tải về không commit; NC cần sửa đặc tả thì sửa bản sao tạm.
   - Hệ thống mẫu Toolshop theo giấy phép "All rights reserved" (chỉ xem, sao, chạy với mục đích riêng, nội bộ, phi thương mại; cấm host, phân phối bản công khai): đồ án chỉ chạy cục bộ, không chép mã hay cấu hình của hệ thống, chỉ công bố test và kết quả.
+  - Kết quả công bố không chứa mã của hệ thống được test: trang lỗi debug (thân HTML của phản hồi 5xx) nhúng mã nguồn và đường dẫn tệp, nên cassette công bố bỏ thân HTML dài, chỉ giữ request, mã trạng thái, header (F bài học 12; LFZ-19).
 - **Vì sao**: đặc tả là đầu vào của mọi ca Schemathesis; dùng đặc tả của bản khác thì mọi operation chỉ nhận 4xx mà vẫn "chạy" (FG-07).
-- **Kiểm bằng**: máy: `fetch_sources.py` (ca kiểm âm ở bước 0), `stack.py up`, `check_fuzz.py` (NC không ghi vào `sut/downloads/`); qa-reviewer CK-FZ-19.
+- **Kiểm bằng**: máy: `fetch_sources.py` (ca kiểm âm ở bước 0), `stack.py up`, `check_fuzz.py` (NC không ghi vào `sut/downloads/`; CF-12 cassette không có thân HTML dài), `run_tests.py` (gỡ thân HTML dài khi công bố); qa-reviewer CK-FZ-19, CK-FZ-21.
 - **Hiệu lực**: Khuyến nghị (chưa có quy tắc core hay quyết định chủ kit Bắt buộc về giấy phép, không đóng gói tài liệu của bên thứ ba; đề xuất nâng mức chờ chủ kit ở BL-91)
 - **Nguồn**: O văn bản `LICENSE` của repo Toolshop (đọc 2026-12-25); K lần thăm dò 2026-12-24; cách làm như nguồn ghim của topic `api-contract-pact` và DB-13 của topic `database-sql`
 

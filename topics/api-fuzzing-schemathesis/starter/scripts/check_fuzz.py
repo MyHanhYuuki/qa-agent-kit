@@ -9,7 +9,9 @@ Exit 0 no error; 1 an error (static) or a bucket not empty (run folder); 2 wrong
 Static rules (❌ error, ⚠️ warning); the topic rule each one enforces is listed in the README of the starter:
   CF-0  every test file of tests/properties/<feature>/ and tests/negative-controls/<feature>/ belongs to a feature
         folder qa-runs/<feature>/
-  CF-1  fuzz/scope.json valid (lib/scope.py validate: one filter kind, operations, four phases, checks all, no baseline)
+  CF-1  fuzz/scope.json valid (lib/scope.py validate: one filter kind, operations, four phases, checks all, no baseline);
+        "features": {} is valid while qa-runs/ has no feature folder (sample removed, first feature not added yet), and
+        every folder qa-runs/<feature>/ has its entry features.<feature>
   CF-2  no --baseline in tests/ (unit tests excepted), fuzz/, .github/ (FG-12)
   CF-3  every test of tests/properties/ and tests/negative-controls/ carries @pytest.mark.tc and @pytest.mark.version;
         no settings(derandomize=…, database=…) and no profile registered or loaded outside tests/conftest.py
@@ -21,7 +23,9 @@ Static rules (❌ error, ⚠️ warning); the topic rule each one enforces is li
   CF-8  fuzz/hooks.py declares @schemathesis.auth(refresh_interval=N) with N ≤ 240 (sprint5 token lives 300 s, FG-04)
   CF-9  no token (JWT) in schemathesis-report/ or qa-runs/*/run-results/ (FG-15)
   CF-10 (warning) pytest.mark.skip / skipif in a property or negative test: a skipped test makes the run incomplete
-  CF-11 every TC id of fuzz/scope.json (runs, properties, negative) exists in qa-runs/<feature>/test-cases.csv"""
+  CF-11 every TC id of fuzz/scope.json (runs, properties, negative) exists in qa-runs/<feature>/test-cases.csv
+  CF-12 no HTML body over 1 000 characters in the cassettes of schemathesis-report/: the debug error page of the system
+        under test holds its source code (FZ-03; run_tests.py strips it when an official run publishes)"""
 import ast
 import json
 import re
@@ -136,10 +140,19 @@ def static(root=ROOT):
     committed = [p for p in sorted((root / "schemathesis-report").rglob("*")) if p.is_file()] if (root / "schemathesis-report").is_dir() else []
     committed += [p for p in sorted((root / "qa-runs").glob("*/run-results/*")) if p.is_file()] if (root / "qa-runs").is_dir() else []
     for p in committed:
-        n = report.count_jwts(p.read_text(encoding="utf-8", errors="replace"))
+        text = p.read_text(encoding="utf-8", errors="replace")
+        n = report.count_jwts(text)
         if n:
             errors.append(f"CF-9 {_rel(root, p)}: {n} token JWT (python scripts/redact.py <thư mục>; FG-15)")
+        pages = report.html_bodies(text) if p.suffix in (".yaml", ".yml") else []
+        if pages:
+            errors.append(f"CF-12 {_rel(root, p)}: {len(pages)} thân HTML dài (trang lỗi debug có mã của hệ thống được test, "
+                          f"dòng {pages[0]}): python tools/strip_debug_pages.py (FZ-03)")
     if isinstance(data, dict) and isinstance(data.get("features"), dict):
+        qa = root / "qa-runs"
+        for name in sorted(d.name for d in qa.iterdir() if d.is_dir()) if qa.is_dir() else []:
+            if name not in data["features"]:
+                errors.append(f"CF-1 fuzz/scope.json: thiếu features.{name} cho thư mục qa-runs/{name}/")
         for name, f in data["features"].items():
             if not isinstance(f, dict) or not (root / "qa-runs" / name).is_dir():
                 continue

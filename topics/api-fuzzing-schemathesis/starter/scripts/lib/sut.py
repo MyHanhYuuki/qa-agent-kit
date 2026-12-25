@@ -181,9 +181,22 @@ def _inside(path, root):
     return "/work/" + rel.as_posix()
 
 
+def user_args():
+    """["--user", "<uid>:<gid>"] of this host, or [] where the OS has no uid (Windows) or the caller is root. The
+    pinned Schemathesis image runs as its own non-root user: on a Linux host it cannot write the report folder
+    run_tests.py made, and the host cannot redact the files it made. Running it with the uid of the host fixes both for
+    a user without sudo (the image runs with an arbitrary uid; not yet proven on a CI runner). As root (the CI recipe of
+    .github/workflows/checks.yml, proven on the runner) the image keeps its own user. Docker Desktop on Windows: bind
+    mounts are permissive."""
+    if not hasattr(os, "getuid") or os.getuid() == 0:
+        return []
+    return ["--user", f"{os.getuid()}:{os.getgid()}"]
+
+
 def run_schemathesis(version, spec_file, out_dir, args, *, url=env.INNER_URL, root=env.ROOT, timeout=1800):
     """`st run` from the pinned image in the compose network of the version; out_dir must be new and empty (FG-17).
-    TS_EMAIL / TS_PASSWORD reach the auth hook by name (-e NAME), never on the command line.
+    TS_EMAIL / TS_PASSWORD reach the auth hook by name (-e NAME), never on the command line; the container runs with the
+    uid of the host (user_args).
     Returns (exit code, seconds); stdout.txt and stderr.txt are written into out_dir."""
     out = Path(out_dir)
     if out.exists() and any(out.iterdir()):
@@ -191,7 +204,7 @@ def run_schemathesis(version, spec_file, out_dir, args, *, url=env.INNER_URL, ro
     out.mkdir(parents=True, exist_ok=True)
     if not _inside(out, root).startswith("/work/test-results/"):
         raise SutError(f"{out.as_posix()}: thư mục báo cáo phải nằm dưới test-results/")
-    cmd = env.docker("run", "--rm", "--network", network(version),
+    cmd = env.docker("run", "--rm", *user_args(), "--network", network(version),
                      "-e", f"TS_BASE={url}", "-e", env.EMAIL, "-e", env.PASSWORD,
                      "-e", "SCHEMATHESIS_HOOKS=hooks", "-e", "PYTHONPATH=/work/fuzz", *_work_mounts(root),
                      sources.image("schemathesis", root), "run", _inside(spec_file, root), "--url", url, *args,
@@ -206,13 +219,14 @@ def run_schemathesis(version, spec_file, out_dir, args, *, url=env.INNER_URL, ro
 
 def start_proxy(version, script, environment, root=env.ROOT):
     """NC-2 mutation proxy: the Schemathesis image runs the script in the compose network, alias nc2proxy, no host
-    port. Returns the container name; stop_proxy() removes it (also called by stack.py down)."""
+    port; same uid as run_schemathesis (user_args), test-results/ is mounted writable. Returns the container name;
+    stop_proxy() removes it (also called by stack.py down)."""
     name = f"{env.project(version)}-{PROXY_PREFIX}"
     _run(env.docker("rm", "-f", name), timeout=60)
     e = []
     for k, v in environment.items():
         e += ["-e", f"{k}={v}"]
-    r = _run(env.docker("run", "-d", "--name", name, "--network", network(version), "--network-alias", PROXY_PREFIX,
+    r = _run(env.docker("run", "-d", *user_args(), "--name", name, "--network", network(version), "--network-alias", PROXY_PREFIX,
                         *e, *_work_mounts(root), "--entrypoint", "python",
                         sources.image("schemathesis", root), _inside(script, root)), timeout=120)
     if r.returncode != 0:

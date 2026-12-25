@@ -3,7 +3,7 @@
 Tài liệu và code mẫu của topic fuzz API theo đặc tả OpenAPI bằng Schemathesis, kèm thuộc tính nghiệp vụ bằng Hypothesis, trên hệ thống cục bộ.
 
 - **Pipeline**: `[0a]`, `[0]` → `[9]`; HITL #0 → #3, commit / push
-- **Mã**: `FZ-01` → `FZ-18`, `LFZ-01` → `LFZ-12`, `CK-FZ`
+- **Mã**: `FZ-01` → `FZ-18`, `LFZ-01` → `LFZ-20`, `CK-FZ`
 - **Nhóm**: API nâng cao (quyết định chủ kit 46)
 - **Topic nền**: không có (quyết định chủ kit 47)
 - **Đích khi copy**: `docs/qa-kit/`; `starter/` vào gốc
@@ -188,7 +188,7 @@ flowchart LR
 |---|---|---|---|---|
 | `pipeline-api-fuzzing-schemathesis.md` | Bước, bảng vai (agent phải copy), 3 sơ đồ (luồng chính, thứ tự lần chính thức, hai bản), câu hỏi requirement, thuộc tính PR-n, NC-1 → NC-4, bảng cổng, kết cục, triage, 17 cách báo đạt sai FG-01 → FG-17, bảng chạy tiếp, định nghĩa xong, CI | Mở đồ án; mỗi feature | Orchestrator, mọi agent, người duyệt | Người giữ kit |
 | `rules-api-fuzzing-schemathesis.md` | Quy tắc `FZ-01` → `FZ-18` | Mọi bước | Mọi agent, qa-reviewer | Người giữ kit |
-| `lessons-learned-api-fuzzing-schemathesis.md` | Bài học `LFZ-01` → `LFZ-12` (lần thăm dò) và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết test | qa-reviewer, test-design, script-gen-schemathesis, executor-schemathesis | Người giữ kit, sau mỗi đồ án |
+| `lessons-learned-api-fuzzing-schemathesis.md` | Bài học `LFZ-01` → `LFZ-12` (lần thăm dò), `LFZ-13` → `LFZ-20` (đồ án đầu tiên, nguồn F) và bài học đã có mã áp cho topic | Trước mỗi lượt soát, trước khi viết test | qa-reviewer, test-design, script-gen-schemathesis, executor-schemathesis | Người giữ kit, sau mỗi đồ án |
 | `checklist-api-fuzzing-schemathesis.md` | Họ checklist `CK-FZ-01` → `CK-FZ-21` của qa-reviewer | Mỗi lượt soát | qa-reviewer | Người giữ kit |
 | `setup-env-api-fuzzing-schemathesis.md` | Phiếu môi trường: hệ thống mẫu, đích, đặc tả ghim, phạm vi từng bản, tài khoản, cấu hình, người quyết | Trước bước 0 | AI mở đồ án | Chủ đồ án điền ở bản copy |
 | `tooling-api-fuzzing-schemathesis.md` | Công nghệ ghim bản, cây thư mục, dựng môi trường, lệnh và hợp đồng script, luật `CF-n`, khuôn `scope.json` và CSV, việc cần chỉnh, bảng công cụ của agent, nâng phiên bản | Bước 0; khi chạy, khi phân tích | Mọi agent, người dựng dự án | Người giữ kit |
