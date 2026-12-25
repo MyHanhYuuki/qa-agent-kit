@@ -2,7 +2,7 @@
 
 Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, định nghĩa agent, pipeline và bài học rút từ đồ án thật, để đồ án mới chỉ cần cung cấp môi trường test.
 
-- **Phiên bản**: v0.2.0, v0.3 đang làm
+- **Phiên bản**: v0.3.0
 - **Topic**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`, `api-contract-pact`, `api-fuzzing-schemathesis`
 - **Agent**: 18, cùng lệnh điều phối `/qa-orchestrator` theo topic
 - **Nguồn**: đồ án mẫu Playwright đã hoàn tất: 5 feature, 231 test case, 57 bug
@@ -11,7 +11,7 @@ Bộ kiến thức cho đội AI agent làm kiểm thử: quy tắc, chuẩn, đ
 ## Summary (English)
 
 - **What it is**: a knowledge kit for a team of AI testing agents: rules, standards, agent definitions, pipelines and lessons learned from real projects, so that a new test project only needs to provide the test environment
-- **Topics (v0.2.0)**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`; v0.3 in progress (advanced API: contract testing and fuzzing): `api-contract-pact`, `api-fuzzing-schemathesis`; `mobile-appium` left for the future
+- **Topics (v0.3.0)**: `web-api-playwright`, `security-web-api`, `performance-k6`, `database-sql`, and advanced API testing: `api-contract-pact` (consumer-driven contracts) and `api-fuzzing-schemathesis` (OpenAPI fuzzing and property-based tests); each topic has been run for real in a public project; `mobile-appium` left for the future
 - **Agents**: 18, with the `/qa-orchestrator` command per topic; used with Claude Code
 - **Life cycle**: template first → real project → lessons learned, template fixed; **Mandatory** rules cover only what a real project has used, practices from external sources carry the **Recommended** label until a project uses them
 - **How to use**: section [Mở một đồ án mới](#mở-một-đồ-án-mới) (in Vietnamese): intake, copy with `node tools/kickoff-copy.mjs`, approve the test plan, run `/qa-orchestrator <feature>` per feature
@@ -87,8 +87,8 @@ flowchart LR
 | Nhóm | Topic | Đối tượng, công cụ | Trạng thái |
 |---|---|---|---|
 | Web và API | `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
-| API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ (kỹ thuật kiểm thử tích hợp), Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | Có ở v0.3 (đang làm) |
-| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động), Schemathesis + Hypothesis | Có ở v0.3 (đang làm; quyết định chủ kit 46, 47) |
+| API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ (kỹ thuật kiểm thử tích hợp), Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | Có ở v0.3.0 |
+| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động), Schemathesis + Hypothesis | Có ở v0.3.0 (quyết định chủ kit 46, 47) |
 | Bảo mật | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
 | Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
 | Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |

@@ -29,8 +29,8 @@ Mỗi thư mục con là một topic: tài liệu và code mẫu riêng của m�
 | Nhóm | Topic | Đối tượng, công cụ | Phiên bản dự kiến |
 |---|---|---|---|
 | Web và API | `web-api-playwright` | Web và REST API, Playwright + TypeScript | v0.1 (có sẵn) |
-| API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ, Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | v0.3 (đang làm) |
-| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính, Schemathesis + Hypothesis | v0.3 (đang làm) |
+| API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ, Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | v0.3.0 |
+| API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính, Schemathesis + Hypothesis | v0.3.0 |
 | Bảo mật | `security-web-api` | Bảo mật web và API (OWASP), Playwright + ZAP | v0.2 (có sẵn) |
 | Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 | v0.2 (có sẵn) |
 | Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg | v0.2 (có sẵn) |

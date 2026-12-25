@@ -2,12 +2,12 @@
 
 Mỗi phiên bản ghi phần thêm, sửa, bỏ theo mã, số liệu đếm bằng script, nguồn bài học và mã đề xuất đã nhận.
 
-- **Phiên bản hiện tại**: v0.1.0
+- **Phiên bản hiện tại**: v0.3.0
 - **Cách đánh số**: số vá (v0.1.1): câu chữ, bài học, Khuyến nghị; số phụ (v0.2): topic, agent, hợp đồng pipeline; v1.0: mở được đồ án trên hệ thống thứ hai
 - **Số liệu**: đếm bằng `node tools/check-kit.mjs --stats` (K8 so bảng)
 - **Việc để sau**: [BACKLOG.md](BACKLOG.md)
 
-## v0.3.0 (đang làm)
+## v0.3.0 (2026-12-25)
 
 Đợt v0.3: nhóm API nâng cao, contract testing và fuzzing (quyết định chủ kit 45, 46). Topic `api-contract-pact` trước (cụm 9a, 9a-L), `api-fuzzing-schemathesis` sau (cụm 9b, 9b-L, quyết định chủ kit 47). Bảng số liệu của cụm 9a là bảng của cả đợt, cập nhật ở mỗi cụm.
 
