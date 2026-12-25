@@ -89,9 +89,9 @@ flowchart LR
 | Web và API | `web-api-playwright` | Web (màn hình, luồng người dùng) và REST API, Playwright + TypeScript | Có ở v0.1 |
 | API nâng cao | `api-contract-pact` | Kiểm thử hợp đồng giữa dịch vụ (kỹ thuật kiểm thử tích hợp), Pact JS + Pact Broker; chịu lỗi bằng Toxiproxy | Có ở v0.3.0 |
 | API nâng cao | `api-fuzzing-schemathesis` | Fuzz API theo đặc tả, kiểm thử dựa trên thuộc tính (sinh dữ liệu test tự động), Schemathesis + Hypothesis | Có ở v0.3.0 (quyết định chủ kit 46, 47) |
-| Bảo mật | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2 (đang làm) |
-| Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2 (đang làm) |
-| Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2 (đang làm) |
+| Bảo mật | `security-web-api` | Bảo mật web và API, Playwright + ZAP (Docker) | Có ở v0.2.0 |
+| Hiệu năng | `performance-k6` | Hiệu năng phía máy chủ qua HTTP, k6 (Docker) | Có ở v0.2.0 |
+| Cơ sở dữ liệu | `database-sql` | Cơ sở dữ liệu quan hệ, SQL, pytest + psycopg (PostgreSQL trong Docker) | Có ở v0.2.0 |
 | Di động | `mobile-appium` | Ứng dụng di động, Appium | Tương lai (dời khỏi v0.2, quyết định chủ kit 43) |
 | Chatbot | `ai-chatbot-llm` | Chatbot dùng LLM | Không làm topic trong kit; đã chạy ở dự án [ai-chatbot-testing](https://github.com/MyHanhYuuki/ai-chatbot-testing) (quyết định chủ kit 44) |
 
